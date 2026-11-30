@@ -20,3 +20,13 @@ Bars's files/app/rulebook/parts/
 
 # Bhavini's law PDFs: downloaded locally, never committed (same rule as above)
 Bhavini's files/4_laws_and_rules/output/rulebook/parts/
+
+.venv-gpu/
+# Alvaro's files: inputs (Catastro photos are PRIVATE USE ONLY, LiDAR, Catastro buildings) and results stay on this PC
+Alvaro's files/3_facade/input/catastro/
+Alvaro's files/3_facade/input/lidar/
+Alvaro's files/3_facade/output/
+__pycache__/
+
+# Alvaro's SAM 2 test (A25): pictures made from the Catastro photo stay on this PC
+Alvaro's files/4_segmentation/output/

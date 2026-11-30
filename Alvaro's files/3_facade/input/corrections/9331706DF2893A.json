@@ -1,0 +1,322 @@
+{
+ "ref": "9331706DF2893A",
+ "address": "Av Diagonal 411",
+ "floor_types": {
+  "value": "each_own",
+  "source": "Alvaro, 22 Nov 2026 (notebook A22): every upper floor of Diagonal 411 is its own type (1: long balustrade with green-shuttered doors; 2: arched tribuna gallery; 3: small windows; 4-5: iron balconies; 6: attic gallery; 7: crown)"
+ },
+ "edges_px": {
+  "value": [
+   1987,
+   2274
+  ],
+  "source": "Alvaro, 26 Nov 2026 (notebook A24): his boxes on the step-3 picture of Diagonal 411 (marks lined up with straight.jpg: 920 features, 0.4 px off)"
+ },
+ "floor_lines_px": {
+  "value": [
+   1348,
+   1245,
+   1140,
+   1058,
+   954,
+   856,
+   756,
+   669
+  ],
+  "source": "Alvaro, 26 Nov 2026 (notebook A24): his boxes on the step-3 picture of Diagonal 411 (marks lined up with straight.jpg: 920 features, 0.4 px off); rows in straight.jpg, lowest first"
+ },
+ "openings_px": {
+  "value": [
+   {
+    "kind": "window",
+    "box": [
+     2099,
+     696,
+     2157,
+     748
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2186,
+     697,
+     2227,
+     749
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2026,
+     700,
+     2065,
+     755
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2093,
+     784,
+     2149,
+     853
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2025,
+     794,
+     2061,
+     849
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2186,
+     796,
+     2229,
+     849
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2101,
+     887,
+     2159,
+     952
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2028,
+     890,
+     2067,
+     945
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2186,
+     890,
+     2228,
+     953
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2104,
+     988,
+     2151,
+     1047
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2029,
+     991,
+     2067,
+     1051
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2182,
+     991,
+     2230,
+     1057
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2090,
+     1077,
+     2173,
+     1140
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2027,
+     1080,
+     2072,
+     1137
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2190,
+     1083,
+     2232,
+     1130
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2010,
+     1157,
+     2245,
+     1246
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2192,
+     1277,
+     2234,
+     1343
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2030,
+     1280,
+     2069,
+     1347
+    ]
+   },
+   {
+    "kind": "window",
+    "box": [
+     2102,
+     1279,
+     2161,
+     1346
+    ]
+   },
+   {
+    "kind": "balcony",
+    "box": [
+     2178,
+     716,
+     2234,
+     756
+    ]
+   },
+   {
+    "kind": "balcony",
+    "box": [
+     2098,
+     720,
+     2164,
+     755
+    ]
+   },
+   {
+    "kind": "balcony",
+    "box": [
+     2014,
+     722,
+     2073,
+     747
+    ]
+   },
+   {
+    "kind": "balcony",
+    "box": [
+     2007,
+     813,
+     2245,
+     843
+    ]
+   },
+   {
+    "kind": "balcony",
+    "box": [
+     2012,
+     906,
+     2085,
+     951
+    ]
+   },
+   {
+    "kind": "balcony",
+    "box": [
+     2183,
+     912,
+     2245,
+     948
+    ]
+   },
+   {
+    "kind": "balcony",
+    "box": [
+     2098,
+     912,
+     2162,
+     946
+    ]
+   },
+   {
+    "kind": "balcony",
+    "box": [
+     2088,
+     1003,
+     2167,
+     1053
+    ]
+   },
+   {
+    "kind": "balcony",
+    "box": [
+     2010,
+     1007,
+     2073,
+     1047
+    ]
+   },
+   {
+    "kind": "balcony",
+    "box": [
+     2183,
+     1013,
+     2240,
+     1051
+    ]
+   },
+   {
+    "kind": "balcony",
+    "box": [
+     2005,
+     1115,
+     2252,
+     1135
+    ]
+   },
+   {
+    "kind": "balcony",
+    "box": [
+     2004,
+     1317,
+     2254,
+     1344
+    ]
+   }
+  ],
+  "source": "Alvaro, 26 Nov 2026 (notebook A24): his boxes on the step-3 picture of Diagonal 411 (marks lined up with straight.jpg: 920 features, 0.4 px off); boxes [x0, y0, x1, y1] in straight.jpg"
+ },
+ "ground_floor": {
+  "value": {
+   "ground floor access": 2
+  },
+  "source": "Alvaro, 28 Nov 2026 (notebook A24): \"there is a window on the ground floor on the left that doesn't exist, there are only two ground floor accesses\""
+ },
+ "level": {
+  "value": "hold",
+  "source": "Alvaro, 28 Nov 2026 (notebook A28): \"restore them for now\": its arches' top went back to 4,04 m (3,43 m measured before) on the levelled photo; the photo is kept as straightened before A28 until this is fixed"
+ }
+}

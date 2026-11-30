@@ -1,0 +1,846 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOMAD Pipeline</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: one wide stage-by-stage diagram (collect → use) in six coloured lanes, then a key of every labelled item.
+   Tokens follow the NOMAD website: grey paper, ink, neon for the one thing that goes public. */
+:root {
+  --paper: #D3D5D0; --sheet: #ECEDE8; --band: #C9CBC6; --ink: #111211; --muted: #5F615D; --line: #9EA09B;
+  --neon: #E5FF00; --neon-ink: #111211;
+  --lA: #3F8F5A; --lB: #2C5D8F; --lC: #6B7A2E; --lD: #B57A1E; --lE: #C4473A; --lF: #7D5BA6;
+  --display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #121312; --sheet: #1C1D1B; --band: #171816; --ink: #ECEDE8; --muted: #A9ABA5; --line: #3A3C38;
+  --lA: #6CBB85; --lB: #79A6D6; --lC: #B5C46A; --lD: #DDA548; --lE: #E2766B; --lF: #B89BE0; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #121312; --sheet: #1C1D1B; --band: #171816; --ink: #ECEDE8; --muted: #A9ABA5; --line: #3A3C38;
+  --lA: #6CBB85; --lB: #79A6D6; --lC: #B5C46A; --lD: #DDA548; --lE: #E2766B; --lF: #B89BE0; color-scheme: dark }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px; max-width: 1640px; margin: 0 auto; display: grid; gap: 22px; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 10px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.02em; margin: 0;
+  text-wrap: balance; }
+h1 mark { background: var(--neon); color: var(--neon-ink); padding: 0 .18em; }
+.lede { max-width: 72ch; margin: 0; line-height: 1.55; color: var(--ink); }
+.lede code, td code { font-family: var(--mono); font-size: .9em; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 0; margin: 4px 0 0; list-style: none; font-size: 12.5px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.legend i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.legend .k { width: 22px; height: 13px; border-radius: 3px; border: 1.4px solid var(--ink); background: var(--sheet); }
+.legend .k.local { border-style: dashed; background: transparent; }
+.legend .k.func { border-color: var(--muted); border-radius: 2px; }
+.legend .k.neon { background: var(--neon); }
+.diagram { overflow-x: auto; border-radius: 14px; background: var(--paper); }
+.diagram svg { display: block; width: 100%; min-width: 1180px; height: auto; }
+/* svg classes */
+.band { fill: var(--band); opacity: .55; }
+.stage { stroke: none; }
+.s0 { fill: #2C5D8F; } .s1 { fill: #5F615D; } .s2 { fill: #3F8F5A; } .s3 { fill: #4A4F55; }
+.s4 { fill: #B57A1E; } .s5 { fill: #111211; } .s6 { fill: #C4473A; } .s7 { fill: #7D5BA6; }
+.stage-t { font: 800 15px var(--display); fill: #fff; letter-spacing: .06em; text-transform: uppercase; }
+.stage-s { font: 500 10px var(--mono); fill: #fff; opacity: .8; }
+.lanehead { fill: var(--sheet); stroke-width: 1.4; }
+.lane-t { font: 700 12.5px var(--display); fill: var(--ink); }
+.lanebox { fill: none; stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
+.group { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+.webbox { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.web-t { font: 700 13px var(--mono); fill: var(--ink); }
+.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+.web-s { font: 400 11px var(--body); fill: var(--muted); }
+.rail { fill: var(--sheet); fill-opacity: .55; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 5 3; }
+.rail-t { font: 700 12px var(--display); fill: var(--ink); }
+.rail-s { font: 400 10.5px var(--body); fill: var(--muted); }
+.edge { fill: none; stroke-width: 1.6; }
+.edge.lane { stroke-width: 1.3; }
+.node .box { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.2; }
+.n-source .box { stroke: var(--lc); stroke-width: 1.6; }
+.n-local .box { fill: none; stroke: var(--lc); stroke-dasharray: 5 3; stroke-width: 1.4; }
+.n-git .box { stroke: var(--lc); stroke-width: 1.6; }
+.n-func .box { fill: color-mix(in srgb, var(--lc) 13%, var(--sheet)); stroke: var(--lc); stroke-width: 1.1; }
+.n-files .box { fill: var(--sheet); stroke: var(--lc); stroke-width: 1.4; }
+.n-serve .box { stroke: var(--ink); stroke-width: 1.6; }
+.n-publish .box { fill: var(--neon); stroke: #111211; stroke-width: 1.6; }
+.n-publish text { fill: #111211 !important; }
+.n-use .box { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.2; }
+.n-check .box { fill: var(--sheet); stroke: var(--line); stroke-width: 1; }
+.cyl ellipse, .cyl path { fill: none; stroke: var(--lc); stroke-width: 1.4; }
+.tag { opacity: 1; }
+.tag-t { font: 700 9.5px var(--mono); fill: var(--paper); }
+.n-publish .tag-t { fill: var(--neon) !important; }
+.n-publish .tag { fill: #111211 !important; }
+.t-display { font: 700 13.5px var(--display); fill: var(--ink); }
+.t-func { font: 700 11.5px var(--mono); fill: var(--ink); }
+.t-store { font: 700 11.5px var(--mono); fill: var(--ink); }
+.t-folder { font: 400 10px var(--mono); fill: var(--muted); }
+.t-body { font: 400 11px var(--body); fill: var(--ink); }
+.t-small { font: 400 10.3px var(--body); fill: var(--ink); }
+.t-check { font: 700 11px var(--mono); fill: var(--ink); }
+.t-where { font: 500 9px var(--mono); fill: var(--muted); letter-spacing: .03em; }
+.chip { fill: none; stroke: var(--muted); stroke-width: 1; }
+.chip-t { font: 500 9.5px var(--mono); fill: var(--muted); }
+.f-file { font: 700 11.5px var(--mono); fill: var(--ink); }
+.f-desc { font: 400 10.3px var(--body); fill: var(--muted); }
+/* key table */
+h2 { font-family: var(--display); font-size: 22px; margin: 8px 0 0; }
+.keywrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13px; background: var(--sheet); border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 8px 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+td code { color: var(--muted); font-size: 11.5px; word-break: break-all; }
+.kh th { background: var(--band); font-family: var(--display); font-size: 14px; letter-spacing: .02em; }
+.kh th span { font: 400 12px var(--mono); color: var(--muted); margin-left: 8px; }
+.kid { font: 700 12px var(--mono); white-space: nowrap; }
+td:last-child { color: var(--muted); font-size: 12px; white-space: nowrap; }
+footer { font-size: 12.5px; color: var(--muted); line-height: 1.6; max-width: 90ch; }
+footer code { font-family: var(--mono); }
+</style>
+<div class="wrap">
+<header>
+  <h1>How <mark>NOMAD</mark> works</h1>
+  <p class="lede">From official open data and law texts to one website: can an empty ground-floor shop in Barcelona take homes,
+  how risky is it, and which laws decide it. Every box is labelled with its id (S = source, D = store, F = script,
+  R = result, W = website file, X = serve, U = what people see, C = check); the key below gives each one's full path.
+  This is the <code>main</code> branch; parked features live on other branches.</p>
+  <ul class="legend">
+    <li><i style="background:var(--lA)"></i>A · Shops &amp; zoning</li><li><i style="background:var(--lB)"></i>B · Buildings</li><li><i style="background:var(--lC)"></i>C · City context</li><li><i style="background:var(--lD)"></i>D · Rule cards</li><li><i style="background:var(--lE)"></i>E · The law book</li><li><i style="background:var(--lF)"></i>F · Daylight</li>
+    <li><span class="k"></span>source / file in git</li>
+    <li><span class="k local"></span>local only, not in git</li>
+    <li><span class="k func"></span>script</li>
+    <li><span class="k neon"></span>goes public</li>
+  </ul>
+</header>
+<div class="diagram"><svg viewBox="0 0 1590 1893" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="dgt"><title id="dgt">NOMAD pipeline: sources, stores, scripts, website files and what people see</title><defs>
+<marker id="arA" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" style="fill:var(--lA)"/></marker>
+<marker id="arB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" style="fill:var(--lB)"/></marker>
+<marker id="arC" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" style="fill:var(--lC)"/></marker>
+<marker id="arD" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" style="fill:var(--lD)"/></marker>
+<marker id="arE" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" style="fill:var(--lE)"/></marker>
+<marker id="arF" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" style="fill:var(--lF)"/></marker>
+<marker id="arink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" style="fill:var(--ink)"/></marker>
+</defs>
+<rect x="92" y="46.0" width="1498" height="294.0" class="band"/>
+<polygon points="14,50.0 78,50.0 78,324.0 46,338.0 14,324.0 14,50.0" class="stage s0"/>
+<text x="47.0" y="187.0" class="stage-t" text-anchor="middle" transform="rotate(-90 47.0 182.0)">Collect</text>
+<text x="62.0" y="191.0" class="stage-s" text-anchor="middle" transform="rotate(-90 62.0 186.0)">official sources</text>
+<polygon points="14,344.0 78,344.0 78,477.5 46,491.5 14,477.5 14,344.0" class="stage s1"/>
+<text x="47.0" y="410.8" class="stage-t" text-anchor="middle" transform="rotate(-90 47.0 405.8)">Store</text>
+<text x="62.0" y="414.8" class="stage-s" text-anchor="middle" transform="rotate(-90 62.0 409.8)">raw data</text>
+<rect x="92" y="493.5" width="1498" height="638.0" class="band"/>
+<polygon points="14,497.5 78,497.5 78,1115.5 46,1129.5 14,1115.5 14,497.5" class="stage s2"/>
+<text x="47.0" y="806.5" class="stage-t" text-anchor="middle" transform="rotate(-90 47.0 801.5)">Build</text>
+<text x="62.0" y="810.5" class="stage-s" text-anchor="middle" transform="rotate(-90 62.0 805.5)">scripts</text>
+<polygon points="14,1135.5 78,1135.5 78,1269.0 46,1283.0 14,1269.0 14,1135.5" class="stage s3"/>
+<text x="47.0" y="1202.2" class="stage-t" text-anchor="middle" transform="rotate(-90 47.0 1197.2)">Results</text>
+<text x="62.0" y="1206.2" class="stage-s" text-anchor="middle" transform="rotate(-90 62.0 1201.2)">kept in git</text>
+<rect x="92" y="1285.0" width="1498" height="141.5" class="band"/>
+<polygon points="14,1289.0 78,1289.0 78,1410.5 46,1424.5 14,1410.5 14,1289.0" class="stage s4"/>
+<text x="47.0" y="1349.8" class="stage-t" text-anchor="middle" transform="rotate(-90 47.0 1344.8)">Assemble</text>
+<text x="62.0" y="1353.8" class="stage-s" text-anchor="middle" transform="rotate(-90 62.0 1348.8)">site data</text>
+<polygon points="14,1430.5 78,1430.5 78,1614.5 46,1628.5 14,1614.5 14,1430.5" class="stage s5"/>
+<text x="47.0" y="1522.5" class="stage-t" text-anchor="middle" transform="rotate(-90 47.0 1517.5)">Website</text>
+<text x="62.0" y="1526.5" class="stage-s" text-anchor="middle" transform="rotate(-90 62.0 1521.5)">04_Website</text>
+<rect x="92" y="1630.5" width="1498" height="114.0" class="band"/>
+<polygon points="14,1634.5 78,1634.5 78,1728.5 46,1742.5 14,1728.5 14,1634.5" class="stage s6"/>
+<text x="47.0" y="1681.5" class="stage-t" text-anchor="middle" transform="rotate(-90 47.0 1676.5)">Serve</text>
+<text x="62.0" y="1685.5" class="stage-s" text-anchor="middle" transform="rotate(-90 62.0 1680.5)">open &amp; publish</text>
+<polygon points="14,1748.5 78,1748.5 78,1867.0 46,1881.0 14,1867.0 14,1748.5" class="stage s7"/>
+<text x="47.0" y="1807.8" class="stage-t" text-anchor="middle" transform="rotate(-90 47.0 1802.8)">Use</text>
+<text x="62.0" y="1811.8" class="stage-s" text-anchor="middle" transform="rotate(-90 62.0 1806.8)">what people see</text>
+<rect x="100" y="10" width="200" height="26" rx="13" class="lanehead" style="stroke:var(--lA)"/>
+<circle cx="116" cy="23" r="5" style="fill:var(--lA)"/>
+<text x="128.0" y="27.5" class="lane-t" text-anchor="start">A · Shops &amp; zoning</text>
+<rect x="316" y="10" width="200" height="26" rx="13" class="lanehead" style="stroke:var(--lB)"/>
+<circle cx="332" cy="23" r="5" style="fill:var(--lB)"/>
+<text x="344.0" y="27.5" class="lane-t" text-anchor="start">B · Buildings</text>
+<rect x="532" y="10" width="200" height="26" rx="13" class="lanehead" style="stroke:var(--lC)"/>
+<circle cx="548" cy="23" r="5" style="fill:var(--lC)"/>
+<text x="560.0" y="27.5" class="lane-t" text-anchor="start">C · City context</text>
+<rect x="748" y="10" width="200" height="26" rx="13" class="lanehead" style="stroke:var(--lD)"/>
+<circle cx="764" cy="23" r="5" style="fill:var(--lD)"/>
+<text x="776.0" y="27.5" class="lane-t" text-anchor="start">D · Rule cards</text>
+<rect x="964" y="10" width="200" height="26" rx="13" class="lanehead" style="stroke:var(--lE)"/>
+<circle cx="980" cy="23" r="5" style="fill:var(--lE)"/>
+<text x="992.0" y="27.5" class="lane-t" text-anchor="start">E · The law book</text>
+<rect x="1180" y="10" width="200" height="26" rx="13" class="lanehead" style="stroke:var(--lF)"/>
+<circle cx="1196" cy="23" r="5" style="fill:var(--lF)"/>
+<text x="1208.0" y="27.5" class="lane-t" text-anchor="start">F · Daylight</text>
+<rect x="1396" y="10" width="180" height="26" rx="13" class="lanehead" style="stroke:var(--ink)"/>
+<text x="1486.0" y="27.5" class="lane-t" text-anchor="middle">Checks &amp; guards</text>
+<rect x="94" y="505.5" width="212" height="233.0" rx="10" class="lanebox" style="stroke:var(--lA)"/>
+<rect x="310" y="505.5" width="212" height="608.0" rx="10" class="lanebox" style="stroke:var(--lB)"/>
+<rect x="526" y="505.5" width="212" height="204.0" rx="10" class="lanebox" style="stroke:var(--lC)"/>
+<rect x="742" y="505.5" width="212" height="435.0" rx="10" class="lanebox" style="stroke:var(--lD)"/>
+<rect x="958" y="505.5" width="212" height="233.0" rx="10" class="lanebox" style="stroke:var(--lE)"/>
+<rect x="1174" y="505.5" width="212" height="420.5" rx="10" class="lanebox" style="stroke:var(--lF)"/>
+<rect x="94.0" y="62.0" width="212.0" height="262.0" rx="10" class="group"/>
+<rect x="310.0" y="62.0" width="212.0" height="262.0" rx="10" class="group"/>
+<rect x="1174.0" y="62.0" width="212.0" height="245.0" rx="10" class="group"/>
+<rect x="92.0" y="1436.5" width="1296.0" height="186.0" rx="12" class="webbox"/>
+<rect x="1396" y="501.5" width="180" height="1233.0" rx="12" class="rail"/>
+<text x="1408.0" y="521.5" class="rail-t" text-anchor="start">run before a PR</text>
+<text x="1408.0" y="534.5" class="rail-s" text-anchor="start">and when a law changes</text>
+<path d="M200.0,324.0 C200.0,342.0 200.0,342.0 200.0,360.0" class="edge" style="stroke:var(--lA)" marker-end="url(#arA)"/>
+<path d="M416.0,324.0 C416.0,342.0 416.0,342.0 416.0,360.0" class="edge" style="stroke:var(--lB)" marker-end="url(#arB)"/>
+<path d="M848.0,193.0 C848.0,276.5 848.0,276.5 848.0,360.0" class="edge" style="stroke:var(--lD)" marker-end="url(#arD)"/>
+<path d="M1064.0,193.0 C1064.0,276.5 1064.0,276.5 1064.0,360.0" class="edge" style="stroke:var(--lE)" marker-end="url(#arE)"/>
+<path d="M1280.0,307.0 C1280.0,333.5 1280.0,333.5 1280.0,360.0" class="edge" style="stroke:var(--lF)" marker-end="url(#arF)"/>
+<path d="M200.0,457.0 C200.0,485.2 200.0,485.2 200.0,513.5" class="edge" style="stroke:var(--lA)" marker-end="url(#arA)"/>
+<path d="M416.0,471.5 C416.0,492.5 416.0,492.5 416.0,513.5" class="edge" style="stroke:var(--lB)" marker-end="url(#arB)"/>
+<path d="M632.0,195.5 C632.0,354.5 632.0,354.5 632.0,513.5" class="edge" style="stroke:var(--lC)" marker-end="url(#arC)"/>
+<path d="M848.0,471.5 C848.0,492.5 848.0,492.5 848.0,513.5" class="edge" style="stroke:var(--lD)" marker-end="url(#arD)"/>
+<path d="M1064.0,457.0 C1064.0,485.2 1064.0,485.2 1064.0,513.5" class="edge" style="stroke:var(--lE)" marker-end="url(#arE)"/>
+<path d="M1280.0,442.5 C1280.0,478.0 1280.0,478.0 1280.0,513.5" class="edge" style="stroke:var(--lF)" marker-end="url(#arF)"/>
+<path d="M200.0,728.5 C200.0,940.0 200.0,940.0 200.0,1151.5" class="edge" style="stroke:var(--lA)" marker-end="url(#arA)"/>
+<path d="M848.0,930.5 C848.0,1041.0 848.0,1041.0 848.0,1151.5" class="edge" style="stroke:var(--lD)" marker-end="url(#arD)"/>
+<path d="M1280.0,916.0 C1280.0,1033.8 1280.0,1033.8 1280.0,1151.5" class="edge" style="stroke:var(--lF)" marker-end="url(#arF)"/>
+<path d="M200.0,1263.0 C200.0,1284.0 200.0,1284.0 200.0,1305.0" class="edge" style="stroke:var(--lA)" marker-end="url(#arA)"/>
+<path d="M808.0,1263.0 L808.0,1313.0 Q808.0,1325.0 796.0,1325.0 L302.0,1325.0" class="edge" style="stroke:var(--lD)" marker-end="url(#arD)"/>
+<path d="M1280.0,1263.0 C1280.0,1284.0 1280.0,1284.0 1280.0,1305.0" class="edge" style="stroke:var(--lF)" marker-end="url(#arF)"/>
+<path d="M416.0,1103.5 C416.0,1288.0 416.0,1288.0 416.0,1472.5" class="edge" style="stroke:var(--lB)" marker-end="url(#arB)"/>
+<path d="M632.0,699.5 C632.0,1086.0 632.0,1086.0 632.0,1472.5" class="edge" style="stroke:var(--lC)" marker-end="url(#arC)"/>
+<path d="M1064.0,728.5 C1064.0,1100.5 1064.0,1100.5 1064.0,1472.5" class="edge" style="stroke:var(--lE)" marker-end="url(#arE)"/>
+<path d="M200.0,1404.5 C200.0,1438.5 200.0,1438.5 200.0,1472.5" class="edge" style="stroke:var(--lA)" marker-end="url(#arA)"/>
+<path d="M300.0,1378.5 L590.0,1378.5 Q602.0,1378.5 602.0,1390.5 L602.0,1472.5" class="edge" style="stroke:var(--lA)" marker-end="url(#arA)"/>
+<path d="M300.0,1390.5 L866.0,1390.5 Q878.0,1390.5 878.0,1402.5 L878.0,1472.5" class="edge" style="stroke:var(--lA)" marker-end="url(#arA)"/>
+<path d="M1280.0,1390.0 C1280.0,1431.2 1280.0,1431.2 1280.0,1472.5" class="edge" style="stroke:var(--lF)" marker-end="url(#arF)"/>
+<path d="M200.0,613.0 L200.0,629.0" class="edge lane" style="stroke:var(--lA)" marker-end="url(#arA)"/>
+<path d="M416.0,598.5 L416.0,614.5" class="edge lane" style="stroke:var(--lB)" marker-end="url(#arB)"/>
+<path d="M416.0,699.5 L416.0,715.5" class="edge lane" style="stroke:var(--lB)" marker-end="url(#arB)"/>
+<path d="M416.0,800.5 L416.0,816.5" class="edge lane" style="stroke:var(--lB)" marker-end="url(#arB)"/>
+<path d="M416.0,901.5 L416.0,917.5" class="edge lane" style="stroke:var(--lB)" marker-end="url(#arB)"/>
+<path d="M416.0,1002.5 L416.0,1018.5" class="edge lane" style="stroke:var(--lB)" marker-end="url(#arB)"/>
+<path d="M632.0,598.5 L632.0,614.5" class="edge lane" style="stroke:var(--lC)" marker-end="url(#arC)"/>
+<path d="M848.0,613.0 L848.0,629.0" class="edge lane" style="stroke:var(--lD)" marker-end="url(#arD)"/>
+<path d="M848.0,714.0 L848.0,730.0" class="edge lane" style="stroke:var(--lD)" marker-end="url(#arD)"/>
+<path d="M848.0,815.0 L848.0,831.0" class="edge lane" style="stroke:var(--lD)" marker-end="url(#arD)"/>
+<path d="M1064.0,613.0 L1064.0,629.0" class="edge lane" style="stroke:var(--lE)" marker-end="url(#arE)"/>
+<path d="M1280.0,598.5 L1280.0,614.5" class="edge lane" style="stroke:var(--lF)" marker-end="url(#arF)"/>
+<path d="M1280.0,699.5 L1280.0,715.5" class="edge lane" style="stroke:var(--lF)" marker-end="url(#arF)"/>
+<path d="M1280.0,815.0 L1280.0,831.0" class="edge lane" style="stroke:var(--lF)" marker-end="url(#arF)"/>
+<path d="M308.0,1622.5 L308.0,1650.5" class="edge" style="stroke:var(--ink)" marker-end="url(#arink)"/>
+<path d="M740.0,1622.5 L740.0,1650.5" class="edge" style="stroke:var(--ink)" marker-end="url(#arink)"/>
+<path d="M1172.0,1622.5 L1172.0,1650.5" class="edge" style="stroke:var(--ink)" marker-end="url(#arink)"/>
+<path d="M740.0,1722.5 C740.0,1748.5 186.3,1748.5 186.3,1774.5" class="edge" style="stroke:var(--ink)" marker-end="url(#arink)"/>
+<path d="M740.0,1722.5 C740.0,1748.5 370.9,1748.5 370.9,1774.5" class="edge" style="stroke:var(--ink)" marker-end="url(#arink)"/>
+<path d="M740.0,1722.5 C740.0,1748.5 555.4,1748.5 555.4,1774.5" class="edge" style="stroke:var(--ink)" marker-end="url(#arink)"/>
+<path d="M740.0,1722.5 C740.0,1748.5 740.0,1748.5 740.0,1774.5" class="edge" style="stroke:var(--ink)" marker-end="url(#arink)"/>
+<path d="M740.0,1722.5 C740.0,1748.5 924.6,1748.5 924.6,1774.5" class="edge" style="stroke:var(--ink)" marker-end="url(#arink)"/>
+<path d="M740.0,1722.5 C740.0,1748.5 1109.1,1748.5 1109.1,1774.5" class="edge" style="stroke:var(--ink)" marker-end="url(#arink)"/>
+<path d="M740.0,1722.5 C740.0,1748.5 1293.7,1748.5 1293.7,1774.5" class="edge" style="stroke:var(--ink)" marker-end="url(#arink)"/>
+<text x="106.0" y="1455.5" class="web-t halo" text-anchor="start">nomad/04_Website/</text>
+<text x="244.0" y="1455.5" class="web-s halo" text-anchor="start">the website&#x27;s data · in git, 27 MB</text>
+<g class="node n-source" style="--lc:var(--lA)">
+<rect x="100.0" y="68.0" width="200.0" height="127.5" rx="9" class="box"/>
+<rect x="270.8" y="75.0" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="281.4" y="86.0" class="tag-t" text-anchor="middle">S1</text>
+<text x="112.0" y="90.0" class="t-display" text-anchor="start">Cens de locals en</text>
+<text x="112.0" y="107.0" class="t-display" text-anchor="start">planta baixa 2024</text>
+<text x="112.0" y="126.0" class="t-body" text-anchor="start">Ajuntament de Barcelona, Open</text>
+<text x="112.0" y="140.5" class="t-body" text-anchor="start">Data BCN. Every ground-floor</text>
+<text x="112.0" y="155.0" class="t-body" text-anchor="start">premises; 6,149 empty.</text>
+<rect x="111.0" y="163.5" width="61.3" height="17" rx="8.5" class="chip"/>
+<text x="116.0" y="175.5" class="chip-t" text-anchor="start">CC BY 4.0</text>
+</g>
+<g class="node n-source" style="--lc:var(--lA)">
+<rect x="100.0" y="207.5" width="200.0" height="110.5" rx="9" class="box"/>
+<rect x="270.8" y="214.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="281.4" y="225.5" class="tag-t" text-anchor="middle">S2</text>
+<text x="112.0" y="229.5" class="t-display" text-anchor="start">MUC · Qualificació</text>
+<text x="112.0" y="248.5" class="t-body" text-anchor="start">Generalitat de Catalunya,</text>
+<text x="112.0" y="263.0" class="t-body" text-anchor="start">ArcGIS service via DIBA. Zone</text>
+<text x="112.0" y="277.5" class="t-body" text-anchor="start">polygons, Jan 2023.</text>
+<rect x="111.0" y="286.0" width="141.1" height="17" rx="8.5" class="chip"/>
+<text x="116.0" y="298.0" class="chip-t" text-anchor="start">open data · attribution</text>
+</g>
+<g class="node n-source" style="--lc:var(--lB)">
+<rect x="316.0" y="68.0" width="200.0" height="127.5" rx="9" class="box"/>
+<rect x="486.8" y="75.0" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="497.4" y="86.0" class="tag-t" text-anchor="middle">S3</text>
+<text x="328.0" y="90.0" class="t-display" text-anchor="start">Catastro INSPIRE</text>
+<text x="328.0" y="107.0" class="t-display" text-anchor="start">Buildings</text>
+<text x="328.0" y="126.0" class="t-body" text-anchor="start">Dirección General del Catastro,</text>
+<text x="328.0" y="140.5" class="t-body" text-anchor="start">Barcelona 08900. Footprints,</text>
+<text x="328.0" y="155.0" class="t-body" text-anchor="start">parts, floors, use.</text>
+<rect x="327.0" y="163.5" width="158.2" height="17" rx="8.5" class="chip"/>
+<text x="332.0" y="175.5" class="chip-t" text-anchor="start">INSPIRE · transformed only</text>
+</g>
+<g class="node n-source" style="--lc:var(--lB)">
+<rect x="316.0" y="207.5" width="200.0" height="110.5" rx="9" class="box"/>
+<rect x="486.8" y="214.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="497.4" y="225.5" class="tag-t" text-anchor="middle">S4</text>
+<text x="328.0" y="229.5" class="t-display" text-anchor="start">Catastro CAT file</text>
+<text x="328.0" y="248.5" class="t-body" text-anchor="start">Sede Electrónica, registered</text>
+<text x="328.0" y="263.0" class="t-body" text-anchor="start">download. Units: floor, door,</text>
+<text x="328.0" y="277.5" class="t-body" text-anchor="start">use, m².</text>
+<rect x="327.0" y="286.0" width="146.8" height="17" rx="8.5" class="chip"/>
+<text x="332.0" y="298.0" class="chip-t" text-anchor="start">never online as original</text>
+</g>
+<g class="node n-source" style="--lc:var(--lC)">
+<rect x="532.0" y="68.0" width="200.0" height="127.5" rx="9" class="box"/>
+<rect x="702.8" y="75.0" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="713.4" y="86.0" class="tag-t" text-anchor="middle">S5</text>
+<text x="544.0" y="90.0" class="t-display" text-anchor="start">Open Data BCN</text>
+<text x="544.0" y="107.0" class="t-display" text-anchor="start">context</text>
+<text x="544.0" y="126.0" class="t-body" text-anchor="start">Street, zone and park trees</text>
+<text x="544.0" y="140.5" class="t-body" text-anchor="start">(Arbrat). The 10 district</text>
+<text x="544.0" y="155.0" class="t-body" text-anchor="start">boundaries.</text>
+<rect x="543.0" y="163.5" width="61.3" height="17" rx="8.5" class="chip"/>
+<text x="548.0" y="175.5" class="chip-t" text-anchor="start">CC BY 4.0</text>
+</g>
+<g class="node n-source" style="--lc:var(--lD)">
+<rect x="748.0" y="68.0" width="416.0" height="125.0" rx="9" class="box"/>
+<rect x="1134.8" y="75.0" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1145.4" y="86.0" class="tag-t" text-anchor="middle">S6</text>
+<text x="760.0" y="90.0" class="t-display" text-anchor="start">Official law texts</text>
+<text x="760.0" y="109.0" class="t-body" text-anchor="start">BOE open-data API (CTE Part I, LOE, TRLSRU, Ley 12/2023, LPH) ·</text>
+<text x="760.0" y="123.5" class="t-body" text-anchor="start">codigotecnico.org (DB-HS, SUA, SI, HR, HE) · Portal Jurídic de</text>
+<text x="760.0" y="138.0" class="t-body" text-anchor="start">Catalunya (Decret 141/2012) · Agència de l&#x27;Habitatge · RPUC (PGM /</text>
+<text x="760.0" y="152.5" class="t-body" text-anchor="start">MPGM scans) · AMB · Ajuntament guide (linked only)</text>
+<rect x="759.0" y="161.0" width="220.9" height="17" rx="8.5" class="chip"/>
+<text x="764.0" y="173.0" class="chip-t" text-anchor="start">public legal texts · cited by article</text>
+</g>
+<g class="node n-source" style="--lc:var(--lF)">
+<rect x="1180.0" y="68.0" width="200.0" height="110.5" rx="9" class="box"/>
+<rect x="1350.8" y="75.0" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1361.4" y="86.0" class="tag-t" text-anchor="middle">S7</text>
+<text x="1192.0" y="90.0" class="t-display" text-anchor="start">TMYx weather file</text>
+<text x="1192.0" y="109.0" class="t-body" text-anchor="start">climate.onebuilding.org,</text>
+<text x="1192.0" y="123.5" class="t-body" text-anchor="start">Barcelona 081800. Median</text>
+<text x="1192.0" y="138.0" class="t-body" text-anchor="start">outdoor diffuse daylight.</text>
+<rect x="1191.0" y="146.5" width="181.0" height="17" rx="8.5" class="chip"/>
+<text x="1196.0" y="158.5" class="chip-t" text-anchor="start">no licence stated · not shared</text>
+</g>
+<g class="node n-source" style="--lc:var(--lF)">
+<rect x="1180.0" y="190.5" width="200.0" height="110.5" rx="9" class="box"/>
+<rect x="1350.8" y="197.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1361.4" y="208.5" class="tag-t" text-anchor="middle">S8</text>
+<text x="1192.0" y="212.5" class="t-display" text-anchor="start">EN 17037</text>
+<text x="1192.0" y="231.5" class="t-body" text-anchor="start">Daylight standard: 300 lx over</text>
+<text x="1192.0" y="246.0" class="t-body" text-anchor="start">50 % and 100 lx over 95 % of</text>
+<text x="1192.0" y="260.5" class="t-body" text-anchor="start">the room.</text>
+<rect x="1191.0" y="269.0" width="106.9" height="17" rx="8.5" class="chip"/>
+<text x="1196.0" y="281.0" class="chip-t" text-anchor="start">European standard</text>
+</g>
+<g class="node n-local" style="--lc:var(--lA)">
+<rect x="100.0" y="362.0" width="200.0" height="95.0" rx="9" class="box"/>
+<rect x="270.8" y="369.0" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="281.4" y="380.0" class="tag-t" text-anchor="middle">D1</text>
+<g class="cyl"><ellipse cx="117.0" cy="374.6" rx="7" ry="2.6"/><path d="M110.0,374.6 v9 a7,2.6 0 0 0 14,0 v-9"/></g>
+<text x="130.0" y="384.0" class="t-store" text-anchor="start">data/barcelona/</text>
+<text x="130.0" y="397.0" class="t-folder" text-anchor="start">nomad/02_Code/</text>
+<text x="112.0" y="416.0" class="t-body" text-anchor="start">census CSV · MUC zoning cache</text>
+<text x="112.0" y="430.5" class="t-body" text-anchor="start">(geojson)</text>
+<text x="290.0" y="449.0" class="t-where" text-anchor="end">local · not in git</text>
+</g>
+<g class="node n-local" style="--lc:var(--lB)">
+<rect x="316.0" y="362.0" width="200.0" height="109.5" rx="9" class="box"/>
+<rect x="486.8" y="369.0" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="497.4" y="380.0" class="tag-t" text-anchor="middle">D2</text>
+<g class="cyl"><ellipse cx="333.0" cy="374.6" rx="7" ry="2.6"/><path d="M326.0,374.6 v9 a7,2.6 0 0 0 14,0 v-9"/></g>
+<text x="346.0" y="384.0" class="t-store" text-anchor="start">data/…/catastro/</text>
+<text x="346.0" y="397.0" class="t-folder" text-anchor="start">nomad/02_Code/</text>
+<text x="328.0" y="416.0" class="t-body" text-anchor="start">INSPIRE zip (read in place) ·</text>
+<text x="328.0" y="430.5" class="t-body" text-anchor="start">buildings.json.gz · CAT file</text>
+<text x="328.0" y="445.0" class="t-body" text-anchor="start">08900U_….CAT.gz</text>
+<text x="506.0" y="463.5" class="t-where" text-anchor="end">local · not in git</text>
+</g>
+<g class="node n-local" style="--lc:var(--lD)">
+<rect x="748.0" y="362.0" width="200.0" height="109.5" rx="9" class="box"/>
+<rect x="918.8" y="369.0" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="929.4" y="380.0" class="tag-t" text-anchor="middle">D3</text>
+<g class="cyl"><ellipse cx="765.0" cy="374.6" rx="7" ry="2.6"/><path d="M758.0,374.6 v9 a7,2.6 0 0 0 14,0 v-9"/></g>
+<text x="778.0" y="384.0" class="t-store" text-anchor="start">data/&lt;level&gt;/</text>
+<text x="778.0" y="397.0" class="t-folder" text-anchor="start">nomad/02_Code/</text>
+<text x="760.0" y="416.0" class="t-body" text-anchor="start">national · catalonia · pgm ·</text>
+<text x="760.0" y="430.5" class="t-body" text-anchor="start">barcelona chunks →</text>
+<text x="760.0" y="445.0" class="t-body" text-anchor="start">rulebook.jsonl (2,470 pieces)</text>
+<text x="938.0" y="463.5" class="t-where" text-anchor="end">local · not in git</text>
+</g>
+<g class="node n-git" style="--lc:var(--lE)">
+<rect x="964.0" y="362.0" width="200.0" height="95.0" rx="9" class="box"/>
+<rect x="1134.8" y="369.0" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1145.4" y="380.0" class="tag-t" text-anchor="middle">D4</text>
+<g class="cyl"><ellipse cx="981.0" cy="374.6" rx="7" ry="2.6"/><path d="M974.0,374.6 v9 a7,2.6 0 0 0 14,0 v-9"/></g>
+<text x="994.0" y="384.0" class="t-store" text-anchor="start">sources.lock.json</text>
+<text x="994.0" y="397.0" class="t-folder" text-anchor="start">04_Website/rulebook/</text>
+<text x="976.0" y="416.0" class="t-body" text-anchor="start">Pinned URL, version date and 2</text>
+<text x="976.0" y="430.5" class="t-body" text-anchor="start">fingerprints for each law.</text>
+<text x="1154.0" y="449.0" class="t-where" text-anchor="end">in git</text>
+</g>
+<g class="node n-local" style="--lc:var(--lF)">
+<rect x="1180.0" y="362.0" width="200.0" height="80.5" rx="9" class="box"/>
+<rect x="1350.8" y="369.0" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1361.4" y="380.0" class="tag-t" text-anchor="middle">D5</text>
+<g class="cyl"><ellipse cx="1197.0" cy="374.6" rx="7" ry="2.6"/><path d="M1190.0,374.6 v9 a7,2.6 0 0 0 14,0 v-9"/></g>
+<text x="1210.0" y="384.0" class="t-store" text-anchor="start">TMYx .epw</text>
+<text x="1210.0" y="397.0" class="t-folder" text-anchor="start">data/ (gitignored)</text>
+<text x="1192.0" y="416.0" class="t-body" text-anchor="start">ESP_CT_Barcelona.081800_TMYx</text>
+<text x="1370.0" y="434.5" class="t-where" text-anchor="end">local · not in git</text>
+</g>
+<g class="node n-func" style="--lc:var(--lA)">
+<rect x="100.0" y="515.5" width="200.0" height="97.5" rx="6" class="box"/>
+<rect x="270.8" y="522.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="281.4" y="533.5" class="tag-t" text-anchor="middle">F1</text>
+<text x="112.0" y="537.5" class="t-func" text-anchor="start">zoning.py</text>
+<text x="112.0" y="550.5" class="t-folder" text-anchor="start">02_Code/src/zoning/</text>
+<text x="112.0" y="569.5" class="t-body" text-anchor="start">Each door → the zone it stands</text>
+<text x="112.0" y="584.0" class="t-body" text-anchor="start">in. PGM art. 225.7 gate: YES ·</text>
+<text x="112.0" y="598.5" class="t-body" text-anchor="start">CHECK · NO.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lA)">
+<rect x="100.0" y="631.0" width="200.0" height="97.5" rx="6" class="box"/>
+<rect x="270.8" y="638.0" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="281.4" y="649.0" class="tag-t" text-anchor="middle">F2</text>
+<text x="112.0" y="653.0" class="t-func" text-anchor="start">avoid.py</text>
+<text x="112.0" y="666.0" class="t-folder" text-anchor="start">02_Code/src/check/</text>
+<text x="112.0" y="685.0" class="t-body" text-anchor="start">One answer per premises. Street</text>
+<text x="112.0" y="699.5" class="t-body" text-anchor="start">life = everyday retail within</text>
+<text x="112.0" y="714.0" class="t-body" text-anchor="start">100 m.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lB)">
+<rect x="316.0" y="515.5" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="486.8" y="522.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="497.4" y="533.5" class="tag-t" text-anchor="middle">F3</text>
+<text x="328.0" y="537.5" class="t-func" text-anchor="start">catastro_buildings.py</text>
+<text x="328.0" y="550.5" class="t-folder" text-anchor="start">02_Code/src/building/</text>
+<text x="328.0" y="569.5" class="t-body" text-anchor="start">Reads the INSPIRE zip →</text>
+<text x="328.0" y="584.0" class="t-body" text-anchor="start">buildings.json.gz.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lB)">
+<rect x="316.0" y="616.5" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="486.8" y="623.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="497.4" y="634.5" class="tag-t" text-anchor="middle">F4</text>
+<text x="328.0" y="638.5" class="t-func" text-anchor="start">real_shops.py</text>
+<text x="328.0" y="651.5" class="t-folder" text-anchor="start">02_Code/src/building/</text>
+<text x="328.0" y="670.5" class="t-body" text-anchor="start">Ground-floor outline and street</text>
+<text x="328.0" y="685.0" class="t-body" text-anchor="start">façade → shells.json.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lB)">
+<rect x="316.0" y="717.5" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="486.8" y="724.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="497.4" y="735.5" class="tag-t" text-anchor="middle">F5</text>
+<text x="328.0" y="739.5" class="t-func" text-anchor="start">warehouses.py</text>
+<text x="328.0" y="752.5" class="t-folder" text-anchor="start">02_Code/src/zoning/</text>
+<text x="328.0" y="771.5" class="t-body" text-anchor="start">Whole buildings with no homes:</text>
+<text x="328.0" y="786.0" class="t-body" text-anchor="start">naus, retail, offices.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lB)">
+<rect x="316.0" y="818.5" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="486.8" y="825.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="497.4" y="836.5" class="tag-t" text-anchor="middle">F6</text>
+<text x="328.0" y="840.5" class="t-func" text-anchor="start">catastro_site.py</text>
+<text x="328.0" y="853.5" class="t-folder" text-anchor="start">02_Code/src/zoning/</text>
+<text x="328.0" y="872.5" class="t-body" text-anchor="start">The building of each shop, for</text>
+<text x="328.0" y="887.0" class="t-body" text-anchor="start">2D and 3D.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lB)">
+<rect x="316.0" y="919.5" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="486.8" y="926.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="497.4" y="937.5" class="tag-t" text-anchor="middle">F7</text>
+<text x="328.0" y="941.5" class="t-func" text-anchor="start">shop_data.py</text>
+<text x="328.0" y="954.5" class="t-folder" text-anchor="start">tools/</text>
+<text x="328.0" y="973.5" class="t-body" text-anchor="start">Units, doors, shop shapes and</text>
+<text x="328.0" y="988.0" class="t-body" text-anchor="start">facts, from the CAT file.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lB)">
+<rect x="316.0" y="1020.5" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="486.8" y="1027.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="497.4" y="1038.5" class="tag-t" text-anchor="middle">F8</text>
+<text x="328.0" y="1042.5" class="t-func" text-anchor="start">annex4_grup.py</text>
+<text x="328.0" y="1055.5" class="t-folder" text-anchor="start">tools/</text>
+<text x="328.0" y="1074.5" class="t-body" text-anchor="start">Decret 141 Annex 4: Grup B, C</text>
+<text x="328.0" y="1089.0" class="t-body" text-anchor="start">or D for each shop.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lC)">
+<rect x="532.0" y="515.5" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="702.8" y="522.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="713.4" y="533.5" class="tag-t" text-anchor="middle">F9</text>
+<text x="544.0" y="537.5" class="t-func" text-anchor="start">districts.py</text>
+<text x="544.0" y="550.5" class="t-folder" text-anchor="start">tools/</text>
+<text x="544.0" y="569.5" class="t-body" text-anchor="start">The 10 district rings,</text>
+<text x="544.0" y="584.0" class="t-body" text-anchor="start">simplified to 1 m.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lC)">
+<rect x="532.0" y="616.5" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="696.2" y="623.5" width="27.8" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="710.1" y="634.5" class="tag-t" text-anchor="middle">F10</text>
+<text x="544.0" y="638.5" class="t-func" text-anchor="start">add_trees.py</text>
+<text x="544.0" y="651.5" class="t-folder" text-anchor="start">tools/</text>
+<text x="544.0" y="670.5" class="t-body" text-anchor="start">Puts Barcelona&#x27;s trees into the</text>
+<text x="544.0" y="685.0" class="t-body" text-anchor="start">3D city tiles.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lD)">
+<rect x="748.0" y="515.5" width="200.0" height="97.5" rx="6" class="box"/>
+<rect x="912.2" y="522.5" width="27.8" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="926.1" y="533.5" class="tag-t" text-anchor="middle">F11</text>
+<text x="760.0" y="537.5" class="t-func" text-anchor="start">fetch_*.py</text>
+<text x="760.0" y="550.5" class="t-folder" text-anchor="start">02_Code/src/collect/</text>
+<text x="760.0" y="569.5" class="t-body" text-anchor="start">BOE, CTE, Catalonia, PGM (OCR:</text>
+<text x="760.0" y="584.0" class="t-body" text-anchor="start">ocr_pgm.py), BCN guide → chunks</text>
+<text x="760.0" y="598.5" class="t-body" text-anchor="start">by article.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lD)">
+<rect x="748.0" y="631.0" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="912.2" y="638.0" width="27.8" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="926.1" y="649.0" class="tag-t" text-anchor="middle">F12</text>
+<text x="760.0" y="653.0" class="t-func" text-anchor="start">build_rulebook.py</text>
+<text x="760.0" y="666.0" class="t-folder" text-anchor="start">02_Code/src/collect/</text>
+<text x="760.0" y="685.0" class="t-body" text-anchor="start">Merges every chunk into one</text>
+<text x="760.0" y="699.5" class="t-body" text-anchor="start">rulebook.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lD)">
+<rect x="748.0" y="732.0" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="912.2" y="739.0" width="27.8" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="926.1" y="750.0" class="tag-t" text-anchor="middle">F13</text>
+<text x="760.0" y="754.0" class="t-func" text-anchor="start">build_rules.py</text>
+<text x="760.0" y="767.0" class="t-folder" text-anchor="start">02_Code/src/rules/</text>
+<text x="760.0" y="786.0" class="t-body" text-anchor="start">16 rule cards: value, article,</text>
+<text x="760.0" y="800.5" class="t-body" text-anchor="start">the exact sentence.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lD)">
+<rect x="748.0" y="833.0" width="200.0" height="97.5" rx="6" class="box"/>
+<rect x="912.2" y="840.0" width="27.8" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="926.1" y="851.0" class="tag-t" text-anchor="middle">F14</text>
+<text x="760.0" y="855.0" class="t-func" text-anchor="start">annex4_cards.py</text>
+<text x="760.0" y="868.0" class="t-folder" text-anchor="start">tools/</text>
+<text x="760.0" y="887.0" class="t-body" text-anchor="start">Who each Decret 141 card</text>
+<text x="760.0" y="901.5" class="t-body" text-anchor="start">applies to (conversions, Annex</text>
+<text x="760.0" y="916.0" class="t-body" text-anchor="start">4).</text>
+</g>
+<g class="node n-func" style="--lc:var(--lE)">
+<rect x="964.0" y="515.5" width="200.0" height="97.5" rx="6" class="box"/>
+<rect x="1128.2" y="522.5" width="27.8" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1142.1" y="533.5" class="tag-t" text-anchor="middle">F15</text>
+<text x="976.0" y="537.5" class="t-func" text-anchor="start">get_rulebook.py</text>
+<text x="976.0" y="550.5" class="t-folder" text-anchor="start">tools/</text>
+<text x="976.0" y="569.5" class="t-body" text-anchor="start">Downloads the pinned PDFs (not</text>
+<text x="976.0" y="584.0" class="t-body" text-anchor="start">in git). --check lists changed</text>
+<text x="976.0" y="598.5" class="t-body" text-anchor="start">articles.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lE)">
+<rect x="964.0" y="631.0" width="200.0" height="97.5" rx="6" class="box"/>
+<rect x="1128.2" y="638.0" width="27.8" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1142.1" y="649.0" class="tag-t" text-anchor="middle">F16</text>
+<text x="976.0" y="653.0" class="t-func" text-anchor="start">compile_rulebook.py</text>
+<text x="976.0" y="666.0" class="t-folder" text-anchor="start">02_Code/src/rulebook/</text>
+<text x="976.0" y="685.0" class="t-body" text-anchor="start">22 official PDFs → one book:</text>
+<text x="976.0" y="699.5" class="t-body" text-anchor="start">index, bookmarks, page numbers,</text>
+<text x="976.0" y="714.0" class="t-body" text-anchor="start">OCR layer.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lF)">
+<rect x="1180.0" y="515.5" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="1344.2" y="522.5" width="27.8" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1358.1" y="533.5" class="tag-t" text-anchor="middle">F17</text>
+<text x="1192.0" y="537.5" class="t-func" text-anchor="start">shops_from_catastro.py</text>
+<text x="1192.0" y="550.5" class="t-folder" text-anchor="start">exp1_daylight/</text>
+<text x="1192.0" y="569.5" class="t-body" text-anchor="start">Census + Catastro → real shop</text>
+<text x="1192.0" y="584.0" class="t-body" text-anchor="start">variants.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lF)">
+<rect x="1180.0" y="616.5" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="1344.2" y="623.5" width="27.8" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1358.1" y="634.5" class="tag-t" text-anchor="middle">F18</text>
+<text x="1192.0" y="638.5" class="t-func" text-anchor="start">make_variants.py</text>
+<text x="1192.0" y="651.5" class="t-folder" text-anchor="start">exp1_daylight/</text>
+<text x="1192.0" y="670.5" class="t-body" text-anchor="start">Latin hypercube sampling: 80</text>
+<text x="1192.0" y="685.0" class="t-body" text-anchor="start">shop variants.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lF)">
+<rect x="1180.0" y="717.5" width="200.0" height="97.5" rx="6" class="box"/>
+<rect x="1344.2" y="724.5" width="27.8" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1358.1" y="735.5" class="tag-t" text-anchor="middle">F19</text>
+<text x="1192.0" y="739.5" class="t-func" text-anchor="start">daylight_shops.gh</text>
+<text x="1192.0" y="752.5" class="t-folder" text-anchor="start">exp1_daylight/ · Rhino</text>
+<text x="1192.0" y="771.5" class="t-body" text-anchor="start">Grasshopper + Ladybug /</text>
+<text x="1192.0" y="786.0" class="t-body" text-anchor="start">Honeybee: Radiance sensor grid.</text>
+<text x="1192.0" y="800.5" class="t-body" text-anchor="start">By Bars.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lF)">
+<rect x="1180.0" y="833.0" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="1344.2" y="840.0" width="27.8" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1358.1" y="851.0" class="tag-t" text-anchor="middle">F20</text>
+<text x="1192.0" y="855.0" class="t-func" text-anchor="start">daylight_threshold.py</text>
+<text x="1192.0" y="868.0" class="t-folder" text-anchor="start">exp1_daylight/</text>
+<text x="1192.0" y="887.0" class="t-body" text-anchor="start">EN 17037 lux targets → daylight</text>
+<text x="1192.0" y="901.5" class="t-body" text-anchor="start">factor for Barcelona.</text>
+</g>
+<g class="node n-git" style="--lc:var(--lA)">
+<rect x="100.0" y="1153.5" width="200.0" height="109.5" rx="9" class="box"/>
+<rect x="270.8" y="1160.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="281.4" y="1171.5" class="tag-t" text-anchor="middle">R1</text>
+<g class="cyl"><ellipse cx="117.0" cy="1166.1" rx="7" ry="2.6"/><path d="M110.0,1166.1 v9 a7,2.6 0 0 0 14,0 v-9"/></g>
+<text x="130.0" y="1175.5" class="t-store" text-anchor="start">06_Results/</text>
+<text x="130.0" y="1188.5" class="t-folder" text-anchor="start">nomad/</text>
+<text x="112.0" y="1207.5" class="t-body" text-anchor="start">zoning/ · avoid/ · eval/ ·</text>
+<text x="112.0" y="1222.0" class="t-body" text-anchor="start">plan_reading/ · dashboard/ ·</text>
+<text x="112.0" y="1236.5" class="t-body" text-anchor="start">shops_doors_facts/ (team copy)</text>
+<text x="290.0" y="1255.0" class="t-where" text-anchor="end">in git</text>
+</g>
+<g class="node n-git" style="--lc:var(--lD)">
+<rect x="748.0" y="1153.5" width="200.0" height="109.5" rx="9" class="box"/>
+<rect x="918.8" y="1160.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="929.4" y="1171.5" class="tag-t" text-anchor="middle">R2</text>
+<g class="cyl"><ellipse cx="765.0" cy="1166.1" rx="7" ry="2.6"/><path d="M758.0,1166.1 v9 a7,2.6 0 0 0 14,0 v-9"/></g>
+<text x="778.0" y="1175.5" class="t-store" text-anchor="start">rules/ · eval/</text>
+<text x="778.0" y="1188.5" class="t-folder" text-anchor="start">07_Rules_and_evaluation/</text>
+<text x="760.0" y="1207.5" class="t-body" text-anchor="start">rules/rules.json (16 cards) ·</text>
+<text x="760.0" y="1222.0" class="t-body" text-anchor="start">rules/annex4.json ·</text>
+<text x="760.0" y="1236.5" class="t-body" text-anchor="start">eval/golden_set.csv</text>
+<text x="938.0" y="1255.0" class="t-where" text-anchor="end">in git</text>
+</g>
+<g class="node n-git" style="--lc:var(--lF)">
+<rect x="1180.0" y="1153.5" width="200.0" height="109.5" rx="9" class="box"/>
+<rect x="1350.8" y="1160.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1361.4" y="1171.5" class="tag-t" text-anchor="middle">R3</text>
+<g class="cyl"><ellipse cx="1197.0" cy="1166.1" rx="7" ry="2.6"/><path d="M1190.0,1166.1 v9 a7,2.6 0 0 0 14,0 v-9"/></g>
+<text x="1210.0" y="1175.5" class="t-store" text-anchor="start">exp1_daylight/</text>
+<text x="1210.0" y="1188.5" class="t-folder" text-anchor="start">results</text>
+<text x="1192.0" y="1207.5" class="t-body" text-anchor="start">results.csv · results_shops.csv</text>
+<text x="1192.0" y="1222.0" class="t-body" text-anchor="start">(5 real shops) ·</text>
+<text x="1192.0" y="1236.5" class="t-body" text-anchor="start">daylight_thresholds.json</text>
+<text x="1370.0" y="1255.0" class="t-where" text-anchor="end">in git</text>
+</g>
+<g class="node n-func" style="--lc:var(--lA)">
+<rect x="100.0" y="1307.0" width="200.0" height="97.5" rx="6" class="box"/>
+<rect x="264.2" y="1314.0" width="27.8" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="278.1" y="1325.0" class="tag-t" text-anchor="middle">F21</text>
+<text x="112.0" y="1329.0" class="t-func" text-anchor="start">build_site.py</text>
+<text x="112.0" y="1342.0" class="t-folder" text-anchor="start">02_Code/src/app/</text>
+<text x="112.0" y="1361.0" class="t-body" text-anchor="start">Gathers result files, nothing</text>
+<text x="112.0" y="1375.5" class="t-body" text-anchor="start">typed in. Also reads buildings</text>
+<text x="112.0" y="1390.0" class="t-body" text-anchor="start">+ MUC for the 3D city.</text>
+</g>
+<g class="node n-func" style="--lc:var(--lF)">
+<rect x="1180.0" y="1307.0" width="200.0" height="83.0" rx="6" class="box"/>
+<rect x="1344.2" y="1314.0" width="27.8" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1358.1" y="1325.0" class="tag-t" text-anchor="middle">F22</text>
+<text x="1192.0" y="1329.0" class="t-func" text-anchor="start">daylight_validated.py</text>
+<text x="1192.0" y="1342.0" class="t-folder" text-anchor="start">tools/</text>
+<text x="1192.0" y="1361.0" class="t-body" text-anchor="start">Lit depth of the 5 simulated</text>
+<text x="1192.0" y="1375.5" class="t-body" text-anchor="start">shops. No prediction model.</text>
+</g>
+<g class="node n-files" style="--lc:var(--lA)">
+<rect x="100.0" y="1474.5" width="200.0" height="128.0" rx="9" class="box"/>
+<rect x="270.8" y="1481.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="281.4" y="1492.5" class="tag-t" text-anchor="middle">W1</text>
+<text x="110.0" y="1506.5" class="f-file" text-anchor="start">data/premises.json</text>
+<text x="110.0" y="1519.5" class="f-desc" text-anchor="start">6,149 empty premises: zone,</text>
+<text x="110.0" y="1532.5" class="f-desc" text-anchor="start">street life</text>
+<text x="110.0" y="1551.5" class="f-file" text-anchor="start">data/basemap.json</text>
+<text x="110.0" y="1564.5" class="f-desc" text-anchor="start">Barcelona&#x27;s zones, merged, 3 m</text>
+</g>
+<g class="node n-files" style="--lc:var(--lB)">
+<rect x="316.0" y="1474.5" width="200.0" height="128.0" rx="9" class="box"/>
+<rect x="486.8" y="1481.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="497.4" y="1492.5" class="tag-t" text-anchor="middle">W2</text>
+<text x="326.0" y="1506.5" class="f-file" text-anchor="start">data/catastro/b_*.json</text>
+<text x="326.0" y="1519.5" class="f-desc" text-anchor="start">each shop&#x27;s building (100 files)</text>
+<text x="326.0" y="1538.5" class="f-file" text-anchor="start">data/warehouses.json</text>
+<text x="326.0" y="1551.5" class="f-desc" text-anchor="start">empty whole buildings</text>
+<text x="326.0" y="1570.5" class="f-file" text-anchor="start">data/annex4_grup.json</text>
+<text x="326.0" y="1583.5" class="f-desc" text-anchor="start">Grup B / C / D per shop</text>
+</g>
+<g class="node n-files" style="--lc:var(--lC)">
+<rect x="532.0" y="1474.5" width="200.0" height="128.0" rx="9" class="box"/>
+<rect x="702.8" y="1481.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="713.4" y="1492.5" class="tag-t" text-anchor="middle">W3</text>
+<text x="542.0" y="1506.5" class="f-file" text-anchor="start">data/city/</text>
+<text x="542.0" y="1519.5" class="f-desc" text-anchor="start">index, layers, 1 km tiles, trees</text>
+<text x="542.0" y="1538.5" class="f-file" text-anchor="start">data/districts.json</text>
+<text x="542.0" y="1551.5" class="f-desc" text-anchor="start">the 10 districts</text>
+</g>
+<g class="node n-files" style="--lc:var(--lD)">
+<rect x="748.0" y="1474.5" width="200.0" height="128.0" rx="9" class="box"/>
+<rect x="918.8" y="1481.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="929.4" y="1492.5" class="tag-t" text-anchor="middle">W4</text>
+<text x="758.0" y="1506.5" class="f-file" text-anchor="start">data/nomad.json</text>
+<text x="758.0" y="1519.5" class="f-desc" text-anchor="start">rule cards, experiments, golden</text>
+<text x="758.0" y="1532.5" class="f-desc" text-anchor="start">set</text>
+</g>
+<g class="node n-files" style="--lc:var(--lE)">
+<rect x="964.0" y="1474.5" width="200.0" height="128.0" rx="9" class="box"/>
+<rect x="1134.8" y="1481.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1145.4" y="1492.5" class="tag-t" text-anchor="middle">W5</text>
+<text x="974.0" y="1506.5" class="f-file" text-anchor="start">rulebook/index.json</text>
+<text x="974.0" y="1519.5" class="f-desc" text-anchor="start">index, versions, anchors</text>
+<text x="974.0" y="1538.5" class="f-file" text-anchor="start">rulebook/parts/</text>
+<text x="974.0" y="1551.5" class="f-desc" text-anchor="start">the book&#x27;s pages, built on your</text>
+<text x="974.0" y="1564.5" class="f-desc" text-anchor="start">computer (gitignored)</text>
+</g>
+<g class="node n-files" style="--lc:var(--lF)">
+<rect x="1180.0" y="1474.5" width="200.0" height="128.0" rx="9" class="box"/>
+<rect x="1350.8" y="1481.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="1361.4" y="1492.5" class="tag-t" text-anchor="middle">W6</text>
+<text x="1190.0" y="1506.5" class="f-file" text-anchor="start">data/daylight_</text>
+<text x="1190.0" y="1519.5" class="f-desc" text-anchor="start"></text>
+<text x="1190.0" y="1538.5" class="f-file" text-anchor="start">validated.json</text>
+<text x="1190.0" y="1551.5" class="f-desc" text-anchor="start">5 shops simulated in Radiance</text>
+</g>
+<g class="node n-serve" style="--lc:var(--lA)">
+<rect x="100.0" y="1652.5" width="416.0" height="70.0" rx="9" class="box"/>
+<rect x="486.8" y="1659.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="497.4" y="1670.5" class="tag-t" text-anchor="middle">X1</text>
+<text x="112.0" y="1674.5" class="t-display" text-anchor="start">python serve.py</text>
+<text x="112.0" y="1693.5" class="t-body" text-anchor="start">Serves the site at http://localhost:8000. The first run calls</text>
+<text x="112.0" y="1708.0" class="t-body" text-anchor="start">get_rulebook.py to build the law pages (~190 MB).</text>
+</g>
+<g class="node n-serve" style="--lc:var(--lC)">
+<rect x="532.0" y="1652.5" width="416.0" height="70.0" rx="9" class="box"/>
+<rect x="918.8" y="1659.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="929.4" y="1670.5" class="tag-t" text-anchor="middle">X2</text>
+<text x="544.0" y="1674.5" class="t-display" text-anchor="start">index.html</text>
+<text x="544.0" y="1693.5" class="t-body" text-anchor="start">The whole website in one page. It loads files from data/ and</text>
+<text x="544.0" y="1708.0" class="t-body" text-anchor="start">rulebook/ as you use it.</text>
+</g>
+<g class="node n-publish" style="--lc:var(--lE)">
+<rect x="964.0" y="1652.5" width="416.0" height="70.0" rx="9" class="box"/>
+<rect x="1350.8" y="1659.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="1361.4" y="1670.5" class="tag-t" text-anchor="middle">X3</text>
+<text x="976.0" y="1674.5" class="t-display" text-anchor="start">Publish (standing rule)</text>
+<text x="976.0" y="1693.5" class="t-body" text-anchor="start">Only from main, only after a PR is merged, only to the team&#x27;s</text>
+<text x="976.0" y="1708.0" class="t-body" text-anchor="start">artifact MBLnc4q9R1XusSQQyjkvYX.</text>
+</g>
+<g class="node n-use" style="--lc:var(--ink)">
+<rect x="100.0" y="1776.5" width="172.6" height="84.5" rx="9" class="box"/>
+<rect x="243.4" y="1783.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="254.0" y="1794.5" class="tag-t" text-anchor="middle">U1</text>
+<text x="112.0" y="1798.5" class="t-display" text-anchor="start">Find your shop</text>
+<text x="112.0" y="1817.5" class="t-body" text-anchor="start">Zone, why, category,</text>
+<text x="112.0" y="1832.0" class="t-body" text-anchor="start">street life, building in</text>
+<text x="112.0" y="1846.5" class="t-body" text-anchor="start">2D and 3D</text>
+</g>
+<g class="node n-use" style="--lc:var(--ink)">
+<rect x="284.6" y="1776.5" width="172.6" height="84.5" rx="9" class="box"/>
+<rect x="427.9" y="1783.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="438.5" y="1794.5" class="tag-t" text-anchor="middle">U2</text>
+<text x="296.6" y="1798.5" class="t-display" text-anchor="start">The map</text>
+<text x="296.6" y="1817.5" class="t-body" text-anchor="start">Every empty shop by zone</text>
+<text x="296.6" y="1832.0" class="t-body" text-anchor="start">or category; warehouses</text>
+</g>
+<g class="node n-use" style="--lc:var(--ink)">
+<rect x="469.1" y="1776.5" width="172.6" height="84.5" rx="9" class="box"/>
+<rect x="612.5" y="1783.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="623.1" y="1794.5" class="tag-t" text-anchor="middle">U3</text>
+<text x="481.1" y="1798.5" class="t-display" text-anchor="start">Saved · PDF report</text>
+<text x="481.1" y="1817.5" class="t-body" text-anchor="start">Shops side by side; one-</text>
+<text x="481.1" y="1832.0" class="t-body" text-anchor="start">page report with sources</text>
+</g>
+<g class="node n-use" style="--lc:var(--ink)">
+<rect x="653.7" y="1776.5" width="172.6" height="84.5" rx="9" class="box"/>
+<rect x="797.1" y="1783.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="807.7" y="1794.5" class="tag-t" text-anchor="middle">U4</text>
+<text x="665.7" y="1798.5" class="t-display" text-anchor="start">For the city</text>
+<text x="665.7" y="1817.5" class="t-body" text-anchor="start">Candidate · risky · zoning</text>
+<text x="665.7" y="1832.0" class="t-body" text-anchor="start">doesn&#x27;t allow, by district</text>
+</g>
+<g class="node n-use" style="--lc:var(--ink)">
+<rect x="838.3" y="1776.5" width="172.6" height="84.5" rx="9" class="box"/>
+<rect x="981.7" y="1783.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="992.3" y="1794.5" class="tag-t" text-anchor="middle">U5</text>
+<text x="850.3" y="1798.5" class="t-display" text-anchor="start">City in 3D</text>
+<text x="850.3" y="1817.5" class="t-body" text-anchor="start">Buildings from floor</text>
+<text x="850.3" y="1832.0" class="t-body" text-anchor="start">counts, trees, sun and</text>
+<text x="850.3" y="1846.5" class="t-body" text-anchor="start">shadow</text>
+</g>
+<g class="node n-use" style="--lc:var(--ink)">
+<rect x="1022.9" y="1776.5" width="172.6" height="84.5" rx="9" class="box"/>
+<rect x="1166.2" y="1783.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="1176.8" y="1794.5" class="tag-t" text-anchor="middle">U6</text>
+<text x="1034.9" y="1798.5" class="t-display" text-anchor="start">The laws</text>
+<text x="1034.9" y="1817.5" class="t-body" text-anchor="start">22 official documents in</text>
+<text x="1034.9" y="1832.0" class="t-body" text-anchor="start">one book, rules bookmarked</text>
+</g>
+<g class="node n-use" style="--lc:var(--ink)">
+<rect x="1207.4" y="1776.5" width="172.6" height="84.5" rx="9" class="box"/>
+<rect x="1350.8" y="1783.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="1361.4" y="1794.5" class="tag-t" text-anchor="middle">U7</text>
+<text x="1219.4" y="1798.5" class="t-display" text-anchor="start">Research</text>
+<text x="1219.4" y="1817.5" class="t-body" text-anchor="start">Rule cards, experiments,</text>
+<text x="1219.4" y="1832.0" class="t-body" text-anchor="start">daylight, sources</text>
+</g>
+<g class="node n-check"><rect x="1404.0" y="541.5" width="164.0" height="86.0" rx="6" class="box"/>
+<rect x="1540.8" y="547.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="1551.4" y="558.5" class="tag-t" text-anchor="middle">C1</text>
+<text x="1413.0" y="575.5" class="t-check" text-anchor="start">check_quotes.py</text>
+<text x="1413.0" y="588.5" class="t-folder" text-anchor="start">tools/</text>
+<text x="1413.0" y="603.5" class="t-small" text-anchor="start">Rule-card sentences vs the</text>
+<text x="1413.0" y="616.5" class="t-small" text-anchor="start">official PDFs. Guards R2.</text>
+</g>
+<g class="node n-check"><rect x="1404.0" y="637.5" width="164.0" height="99.0" rx="6" class="box"/>
+<rect x="1540.8" y="643.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="1551.4" y="654.5" class="tag-t" text-anchor="middle">C2</text>
+<text x="1413.0" y="671.5" class="t-check" text-anchor="start">get_rulebook --check</text>
+<text x="1413.0" y="684.5" class="t-folder" text-anchor="start">tools/</text>
+<text x="1413.0" y="699.5" class="t-small" text-anchor="start">Which articles changed.</text>
+<text x="1413.0" y="712.5" class="t-small" text-anchor="start">--accept only after people</text>
+<text x="1413.0" y="725.5" class="t-small" text-anchor="start">agree. Guards D4.</text>
+</g>
+<g class="node n-check"><rect x="1404.0" y="746.5" width="164.0" height="86.0" rx="6" class="box"/>
+<rect x="1540.8" y="752.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="1551.4" y="763.5" class="tag-t" text-anchor="middle">C3</text>
+<text x="1413.0" y="780.5" class="t-check" text-anchor="start">run_golden.py</text>
+<text x="1413.0" y="793.5" class="t-folder" text-anchor="start">02_Code/src/eval/</text>
+<text x="1413.0" y="808.5" class="t-small" text-anchor="start">16 golden questions: value</text>
+<text x="1413.0" y="821.5" class="t-small" text-anchor="start">and citation. Guards R2.</text>
+</g>
+<g class="node n-check"><rect x="1404.0" y="842.5" width="164.0" height="86.0" rx="6" class="box"/>
+<rect x="1540.8" y="848.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="1551.4" y="859.5" class="tag-t" text-anchor="middle">C4</text>
+<text x="1413.0" y="876.5" class="t-check" text-anchor="start">test_annex4_grup.py</text>
+<text x="1413.0" y="889.5" class="t-folder" text-anchor="start">tools/</text>
+<text x="1413.0" y="904.5" class="t-small" text-anchor="start">Tests the CAT reader on hand-</text>
+<text x="1413.0" y="917.5" class="t-small" text-anchor="start">written records. Guards F8.</text>
+</g>
+<g class="node n-check"><rect x="1404.0" y="938.5" width="164.0" height="99.0" rx="6" class="box"/>
+<rect x="1540.8" y="944.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="1551.4" y="955.5" class="tag-t" text-anchor="middle">C5</text>
+<text x="1413.0" y="972.5" class="t-check" text-anchor="start">transform_catastro.py</text>
+<text x="1413.0" y="985.5" class="t-folder" text-anchor="start">tools/</text>
+<text x="1413.0" y="1000.5" class="t-small" text-anchor="start">Catastro data only goes</text>
+<text x="1413.0" y="1013.5" class="t-small" text-anchor="start">online transformed. Guards</text>
+<text x="1413.0" y="1026.5" class="t-small" text-anchor="start">W2.</text>
+</g>
+<g class="node n-check"><rect x="1404.0" y="1047.5" width="164.0" height="86.0" rx="6" class="box"/>
+<rect x="1540.8" y="1053.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="1551.4" y="1064.5" class="tag-t" text-anchor="middle">C6</text>
+<text x="1413.0" y="1081.5" class="t-check" text-anchor="start">check_setup.py</text>
+<text x="1413.0" y="1094.5" class="t-folder" text-anchor="start">repo root</text>
+<text x="1413.0" y="1109.5" class="t-small" text-anchor="start">What is ready on your</text>
+<text x="1413.0" y="1122.5" class="t-small" text-anchor="start">computer. Guards X1.</text>
+</g>
+<g class="node n-check"><rect x="1404.0" y="1143.5" width="164.0" height="86.0" rx="6" class="box"/>
+<rect x="1540.8" y="1149.5" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--ink)"/><text x="1551.4" y="1160.5" class="tag-t" text-anchor="middle">C7</text>
+<text x="1413.0" y="1177.5" class="t-check" text-anchor="start">AI_LOG · LICENCES</text>
+<text x="1413.0" y="1190.5" class="t-folder" text-anchor="start">docs/</text>
+<text x="1413.0" y="1205.5" class="t-small" text-anchor="start">Every AI use; every source&#x27;s</text>
+<text x="1413.0" y="1218.5" class="t-small" text-anchor="start">licence and credit.</text>
+</g></svg></div>
+<section>
+  <h2>Key</h2>
+  <div class="keywrap"><table>
+  <thead><tr><th>Id</th><th>Name and path</th><th>What it does</th><th>Kind · lane</th></tr></thead>
+  <tbody><tr class="kh"><th colspan="4">Collect <span>official sources</span></th></tr>
+<tr><td class="kid">S1</td><td><b>Cens de locals en planta baixa 2024</b><br><code>opendata-ajuntament.barcelona.cat</code></td><td>Where every empty shop is: door point, address, status, cadastral reference.</td><td>source · Shops &amp; zoning</td></tr>
+<tr><td class="kid">S2</td><td><b>MUC · Qualificació</b><br><code>gissrv.diba.cat/arcgis/rest/services/CARTOBASE/MUC/MapServer/1</code></td><td>The urban zone (PGM key) each premises stands in.</td><td>source · Shops &amp; zoning</td></tr>
+<tr><td class="kid">S3</td><td><b>Catastro INSPIRE Buildings</b><br><code>catastro.hacienda.gob.es/INSPIRE/Buildings/08/08900-BARCELONA</code></td><td>Every building&#x27;s outline, parts and floor counts.</td><td>source · Buildings</td></tr>
+<tr><td class="kid">S4</td><td><b>Catastro CAT file</b><br><code>Sede Electrónica del Catastro (login)</code></td><td>Built area of each unit, for the shop&#x27;s shape and its Annex 4 group.</td><td>source · Buildings</td></tr>
+<tr><td class="kid">S5</td><td><b>Open Data BCN context</b><br><code>opendata-ajuntament.barcelona.cat</code></td><td>Trees for the 3D city; district borders for For the city.</td><td>source · City context</td></tr>
+<tr><td class="kid">S6</td><td><b>Official law texts</b><br><code>boe.es · codigotecnico.org · portaljuridic.gencat.cat · RPUC · AMB · Ajuntament</code></td><td>The 22 official documents NOMAD checks against.</td><td>source · —</td></tr>
+<tr><td class="kid">S7</td><td><b>TMYx weather file</b><br><code>climate.onebuilding.org</code></td><td>Barcelona&#x27;s sky, to turn lux into a daylight factor.</td><td>source · Daylight</td></tr>
+<tr><td class="kid">S8</td><td><b>EN 17037</b><br><code>EN 17037 (daylight in buildings)</code></td><td>The daylight targets the shops are measured against.</td><td>source · Daylight</td></tr>
+<tr class="kh"><th colspan="4">Store <span>raw data</span></th></tr>
+<tr><td class="kid">D1</td><td><b>data/barcelona/</b><br><code>nomad/02_Code/data/barcelona/{census,zoning}/</code></td><td>Raw census and the cached zone polygons.</td><td>store · local · Shops &amp; zoning</td></tr>
+<tr><td class="kid">D2</td><td><b>data/…/catastro/</b><br><code>nomad/02_Code/data/barcelona/catastro/</code></td><td>Catastro buildings and the CAT file (licence: never committed).</td><td>store · local · Buildings</td></tr>
+<tr><td class="kid">D3</td><td><b>data/&lt;level&gt;/</b><br><code>nomad/02_Code/data/{national,catalonia,pgm,barcelona}/, data/rulebook.jsonl</code></td><td>The law texts cut into articles.</td><td>store · local · Rule cards</td></tr>
+<tr><td class="kid">D4</td><td><b>sources.lock.json</b><br><code>nomad/04_Website/rulebook/sources.lock.json</code></td><td>Which version of each law NOMAD uses. Never edited by hand.</td><td>store · in git · The law book</td></tr>
+<tr><td class="kid">D5</td><td><b>TMYx .epw</b><br><code>data/ESP_CT_Barcelona.081800_TMYx/</code></td><td>The weather file, kept off git.</td><td>store · local · Daylight</td></tr>
+<tr class="kh"><th colspan="4">Build <span>scripts</span></th></tr>
+<tr><td class="kid">F1</td><td><b>zoning.py</b><br><code>nomad/02_Code/src/zoning/zoning.py</code></td><td>Gives each empty premises its zone and the zoning answer.</td><td>script · Shops &amp; zoning</td></tr>
+<tr><td class="kid">F2</td><td><b>avoid.py</b><br><code>nomad/02_Code/src/check/avoid.py</code></td><td>Not allowed / keep it a shop / candidate, first reason that applies.</td><td>script · Shops &amp; zoning</td></tr>
+<tr><td class="kid">F3</td><td><b>catastro_buildings.py</b><br><code>nomad/02_Code/src/building/catastro_buildings.py</code></td><td>Turns the Catastro GML into one buildings file.</td><td>script · Buildings</td></tr>
+<tr><td class="kid">F4</td><td><b>real_shops.py</b><br><code>nomad/02_Code/src/building/real_shops.py</code></td><td>The shape and façades of each empty shop&#x27;s building.</td><td>script · Buildings</td></tr>
+<tr><td class="kid">F5</td><td><b>warehouses.py</b><br><code>nomad/02_Code/src/zoning/warehouses.py</code></td><td>Empty whole buildings that could become homes.</td><td>script · Buildings</td></tr>
+<tr><td class="kid">F6</td><td><b>catastro_site.py</b><br><code>nomad/02_Code/src/zoning/catastro_site.py</code></td><td>Writes data/catastro/b_*.json for Find your shop.</td><td>script · Buildings</td></tr>
+<tr><td class="kid">F7</td><td><b>shop_data.py</b><br><code>tools/shop_data.py</code></td><td>Shop shapes (rule A/B), doors and building facts; team copy in 06_Results.</td><td>script · Buildings</td></tr>
+<tr><td class="kid">F8</td><td><b>annex4_grup.py</b><br><code>tools/annex4_grup.py</code></td><td>Shop area ÷ building area → conversion group.</td><td>script · Buildings</td></tr>
+<tr><td class="kid">F9</td><td><b>districts.py</b><br><code>tools/districts.py</code></td><td>Writes data/districts.json.</td><td>script · City context</td></tr>
+<tr><td class="kid">F10</td><td><b>add_trees.py</b><br><code>tools/add_trees.py</code></td><td>Adds the trees layer to data/city/ tiles.</td><td>script · City context</td></tr>
+<tr><td class="kid">F11</td><td><b>fetch_*.py</b><br><code>nomad/02_Code/src/collect/fetch_{national,cte_db,catalonia,pgm,bcn_guide}.py, ocr_pgm.py</code></td><td>Downloads and reads each law, cut at its articles.</td><td>script · Rule cards</td></tr>
+<tr><td class="kid">F12</td><td><b>build_rulebook.py</b><br><code>nomad/02_Code/src/collect/build_rulebook.py</code></td><td>Writes data/rulebook.jsonl.</td><td>script · Rule cards</td></tr>
+<tr><td class="kid">F13</td><td><b>build_rules.py</b><br><code>nomad/02_Code/src/rules/build_rules.py</code></td><td>Writes rules.json with self-checks (schema, quote, value).</td><td>script · Rule cards</td></tr>
+<tr><td class="kid">F14</td><td><b>annex4_cards.py</b><br><code>tools/annex4_cards.py</code></td><td>Adds scope, pages and annex4.json. No value changes.</td><td>script · Rule cards</td></tr>
+<tr><td class="kid">F15</td><td><b>get_rulebook.py</b><br><code>tools/get_rulebook.py</code></td><td>Gets the law PDFs at their pinned version; --accept only with consent.</td><td>script · The law book</td></tr>
+<tr><td class="kid">F16</td><td><b>compile_rulebook.py</b><br><code>nomad/02_Code/src/rulebook/compile_rulebook.py</code></td><td>Builds The laws&#x27; pages.</td><td>script · The law book</td></tr>
+<tr><td class="kid">F17</td><td><b>shops_from_catastro.py</b><br><code>exp1_daylight/shops_from_catastro.py</code></td><td>Real empty shops as daylight variants.</td><td>script · Daylight</td></tr>
+<tr><td class="kid">F18</td><td><b>make_variants.py</b><br><code>exp1_daylight/make_variants.py, make_variants_v2.py</code></td><td>Writes variants.csv for Grasshopper.</td><td>script · Daylight</td></tr>
+<tr><td class="kid">F19</td><td><b>daylight_shops.gh</b><br><code>exp1_daylight/daylight_shops.gh, daylight_v0.gh, daylight_v0.3dm</code></td><td>Simulates the daylight of each variant and real shop.</td><td>script · Daylight</td></tr>
+<tr><td class="kid">F20</td><td><b>daylight_threshold.py</b><br><code>exp1_daylight/daylight_threshold.py</code></td><td>Writes daylight_thresholds.json.</td><td>script · Daylight</td></tr>
+<tr class="kh"><th colspan="4">Results <span>kept in git</span></th></tr>
+<tr><td class="kid">R1</td><td><b>06_Results/</b><br><code>nomad/06_Results/</code></td><td>The result files build_site.py reads.</td><td>store · in git · Shops &amp; zoning</td></tr>
+<tr><td class="kid">R2</td><td><b>rules/ · eval/</b><br><code>nomad/07_Rules_and_evaluation/</code></td><td>The rule cards, the Annex 4 note and the golden set.</td><td>store · in git · Rule cards</td></tr>
+<tr><td class="kid">R3</td><td><b>exp1_daylight/</b><br><code>exp1_daylight/*.csv, daylight_thresholds.json</code></td><td>The Radiance results.</td><td>store · in git · Daylight</td></tr>
+<tr class="kh"><th colspan="4">Assemble <span>site data</span></th></tr>
+<tr><td class="kid">F21</td><td><b>build_site.py</b><br><code>nomad/02_Code/src/app/build_site.py</code></td><td>Writes nomad.json, premises.json, basemap.json and data/city/.</td><td>script · Shops &amp; zoning</td></tr>
+<tr><td class="kid">F22</td><td><b>daylight_validated.py</b><br><code>tools/daylight_validated.py</code></td><td>Writes data/daylight_validated.json.</td><td>script · Daylight</td></tr>
+<tr class="kh"><th colspan="4">Website <span>04_Website</span></th></tr>
+<tr><td class="kid">W1</td><td><b>data/premises.json, data/basemap.json</b><br><code>nomad/04_Website/data/premises.json, basemap.json</code></td><td>The empty shops and the zone map.</td><td>website files · Shops &amp; zoning</td></tr>
+<tr><td class="kid">W2</td><td><b>data/catastro/b_*.json, data/warehouses.json, data/annex4_grup.json</b><br><code>nomad/04_Website/data/catastro/, warehouses.json, annex4_grup.json</code></td><td>Building data, transformed for the Catastro licence.</td><td>website files · Buildings</td></tr>
+<tr><td class="kid">W3</td><td><b>data/city/, data/districts.json</b><br><code>nomad/04_Website/data/city/, districts.json</code></td><td>The 3D city and the district borders.</td><td>website files · City context</td></tr>
+<tr><td class="kid">W4</td><td><b>data/nomad.json</b><br><code>nomad/04_Website/data/nomad.json</code></td><td>Everything the Research pages show.</td><td>website files · Rule cards</td></tr>
+<tr><td class="kid">W5</td><td><b>rulebook/index.json, rulebook/parts/</b><br><code>nomad/04_Website/rulebook/</code></td><td>The book of laws.</td><td>website files · The law book</td></tr>
+<tr><td class="kid">W6</td><td><b>data/daylight_, validated.json</b><br><code>nomad/04_Website/data/daylight_validated.json</code></td><td>Daylight shown for 2 shops in Find your shop.</td><td>website files · Daylight</td></tr>
+<tr class="kh"><th colspan="4">Serve <span>open &amp; publish</span></th></tr>
+<tr><td class="kid">X1</td><td><b>python serve.py</b><br><code>serve.py</code></td><td>Opens the website on your computer.</td><td>serve · —</td></tr>
+<tr><td class="kid">X2</td><td><b>index.html</b><br><code>nomad/04_Website/index.html</code></td><td>The product.</td><td>serve · —</td></tr>
+<tr><td class="kid">X3</td><td><b>Publish (standing rule)</b><br><code>https://claude.ai/artifact/MBLnc4q9R1XusSQQyjkvYX</code></td><td>The shared website. Never from a branch.</td><td>publish · —</td></tr>
+<tr class="kh"><th colspan="4">Use <span>what people see</span></th></tr>
+<tr><td class="kid">U1</td><td><b>Find your shop</b><br><code>index.html · Find your shop</code></td><td>Reads W1, W2, W6.</td><td>site section · —</td></tr>
+<tr><td class="kid">U2</td><td><b>The map</b><br><code>index.html · The map</code></td><td>Reads W1, W2.</td><td>site section · —</td></tr>
+<tr><td class="kid">U3</td><td><b>Saved · PDF report</b><br><code>index.html · Saved</code></td><td>Made in the page.</td><td>site section · —</td></tr>
+<tr><td class="kid">U4</td><td><b>For the city</b><br><code>index.html · For the city</code></td><td>Reads W1, W2, W3.</td><td>site section · —</td></tr>
+<tr><td class="kid">U5</td><td><b>City in 3D</b><br><code>index.html · City in 3D</code></td><td>Reads W3.</td><td>site section · —</td></tr>
+<tr><td class="kid">U6</td><td><b>The laws</b><br><code>index.html · The laws</code></td><td>Reads W5.</td><td>site section · —</td></tr>
+<tr><td class="kid">U7</td><td><b>Research</b><br><code>index.html · Research</code></td><td>Reads W4, W6.</td><td>site section · —</td></tr>
+<tr class="kh"><th colspan="4">Checks &amp; guards <span>run before a PR</span></th></tr>
+<tr><td class="kid">C1</td><td><b>check_quotes.py</b><br><code>tools/check_quotes.py</code></td><td>Rule-card sentences vs the official PDFs. Guards R2.</td><td>check</td></tr>
+<tr><td class="kid">C2</td><td><b>get_rulebook --check</b><br><code>tools/get_rulebook.py</code></td><td>Which articles changed. --accept only after people agree. Guards D4.</td><td>check</td></tr>
+<tr><td class="kid">C3</td><td><b>run_golden.py</b><br><code>nomad/02_Code/src/eval/run_golden.py</code></td><td>16 golden questions: value and citation. Guards R2.</td><td>check</td></tr>
+<tr><td class="kid">C4</td><td><b>test_annex4_grup.py</b><br><code>tools/test_annex4_grup.py</code></td><td>Tests the CAT reader on hand-written records. Guards F8.</td><td>check</td></tr>
+<tr><td class="kid">C5</td><td><b>transform_catastro.py</b><br><code>tools/transform_catastro.py</code></td><td>Catastro data only goes online transformed. Guards W2.</td><td>check</td></tr>
+<tr><td class="kid">C6</td><td><b>check_setup.py</b><br><code>check_setup.py</code></td><td>What is ready on your computer. Guards X1.</td><td>check</td></tr>
+<tr><td class="kid">C7</td><td><b>AI_LOG · LICENCES</b><br><code>docs/AI_LOG.md, docs/LICENCES.md</code></td><td>Every AI use; every source&#x27;s licence and credit.</td><td>check</td></tr></tbody></table></div>
+</section>
+<footer>
+  Not on <code>main</code>: the layout engine, weights, plan upload and Ask NOMAD (<code>parked/before-cleanup</code>, see PARKED.md);
+  every experiment the site does not use (<code>archive/experiments</code>); Bhavini's site versions v41–v43 (<code>parked/bhavini-v43</code>).
+  Raw data in <code>nomad/02_Code/data/</code>, the law PDFs, the built book and the weather file are never committed.
+  Made from the repo's README, the scripts' own headers and docs/PIPELINE.md (branch docs-pipeline-2026-11-12), 22 Nov 2026.
+</footer>
+</div>
