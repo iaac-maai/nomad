@@ -117,7 +117,7 @@ Useful switches when testing a rule: `--no-sam`, `--no-grid`, `--no-a08`, `--no-
 | `README.md` | This handover: run guide, sources, licences, legal notes (appendix) | yes |
 | `NOTES.md` | Training plan, the whole team repo step by step, every function (18 Nov) | yes |
 | `facade/facade.py` | The method (steps 1 to 5 + approve) | yes |
-| `facade/facade_tools.py` | Everything around it: `fetch`, `marks`, `overlay`, `score`, `batch`, `screen` | yes |
+| `facade/facade_tools.py` | Everything around it: `fetch`, `marks`, `overlay`, `score`, `batch`, `screen`, `parse-test` | yes |
 | `facade/corrections.json` | What a person checked by hand: `corrections` (per building) and `reference_answers` (Font de Canyelles 78) | yes |
 | `facade/sam2_test.ipynb` | The SAM 2 test (A25), saved without outputs | yes |
 | `facade/requirements_gpu.txt` | The GPU environment | yes |
@@ -128,7 +128,7 @@ Useful switches when testing a rule: `--no-sam`, `--no-grid`, `--no-a08`, `--no-
 | `lab_book/lab_book.py` | Builds the figures, the page, comparison sheets and the pipeline diagram | yes |
 | `lab_book/figures/`, `lab_book/site/` | Figures and the notebook page | **no** (made from the photos) |
 
-The A03 parsing test (`parse_test.py`, OneFormer, rejected) was removed; it is in the git history (commit `50ddc15`).
+The A03 parsing test (OneFormer, rejected) is kept for the record as `facade_tools.py parse-test`.
 The `.gitignore` at the repo root keeps the private and large folders out; check `git status` before every commit.
 
 The first four test buildings, each tied to the NOMAD app and Catastro by its cadastral reference: `9331705DF2893A`
