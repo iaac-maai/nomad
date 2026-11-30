@@ -788,11 +788,12 @@ header.bar .wrap { grid-template-columns: auto auto minmax(0, 1fr) auto }
 /* ===== map-first app (30 Nov 2026, after the team's review of MiraTuZona): a first screen with two starts, then one app:
    the steps on the left (one open at a time, + and −), the map in the middle (2D map, 3D city, your homes, the law book),
    the building on the right. Dark paper, one neon accent, mono labels, Inter Tight titles: the NOMAD look. ===== */
-:root { --hh: 60px; --lpw: 400px; --rpw: 400px; --ease: cubic-bezier(.2, .8, .2, 1) }
+:root { --hh: 60px; --lpw: clamp(290px, 24vw, 420px); --rpw: clamp(290px, 26vw, 440px); --ease: cubic-bezier(.2, .8, .2, 1) }
 html, body { background: var(--paper) }
 body[data-view="app"] { overflow: hidden; height: 100vh; height: 100dvh }
 body[data-view="app"] footer, body[data-view="app"] main.research { display: none }
 body[data-view="research"] .app, body[data-view="research"] .landing { display: none !important }
+body[data-view="research"] header.bar { height: auto; min-height: var(--hh); align-self: start; flex: none } body[data-view="research"] header.bar .wrap { padding-block: 10px; height: auto; grid-auto-rows: auto; align-content: start }
 header.bar { position: sticky; top: 0; z-index: 40; height: var(--hh); border-bottom: 1px solid var(--line) }
 header.bar .wrap { max-width: none; height: 100%; padding-block: 0 }
 body[data-view="app"] nav.main { justify-content: center }
@@ -831,7 +832,7 @@ body:not(.landing-on) .landing { display: none }
 @media (max-width: 760px) { .doors2 { grid-template-columns: minmax(0, 1fr) } .d2-art { height: 150px } .land-in { padding-top: 32px } }
 
 /* ---------- the app: three columns that fill the screen ---------- */
-.app { position: relative; display: grid; grid-template-columns: var(--lpw) minmax(0, 1fr) 0; height: calc(100dvh - var(--hh)); transition: grid-template-columns .3s var(--ease) }
+.app { position: relative; display: grid; grid-template-columns: var(--lpw) minmax(0, 1fr) 0; height: calc(100dvh - var(--hh)) }
 .app.rp-on { grid-template-columns: var(--lpw) minmax(0, 1fr) var(--rpw) }
 body.landing-on .app { visibility: hidden }
 
@@ -871,7 +872,8 @@ body.landing-on .app { visibility: hidden }
 .lp .wstep .wn { width: 22px; height: 22px; font-size: 11px }
 .lp .reqrow { flex-wrap: wrap }
 .lp .src-table { overflow-x: auto }
-.lp #pout .tally { grid-template-columns: 1fr; margin-top: 12px }
+.lp #pout .tally { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px }
+.lp #pout .tally div { padding: 10px } .lp #pout .tally .num { font-size: 20px } .lp #pout .tally span { font-size: 11px; line-height: 1.3 }
 .lp-foot { margin: 18px 4px 0; font-size: 12px; color: var(--muted) }
 .lp .citypanel { display: grid; gap: 12px }
 .lp .citypanel fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 }
@@ -879,22 +881,21 @@ body.landing-on .app { visibility: hidden }
 .lp .citypanel label { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 3px 0 }
 
 /* the laws: each law a row that opens with + to its meaning; the book opens in the middle */
-.lp .bk-side { position: static; max-height: none !important; overflow: visible; border: 0; background: none; padding: 0 14px 16px }
-.lp .bk-marks h3 { font: 700 14px var(--display); margin: 0 0 4px } .lp .bk-marks > p { font-size: 12.5px; color: var(--muted); margin: 0 0 10px }
-.lp .bk-item { border-top: 1px solid var(--line); padding: 4px 0 }
-.lp .bk-item.on { background: linear-gradient(90deg, rgba(229,255,0,.10), transparent) }
-.lp .bk-mark { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 8px 2px; cursor: pointer; font-size: 13.5px; font-weight: 600 }
-.lp .bk-mark:hover { color: var(--neon) } .lp .bk-mark:focus-visible { outline: 2px solid var(--neon) }
-.lp .bk-mark small { font-weight: 400; color: var(--muted) } .lp .bk-mark .pg { font: 500 11px var(--mono); color: var(--muted) }
-.lp .bk-item .bk-mark { display: flex; align-items: center; gap: 8px; background: none; border: 0; box-shadow: none; color: var(--ink) }
-.lp .bk-item .bk-mark > span:not(.pill):not(.pg) { flex: 1; min-width: 0 } .lp .bk-item .bk-mark .pg { margin-left: 0; color: var(--muted) }
-.lp .bk-item.on .bk-mark { color: var(--neon); background: none; box-shadow: none } .lp .bk-item.on .bk-mark small, .lp .bk-item.on .bk-mark .pg { color: var(--muted) }
-.lp .bk-mark::after { flex: none }
-.lp .bk-mark::after { content: "+"; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); font: 600 13px/1 var(--mono); color: var(--ink) }
-.lp .bk-item.open .bk-mark::after { content: "−"; background: var(--neon); border-color: var(--neon); color: #111211 }
-.lp .bk-item:not(.open) .bk-mean { display: none }
-.lp .bk-mean { margin: 0 2px 8px; font-size: 12.5px; line-height: 1.45; color: var(--slate) }
-.lp #bkindex { display: grid; gap: 4px; margin-top: 8px } .lp #bkfind { width: 100%; margin-top: 8px }
+#rules .bk-marks h3 { font: 700 14px var(--display); margin: 0 0 4px } #rules .bk-marks > p { font-size: 12.5px; color: var(--muted); margin: 0 0 10px }
+#rules .bk-item { border-top: 1px solid var(--line); padding: 4px 0 }
+#rules .bk-item.on { background: linear-gradient(90deg, rgba(229,255,0,.10), transparent) }
+#rules .bk-mark { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 8px 2px; cursor: pointer; font-size: 13.5px; font-weight: 600 }
+#rules .bk-mark:hover { color: var(--neon) } #rules .bk-mark:focus-visible { outline: 2px solid var(--neon) }
+#rules .bk-mark small { font-weight: 400; color: var(--muted) } #rules .bk-mark .pg { font: 500 11px var(--mono); color: var(--muted) }
+#rules .bk-item .bk-mark { display: flex; align-items: center; gap: 8px; background: none; border: 0; box-shadow: none; color: var(--ink) }
+#rules .bk-item .bk-mark > span:not(.pill):not(.pg) { flex: 1; min-width: 0 } #rules .bk-item .bk-mark .pg { margin-left: 0; color: var(--muted) }
+#rules .bk-item.on .bk-mark { color: var(--neon); background: none; box-shadow: none } #rules .bk-item.on .bk-mark small, #rules .bk-item.on .bk-mark .pg { color: var(--muted) }
+#rules .bk-mark::after { flex: none }
+#rules .bk-mark::after { content: "+"; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); font: 600 13px/1 var(--mono); color: var(--ink) }
+#rules .bk-item.open .bk-mark::after { content: "−"; background: var(--neon); border-color: var(--neon); color: #111211 }
+#rules .bk-item:not(.open) .bk-mean { display: none }
+#rules .bk-mean { margin: 0 2px 8px; font-size: 12.5px; line-height: 1.45; color: var(--slate) }
+#rules #bkindex { display: grid; gap: 4px; margin-top: 8px } #rules #bkfind { width: 100%; margin-top: 8px }
 
 /* middle: the stage */
 .stg { position: relative; overflow: hidden; background: var(--m-sheet) }
@@ -964,10 +965,82 @@ body.landing-on .app { visibility: hidden }
   .app.rp-on .rp { transform: none }
   .st-tabs { top: 8px; max-width: calc(100% - 16px); overflow-x: auto } .st-tabs button { padding: 6px 9px; font-size: 10.5px }
   .fl-tl { top: 52px } .fl-r { top: 52px } .sv-map2d .mapmode, .fl-note, .sv-map2d .fig { display: none !important }
-  .sv-map2d .tally { grid-template-columns: repeat(3, minmax(0, 1fr)) } .fl-bl { right: 14px; bottom: 10px } .sv-map2d .fl-br { display: none }
+  .sv-map2d .tally { grid-template-columns: repeat(3, minmax(0, 1fr)) } .fl-bottom { right: 14px; bottom: 10px } .sv-map2d .legend { display: none }
   .landing { position: fixed; inset: 0; top: 0; z-index: 45 }
 }
 body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none }
+
+/* ===== round 2 (Alvaro's second video): a clean map, left = what you change, right = what you get; resizable panels ===== */
+.rsz { position: absolute; top: 0; bottom: 0; width: 10px; z-index: 8; cursor: col-resize; touch-action: none }
+.rsz::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; background: transparent; transition: background .15s }
+.rsz:hover::after, .rsz.on::after, .rsz:focus-visible::after { background: var(--neon) }
+.rsz:focus-visible { outline: none }
+.rsz-l { left: calc(var(--lpw) - 5px) }
+.rsz-r { right: calc(var(--rpw) - 5px); display: none }
+.app.rp-on .rsz-r { display: block }
+.app.resizing { transition: none; cursor: col-resize; user-select: none }
+.app.resizing canvas { pointer-events: none }
+/* left: short and plain */
+.lp .search { margin-top: 2px }
+.lp .search input { width: 100%; box-sizing: border-box; height: 46px; font-size: 16px; padding: 0 14px; border-radius: 10px }
+.acc-next .go { background: var(--neon); color: #111211; border: 0; min-height: 36px; padding: 0 14px; border-radius: 8px }
+.forshop { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; font-size: 14px; color: var(--slate) }
+.forshop b { color: var(--ink) }
+.lp #w2 h3 { font: 700 14px var(--display) }
+.lp #w2 .reqrow .hint2 { display: none }
+.lp .wstep { background: none; border: 0; padding: 0 }
+.lp-k { margin: 4px 0 8px; font: 700 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.lp .mapmode { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; border: 0; background: none }
+.acc-link { display: block; text-decoration: none; color: inherit }
+.acc-link:hover { border-color: var(--neon) }
+.acc-link .go-i { display: grid; place-items: center; width: 24px; height: 24px; font: 600 14px var(--mono); color: var(--neon) }
+/* saved: a name that flies the 3D there */
+.lp .savedlist { display: grid; gap: 8px; margin: 0 }
+.lp .saved { display: grid; gap: 4px; padding: 12px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line) }
+.sgo { all: unset; cursor: pointer; font: 700 15px var(--display); color: var(--ink) }
+.sgo:hover, .sgo:focus-visible { color: var(--neon) }
+/* for the city: every district, bigger bars, its best places on click */
+.pdh { margin: 18px 0 8px; font: 700 14px var(--display) } .pdh small { font: 400 12px var(--body); color: var(--muted) }
+.pdist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.pd { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); cursor: pointer }
+.pd:hover, .pd[aria-expanded="true"] { border-color: var(--neon) }
+.pd:focus-visible { outline: 2px solid var(--neon) }
+.pdn { font: 700 14px var(--display) } .pdv { font-size: 12px; color: var(--slate) } .pdv em { font-style: normal; color: var(--neon) }
+.pdb { grid-column: 1 / -1; position: relative; height: 12px; border-radius: 6px; background: var(--sheet); overflow: hidden }
+.pdb i { position: absolute; left: 0; top: 0; bottom: 0; background: #5F615D; border-radius: 6px } .pdb i.pk { background: var(--neon) }
+.pdl { padding: 8px 4px 4px }
+.pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
+.pp { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px }
+.pp:hover, .pp:focus-visible { background: var(--sheet); color: var(--neon) } .pp > small { grid-column: 1; grid-row: 2; color: var(--muted) } .pp > b { grid-column: 2; grid-row: 1 / 3; align-self: center }
+/* the map: only the counts and the key, at the bottom */
+.fl-bottom { left: 14px; right: 66px; bottom: 30px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; pointer-events: none }
+.fl-bottom > * { pointer-events: auto }
+.app [hidden]:not(.rp) { display: none !important }
+/* right: results */
+.rp-b { padding: 0 }
+.rp-sec { padding: 14px; border-bottom: 1px solid var(--line) }
+.rp-t { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 12px; font: 700 15px var(--display) }
+.rp-t small { font: 400 12px var(--body); color: var(--muted) }
+.rp .bldg { display: flex; flex-direction: column; gap: 10px }
+.rp .bgrid { display: contents }
+.rp .bhead { order: 0; margin: 0; font-size: 13px; color: var(--slate) }
+.rp .bstage { order: 1; height: clamp(200px, 32vh, 340px) !important; border-radius: 10px; overflow: hidden }
+.rp .bfloors { order: 2; display: flex; flex-wrap: wrap; gap: 4px }
+.rp .bfloors .chip { min-height: 28px; padding: 3px 9px; font-size: 11px }
+.rp .bgrid > div:first-child { order: 3 }
+.rp .bplan svg { width: 100%; max-height: 240px }
+.rp .bldg > .meta, .rp .bldg > p.meta { order: 5; font-size: 12px }
+.rp #dsimple { margin: 0 0 10px; font: 600 15px/1.35 var(--display) }
+.rp #dsimple .why { display: block; margin-top: 4px; font: 400 12.5px var(--body); color: var(--slate) }
+.rp .dplans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px }
+.rp .dplan { padding: 8px; border-radius: 10px }
+.rp .dplan[aria-pressed="true"] { outline: 2px solid var(--neon); outline-offset: 0; border-color: var(--neon) }
+.rp .dplan svg { max-height: 150px }
+.rp #dacts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px }
+.rp #dacts[hidden] { display: none }
+.rp #dvalue { margin-top: 10px; font-size: 13px }
+.rp .more summary { cursor: pointer; font: 600 12px var(--mono); letter-spacing: .04em; color: var(--muted) }
+@media (max-width: 900px) { .rsz { display: none !important } }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -982,6 +1055,8 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
     <a class="ptab" data-view="research" href="#rulecards">Rule cards</a>
     <a class="ptab" data-view="research" href="#experiments">Experiments</a>
     <a class="ptab" data-view="research" href="#precedents">Precedents</a>
+    <a class="ptab" data-view="research" href="#rules">The laws</a>
+    <a class="ptab" data-view="research" href="#citydata">3D city</a>
     <a class="ptab" data-view="research" href="#sources">Sources</a>
   </nav>
   <div class="prefs"><label class="vh" for="lang">Language</label><select id="lang" aria-label="Language"><option value="en">English</option><option value="ca">Català</option><option value="es">Español</option></select>
@@ -1022,24 +1097,23 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
     <section class="acc" id="check" data-view="app" data-go="map">
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="check-b"><span class="an">1</span><span class="at"><b>Find your shop</b><small>Can its zone take homes?</small></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="check-b" hidden>
-        <p class="lede">Type the address, or click a dot on the map. NOMAD tells you first whether the zone allows homes there.</p>
         <div class="search">
-          <label for="q">Street and number, or cadastral reference</label>
+          <label for="q">Address or cadastral reference</label>
           <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="València 640" aria-autocomplete="list" aria-controls="sugg">
           <ul class="sugg" id="sugg" role="listbox" hidden></ul>
         </div>
-        <div class="examples">Try: <button class="chip" data-ex="València 640">València 640</button><button class="chip" data-ex="Gaiarre 84">Gaiarre 84</button><button class="chip" id="ex-check">a 22@ shop</button><button class="chip" id="ex-no">a shop that cannot</button></div>
+        <div class="examples" hidden>Try: <button class="chip" data-ex="València 640">València 640</button><button class="chip" data-ex="Gaiarre 84">Gaiarre 84</button><button class="chip" id="ex-check">a 22@ shop</button><button class="chip" id="ex-no">a shop that cannot</button></div>
         <article class="answer panel" id="answer" aria-live="polite"></article>
-        <div class="acc-next"><button type="button" class="chip" data-open="design">Next: which homes fit →</button><button type="button" class="chip" id="rpshow">The building ▸</button></div>
+        <div class="acc-next"><button type="button" class="go" data-open="design">Next: which homes fit →</button><button type="button" class="chip" id="rpshow" title="Show the results panel">Results ▸</button></div>
       </div>
     </section>
 
     <section class="acc" id="design" data-view="app" data-go="homes">
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="design-b"><span class="an">2</span><span class="at"><b>Your homes</b><small>Floor plans that fit, checked rule by rule</small></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="design-b" hidden>
-        <p class="lede">Your shop from step 1 is already here. Say which flats you want, press <b>Make the layouts</b>, and NOMAD draws the homes, checks every rule and builds them in 3D.</p>
+        <p class="forshop">For <b id="forname">the shop of step 1</b> <button type="button" class="chip" data-open="check">change</button></p>
         <ol class="wiz" id="wiz">
-          <li class="wstep" id="w1"><h3><span class="wn">a</span> Your shop</h3>
+          <li class="wstep" id="w1" hidden><h3><span class="wn">a</span> Your shop</h3>
             <div class="search"><label for="dq">An empty shop's address in Barcelona, or a cadastral reference</label>
               <input id="dq" type="search" autocomplete="off" spellcheck="false" placeholder="Santaló 115"><ul class="sugg" id="dsugg" role="listbox" hidden></ul></div>
             <div class="examples"><span data-t="or_test">Or a test shop:</span> <span id="dtest"></span></div>
@@ -1050,32 +1124,27 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
               <p class="hint2" data-t="up_hint">NOMAD reads the outline from the dark lines of the drawing (the method that did best on 398 real scans). Click the outline's edges that face the street, then give the length of one of them.</p>
             </details>
             <div class="shopcard" id="dshop"></div></li>
-          <li class="wstep" id="w2"><h3><span class="wn">b</span> What you need</h3>
+          <li class="wstep" id="w2"><h3>How many homes, of which size?</h3>
             <div class="req" id="req"></div>
             <div class="reqrow"><label for="hgt" id="hgtlab">Clear height of the shop (m)</label><input id="hgt" type="number" min="2" max="8" step="0.05" value="3.00"><span class="hint2">a shop conversion needs 2,40 m (Decret 141/2012, Annex 4 Grups B, C and D)</span><span class="hint2" id="hgtsrc"></span></div>
             <div class="reqrow" role="radiogroup" aria-label="Kind of homes"><span>Kind of homes:</span>
               <label><input type="radio" name="scheme" value="" checked> full flats</label>
               <label><input type="radio" name="scheme" value="shared"> shared-space homes: small private homes (24 m² and up) with shared living rooms and kitchens</label>
               <details class="more"><summary>What are shared-space homes?</summary><p class="hint2">Shared-space homes ("allotjaments amb espais comuns complementaris", Llei 18/2007 art. 18 bis): a fast, small-home route for people who need a home now. The whole shop stays one property. In Barcelona each home needs 40 m² of private space plus its share of the shared rooms. Density may be exceeded for homes for groups needing social attention (MPGM 2004 DA2). "Temporary protection housing" is only allowed on public land for facilities, not in a private shop.</p></details></div>
-            <div class="weights" id="wts"><p class="hint2"><b>Five layouts, each made for one thing.</b> 1 The flats you asked for. 2 As many homes as fit. 3 How well real plans fit. 4 Best circulation. 5 Most daylight. Every one must pass the same rules.</p></div>
+            <div class="weights" id="wts" hidden><p class="hint2"><b>Five layouts, each made for one thing.</b> 1 The flats you asked for. 2 As many homes as fit. 3 How well real plans fit. 4 Best circulation. 5 Most daylight. Every one must pass the same rules.</p></div>
             <details class="weights" id="ownp"><summary>Your own plans</summary>
               <p class="hint2">Add a flat plan you drew: a DXF (Rhino: File &gt; Export Selected) or JSON. Each room is a closed polyline on a layer named by its use (living, bedroom, kitchen, bath, hall, storage; or estar, dormitori, cuina, bany, rebedor). Doors and windows are lines across the opening, on layers "door" and "window". The flat's entrance door goes on "entrance", and rooms open to each other get a line on "open". NOMAD checks your plan like every real plan and furnishes it. If it passes, your layouts can use it, with its walls kept.</p>
               <div class="reqrow"><label for="ownfile" class="chip">Add a plan (.dxf, .json)</label><input type="file" id="ownfile" accept=".dxf,.json" multiple hidden><span id="ownmsg" class="hint2" aria-live="polite"></span></div>
               <div id="ownlist" class="ownlist"></div>
             </details>
             <div class="reqrow"><button class="go" id="go">Make the layouts</button><span id="status" class="hint2" aria-live="polite"></span></div></li>
-          <li class="wstep" id="w3"><h3><span class="wn">c</span> Your layouts</h3>
-            <div id="dres"><p class="hint2" data-t="res_hint">The shop as it is and its layouts appear here, one for each circulation strategy that adds homes: flats on both façades, a corridor to the block interior, or small flats filling the shop.</p></div>
-            <div id="dsimple" class="simpleans" aria-live="polite"></div>
-            <div id="dvalue" class="value"></div>
-            <div class="agent" id="agent" hidden>
+          <li class="wstep" id="w3" hidden><div class="agent" id="agent" hidden>
               <h4>Ask NOMAD</h4>
               <p class="hint2">Ask for changes in plain words, for example "make it all 2-bedroom flats", "favour more homes", or "in every flat, use the plan that stretched least". NOMAD's assistant changes the request, makes the layouts and swaps plans for you. It runs on your own Claude account.</p>
               <div class="agentlog" id="agentlog" aria-live="polite"></div>
               <form class="agentrow" id="agentform"><label for="agentq" class="sr">Your request</label><textarea id="agentq" rows="2" placeholder="What should change?"></textarea>
                 <button class="go" id="agentgo" type="submit">Ask</button><button class="chip" id="agentstop" type="button" hidden>Stop</button></form>
-            </div>
-            <div class="reqrow" id="dacts" hidden><button type="button" class="chip" id="dsave" data-t="save">Save this shop</button><button type="button" class="chip" id="dpdf" data-t="report">Download the report (PDF)</button><span id="dactmsg" class="hint2" aria-live="polite"></span></div></li>
+            </div></li>
         </ol>
       </div>
     </section>
@@ -1093,57 +1162,41 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
     <section class="acc" id="policy" data-view="app" data-go="map2d">
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="policy-body"><span class="an">4</span><span class="at"><b>Where can the city find homes?</b><small>The fewest places that reach a target</small></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="policy-body" hidden>
-        <p class="lede">Every empty shop and every unused warehouse, commercial or office building in Barcelona was run through NOMAD: zoning, daylight (where a prediction exists), real plans, every rule. Set how many homes the city needs. NOMAD picks the fewest places that reach it and lists the ones to avoid.</p>
+        <p class="lede">Set how many homes the city needs: NOMAD picks the fewest places that reach it.</p>
         <div class="reqrow"><label for="pneed">Homes the city needs</label><input id="pneed" type="number" min="1" step="50" value="1000">
           <label><input type="checkbox" id="pcheck"> also where the zone's own plan decides (to confirm)</label></div>
         <div class="reqrow" id="pkinds"><span>Use:</span>
           <label><input type="checkbox" value="shop" checked> empty shops</label><label><input type="checkbox" value="warehouse" checked> warehouses</label>
           <label><input type="checkbox" value="commercial" checked> commercial buildings</label><label><input type="checkbox" value="office" checked> office buildings</label></div>
         <div id="pout" aria-live="polite"><p class="hint2">Loading NOMAD's city results…</p></div>
-        <p class="note">Homes: the most legal homes NOMAD finds in each place (asked 2 x 1-bed + 1 x 2-bed, and "most homes"); warehouses at 6 m clear height (two levels). In use or not: the 2024 census of ground-floor premises, a hint, not proof. To build a list for the city, every place still needs its owner and a visit.</p>
       </div>
     </section>
 
     <section class="acc" id="city" data-view="app" data-go="map3d">
-      <button type="button" class="acc-h" aria-expanded="false" aria-controls="city-b"><span class="an">5</span><span class="at"><b data-t="nav_city">City in 3D</b><small>Layers, colours, sun and shadows</small></span><span class="pm" aria-hidden="true"></span></button>
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="city-b"><span class="an">5</span><span class="at"><b>Colours and sun</b><small>What the map and the 3D city show</small></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="city-b" hidden>
-        <p class="lede">Every building in the city, raised from its Catastro footprint and floors. The ground floor of each empty shop is coloured by what its zone allows. Click a building to see its floors and use.</p>
+        <p class="lp-k">The 2D map, coloured by</p>
+        <div class="mapmode" role="group" aria-label="Colour the map by"><button type="button" class="chip" data-mm="zone" aria-pressed="true">What the zone allows</button><button type="button" class="chip" data-mm="ans" aria-pressed="false">NOMAD's answer</button><button type="button" class="chip" data-mm="wh" aria-pressed="false">Empty warehouses and offices</button></div>
+        <p class="lp-k">The 3D city</p>
         <form class="citypanel" id="citypanel" onsubmit="return false"></form>
-        <p class="vh-summary" id="citysum">What you see: Barcelona's buildings raised from the Catastro, coloured by their PGM zone; streets, paths, parks, rail and water from the zoning map; 222,918 trees; and the ground floor of each empty shop coloured by what its zone allows. Click a building for its details.</p>
-        <div class="note">Buildings: Catastro (heights estimated: 5 m ground floor + 3 m per upper floor). Roads, paths, parks, rail, water and zones: Mapa Urbanístic de Catalunya. Trees: Open Data BCN street, zone and park trees (1 Oct 2026; CC BY 4.0). Sun: computed for Barcelona on the chosen date and time. Façade textures are not open data: the Street View link shows the real street.</div>
       </div>
     </section>
 
     <p class="lp-group">The laws</p>
-    <section class="acc" id="rules" data-view="app" data-go="book">
-      <button type="button" class="acc-h" aria-expanded="false" aria-controls="rules-b"><span class="an">6</span><span class="at"><b>Every law NOMAD uses</b><small>The official texts, in one book</small></span><span class="pm" aria-hidden="true"></span></button>
-      <div class="acc-b bk-side" id="rules-b" hidden aria-label="Rules and index">
-        <p class="lede">The official PDFs from Spain, Catalonia, the metropolitan plan and Barcelona, in one book. Open a law to read its page; the lines NOMAD checks are highlighted.</p>
-        <div class="bk-marks" id="bkmarks" aria-live="polite"></div>
-        <details class="more"><summary>The whole index</summary>
-          <label class="vh" for="bkfind">Find a document</label>
-          <input id="bkfind" type="search" placeholder="Find a document (e.g. habitabilitat, ruido, PGM)">
-          <nav id="bkindex" aria-label="Rulebook index"></nav>
-        </details>
-      </div>
-    </section>
+    <a class="acc acc-link" href="#rules"><span class="acc-h" aria-hidden="false"><span class="an">6</span><span class="at"><b>Every law NOMAD uses</b><small>Opens the law book in Research</small></span><span class="go-i" aria-hidden="true">↗</span></span></a>
     <p class="lp-foot">NOMAD is a research prototype: a first check, not a licence. <a href="#sources">Sources and licences</a></p>
   </aside>
 
   <div class="stg" id="stage">
     <div class="st-tabs" role="tablist" aria-label="What the middle shows">
-      <button type="button" role="tab" data-st="map2d" aria-selected="true">2D map</button><button type="button" role="tab" data-st="map3d" aria-selected="false">3D city</button><button type="button" role="tab" data-st="homes" aria-selected="false">Your homes</button><button type="button" role="tab" data-st="book" aria-selected="false">Law book</button>
+      <button type="button" role="tab" data-st="map2d" aria-selected="true">2D map</button><button type="button" role="tab" data-st="map3d" aria-selected="false">3D city</button><button type="button" role="tab" data-st="homes" aria-selected="false">Your homes</button>
     </div>
 
     <div class="sv sv-map2d mapbox" id="mapbox">
       <canvas id="map" width="900" height="900" aria-label="Map of Barcelona with every empty ground-floor premises coloured by zoning answer. Click a dot to check it."></canvas>
-      <div class="fl fl-tl">
-        <div class="fig"><b>FIG.1</b>&nbsp; every empty ground-floor premises, by what its zone allows</div>
-        <div class="mapmode" role="group" aria-label="Colour the map by"><button type="button" class="chip" data-mm="zone" aria-pressed="true">What the zone allows</button><button type="button" class="chip" data-mm="ans" aria-pressed="false">NOMAD's answer, with "avoid"</button><button type="button" class="chip" data-mm="wh" aria-pressed="false">Empty warehouses and commercial buildings</button></div>
-      </div>
+      <div class="fig" hidden><b>FIG.1</b>&nbsp; every empty ground-floor premises, by what its zone allows</div>
       <div class="mapctl fl fl-r"><button class="chip" id="zin" aria-label="Zoom in">+</button><button class="chip" id="zout" aria-label="Zoom out">−</button><button class="chip" id="zall" title="Whole city">⤢</button><button class="chip" id="to3d" title="See this place in 3D">3D</button></div>
-      <div class="fl fl-bl tally" id="tally"></div>
-      <div class="fl fl-br legend" id="legend"></div>
+      <div class="fl fl-bottom"><div class="tally" id="tally"></div><div class="legend" id="legend"></div></div>
       <p class="vh-summary" id="mapsum"></p>
       <p class="fl-note">Scroll or + − to zoom, drag to move, click a dot to check it. Zones: Mapa Urbanístic de Catalunya (Generalitat). Premises: census of ground-floor premises 2024 (Ajuntament).</p>
     </div>
@@ -1168,28 +1221,18 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
       </div>
     </div>
 
-    <div class="sv sv-book" id="book">
-      <div class="bk">
-      <div class="fb" id="fb">
-        <div class="fb-tools" role="toolbar" aria-label="Rulebook tools">
-          <a class="fb-ic" id="bkdl" href="#" download title="Download this document (PDF)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17.5a4.5 4.5 0 0 1-.4-9 6 6 0 0 1 11.6 1.5A3.75 3.75 0 0 1 17.5 17.5M12 11v9m-3.5-3.5L12 20l3.5-3.5"/></svg><span class="vh">Download this document (PDF)</span></a>
-          <button type="button" class="fb-ic" id="fbfull" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span class="vh">Full screen</span></button>
-        </div>
-        <div class="bk-stage" id="bkstage" tabindex="0" aria-label="Rulebook pages. Use the left and right arrow keys to turn pages.">
-          <div class="bk-spread" id="bkspread"></div>
-        </div>
-        <button type="button" class="fb-arrow prev" id="bkprev" aria-label="Previous pages"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M44 28c-2-11-11-17-24-17H6m0 0 8-7M6 11l8 7"/></svg></button>
-        <button type="button" class="fb-arrow next" id="bknext" aria-label="Next pages"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 28c2-11 11-17 24-17h14m0 0-8-7m8 7-8 7"/></svg></button>
-        <p class="fb-foot"><label class="vh" for="bkpage">Page</label><input id="bkpage" type="number" min="1" value="1"> <span id="bkof"></span><span class="sep"> · </span><span class="bk-where" id="bkwhere"></span></p>
-      </div>
-      </div>
-      <p class="hint2 fl-note" id="bknote">Click a page to magnify it, click again to go back. Turn pages with the curling corner, the arrows or the arrow keys. The pages are the official documents; NOMAD only added the index, the dividers and the page numbers.</p>
-    </div>
   </div>
 
-  <aside class="rp" id="rp" aria-label="The building" hidden>
-    <div class="rp-h"><span class="fig"><b>THE BUILDING</b>&nbsp; plan and 3D</span><button type="button" class="chip rp-x" id="rpclose" aria-label="Close the building panel">×</button></div>
-    <div class="rp-b"><div id="bldgcol"></div></div>
+  <div class="rsz rsz-l" role="separator" aria-orientation="vertical" aria-label="Drag to resize the steps panel" tabindex="0"></div>
+  <div class="rsz rsz-r" role="separator" aria-orientation="vertical" aria-label="Drag to resize the results panel" tabindex="0"></div>
+  <aside class="rp" id="rp" aria-label="Results" hidden>
+    <div class="rp-h"><span class="fig"><b>RESULTS</b>&nbsp; your building</span><button type="button" class="chip rp-x" id="rpclose" aria-label="Close the building panel">×</button></div>
+    <div class="rp-b"><section class="rp-sec"><h3 class="rp-t">The building <small>3D and Catastro plan</small></h3><div id="bldgcol"></div></section>
+      <section class="rp-sec" id="rplay" hidden><h3 class="rp-t">Your layouts <small>click one to see it</small></h3>
+      <div id="dsimple" class="simpleans" aria-live="polite"></div>
+      <div id="dres"><p class="hint2" data-t="res_hint">The shop as it is and its layouts appear here.</p></div>
+      <div class="reqrow" id="dacts" hidden><button type="button" class="chip" id="dsave" data-t="save">Save this shop</button><button type="button" class="chip" id="dpdf" data-t="report">Download the report (PDF)</button><button type="button" class="chip" data-st-go="homes">See it in full ↗</button><span id="dactmsg" class="hint2" aria-live="polite"></span></div>
+      <div id="dvalue" class="value"></div></section></div>
   </aside>
 </div>
 
@@ -1245,6 +1288,53 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
       <tr><td>Barcelona</td><td>APROP temporary homes (recycled containers) for families at risk, in their neighbourhood</td><td>54 homes; Glòries: 42 homes, 26 weeks, €5.77 M</td><td>Ajuntament de Barcelona, Drets Socials · <a href="https://ajuntament.barcelona.cat/dretssocials/es/innovacion-social/aprop" target="_blank" rel="noopener">official</a> · <a href="https://www.barcelona.cat/infobarcelona/ca/tema/habitatge/enllestit-el-segon-bloc-dallotjaments-industrialitzats-aprop-a-les-glories_1239068.html" target="_blank" rel="noopener">official</a></td></tr>
     </tbody></table></div>
   <p class="hint2">What it means: Barcelona turns about 70 to 100 shops a year into homes (secondary figures) while 6,149 stand empty. The bottleneck is the process, not the stock: NOMAD says quickly which ones are worth starting, and which to avoid.</p>
+</div></section>
+
+<section class="sheet" id="rules" data-view="research"><div class="wrap">
+  <p class="eyebrow">The laws · for anyone who wants to read them</p>
+  <h2>Every law NOMAD uses, in one book</h2>
+  <div id="book">
+  <p class="lede">The official PDFs from Spain, Catalonia, the metropolitan plan and Barcelona, in one book. Open a law to read its page; the lines NOMAD checks are highlighted.</p>
+  <div class="bk">
+    <aside class="bk-side panel" aria-label="Rules and index">
+      <div class="bk-marks" id="bkmarks" aria-live="polite"></div>
+        <details class="more"><summary>The whole index</summary>
+          <label class="vh" for="bkfind">Find a document</label>
+          <input id="bkfind" type="search" placeholder="Find a document (e.g. habitabilitat, ruido, PGM)">
+          <nav id="bkindex" aria-label="Rulebook index"></nav>
+      </details>
+    </aside>
+      <div class="fb" id="fb">
+        <div class="fb-tools" role="toolbar" aria-label="Rulebook tools">
+          <a class="fb-ic" id="bkdl" href="#" download title="Download this document (PDF)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17.5a4.5 4.5 0 0 1-.4-9 6 6 0 0 1 11.6 1.5A3.75 3.75 0 0 1 17.5 17.5M12 11v9m-3.5-3.5L12 20l3.5-3.5"/></svg><span class="vh">Download this document (PDF)</span></a>
+          <button type="button" class="fb-ic" id="fbfull" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span class="vh">Full screen</span></button>
+        </div>
+        <div class="bk-stage" id="bkstage" tabindex="0" aria-label="Rulebook pages. Use the left and right arrow keys to turn pages.">
+          <div class="bk-spread" id="bkspread"></div>
+        </div>
+        <button type="button" class="fb-arrow prev" id="bkprev" aria-label="Previous pages"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M44 28c-2-11-11-17-24-17H6m0 0 8-7M6 11l8 7"/></svg></button>
+        <button type="button" class="fb-arrow next" id="bknext" aria-label="Next pages"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 28c2-11 11-17 24-17h14m0 0-8-7m8 7-8 7"/></svg></button>
+        <p class="fb-foot"><label class="vh" for="bkpage">Page</label><input id="bkpage" type="number" min="1" value="1"> <span id="bkof"></span><span class="sep"> · </span><span class="bk-where" id="bkwhere"></span></p>
+      </div>
+  </div>
+  <p class="hint2" id="bknote">Click a page to magnify it, click again to go back. Turn pages with the curling corner, the arrows or the arrow keys. The pages are the official documents; NOMAD only added the index, the dividers and the page numbers.</p>
+  </div>
+</div></section>
+
+<section class="sheet" id="citydata" data-view="research"><div class="wrap">
+  <p class="eyebrow">Research · the 3D city</p>
+  <h2>The 3D city: layers and sources</h2>
+  <p class="lede">Every building in the city, raised from its Catastro footprint and floors. The ground floor of each empty shop is coloured by what its zone allows. Switch layers on and off here; the 3D city in the app follows.</p>
+  <form class="citypanel citylayers" id="citylayers" onsubmit="return false"></form>
+  <p class="vh-summary" id="citysum">What you see: Barcelona's buildings raised from the Catastro, coloured by their PGM zone; streets, paths, parks, rail and water from the zoning map; 222,918 trees; and the ground floor of each empty shop coloured by what its zone allows. Click a building for its details.</p>
+  <div class="note">Buildings: Catastro (heights estimated: 5 m ground floor + 3 m per upper floor). Roads, paths, parks, rail, water and zones: Mapa Urbanístic de Catalunya. Trees: Open Data BCN street, zone and park trees (1 Oct 2026; CC BY 4.0). Sun: computed for Barcelona on the chosen date and time. Façade textures are not open data: the Street View link shows the real street.</div>
+</div></section>
+
+<section class="sheet" id="cityavoid" data-view="research"><div class="wrap">
+  <p class="eyebrow">Research · for the city</p>
+  <h2>What NOMAD leaves out of the city's list</h2>
+  <div id="pavoid" aria-live="polite"><p class="hint2">Open "Where can the city find homes?" in the app first.</p></div>
+  <p class="note">Homes: the most legal homes NOMAD finds in each place (asked 2 x 1-bed + 1 x 2-bed, and "most homes"); warehouses at 6 m clear height (two levels). In use or not: the 2024 census of ground-floor premises, a hint, not proof. To build a list for the city, every place still needs its owner and a visit.</p>
 </div></section>
 
 <section class="sheet" id="sources" data-view="research"><div class="wrap">
@@ -1396,9 +1486,9 @@ function show(r) {
         ${r.dl ? `<dt>DAYLIGHT</dt><dd>${dlHtml(r.dl)} <span class="meta">(${dlThreshold()}; ${dlClasses()}. ${dlNote()})</span></dd>` : ""}
         ${r.shops != null ? `<dt>STREET LIFE</dt><dd>${r.shops} shops within 100 m <span class="meta">(city median 16)</span></dd>` : ""}
 </dl><div id="facts" class="facts"></div></details>
-    <div class="next">${r.housing === "YES" ? "Good news: the zone allows homes on this ground floor. Next, see which homes fit: your shop is already in step 2, Your homes." :
-      r.housing === "CHECK" ? "Maybe: this zone has its own detailed plan, and that plan decides. Ask the Ajuntament, or see which homes would fit in step 2." :
-      "This zone does not take homes (a facility, a park, industry or a future street). Try another shop."}${others ? ` <span class="meta">${others} more empty premises share this cadastral reference.</span>` : ""}</div>`;
+    <div class="next">${r.housing === "YES" ? "Homes are allowed in this zone. Next: see which homes fit." :
+      r.housing === "CHECK" ? "Maybe: this zone's own plan decides. Ask the Ajuntament, or see which homes would fit." :
+      "This zone does not take homes. Try another shop."}${others ? ` <span class="meta">${others} more empty premises share this cadastral reference.</span>` : ""}</div>`;
   bldgBox(r.ref ? "" : "This premises has no cadastral reference, so NOMAD has no building to draw.");
   if (r.ref) { showBuilding(r.ref, r); showFacts(r); }
   if (syncDesign) { $("#dq").value = `${r.street} ${r.num}`; pickRealShop(r); }
@@ -2220,7 +2310,7 @@ async function initDesign() {
   $("#req").innerHTML = TYPES.map(([k, l]) => `<div class="reqtype"><b>${l}</b>
       <span class="stepper"><button type="button" data-k="${k}" data-d="-1" aria-label="fewer ${l}">−</button><output id="n-${k}">${want[k]}</output><button type="button" data-k="${k}" data-d="1" aria-label="more ${l}">+</button></span>
       <span class="size"><input type="range" id="s-${k}" min="${k === "studio" ? 30 : 36}" max="${k === "studio" ? 60 : k === "1bed" ? 80 : k === "2bed" ? 110 : 140}" step="1" value="${sizes[k]}" aria-label="${l} size in m²"><span id="sv-${k}">${sizes[k]} m²</span></span></div>`).join("") +
-    `<p class="hint2">Sizes are useful floor area per flat. Barcelona's minimum is 40 m² (MPGM 2004); the defaults are the median of 13,444 real flats that pass every rule.</p>`;
+    `<p class="hint2" hidden>Sizes are useful floor area per flat. Barcelona's minimum is 40 m² (MPGM 2004); the defaults are the median of 13,444 real flats that pass every rule.</p>`;
   $("#req").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k; want[k] = Math.max(0, Math.min(12, want[k] + +b.dataset.d)); $("#n-" + k).textContent = want[k]; });
   $("#req").addEventListener("input", e => { const m = e.target.id.match(/^s-(.+)$/); if (!m) return; sizes[m[1]] = +e.target.value; $("#sv-" + m[1]).textContent = e.target.value + " m²"; });
   $("#dtest").innerHTML = D.demos.map((d, i) => `<button class="chip" data-demo="${i}">${esc(d.title.split(":")[0])}</button>`).join("");
@@ -2243,6 +2333,7 @@ async function initDesign() {
 }
 function shopCard(shop, lines, opt = {}) {
   $("#dshop").innerHTML = `${planSvg(shop, null, { label: "outline of the shop", ...opt })}<div>${lines}</div>`;
+  const f = $("#forname"); if (f) f.textContent = String(shop.source || shop.name || "your shop").split(" (")[0].split(",")[0];
 }
 const HGT = fetch("data/heights.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
 async function useHeight(ref, kind, fallback) {            /* LiDAR estimate where there is a usable one; the box stays editable */
@@ -2369,7 +2460,7 @@ async function makeLayouts() {
       $("#status").textContent = low ? "No layout: the clear height here is under 2,40 m. Check it on site, or type the real height." : "No layout fits this building.";
       return;
     }
-    dRes.shopDrawn = shop; dSel = 1;
+    dRes.shopDrawn = shop; dSel = 1; SHELL.laidOut = false;
     dRes.basis = shop.basis ? { kind: shop.basis.kind, rows: shop.basis.rows.concat([heightBasis()]) } : null;
     $("#status").textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`;
     drawDesign();
@@ -2410,16 +2501,17 @@ function drawDesign() {
   const tiles = [{ label: "As it is: where light reaches", verdict: R.before.verdict, txt: `${R.before.passing} of ${R.before.asked} flats pass`, plan: null, daylight: R.before.daylight }]
     .concat(R.iterations.map(it => ({ label: it.label.replace("·", " ·"), verdict: it.verdict, txt: `${it.homes} home${it.homes === 1 ? "" : "s"}${it.plan.levels > 1 ? ` on ${it.plan.levels} levels` : ""}`, plan: it.plan, daylight: it.daylight })));
   const ld = R.before.daylight && R.before.daylight.lit_depth;
-  $("#dres").innerHTML = `${basisHtml(R.basis)}<p class="hint2">Asked: ${esc(R.mix)} · shop ${fmt(Math.round(R.shop.area))} m², ${R.shop.facade_m} m of façade with light.
+  $("#dres").innerHTML = `<details class="more"><summary>How these layouts were made</summary>${basisHtml(R.basis)}<p class="hint2">Asked: ${esc(R.mix)} · shop ${fmt(Math.round(R.shop.area))} m², ${R.shop.facade_m} m of façade with light.
     Where light reaches: <span class="swatch" style="background:#FFE7A3"></span> lit, up to ${ld ? ld.toFixed(1) : "?"} m from a window (${s.prem && s.prem.lit != null ? "the daylight model for this shop" : "assumed: no daylight prediction here"}): living rooms and bedrooms go here ·
     <span class="swatch" style="background:#EEF0EC"></span> kitchen, bath, hall · <span class="swatch" style="background:#AEBBCB"></span> dark: not for homes. A living room or bedroom must have half its floor in the lit part.</p>
-    <p class="hint2">Example scenarios on an estimated shop outline (Catastro INSPIRE), not a design: real plans and a site visit are needed. Home counts are a rough range.</p>
+    <p class="hint2">Example scenarios on an estimated shop outline (Catastro INSPIRE), not a design: real plans and a site visit are needed. Home counts are a rough range.</p></details>
     <div class="dplans">${tiles.map((t, k) => `<button type="button" class="dplan" data-k="${k}" aria-pressed="${k === dSel}">
       <span class="fig">${esc(t.label)}</span>${planSvg(s, t.plan, { label: t.label, daylight: t.daylight })}<span class="row"><span class="pill ${t.verdict}">${t.verdict}</span><span class="num">${esc(t.txt)}</span></span></button>`).join("")}</div>`;
   $("#dres").querySelector(".dplans").onclick = e => { const b = e.target.closest("button"); if (b) { dSel = +b.dataset.k; drawDesign(); } };
   $("#ddetail").hidden = false; $("#homesempty").hidden = true;
   const ht = $('.st-tabs [data-st="homes"]'); if (ht) ht.classList.add("has");
-  if (SHELL.ready && $("#design").classList.contains("open") && stageNow() !== "homes") setStage("homes");
+  $("#rplay").hidden = false;
+  if (SHELL.ready && !SHELL.laidOut) { SHELL.laidOut = true; rpOpen(true); requestAnimationFrame(() => $("#rplay").scrollIntoView({ behavior: "smooth", block: "start" })); }
   drawDesignDetail();
   renderExtras();
   try { bookMarks(); const m = $("#bkmarks"); if (m && $("#dlaws")) $("#dlaws").innerHTML = m.innerHTML; } catch (e) { console.error(e); }
@@ -2700,18 +2792,31 @@ function drawPolicy() {
   const KN = { shop: "shops", warehouse: "warehouses", commercial: "commercial buildings", office: "office buildings" };
   const byK = {}; pick.forEach(x => byK[x.kind] = (byK[x.kind] || 0) + 1);
   const total = ok.reduce((a, x) => a + x.homes, 0), maxD = Math.max(1, ...Object.values(byD).map(v => v[1]));
+  const DN = {};                                                   // every usable place, by district: the homes it could give
+  ok.forEach(x => { const d = x.district || "unknown"; (DN[d] = DN[d] || { homes: 0, n: 0, list: [] }); DN[d].homes += x.homes; DN[d].n++; DN[d].list.push(x); });
+  const pickedD = {}; pick.forEach(x => { const d = x.district || "unknown"; pickedD[d] = (pickedD[d] || 0) + x.homes; });
+  const maxH = Math.max(1, ...Object.values(DN).map(v => v.homes)), POLX = [];
   $("#pout").innerHTML = `<div class="tally"><div><b class="num">${fmt(Math.min(sum, need))}</b><span>of ${fmt(need)} homes${sum < need ? " (all NOMAD can find)" : ""}</span></div>
       <div><b class="num">${fmt(pick.length)}</b><span>places to convert: ${Object.entries(byK).map(([k, n]) => `${n} ${KN[k]}`).join(", ") || "none"}</span></div>
       <div><b class="num">${fmt(total)}</b><span>legal homes in all usable places</span></div></div>
-    <h4>Where (by district)</h4><ul class="pbars">${Object.entries(byD).sort((a, b) => b[1][1] - a[1][1]).map(([d, v]) => `<li><span>${esc(d)}</span><i style="width:${Math.round(100 * v[1] / maxD)}%"></i><small>${v[1]} homes in ${v[0]} places</small></li>`).join("")}</ul>
-    <h4>Avoid</h4><p>${Object.entries(avoid).map(([k, n]) => `<b>${fmt(n)}</b> ${esc(k)}`).join(" · ") || "nothing"} · <b>${fmt(dark)}</b> where no legal home fits (too narrow, too deep or too dark).</p>
-    <h4>The first places</h4><div class="src-table"><table><thead><tr><th>Place</th><th>Kind</th><th>District</th><th>Homes</th><th></th></tr></thead><tbody>${pick.slice(0, 25).map((x, i) =>
-      `<tr><td>${esc(x.name)}</td><td>${esc(x.kind)}</td><td>${esc(x.district)}</td><td>${x.homes}${x.levels > 1 ? ` (${x.levels} levels)` : ""}</td><td><button type="button" class="chip" data-pi="${i}">open</button></td></tr>`).join("")}</tbody></table></div>
-    <div class="reqrow"><button type="button" class="chip" id="pmap">Show them on the map</button></div>`;
-  $("#pout").onclick = async e => {
+    <h4 class="pdh">Homes by district <small>click one for its best places</small></h4>
+    <ul class="pdist">${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
+      <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> homes · ${fmt(v.n)} places${pickedD[d] ? ` · <em>${fmt(pickedD[d])} chosen</em>` : ""}</span>
+      <span class="pdb"><i style="width:${(100 * v.homes / maxH).toFixed(1)}%"></i><i class="pk" style="width:${(100 * (pickedD[d] || 0) / maxH).toFixed(1)}%"></i></span></button><div class="pdl" hidden></div></li>`).join("")}</ul>
+    <div class="reqrow"><button type="button" class="chip" id="pmap">Show the chosen places on the map</button></div>`;
+  if ($("#pavoid")) $("#pavoid").innerHTML = `<p>${Object.entries(avoid).map(([k, n]) => `<b>${fmt(n)}</b> ${esc(k)}`).join(" · ") || "nothing"} · <b>${fmt(dark)}</b> where no legal home fits (too narrow, too deep or too dark).</p>`;
+  const list = (box, d, n) => {                                    // a district's best places, five at a time
+    const L = DN[d].list.slice().sort((a, b) => b.homes - a.homes), rows = L.slice(0, n);
+    box.innerHTML = `<ol class="pplaces">${rows.map(x => { POLX.push(x); return `<li><button type="button" class="pp" data-px="${POLX.length - 1}"><span>${esc(x.name)}</span><small>${esc(KN[x.kind] || x.kind)}</small><b>${x.homes}${x.levels > 1 ? ` <small>(${x.levels} levels)</small>` : ""}</b></button></li>`; }).join("")}</ol>
+      ${L.length > n ? `<button type="button" class="chip pmore" data-d="${esc(d)}" data-n="${n + 5}">5 more (${L.length - n} left)</button>` : ""}`;
+  };
+  $("#pout").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.id === "pmap") { mapMode = "plan"; document.querySelectorAll("[data-mm]").forEach(x => x.setAttribute("aria-pressed", "false")); drawLegend(); setStage("map2d"); drawMap(); return; }
-    const x = pick[+b.dataset.pi]; if (!x) return;
+    if (b.classList.contains("pd")) { const open = b.getAttribute("aria-expanded") !== "true", box = b.nextElementSibling;
+      b.setAttribute("aria-expanded", open); box.hidden = !open; if (open) list(box, b.dataset.d, 5); return; }
+    if (b.classList.contains("pmore")) { list(b.parentElement, b.dataset.d, +b.dataset.n); return; }
+    const x = POLX[+b.dataset.px]; if (!x) return;
     if (x.kind === "shop") show(x.src); else showWh(x.src);
   };
 }
@@ -2914,8 +3019,9 @@ function buildPanel() {
   const today = new Date(), iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const lay = [["buildings", "buildings"], ["shops", "empty shops (ground floor)"], ["trees", "trees (222,918)"], ...Object.entries(GROUND).map(([k, [l]]) => [k, l]), ["zoning", "zoning tint: can it take housing?"]];
   lay.forEach(([k]) => { city.show[k] = k !== "zoning"; });
+  const layHtml = `<fieldset><legend>Layers</legend>${lay.map(([k, l]) => `<label><input type="checkbox" data-l="${k}" ${city.show[k] ? "checked" : ""}>${l}</label>`).join("")}</fieldset>`;
+  if ($("#citylayers")) { $("#citylayers").innerHTML = layHtml; $("#citylayers").addEventListener("change", e => { const l = e.target.dataset.l; if (l) { city.show[l] = e.target.checked; applyLayers(); } }); }
   $("#citypanel").innerHTML = `
-    <fieldset><legend>Layers</legend>${lay.map(([k, l]) => `<label><input type="checkbox" data-l="${k}" ${city.show[k] ? "checked" : ""}>${l}</label>`).join("")}</fieldset>
     <fieldset><legend>Colour the buildings by</legend>
       ${[["typology", "NOMAD typology (PGM zone)"], ["use", "use (Catastro)"], ["nomad", "NOMAD answer for empty shops"], ["height", "height"]].map(([k, l]) => `<label><input type="radio" name="cmode" value="${k}" ${k === cityMode ? "checked" : ""}>${l}</label>`).join("")}
       <div class="ckey" id="ckey"></div></fieldset>
@@ -3323,7 +3429,7 @@ const cardLaw = c => (CARD_ANCHORS[c.title] || []).find(k => BK.anchors && BK.an
 function openLaw(k) { const a = BK.anchors && BK.anchors[k]; if (a && a.url) window.open(a.url, "_blank", "noopener"); else if (a && a.page) { BK.hl = a; bookGo(a.page, true); lawOn(true); } }   // same as a click on the list beside the rulebook
 function lawOn(reveal) {                                        // the law open in the book is lit in the list beside it
   const k = BK.hl && BK.hl.key; document.querySelectorAll("#bkmarks .bk-item").forEach(i => i.classList.toggle("on", i.dataset.k === k));
-  const it = reveal && $("#bkmarks .bk-item.on"), side = $("#lp");
+  const it = reveal && $("#bkmarks .bk-item.on"), side = $(".bk-side");
   if (it) side.scrollTop += it.getBoundingClientRect().top - side.getBoundingClientRect().top - 12;
 }
 function bkOne() { return window.matchMedia("(max-width: 860px)").matches; }
@@ -3482,7 +3588,7 @@ async function bookShow() {
 }
 function bookGo(n, scroll) {
   BK.at = Math.max(1, Math.min(BK.idx.pages, n || 1));
-  if (scroll) { if ($("#rules").classList.contains("open")) setStage("book"); else openStep("rules", { scroll: false }); }
+  if (scroll) { const was = document.body.dataset.view; setView("research"); setTimeout(() => $("#rules").scrollIntoView({ block: "start", behavior: was === "research" ? "smooth" : "instant" }), 60); }
   BK.shown = true; bookShow();
 }
 function bookTurn(dir) {                                         // the page turns over like a leaf, then the new spread is drawn
@@ -3517,11 +3623,11 @@ function renderExtras() {
   if (price) {
     const area = b.plan.units.reduce((a, u) => a + (u.area || 0), 0), value = area * price;
     let cost = 0; try { cost = +localStorage.getItem("nomad-cost") || 0; } catch (e) {}
-    $("#dvalue").innerHTML = `<b>${esc(T("v_title"))}</b>
+    $("#dvalue").innerHTML = `<details class="more"><summary>${esc(T("v_title"))}</summary>
       <div>${esc(T("v_price"))}: <b class="num">${fmt(price)} €/m²</b></div>
       <div>${esc(T("v_homes"))}: ${b.homes} · ${fmt(Math.round(area))} m² · ${esc(T("v_value"))}: <b class="num">${fmt(Math.round(value / 1000) * 1000)} €</b></div>
       <div><label for="vcost">${esc(T("v_cost"))}</label> <input id="vcost" type="number" min="0" step="50" value="${cost || ""}" placeholder="1200"> <span id="vmargin"></span></div>
-      <div class="hint2">${esc(T("v_note"))}</div>`;
+      <div class="hint2">${esc(T("v_note"))}</div></details>`;
     const upd = () => { const c = +$("#vcost").value || 0; try { localStorage.setItem("nomad-cost", String(c)); } catch (e) {}
       $("#vmargin").textContent = c ? `${T("v_margin")}: ${fmt(Math.round((value - c * R.shop.area) / 1000) * 1000)} €` : ""; };
     $("#vcost").oninput = upd; upd();
@@ -3653,7 +3759,7 @@ async function saveShop() {
   if (!dRes) return;
   const R = dRes, row = { name: R.shopDrawn.source.split(" (")[0], asked: R.mix, area: Math.round(R.shop.area), facade: R.shop.facade_m,
     asIs: R.before.verdict, layouts: R.iterations.map(i => ({ label: i.label, homes: i.homes, verdict: i.verdict })),
-    zone: R.shopDrawn.zoning ? R.shopDrawn.zoning.housing : "", basis: basisText(R.basis), source: R.basis ? R.basis.kind : "", price: (R.shopDrawn.prem && (R.shopDrawn.prem.eurg || R.shopDrawn.prem.eur)) || null, savedAt: new Date().toISOString() };
+    zone: R.shopDrawn.zoning ? R.shopDrawn.zoning.housing : "", basis: basisText(R.basis), source: R.basis ? R.basis.kind : "", price: (R.shopDrawn.prem && (R.shopDrawn.prem.eurg || R.shopDrawn.prem.eur)) || null, ref: (R.shopDrawn.prem && R.shopDrawn.prem.ref) || "", x: R.shopDrawn.prem ? R.shopDrawn.prem.x : null, y: R.shopDrawn.prem ? R.shopDrawn.prem.y : null, savedAt: new Date().toISOString() };
   try {
     if (store) { await store.doc().set(row); $("#dactmsg").textContent = T("saved_ok"); return; }
   } catch (e) {}
@@ -3667,14 +3773,21 @@ async function removeSaved(id) {
 function drawSaved() {
   const L = $("#savedlist"); if (!L) return;
   if (!savedRows.length) { L.innerHTML = `<p class="hint2">${esc(T("no_saved"))}</p>`; $("#compare").innerHTML = ""; return; }
-  L.innerHTML = savedRows.map(r => `<div class="saved panel"><label><input type="checkbox" data-id="${esc(r.id)}" ${picked.has(r.id) ? "checked" : ""}>${esc(r.name)}</label>
+  L.innerHTML = savedRows.map(r => `<div class="saved panel"><button type="button" class="sgo" data-go="${esc(r.id)}" title="Show it in 3D">${esc(r.name)} <span aria-hidden="true">↗</span></button><label class="hint2"><input type="checkbox" data-id="${esc(r.id)}" ${picked.has(r.id) ? "checked" : ""}>compare</label>
       <span class="hint2">${esc(r.asked)} · ${r.area} m² · ${new Date(r.savedAt).toLocaleDateString()}</span>
       <span>As it is: <span class="pill ${r.asIs}">${r.asIs}</span> · up to ${Math.max(...r.layouts.map(l => l.homes))} homes</span>
       ${r.basis ? `<span class="hint2">${esc(r.basis)}</span>` : ""}
       <button type="button" class="chip" data-del="${esc(r.id)}">${esc(T("del"))}</button></div>`).join("");
   L.onchange = e => { const id = e.target.dataset.id; if (!id) return; e.target.checked ? picked.add(id) : picked.delete(id); drawCompare(); };
-  L.onclick = e => { const b = e.target.closest("[data-del]"); if (b) removeSaved(b.dataset.del); };
+  L.onclick = e => { const b = e.target.closest("[data-del]"); if (b) removeSaved(b.dataset.del);
+    const g = e.target.closest("[data-go]"); if (g) goSaved(savedRows.find(r => r.id === g.dataset.go)); };
   drawCompare();
+}
+function goSaved(r) {                                              // a saved shop: fly the 3D there, its results on the right
+  if (!r) return;
+  const p = (r.ref && P.find(q => q.ref === r.ref)) || (r.x != null && P.find(q => q.x === r.x && q.y === r.y)) || P.find(q => norm(q.street + " " + q.num) === norm(r.name));
+  if (!p) { $("#dactmsg").textContent = ""; return; }
+  setStage("map3d"); if (city) city.pick3d = 0; show(p); rpOpen(true);
 }
 function drawCompare() {
   const rows = savedRows.filter(r => picked.has(r.id));
@@ -3720,7 +3833,7 @@ async function makeReport() {
 /* ---------- the map-first app (30 Nov 2026): a first screen with two starts, the steps on the left (one open at a time),
    the stage in the middle (2D map, 3D city, your homes, the law book), the building on the right ---------- */
 const SHELL = { ready: false, who: "owner" };
-const STEP_STAGE = { check: "map", saved: "map", design: "homes", policy: "map2d", city: "map3d", rules: "book" };
+const STEP_STAGE = { check: "map", saved: "map", design: "map", policy: "map", city: "map" };
 const WHO_OF = { check: "owner", design: "owner", saved: "owner", policy: "city", city: "city" };
 const stageNow = () => ($("#app") || { dataset: {} }).dataset.stage;
 function setStage(st) {
@@ -3731,7 +3844,6 @@ function setStage(st) {
   if (st === "map2d") requestAnimationFrame(drawMap);
   if (st === "book" && typeof BK !== "undefined" && BK.idx) { BK.shown = true; requestAnimationFrame(() => bookShow()); }
   if (st === "map3d" || st === "homes") requestAnimationFrame(() => dispatchEvent(new Event("resize")));
-  if ((st === "book" || st === "homes") && app.classList.contains("rp-on")) rpOpen(false);   // the book and the homes need the width
 }
 function setWho(w) {
   SHELL.who = w;
@@ -3750,9 +3862,7 @@ function openStep(id, opt = {}) {
   document.querySelectorAll(".lp .acc").forEach(a => setAcc(a, a === acc));
   if (opt.stage !== false) {
     const s = STEP_STAGE[id];
-    if (s === "homes") setStage(dRes ? "homes" : (["homes", "book"].includes(stageNow()) ? "map2d" : stageNow()));
-    else if (s === "map") { if (["homes", "book"].includes(stageNow())) setStage("map2d"); }
-    else setStage(s);
+    if (s === "map" && ["homes", "book"].includes(stageNow())) setStage("map2d");
   }
   if (WHO_OF[id]) setWho(WHO_OF[id]);
   const lp = $("#lp"); if (lp && opt.scroll !== false) requestAnimationFrame(() => lp.scrollTo({ top: Math.max(0, acc.offsetTop - 12), behavior: "smooth" }));
@@ -3770,6 +3880,24 @@ function landing(on) {
   setWho(SHELL.who);
   if (on) { history.replaceState(null, "", "#start"); setTimeout(() => { const i = $("#lq"); if (i && matchMedia("(min-width: 901px)").matches) i.focus({ preventScroll: true }); }, 50); }
   else requestAnimationFrame(() => { drawMap(); dispatchEvent(new Event("resize")); });
+}
+function initResize() {                                            // the steps panel and the results panel: drag their inner edge to resize
+  const app = $("#app"), K = { l: "--lpw", r: "--rpw" }, MIN = 280, MAX = () => Math.max(360, Math.round(innerWidth * 0.48));
+  const get = k => $(k === "l" ? "#lp" : "#rp").getBoundingClientRect().width || 400;   // the real width (the default is a clamp())
+  const set = (k, v, keep) => { v = Math.round(Math.max(MIN, Math.min(MAX(), v))); app.style.setProperty(K[k], v + "px");
+    if (keep) { try { localStorage.setItem("nomad-" + k + "w", v); } catch (e) {} dispatchEvent(new Event("resize")); } };
+  ["l", "r"].forEach(k => { let v = null; try { v = +localStorage.getItem("nomad-" + k + "w"); } catch (e) {} if (v) set(k, v); });
+  document.querySelectorAll(".rsz").forEach(h => {
+    const k = h.classList.contains("rsz-l") ? "l" : "r";
+    h.addEventListener("pointerdown", e => { e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add("on"); app.classList.add("resizing");
+      const x0 = e.clientX, w0 = get(k);
+      const mv = ev => set(k, k === "l" ? w0 + ev.clientX - x0 : w0 - (ev.clientX - x0));
+      const up = () => { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
+        h.classList.remove("on"); app.classList.remove("resizing"); set(k, get(k), true); };
+      h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up); });
+    h.addEventListener("keydown", e => { const d = e.key === "ArrowLeft" ? -24 : e.key === "ArrowRight" ? 24 : 0; if (!d) return; e.preventDefault(); set(k, get(k) + (k === "l" ? d : -d), true); });
+    h.addEventListener("dblclick", () => { app.style.removeProperty(K[k]); try { localStorage.removeItem("nomad-" + k + "w"); } catch (e) {} dispatchEvent(new Event("resize")); });
+  });
 }
 function initShell() {
   // the first screen: the owner's door takes an address, the city's door opens the city
@@ -3789,22 +3917,26 @@ function initShell() {
   // the stage's tabs
   document.querySelectorAll(".st-tabs [data-st]").forEach(b => b.addEventListener("click", () => {
     const st = b.dataset.st; setStage(st);
-    if (st === "book" && !$("#rules").classList.contains("open")) setAcc($("#rules"), true);
   }));
   $(".st-tabs").addEventListener("keydown", e => { const t = [...document.querySelectorAll(".st-tabs [data-st]")], i = t.indexOf(document.activeElement);
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d || i < 0) return; e.preventDefault(); const j = (i + d + t.length) % t.length; t[j].focus(); t[j].click(); });
-  // buttons that lead to a step
+  // buttons that lead to a step, or to a view of the middle
+  document.addEventListener("click", e => { const b = e.target.closest("[data-st-go]"); if (b) setStage(b.dataset.stGo); });
   document.addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) { e.preventDefault(); openStep(b.dataset.open); } });
   // links to a step or to the first screen, anywhere on the page
   document.addEventListener("click", e => {
     const a = e.target.closest('a[href^="#"]'); if (!a) return; const h = a.getAttribute("href").slice(1); if (!h) return;
     if (h === "start") { e.preventDefault(); e.stopPropagation(); setView("app"); landing(true); return; }
     const t = document.getElementById(h);
-    if (t && t.classList.contains("acc")) { e.preventDefault(); e.stopPropagation(); openStep(h); }
+    if (t && t.classList.contains("acc")) { e.preventDefault(); e.stopPropagation(); openStep(h); return; }
+    if (t && t.closest("section[data-view='research']") && document.body.dataset.view !== "research") {   // a link from the app into Research
+      e.preventDefault(); e.stopImmediatePropagation(); setView("research"); history.replaceState(null, "", "#" + h); setTimeout(() => t.scrollIntoView({ block: "start", behavior: "instant" }), 60); }
   }, true);
   // the laws: closed, a law shows only its title; + opens what it means (and its page in the book)
   $("#bkmarks").addEventListener("click", e => { const it = e.target.closest(".bk-item"); if (!it || !e.target.closest(".bk-mark")) return;
     const open = !it.classList.contains("open"); document.querySelectorAll("#bkmarks .bk-item.open").forEach(x => x.classList.remove("open")); it.classList.toggle("open", open); }, true);
+  // the side panels: drag their inner edge (or use the arrow keys) to make them wider or narrower; kept in this browser
+  initResize();
   // the building panel
   $("#rpclose").addEventListener("click", () => rpOpen(false));
   $("#rpshow").addEventListener("click", () => rpOpen(!$("#app").classList.contains("rp-on")));
