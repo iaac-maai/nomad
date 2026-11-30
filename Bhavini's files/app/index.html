@@ -1045,7 +1045,6 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 /* ===== round 3 (Alvaro's third video): a clean 3D, the address on top of the results ===== */
 .sv-map3d .cityhud { display: none }
 .sv-map3d .cityhud.show { display: block }
-.sv-map2d .fl-bottom { bottom: 44px }
 .st-sub { position: absolute; z-index: 6; top: 58px; left: 50%; transform: translateX(-50%); display: none; gap: 4px }
 .app[data-stage="map3d"] .st-sub { display: flex }
 .st-sub .chip { min-height: 24px; padding: 2px 9px; font-size: 10.5px; background: rgba(18,19,18,.6); backdrop-filter: blur(6px) }
@@ -1056,6 +1055,26 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .rpwhere .pill { justify-self: start; margin-top: 4px }
 .rp-h { align-items: flex-start } .rpwhere .pill { white-space: normal; max-width: 100% }
 @media (max-width: 900px) { .st-sub { top: 50px } }
+
+/* ===== round 4 (Alvaro's fourth video): the counts are the key; click one to hide or show its dots ===== */
+.mapfoot { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-start; pointer-events: none }
+.sv-map2d .mapfoot .fl-bottom { position: static; margin: 0 0 8px 14px; max-width: calc(100% - 92px) }
+.sv-map2d .mapfoot .fl-note { position: static; align-self: stretch; pointer-events: auto }
+.sv-map2d .lgbox { display: grid; gap: 0; padding: 0; overflow: hidden; border-radius: 12px; background: rgba(18,19,18,.88); backdrop-filter: blur(6px); border: 1px solid var(--line) }
+.lgts { display: flex; flex-wrap: wrap }
+.sv-map2d .lgbox .lgt { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; align-content: start; min-width: 110px; max-width: 170px; padding: 9px 14px; border-right: 1px solid var(--line) }
+.sv-map2d .lgbox .lgt:last-child { border-right: 0 }
+.sv-map2d .lgbox .lgt:hover { background: rgba(236,237,232,.06) }
+.sv-map2d .lgbox .lgt:focus-visible { outline: 2px solid var(--neon); outline-offset: -2px }
+.sv-map2d .lgbox .lgt .num { font: 700 20px/1.1 var(--display) }
+.sv-map2d .lgbox .lgt span { display: flex; gap: 6px; align-items: baseline; font: 400 11px/1.3 var(--body); letter-spacing: 0; text-transform: none; color: var(--slate) }
+.sv-map2d .lgbox .lgt i { flex: none; width: 8px; height: 8px; border-radius: 50%; transform: translateY(-1px) }
+.sv-map2d .lgbox .lgt[aria-pressed="false"] { opacity: .4 } .sv-map2d .lgbox .lgt[aria-pressed="false"] .num { text-decoration: line-through }
+.lgx { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px; border-top: 1px solid var(--line) }
+.lgx button { all: unset; cursor: pointer; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; color: var(--slate) }
+.lgx button[aria-pressed="true"] { border-color: var(--neon); color: var(--ink) }
+.lgnote { padding: 10px 14px }
+@media (max-width: 900px) { .sv-map2d .lgbox { display: grid !important } .sv-map2d .mapfoot .fl-bottom { max-width: calc(100% - 28px); margin-bottom: 10px } .sv-map2d .lgbox .lgt { min-width: 0; flex: 1 1 30%; padding: 7px 9px } .sv-map2d .lgbox .lgt .num { font-size: 16px } }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1212,9 +1231,11 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
       <canvas id="map" width="900" height="900" aria-label="Map of Barcelona with every empty ground-floor premises coloured by zoning answer. Click a dot to check it."></canvas>
       <div class="fig" hidden><b>FIG.1</b>&nbsp; every empty ground-floor premises, by what its zone allows</div>
       <div class="mapctl fl fl-r"><button class="chip" id="zin" aria-label="Zoom in">+</button><button class="chip" id="zout" aria-label="Zoom out">−</button><button class="chip" id="zall" title="Whole city">⤢</button><button class="chip" id="to3d" title="See this place in 3D">3D</button></div>
-      <div class="fl fl-bottom"><div class="tally" id="tally"></div><div class="legend" id="legend"></div></div>
       <p class="vh-summary" id="mapsum"></p>
-      <p class="fl-note">Scroll or + − to zoom, drag to move, click a dot to check it. Zones: Mapa Urbanístic de Catalunya (Generalitat). Premises: census of ground-floor premises 2024 (Ajuntament).</p>
+      <div class="mapfoot">
+        <div class="fl fl-bottom"><div class="legend lgbox" id="legend" role="group" aria-label="What the dots show: click a count to hide or show it"></div></div>
+        <p class="fl-note">Scroll or + − to zoom, drag to move, click a dot to check it. Zones: Mapa Urbanístic de Catalunya (Generalitat). Premises: census of ground-floor premises 2024 (Ajuntament).</p>
+      </div>
     </div>
 
     <div class="sv sv-map3d citybox" id="citybox">
@@ -1482,6 +1503,7 @@ function start() {
 
 /* ---------- 1. address check ---------- */
 function drawTally() {
+  if (!$("#tally")) return;                                     // the map's counts are now the key (drawLegend)
   const z = D.experiments.zoning, h = z.housing;
   $("#tally").innerHTML = ["YES", "CHECK", "NO"].map(k =>
     `<div><b class="num" style="color:var(--m-${k === "YES" ? "yes" : k === "CHECK" ? "check" : "no"})">${fmt(h[k] || 0)}</b><span>${WORD[k].toLowerCase()} (${Math.round(100 * (h[k] || 0) / z.empty_premises)} %)</span></div>`).join("");
@@ -1772,19 +1794,24 @@ function dotOn(r) {
   if (mapMode === "wh") return whLayers[r.housing] && whKinds[r.kind] && (!whUnused || r.status !== "active business");
   return mapMode === "zone" ? layers[r.housing] : ansLayers[dotKey(r)];
 }
-function drawLegend() {
+function drawLegend() {                                         // the box at the bottom of the 2D map: one count per colour, click to hide or show it
   const lg = $("#legend");
-  if (mapMode === "plan") { lg.innerHTML = `<span class="hint2">${fmt(policySel.length)} places chosen for ${fmt(policySel.reduce((a, x) => a + x.homes, 0))} homes (For the city)</span>`; return; }
+  const tile = (attrs, on, col, n, label) => `<button type="button" class="lgt" ${attrs} aria-pressed="${on}"><b class="num" style="color:${col}">${n}</b><span><i style="background:${col}"></i>${label}</span></button>`;
+  const ZC = k => `var(--m-${k === "YES" ? "yes" : k === "CHECK" ? "check" : "no"})`;
+  if (mapMode === "plan") { lg.innerHTML = `<span class="hint2 lgnote">${fmt(policySel.length)} places chosen for ${fmt(policySel.reduce((a, x) => a + x.homes, 0))} homes (For the city)</span>`; return; }
   if (mapMode === "wh") {
-    const n = k => fmt((WH || []).filter(r => r.housing === k && whKinds[r.kind] && (!whUnused || r.status !== "active business")).length);
-    lg.innerHTML = ["YES", "CHECK", "NO"].map(k => `<button type="button" data-k="${k}" aria-pressed="${whLayers[k]}"><i style="background:var(--m-${k === "YES" ? "yes" : k === "CHECK" ? "check" : "no"})"></i>${WORD[k].toLowerCase()} (${n(k)})</button>`).join("")
-      + Object.keys(WHKIND).map(k => `<button type="button" data-kind="${k}" aria-pressed="${whKinds[k]}">${WHKIND[k]}</button>`).join("")
-      + `<button type="button" data-unused="1" aria-pressed="${whUnused}">only not in use (census hint)</button>`;
+    const n = k => (WH || []).filter(r => r.housing === k && whKinds[r.kind] && (!whUnused || r.status !== "active business")).length;
+    lg.innerHTML = `<div class="lgts">${["YES", "CHECK", "NO"].map(k => tile(`data-k="${k}"`, whLayers[k], ZC(k), fmt(n(k)), WORD[k].toLowerCase())).join("")}</div>`
+      + `<div class="lgx">${Object.keys(WHKIND).map(k => `<button type="button" data-kind="${k}" aria-pressed="${whKinds[k]}">${WHKIND[k]}</button>`).join("")}`
+      + `<button type="button" data-unused="1" aria-pressed="${whUnused}">only not in use (census hint)</button></div>`;
     return;
   }
-  lg.innerHTML = mapMode === "zone"
-    ? ["YES", "CHECK", "NO"].map(k => `<button type="button" data-k="${k}" aria-pressed="${layers[k]}"><i style="background:var(--m-${k === "YES" ? "yes" : k === "CHECK" ? "check" : "no"})"></i>${WORD[k].toLowerCase()}</button>`).join("")
-    : ANS.map(([k, c, l]) => `<button type="button" data-k="${k}" aria-pressed="${ansLayers[k]}"><i style="background:var(${c})"></i>${l} (${fmt(P.filter(r => (r.ans || "not modelled") === k).length)})</button>`).join("");
+  if (mapMode === "zone") {
+    const z = D.experiments.zoning, h = z.housing;
+    lg.innerHTML = `<div class="lgts">${["YES", "CHECK", "NO"].map(k => tile(`data-k="${k}"`, layers[k], ZC(k), fmt(h[k] || 0), `${WORD[k].toLowerCase()} (${Math.round(100 * (h[k] || 0) / z.empty_premises)} %)`)).join("")}</div>`;
+    return;
+  }
+  lg.innerHTML = `<div class="lgts">${ANS.map(([k, c, l]) => tile(`data-k="${k}"`, ansLayers[k], `var(${c})`, fmt(P.filter(r => (r.ans || "not modelled") === k).length), l)).join("")}</div>`;
 }
 function initMap() {
   const xs = P.map(r => r.x), ys = P.map(r => r.y);
