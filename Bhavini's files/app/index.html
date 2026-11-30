@@ -1,5 +1,6 @@
 <!-- NOMAD safe-to-share copy (app/code/make_share.py): private-use Catastro data left out -->
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NOMAD Barcelona</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -783,19 +784,199 @@ header.bar .wrap { grid-template-columns: auto auto minmax(0, 1fr) auto }
 .kt-in thead th { text-transform: none; letter-spacing: 0; padding: 5px 10px; border-top: 0; font: 400 11px var(--mono); text-align: right; color: var(--slate) }
 .kt-sub th { padding-left: 22px; font-size: 12px } .kt-sub td { font-weight: 400; font-size: 12px; color: var(--slate) }
 .kt-sum th, .kt-sum td { border-top: 1px solid rgba(255,255,255,.3) !important; font-weight: 600; color: inherit }
+
+/* ===== map-first app (30 Nov 2026, after the team's review of MiraTuZona): a first screen with two starts, then one app:
+   the steps on the left (one open at a time, + and −), the map in the middle (2D map, 3D city, your homes, the law book),
+   the building on the right. Dark paper, one neon accent, mono labels, Inter Tight titles: the NOMAD look. ===== */
+:root { --hh: 60px; --lpw: 400px; --rpw: 400px; --ease: cubic-bezier(.2, .8, .2, 1) }
+html, body { background: var(--paper) }
+body[data-view="app"] { overflow: hidden; height: 100vh; height: 100dvh }
+body[data-view="app"] footer, body[data-view="app"] main.research { display: none }
+body[data-view="research"] .app, body[data-view="research"] .landing { display: none !important }
+header.bar { position: sticky; top: 0; z-index: 40; height: var(--hh); border-bottom: 1px solid var(--line) }
+header.bar .wrap { max-width: none; height: 100%; padding-block: 0 }
+body[data-view="app"] nav.main { justify-content: center }
+.ptab.who { border: 1.5px solid var(--line) }
+.ptab.who.on { border-color: var(--neon) }
+
+/* ---------- the first screen ---------- */
+.landing { position: fixed; inset: var(--hh) 0 0; z-index: 30; overflow: auto; background:
+  radial-gradient(1200px 500px at 50% -10%, rgba(229,255,0,.08), transparent 60%), var(--paper) }
+body:not(.landing-on) .landing { display: none }
+.land-in { max-width: 1080px; margin: 0 auto; padding: 56px 24px 40px; text-align: center }
+.landing h1 { font: 800 clamp(34px, 5vw, 60px)/1.02 var(--display); letter-spacing: -.02em; margin: 6px 0 0 }
+.landing h1 .hl { color: var(--neon) }
+.landing .lede { margin: 16px auto 0; max-width: 60ch; color: var(--slate) }
+.doors2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 40px auto 0; max-width: 940px; text-align: left }
+.door2 { display: grid; grid-template-rows: auto 1fr auto; background: var(--sheet); border: 1.5px solid var(--line); border-radius: 16px; overflow: hidden;
+  transition: transform .25s var(--ease), border-color .2s }
+.door2:hover { transform: translateY(-3px); border-color: var(--neon) }
+.d2-head { padding: 22px 22px 14px }
+.d2-head .dk { font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--neon) }
+.d2-head h2 { font: 700 24px/1.15 var(--display); margin: 6px 0 6px }
+.d2-head p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--slate) }
+.d2-art { height: 210px; overflow: hidden; position: relative }
+.d2-art img { width: 100%; height: 100%; object-fit: cover; display: block }
+.d2-art.city img { object-position: 50% 85% }
+.d2-art.owner { background: #EFEDE6; display: grid; place-items: center }
+.d2-art.owner img { width: auto; height: 88%; object-fit: contain }
+@media (max-width: 1180px) { nav.main .ptab.who { display: none } }
+.d2-go { display: flex; gap: 8px; padding: 14px; background: var(--sheet) }
+.d2-go input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font: 15px var(--body) }
+.d2-go input:focus { outline: none; border-color: var(--neon) }
+.d2-go .go { min-height: 44px; border-radius: 10px; background: var(--neon); color: #111211; border: 0 }
+.d2-go .go.wide { flex: 1 }
+.land-src { margin: 36px 0 8px; font: 500 12px var(--mono); color: var(--muted); letter-spacing: .04em }
+.land-src span { display: block; margin-bottom: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 10.5px }
+@media (max-width: 760px) { .doors2 { grid-template-columns: minmax(0, 1fr) } .d2-art { height: 150px } .land-in { padding-top: 32px } }
+
+/* ---------- the app: three columns that fill the screen ---------- */
+.app { position: relative; display: grid; grid-template-columns: var(--lpw) minmax(0, 1fr) 0; height: calc(100dvh - var(--hh)); transition: grid-template-columns .3s var(--ease) }
+.app.rp-on { grid-template-columns: var(--lpw) minmax(0, 1fr) var(--rpw) }
+body.landing-on .app { visibility: hidden }
+
+/* left: the steps */
+.lp { overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); background: var(--paper); padding: 14px 14px 24px; scrollbar-width: thin; scrollbar-color: var(--line) transparent }
+.lp-who { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; border: 1.5px solid var(--line); border-radius: 12px; margin-bottom: 6px }
+.seg { all: unset; box-sizing: border-box; text-align: center; padding: 9px 8px; border-radius: 8px; cursor: pointer; font: 600 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.seg:hover { color: var(--ink) } .seg[aria-pressed="true"] { background: var(--neon); color: #111211 }
+.seg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+.lp-group { margin: 18px 4px 8px; font: 700 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted) }
+.acc { border: 1.5px solid var(--line); border-radius: 12px; background: var(--sheet); margin-bottom: 8px; transition: border-color .2s }
+.acc.open { border-color: var(--neon) }
+.acc-h { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 32px minmax(0, 1fr) 24px; align-items: center; gap: 12px; padding: 14px; cursor: pointer }
+.acc-h:focus-visible { outline: 2px solid var(--neon); outline-offset: -2px; border-radius: 12px }
+.acc-h .an { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--line); font: 700 13px var(--mono); color: var(--ink) }
+.acc.open .acc-h .an { background: var(--neon); border-color: var(--neon); color: #111211 }
+.acc-h .at b { display: block; font: 700 16px/1.2 var(--display); color: var(--ink) }
+.acc-h .at small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted) }
+.acc-h .pm { position: relative; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line) }
+.acc-h .pm::before, .acc-h .pm::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; background: var(--ink); transform: translate(-50%, -50%) }
+.acc-h .pm::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform .2s var(--ease) }
+.acc.open .acc-h .pm::after { transform: translate(-50%, -50%) rotate(0deg) }
+.acc-b { padding: 0 14px 16px; animation: accin .25s var(--ease) }
+@keyframes accin { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { .acc-b { animation: none } .app { transition: none } }
+.acc-b .lede { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--slate); max-width: none }
+.acc-b .search label { font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.acc-b input[type=search], .acc-b input[type=number] { border-radius: 8px }
+.acc-b .answer { margin-top: 14px; padding: 16px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line) }
+.acc-b .pill { white-space: normal; max-width: 100%; height: auto; line-height: 1.35; padding-block: 4px }
+.acc-b .answer .meta { overflow-wrap: anywhere }
+.acc-next { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px }
+.lp .wiz { margin: 0; padding: 0; list-style: none; display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 12px }
+.lp .wiz > li { grid-column: 1 !important; grid-row: auto !important; min-width: 0; height: auto !important }
+.lp .wstep { padding: 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line) }
+.lp .wstep h3 { font-size: 15px; margin: 0 0 10px }
+.lp .wstep .wn { width: 22px; height: 22px; font-size: 11px }
+.lp .reqrow { flex-wrap: wrap }
+.lp .src-table { overflow-x: auto }
+.lp #pout .tally { grid-template-columns: 1fr; margin-top: 12px }
+.lp-foot { margin: 18px 4px 0; font-size: 12px; color: var(--muted) }
+.lp .citypanel { display: grid; gap: 12px }
+.lp .citypanel fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 }
+.lp .citypanel legend { padding: 0 6px; font: 700 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.lp .citypanel label { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 3px 0 }
+
+/* the laws: each law a row that opens with + to its meaning; the book opens in the middle */
+.lp .bk-side { position: static; max-height: none !important; overflow: visible; border: 0; background: none; padding: 0 14px 16px }
+.lp .bk-marks h3 { font: 700 14px var(--display); margin: 0 0 4px } .lp .bk-marks > p { font-size: 12.5px; color: var(--muted); margin: 0 0 10px }
+.lp .bk-item { border-top: 1px solid var(--line); padding: 4px 0 }
+.lp .bk-item.on { background: linear-gradient(90deg, rgba(229,255,0,.10), transparent) }
+.lp .bk-mark { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 8px 2px; cursor: pointer; font-size: 13.5px; font-weight: 600 }
+.lp .bk-mark:hover { color: var(--neon) } .lp .bk-mark:focus-visible { outline: 2px solid var(--neon) }
+.lp .bk-mark small { font-weight: 400; color: var(--muted) } .lp .bk-mark .pg { font: 500 11px var(--mono); color: var(--muted) }
+.lp .bk-item .bk-mark { display: flex; align-items: center; gap: 8px; background: none; border: 0; box-shadow: none; color: var(--ink) }
+.lp .bk-item .bk-mark > span:not(.pill):not(.pg) { flex: 1; min-width: 0 } .lp .bk-item .bk-mark .pg { margin-left: 0; color: var(--muted) }
+.lp .bk-item.on .bk-mark { color: var(--neon); background: none; box-shadow: none } .lp .bk-item.on .bk-mark small, .lp .bk-item.on .bk-mark .pg { color: var(--muted) }
+.lp .bk-mark::after { flex: none }
+.lp .bk-mark::after { content: "+"; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); font: 600 13px/1 var(--mono); color: var(--ink) }
+.lp .bk-item.open .bk-mark::after { content: "−"; background: var(--neon); border-color: var(--neon); color: #111211 }
+.lp .bk-item:not(.open) .bk-mean { display: none }
+.lp .bk-mean { margin: 0 2px 8px; font-size: 12.5px; line-height: 1.45; color: var(--slate) }
+.lp #bkindex { display: grid; gap: 4px; margin-top: 8px } .lp #bkfind { width: 100%; margin-top: 8px }
+
+/* middle: the stage */
+.stg { position: relative; overflow: hidden; background: var(--m-sheet) }
+.st-tabs { position: absolute; z-index: 6; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 12px;
+  background: rgba(18,19,18,.86); backdrop-filter: blur(8px); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.35) }
+.st-tabs button { all: unset; cursor: pointer; padding: 7px 14px; border-radius: 8px; font: 600 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap }
+.st-tabs button:hover { color: var(--ink) } .st-tabs button[aria-selected="true"] { background: var(--neon); color: #111211 }
+.st-tabs button:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px }
+.st-tabs button.has::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--neon); vertical-align: middle }
+.st-tabs button[aria-selected="true"].has::after { background: #111211 }
+.sv { position: absolute; inset: 0; display: none; margin: 0 !important; border: 0; border-radius: 0; padding: 0 }
+.sv-homes, .sv-book { padding: 68px 16px 16px }
+.app[data-stage="map2d"] .sv-map2d, .app[data-stage="map3d"] .sv-map3d, .app[data-stage="homes"] .sv-homes, .app[data-stage="book"] .sv-book { display: block }
+/* floating cards on the map */
+.fl { position: absolute; z-index: 4 }
+.fl-tl { top: 64px; left: 14px; max-width: min(560px, calc(100% - 90px)) }
+.fl-r { top: 64px; right: 14px; display: grid !important; gap: 6px; margin: 0 }
+.fl-r .chip { width: 38px; height: 38px; padding: 0; background: rgba(18,19,18,.86); backdrop-filter: blur(6px) }
+.fl-bl { left: 14px; bottom: 34px }
+.fl-br { right: 14px; bottom: 34px; max-width: 300px }
+.fl-bc { left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 6px; border-radius: 12px; background: rgba(18,19,18,.86); backdrop-filter: blur(6px); border: 1px solid var(--line); margin: 0 !important; max-width: calc(100% - 28px) }
+.fl-bc .hint2 { padding: 0 6px; align-self: center; color: var(--muted) }
+.fl-note { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; margin: 0; padding: 6px 14px; font-size: 11px; color: var(--muted); background: linear-gradient(transparent, rgba(18,19,18,.9)) }
+.sv-map2d #map { position: absolute; inset: 0; width: 100% !important; height: 100% !important; cursor: grab; touch-action: none; border: 0; border-radius: 0 }
+.sv-map2d #map:active { cursor: grabbing }
+.sv-map2d .fig { display: inline-flex; margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; background: rgba(18,19,18,.86); backdrop-filter: blur(6px); border: 1px solid var(--line) }
+.sv-map2d .mapmode { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 }
+.sv-map2d .mapmode .chip { background: rgba(18,19,18,.86); backdrop-filter: blur(6px) }
+.sv-map2d .mapmode .chip[aria-pressed="true"] { background: var(--neon) }
+.sv-map2d .legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 10px; border-radius: 12px; background: rgba(18,19,18,.88); backdrop-filter: blur(6px); border: 1px solid var(--line) }
+.sv-map2d .tally { display: grid; grid-template-columns: repeat(3, auto); gap: 0; margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: rgba(18,19,18,.88); backdrop-filter: blur(6px) }
+.sv-map2d .tally div { padding: 10px 14px; background: none; border-right: 1px solid var(--line); display: grid; gap: 2px; max-width: 150px }
+.sv-map2d .tally div:last-child { border-right: 0 }
+.sv-map2d .tally .num { font: 700 20px var(--display) } .sv-map2d .tally span { font-size: 11px; line-height: 1.3; color: var(--slate) }
+.sv-map3d .citystage { position: absolute; inset: 0; height: auto !important; aspect-ratio: auto !important; border-radius: 0 }
+.sv-map3d #citycv { width: 100%; height: 100%; display: block }
+.sv-map3d .cityhud { top: 64px; left: 14px; right: auto; max-width: 340px; border-radius: 10px; border: 1px solid var(--line) }
+.sv-homes, .sv-book { overflow: auto; padding: 68px 16px 16px }
+.homes-empty { max-width: 460px; margin: 10vh auto 0; text-align: center; padding: 32px; border: 1.5px dashed var(--line); border-radius: 16px; background: var(--paper) }
+.homes-empty h3 { font: 700 22px var(--display); margin: 4px 0 8px } .homes-empty .fig { justify-content: center }
+.homes-empty .go { margin-top: 16px; background: var(--neon); color: #111211; border: 0 }
+.sv-homes .detail.ws { margin: 0 } .sv-homes .stage { min-height: 380px }
+.sv-book .bk { margin: 0; display: block } .sv-book .fb { max-width: 1200px; margin: 0 auto }
+.sv-book .fl-note { position: static; background: none; text-align: center }
+
+/* right: the building */
+.rp { overflow: hidden; border-left: 1px solid var(--line); background: var(--paper); display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0 }
+.rp[hidden] { display: grid !important; visibility: hidden }
+.app:not(.rp-on) .rp { visibility: hidden }
+.rp-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line) }
+.rp-h .fig { margin: 0 }
+.rp-x { width: 32px; height: 32px; padding: 0; font-size: 18px }
+.rp-b { overflow: auto; padding: 14px }
+.rp .bldg { display: grid; gap: 12px }
+.rp .bldg > * { min-width: 0 }
+
+/* on a phone: the map on top, the steps under it, the building as a sheet from below */
+@media (max-width: 900px) {
+  body[data-view="app"] { overflow: auto; height: auto }
+  header.bar { height: auto; align-self: start; flex: none; position: relative } header.bar .wrap { height: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; padding-block: 8px }
+  header.bar .logo small { display: none } body[data-view="app"] nav.main { display: none } nav.main { order: 5; width: 100%; overflow-x: auto; flex-wrap: nowrap }
+  .prefs .chip { padding-inline: 8px }
+  .app, .app.rp-on { display: flex; flex-direction: column; height: auto }
+  .stg { order: 1; height: 60vh; min-height: 360px; position: relative }
+  .lp { order: 2; overflow: visible; border-right: 0 }
+  .rp { position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; height: 72vh; border-left: 0; border-top: 2px solid var(--neon); border-radius: 16px 16px 0 0; transform: translateY(105%); transition: transform .3s var(--ease); visibility: visible !important }
+  .app.rp-on .rp { transform: none }
+  .st-tabs { top: 8px; max-width: calc(100% - 16px); overflow-x: auto } .st-tabs button { padding: 6px 9px; font-size: 10.5px }
+  .fl-tl { top: 52px } .fl-r { top: 52px } .sv-map2d .mapmode, .fl-note, .sv-map2d .fig { display: none !important }
+  .sv-map2d .tally { grid-template-columns: repeat(3, minmax(0, 1fr)) } .fl-bl { right: 14px; bottom: 10px } .sv-map2d .fl-br { display: none }
+  .landing { position: fixed; inset: 0; top: 0; z-index: 45 }
+}
+body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none }
 </style>
 
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#lp">Skip to content</a>
 <header class="bar"><div class="wrap">
   <a class="logo" href="#start">NOMAD<small>BARCELONA · IAAC MaAI</small></a>
   <div class="views" role="tablist" aria-label="Part of NOMAD"><button type="button" role="tab" class="vt" data-v="app" aria-selected="true">App</button><button type="button" role="tab" class="vt" data-v="research" aria-selected="false">Research</button></div>
   <nav class="main" id="mainnav" aria-label="Sections">
-    <a class="ptab" data-view="app" href="#city" data-t="nav_city">City in 3D</a>
-    <a class="ptab" data-view="app" href="#check"><span class="sn">1</span>Your shop</a>
-    <a class="ptab" data-view="app" href="#design"><span class="sn">2</span>Your homes</a>
-    <a class="ptab" data-view="app" href="#rules">The laws</a>
-    <a class="ptab" data-view="app" href="#saved"><span class="sn">3</span>Saved</a>
-    <a class="ptab" data-view="app" href="#policy">For the city</a>
+    <a class="ptab who" data-view="app" href="#check" data-who="owner">For owners</a>
+    <a class="ptab who" data-view="app" href="#policy" data-who="city">For the city</a>
     <a class="ptab" data-view="research" href="#steps">Workflow</a>
     <a class="ptab" data-view="research" href="#real">Results</a>
     <a class="ptab" data-view="research" href="#rulecards">Rule cards</a>
@@ -807,172 +988,212 @@ header.bar .wrap { grid-template-columns: auto auto minmax(0, 1fr) auto }
     <button class="chip" id="mode" aria-pressed="false" title="Plain words, no 3D: for owners and slow devices">Simple view</button></div>
 </div></header>
 
-<main id="main" tabindex="-1">
-<section class="sheet start" id="start" data-view="app"><div class="wrap">
-  <p class="eyebrow">NOMAD · Barcelona</p>
-  <h1>Can an empty shop become homes?</h1>
-  <p class="lede">NOMAD checks an empty ground floor against Barcelona's rules, draws the homes that fit and builds them in 3D. In a minute, in plain words.</p>
-  <div class="doors">
-    <a class="door panel" href="#check"><span class="dk">For owners</span><b>I have a shop</b><span>Type its address. NOMAD says if homes are allowed, draws them, and gives you a report to take to an architect.</span><span class="dgo">Check my shop →</span></a>
-    <a class="door panel" href="#policy"><span class="dk">For the city</span><b>I work for the city</b><span>See every empty shop and unused building, how many homes they could give, and which to start with.</span><span class="dgo">See the city →</span></a>
+<!-- the first screen: two starts into the same app -->
+<section class="landing" id="start" data-view="app" aria-labelledby="start-h">
+  <div class="land-in">
+    <p class="eyebrow">NOMAD · Barcelona</p>
+    <h1 id="start-h">Can an empty shop <span class="hl">become homes?</span></h1>
+    <p class="lede">NOMAD checks an empty ground floor against Barcelona's rules, draws the homes that fit and builds them in 3D. In a minute, in plain words.</p>
+    <div class="doors2">
+      <article class="door2">
+        <div class="d2-head"><span class="dk">For owners</span><h2>I have an empty shop</h2><p>Type its address. NOMAD says if homes are allowed, draws them, and gives you a report for your architect.</p></div>
+        <div class="d2-art owner"><img src="img/D1_shop_146519_YES_p1.png" alt="" loading="lazy"></div>
+        <form class="d2-go" id="lform"><label class="vh" for="lq">Street and number</label><input id="lq" type="search" autocomplete="off" spellcheck="false" placeholder="Type the address… e.g. València 640"><button class="go" type="submit">Check my shop →</button></form>
+      </article>
+      <article class="door2">
+        <div class="d2-head"><span class="dk">For the city</span><h2>I work for the city</h2><p>See every empty shop and unused building, how many homes they could give, and where to start.</p></div>
+        <div class="d2-art city"><img src="img/city_still.jpg" alt="" loading="lazy"></div>
+        <div class="d2-go"><button class="go wide" type="button" id="lcity">See the city →</button></div>
+      </article>
+    </div>
+    <p class="land-src"><span>Official public data</span> Ajuntament de Barcelona · Catastro · ICGC · Generalitat de Catalunya · AMB · BOE</p>
+    <p class="hint2">Want to know how NOMAD works, and how we tested it? Open <a href="#steps">Research</a>.</p>
   </div>
-  <p class="hint2">Want to know how NOMAD works, and how we tested it? Open <a href="#steps">Research</a> at the top.</p>
-</div></section>
-<section class="sheet" id="city" data-view="app"><div class="wrap">
-  <p class="eyebrow">Barcelona · walk the streets</p>
-  <h2>Walk the streets and see every empty shop</h2>
-  <p class="lede">Every building in the city, raised from its Catastro footprint and floors. The ground floor of each empty shop is coloured by what its zone allows. Click a building to see its floors and use, and open its real façade in Street View.</p>
-  <div class="citybox panel">
-    <div class="cityrow"><div class="citystage" id="citystage"><canvas id="citycv" role="img" aria-label="3D view of Barcelona around the chosen shop, with buildings, trees, streets and shadows. The layer list beside it says what is shown."></canvas><div class="cityhud" id="cityhud">loading the city…</div></div>
-      <form class="citypanel" id="citypanel" onsubmit="return false"></form></div>
-    <div class="bar2"><button class="chip" id="cv-top">from above</button><button class="chip" id="cv-tilt">tilted</button><button class="chip" id="cv-street">street level</button>
-      <span class="hint2">Left drag: move · right drag or two fingers: turn · scroll: zoom</span></div>
-    <p class="vh-summary" id="citysum">What you see: Barcelona's buildings raised from the Catastro, coloured by their PGM zone; streets, paths, parks, rail and water from the zoning map; 222,918 trees; and the ground floor of each empty shop coloured by what its zone allows. Click a building for its details.</p>
-    <div class="note">Buildings: Catastro (heights estimated: 5 m ground floor + 3 m per upper floor). Roads, paths, parks, rail, water and zones: Mapa Urbanístic de Catalunya. Trees: Open Data BCN street, zone and park trees (1 Oct 2026; CC BY 4.0). Sun: computed for Barcelona on the chosen date and time. Façade textures are not open data: the Street View link shows the real street.</div>
-  </div>
-</div></section>
+</section>
 
-<section class="sheet" id="check" data-view="app"><div class="wrap">
-  <p class="eyebrow">Step 1 · your shop</p>
-  <h2>Find your shop</h2>
-  <p class="lede">Type the address, or click a dot on the map. NOMAD tells you first whether the zone allows homes there.</p>
-  <div class="hero3" id="hero3">
-  <div class="hcol panel qcol">
-      <div class="search">
-        <label for="q">Street and number, or cadastral reference</label>
-        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="València 640" aria-autocomplete="list" aria-controls="sugg">
-        <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+<!-- the app: steps on the left, the map in the middle, the building on the right -->
+<div class="app" id="app" data-view="app" data-stage="map2d">
+  <aside class="lp" id="lp" tabindex="-1" aria-label="Steps">
+    <div class="lp-who" role="group" aria-label="Who is this for">
+      <button type="button" class="seg" data-who="owner" aria-pressed="true">For owners</button><button type="button" class="seg" data-who="city" aria-pressed="false">For the city</button>
+    </div>
+
+    <p class="lp-group">Your shop</p>
+    <section class="acc" id="check" data-view="app" data-go="map">
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="check-b"><span class="an">1</span><span class="at"><b>Find your shop</b><small>Can its zone take homes?</small></span><span class="pm" aria-hidden="true"></span></button>
+      <div class="acc-b" id="check-b" hidden>
+        <p class="lede">Type the address, or click a dot on the map. NOMAD tells you first whether the zone allows homes there.</p>
+        <div class="search">
+          <label for="q">Street and number, or cadastral reference</label>
+          <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="València 640" aria-autocomplete="list" aria-controls="sugg">
+          <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+        </div>
+        <div class="examples">Try: <button class="chip" data-ex="València 640">València 640</button><button class="chip" data-ex="Gaiarre 84">Gaiarre 84</button><button class="chip" id="ex-check">a 22@ shop</button><button class="chip" id="ex-no">a shop that cannot</button></div>
+        <article class="answer panel" id="answer" aria-live="polite"></article>
+        <div class="acc-next"><button type="button" class="chip" data-open="design">Next: which homes fit →</button><button type="button" class="chip" id="rpshow">The building ▸</button></div>
       </div>
-      <div class="examples">Try: <button class="chip" data-ex="València 640">València 640</button><button class="chip" data-ex="Gaiarre 84">Gaiarre 84</button><button class="chip" id="ex-check">a 22@ shop</button><button class="chip" id="ex-no">a shop that cannot</button></div>
-      <article class="answer panel" id="answer" aria-live="polite"></article>
-  </div>
-  <div class="gut" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Drag to change the column widths (double-click to reset)"></div>
-  <div class="hcol">
-    <div class="panel bcol"><div class="fig">The building · plan and 3D</div><div id="bldgcol"></div></div>
-    <div class="tally" id="tally"></div>
-  </div>
-  <div class="gut" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Drag to change the column widths (double-click to reset)"></div>
-  <div class="mapbox panel">
-      <div class="fig"><b>FIG.1</b>&nbsp; every empty ground-floor premises, by what its zone allows</div>
+    </section>
+
+    <section class="acc" id="design" data-view="app" data-go="homes">
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="design-b"><span class="an">2</span><span class="at"><b>Your homes</b><small>Floor plans that fit, checked rule by rule</small></span><span class="pm" aria-hidden="true"></span></button>
+      <div class="acc-b" id="design-b" hidden>
+        <p class="lede">Your shop from step 1 is already here. Say which flats you want, press <b>Make the layouts</b>, and NOMAD draws the homes, checks every rule and builds them in 3D.</p>
+        <ol class="wiz" id="wiz">
+          <li class="wstep" id="w1"><h3><span class="wn">a</span> Your shop</h3>
+            <div class="search"><label for="dq">An empty shop's address in Barcelona, or a cadastral reference</label>
+              <input id="dq" type="search" autocomplete="off" spellcheck="false" placeholder="Santaló 115"><ul class="sugg" id="dsugg" role="listbox" hidden></ul></div>
+            <div class="examples"><span data-t="or_test">Or a test shop:</span> <span id="dtest"></span></div>
+            <details class="upload" id="upbox"><summary data-t="upload_sum">Or upload a plan drawing of your shop</summary>
+              <div class="reqrow"><input type="file" id="upfile" accept="image/png,image/jpeg,image/webp" aria-label="Plan drawing (PNG or JPG)"></div>
+              <div id="upview" class="upview"></div>
+              <div class="reqrow" id="uprow" hidden><label for="upm" data-t="up_len">Length of the blue street façade (m)</label><input id="upm" type="number" min="1" max="200" step="0.1"><button type="button" class="chip" id="upuse" data-t="up_use">Use this plan</button><button type="button" class="chip" id="updraw" data-t="up_draw">Outline wrong? Draw it</button></div>
+              <p class="hint2" data-t="up_hint">NOMAD reads the outline from the dark lines of the drawing (the method that did best on 398 real scans). Click the outline's edges that face the street, then give the length of one of them.</p>
+            </details>
+            <div class="shopcard" id="dshop"></div></li>
+          <li class="wstep" id="w2"><h3><span class="wn">b</span> What you need</h3>
+            <div class="req" id="req"></div>
+            <div class="reqrow"><label for="hgt" id="hgtlab">Clear height of the shop (m)</label><input id="hgt" type="number" min="2" max="8" step="0.05" value="3.00"><span class="hint2">a shop conversion needs 2,40 m (Decret 141/2012, Annex 4 Grups B, C and D)</span><span class="hint2" id="hgtsrc"></span></div>
+            <div class="reqrow" role="radiogroup" aria-label="Kind of homes"><span>Kind of homes:</span>
+              <label><input type="radio" name="scheme" value="" checked> full flats</label>
+              <label><input type="radio" name="scheme" value="shared"> shared-space homes: small private homes (24 m² and up) with shared living rooms and kitchens</label>
+              <details class="more"><summary>What are shared-space homes?</summary><p class="hint2">Shared-space homes ("allotjaments amb espais comuns complementaris", Llei 18/2007 art. 18 bis): a fast, small-home route for people who need a home now. The whole shop stays one property. In Barcelona each home needs 40 m² of private space plus its share of the shared rooms. Density may be exceeded for homes for groups needing social attention (MPGM 2004 DA2). "Temporary protection housing" is only allowed on public land for facilities, not in a private shop.</p></details></div>
+            <div class="weights" id="wts"><p class="hint2"><b>Five layouts, each made for one thing.</b> 1 The flats you asked for. 2 As many homes as fit. 3 How well real plans fit. 4 Best circulation. 5 Most daylight. Every one must pass the same rules.</p></div>
+            <details class="weights" id="ownp"><summary>Your own plans</summary>
+              <p class="hint2">Add a flat plan you drew: a DXF (Rhino: File &gt; Export Selected) or JSON. Each room is a closed polyline on a layer named by its use (living, bedroom, kitchen, bath, hall, storage; or estar, dormitori, cuina, bany, rebedor). Doors and windows are lines across the opening, on layers "door" and "window". The flat's entrance door goes on "entrance", and rooms open to each other get a line on "open". NOMAD checks your plan like every real plan and furnishes it. If it passes, your layouts can use it, with its walls kept.</p>
+              <div class="reqrow"><label for="ownfile" class="chip">Add a plan (.dxf, .json)</label><input type="file" id="ownfile" accept=".dxf,.json" multiple hidden><span id="ownmsg" class="hint2" aria-live="polite"></span></div>
+              <div id="ownlist" class="ownlist"></div>
+            </details>
+            <div class="reqrow"><button class="go" id="go">Make the layouts</button><span id="status" class="hint2" aria-live="polite"></span></div></li>
+          <li class="wstep" id="w3"><h3><span class="wn">c</span> Your layouts</h3>
+            <div id="dres"><p class="hint2" data-t="res_hint">The shop as it is and its layouts appear here, one for each circulation strategy that adds homes: flats on both façades, a corridor to the block interior, or small flats filling the shop.</p></div>
+            <div id="dsimple" class="simpleans" aria-live="polite"></div>
+            <div id="dvalue" class="value"></div>
+            <div class="agent" id="agent" hidden>
+              <h4>Ask NOMAD</h4>
+              <p class="hint2">Ask for changes in plain words, for example "make it all 2-bedroom flats", "favour more homes", or "in every flat, use the plan that stretched least". NOMAD's assistant changes the request, makes the layouts and swaps plans for you. It runs on your own Claude account.</p>
+              <div class="agentlog" id="agentlog" aria-live="polite"></div>
+              <form class="agentrow" id="agentform"><label for="agentq" class="sr">Your request</label><textarea id="agentq" rows="2" placeholder="What should change?"></textarea>
+                <button class="go" id="agentgo" type="submit">Ask</button><button class="chip" id="agentstop" type="button" hidden>Stop</button></form>
+            </div>
+            <div class="reqrow" id="dacts" hidden><button type="button" class="chip" id="dsave" data-t="save">Save this shop</button><button type="button" class="chip" id="dpdf" data-t="report">Download the report (PDF)</button><span id="dactmsg" class="hint2" aria-live="polite"></span></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="acc" id="saved" data-view="app" data-go="map">
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="saved-body"><span class="an">3</span><span class="at"><b data-t="saved_h">Saved shops, side by side</b><small>Keep and compare</small></span><span class="pm" aria-hidden="true"></span></button>
+      <div class="acc-b" id="saved-body" hidden>
+        <p class="lede" data-t="saved_lede">Every shop you save keeps your requirements and NOMAD's answer. Tick two or more to compare them. Only you can see your saved shops.</p>
+        <div id="savedlist" class="savedlist"></div>
+        <div class="src-table"><table id="compare"></table></div>
+      </div>
+    </section>
+
+    <p class="lp-group">The city</p>
+    <section class="acc" id="policy" data-view="app" data-go="map2d">
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="policy-body"><span class="an">4</span><span class="at"><b>Where can the city find homes?</b><small>The fewest places that reach a target</small></span><span class="pm" aria-hidden="true"></span></button>
+      <div class="acc-b" id="policy-body" hidden>
+        <p class="lede">Every empty shop and every unused warehouse, commercial or office building in Barcelona was run through NOMAD: zoning, daylight (where a prediction exists), real plans, every rule. Set how many homes the city needs. NOMAD picks the fewest places that reach it and lists the ones to avoid.</p>
+        <div class="reqrow"><label for="pneed">Homes the city needs</label><input id="pneed" type="number" min="1" step="50" value="1000">
+          <label><input type="checkbox" id="pcheck"> also where the zone's own plan decides (to confirm)</label></div>
+        <div class="reqrow" id="pkinds"><span>Use:</span>
+          <label><input type="checkbox" value="shop" checked> empty shops</label><label><input type="checkbox" value="warehouse" checked> warehouses</label>
+          <label><input type="checkbox" value="commercial" checked> commercial buildings</label><label><input type="checkbox" value="office" checked> office buildings</label></div>
+        <div id="pout" aria-live="polite"><p class="hint2">Loading NOMAD's city results…</p></div>
+        <p class="note">Homes: the most legal homes NOMAD finds in each place (asked 2 x 1-bed + 1 x 2-bed, and "most homes"); warehouses at 6 m clear height (two levels). In use or not: the 2024 census of ground-floor premises, a hint, not proof. To build a list for the city, every place still needs its owner and a visit.</p>
+      </div>
+    </section>
+
+    <section class="acc" id="city" data-view="app" data-go="map3d">
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="city-b"><span class="an">5</span><span class="at"><b data-t="nav_city">City in 3D</b><small>Layers, colours, sun and shadows</small></span><span class="pm" aria-hidden="true"></span></button>
+      <div class="acc-b" id="city-b" hidden>
+        <p class="lede">Every building in the city, raised from its Catastro footprint and floors. The ground floor of each empty shop is coloured by what its zone allows. Click a building to see its floors and use.</p>
+        <form class="citypanel" id="citypanel" onsubmit="return false"></form>
+        <p class="vh-summary" id="citysum">What you see: Barcelona's buildings raised from the Catastro, coloured by their PGM zone; streets, paths, parks, rail and water from the zoning map; 222,918 trees; and the ground floor of each empty shop coloured by what its zone allows. Click a building for its details.</p>
+        <div class="note">Buildings: Catastro (heights estimated: 5 m ground floor + 3 m per upper floor). Roads, paths, parks, rail, water and zones: Mapa Urbanístic de Catalunya. Trees: Open Data BCN street, zone and park trees (1 Oct 2026; CC BY 4.0). Sun: computed for Barcelona on the chosen date and time. Façade textures are not open data: the Street View link shows the real street.</div>
+      </div>
+    </section>
+
+    <p class="lp-group">The laws</p>
+    <section class="acc" id="rules" data-view="app" data-go="book">
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="rules-b"><span class="an">6</span><span class="at"><b>Every law NOMAD uses</b><small>The official texts, in one book</small></span><span class="pm" aria-hidden="true"></span></button>
+      <div class="acc-b bk-side" id="rules-b" hidden aria-label="Rules and index">
+        <p class="lede">The official PDFs from Spain, Catalonia, the metropolitan plan and Barcelona, in one book. Open a law to read its page; the lines NOMAD checks are highlighted.</p>
+        <div class="bk-marks" id="bkmarks" aria-live="polite"></div>
+        <details class="more"><summary>The whole index</summary>
+          <label class="vh" for="bkfind">Find a document</label>
+          <input id="bkfind" type="search" placeholder="Find a document (e.g. habitabilitat, ruido, PGM)">
+          <nav id="bkindex" aria-label="Rulebook index"></nav>
+        </details>
+      </div>
+    </section>
+    <p class="lp-foot">NOMAD is a research prototype: a first check, not a licence. <a href="#sources">Sources and licences</a></p>
+  </aside>
+
+  <div class="stg" id="stage">
+    <div class="st-tabs" role="tablist" aria-label="What the middle shows">
+      <button type="button" role="tab" data-st="map2d" aria-selected="true">2D map</button><button type="button" role="tab" data-st="map3d" aria-selected="false">3D city</button><button type="button" role="tab" data-st="homes" aria-selected="false">Your homes</button><button type="button" role="tab" data-st="book" aria-selected="false">Law book</button>
+    </div>
+
+    <div class="sv sv-map2d mapbox" id="mapbox">
       <canvas id="map" width="900" height="900" aria-label="Map of Barcelona with every empty ground-floor premises coloured by zoning answer. Click a dot to check it."></canvas>
-      <div class="mapmode" role="group" aria-label="Colour the map by"><button type="button" class="chip" data-mm="zone" aria-pressed="true">What the zone allows</button><button type="button" class="chip" data-mm="ans" aria-pressed="false">NOMAD's answer, with "avoid"</button><button type="button" class="chip" data-mm="wh" aria-pressed="false">Empty warehouses and commercial buildings</button></div>
-      <div class="legend" id="legend"></div>
-      <div class="mapctl"><button class="chip" id="zin" aria-label="Zoom in">+</button><button class="chip" id="zout" aria-label="Zoom out">−</button><button class="chip" id="zall">whole city</button><button class="chip" id="to3d">see this place in 3D</button></div>
-      <p class="vh-summary" id="mapsum"></p>
-      <div class="note">Scroll or use + and − to zoom, drag to move. Zones: Mapa Urbanístic de Catalunya (Generalitat). Premises: census of ground-floor premises 2024 (Ajuntament). Click a dot to check it.</div>
-    </div>
-  </div>
-</div></section>
-
-<section class="sheet" id="design" data-view="app"><div class="wrap">
-  <p class="eyebrow">Step 2 · your homes</p>
-  <h2>What homes fit in your shop?</h2>
-  <p class="lede">Your shop from step 1 is already here. Say which flats you want, press <b>Make the layouts</b>, and NOMAD draws the homes, checks every rule and builds them in 3D.</p>
-  <ol class="wiz" id="wiz">
-    <li class="panel wstep" id="w1"><h3><span class="wn">1</span> Your shop</h3>
-      <div class="search"><label for="dq">An empty shop's address in Barcelona, or a cadastral reference</label>
-        <input id="dq" type="search" autocomplete="off" spellcheck="false" placeholder="Santaló 115"><ul class="sugg" id="dsugg" role="listbox" hidden></ul></div>
-      <div class="examples"><span data-t="or_test">Or a test shop:</span> <span id="dtest"></span></div>
-      <details class="upload" id="upbox"><summary data-t="upload_sum">Or upload a plan drawing of your shop</summary>
-        <div class="reqrow"><input type="file" id="upfile" accept="image/png,image/jpeg,image/webp" aria-label="Plan drawing (PNG or JPG)"></div>
-        <div id="upview" class="upview"></div>
-        <div class="reqrow" id="uprow" hidden><label for="upm" data-t="up_len">Length of the blue street façade (m)</label><input id="upm" type="number" min="1" max="200" step="0.1"><button type="button" class="chip" id="upuse" data-t="up_use">Use this plan</button><button type="button" class="chip" id="updraw" data-t="up_draw">Outline wrong? Draw it</button></div>
-        <p class="hint2" data-t="up_hint">NOMAD reads the outline from the dark lines of the drawing (the method that did best on 398 real scans). Click the outline's edges that face the street, then give the length of one of them.</p>
-      </details>
-      <div class="shopcard" id="dshop"></div></li>
-    <li class="panel wstep" id="w2"><h3><span class="wn">2</span> What you need</h3>
-      <div class="req" id="req"></div>
-      <div class="reqrow"><label for="hgt" id="hgtlab">Clear height of the shop (m)</label><input id="hgt" type="number" min="2" max="8" step="0.05" value="3.00"><span class="hint2">a shop conversion needs 2,40 m (Decret 141/2012, Annex 4 Grups B, C and D)</span><span class="hint2" id="hgtsrc"></span></div>
-      <div class="reqrow" role="radiogroup" aria-label="Kind of homes"><span>Kind of homes:</span>
-        <label><input type="radio" name="scheme" value="" checked> full flats</label>
-        <label><input type="radio" name="scheme" value="shared"> shared-space homes: small private homes (24 m² and up) with shared living rooms and kitchens</label>
-        <span class="hint2">Shared-space homes ("allotjaments amb espais comuns complementaris", Llei 18/2007 art. 18 bis): a fast, small-home route for people who need a home now. The whole shop stays one property. In Barcelona each home needs 40 m² of private space plus its share of the shared rooms. Density may be exceeded for homes for groups needing social attention (MPGM 2004 DA2). "Temporary protection housing" is only allowed on public land for facilities, not in a private shop.</span></div>
-      <div class="weights" id="wts"><p class="hint2"><b>Five layouts, each made for one thing.</b> 1 The flats you asked for. 2 As many homes as fit. 3 How well real plans fit. 4 Best circulation. 5 Most daylight. Every one must pass the same rules.</p></div>
-      <details class="weights" id="ownp"><summary>Your own plans</summary>
-        <p class="hint2">Add a flat plan you drew: a DXF (Rhino: File &gt; Export Selected) or JSON. Each room is a closed polyline on a layer named by its use (living, bedroom, kitchen, bath, hall, storage; or estar, dormitori, cuina, bany, rebedor). Doors and windows are lines across the opening, on layers "door" and "window". The flat's entrance door goes on "entrance", and rooms open to each other get a line on "open". NOMAD checks your plan like every real plan and furnishes it. If it passes, your layouts can use it, with its walls kept.</p>
-        <div class="reqrow"><label for="ownfile" class="chip">Add a plan (.dxf, .json)</label><input type="file" id="ownfile" accept=".dxf,.json" multiple hidden><span id="ownmsg" class="hint2" aria-live="polite"></span></div>
-        <div id="ownlist" class="ownlist"></div>
-      </details>
-      <div class="reqrow"><button class="go" id="go">Make the layouts</button><span id="status" class="hint2" aria-live="polite"></span></div></li>
-    <li class="panel wstep" id="w3"><h3><span class="wn">3</span> Your layouts</h3>
-      <div id="dres"><p class="hint2" data-t="res_hint">The shop as it is and its layouts appear here, one for each circulation strategy that adds homes: flats on both façades, a corridor to the block interior, or small flats filling the shop.</p></div>
-      <div id="dsimple" class="simpleans" aria-live="polite"></div>
-      <div id="dvalue" class="value"></div>
-      <div class="agent" id="agent" hidden>
-        <h4>Ask NOMAD</h4>
-        <p class="hint2">Ask for changes in plain words, for example "make it all 2-bedroom flats", "favour more homes", or "in every flat, use the plan that stretched least". NOMAD's assistant changes the request, makes the layouts and swaps plans for you. It runs on your own Claude account.</p>
-        <div class="agentlog" id="agentlog" aria-live="polite"></div>
-        <form class="agentrow" id="agentform"><label for="agentq" class="sr">Your request</label><textarea id="agentq" rows="2" placeholder="What should change?"></textarea>
-          <button class="go" id="agentgo" type="submit">Ask</button><button class="chip" id="agentstop" type="button" hidden>Stop</button></form>
+      <div class="fl fl-tl">
+        <div class="fig"><b>FIG.1</b>&nbsp; every empty ground-floor premises, by what its zone allows</div>
+        <div class="mapmode" role="group" aria-label="Colour the map by"><button type="button" class="chip" data-mm="zone" aria-pressed="true">What the zone allows</button><button type="button" class="chip" data-mm="ans" aria-pressed="false">NOMAD's answer, with "avoid"</button><button type="button" class="chip" data-mm="wh" aria-pressed="false">Empty warehouses and commercial buildings</button></div>
       </div>
-      <div class="reqrow" id="dacts" hidden><button type="button" class="chip" id="dsave" data-t="save">Save this shop</button><button type="button" class="chip" id="dpdf" data-t="report">Download the report (PDF)</button><span id="dactmsg" class="hint2" aria-live="polite"></span></div></li>
-  </ol>
-  <div class="detail ws" id="ddetail" hidden>
-    <aside class="ws-left panel" id="dkey" aria-label="Key figures of the selected layout"></aside>
-    <div class="viewer panel"><div class="fig" id="dviewfig"><b>FIG.4</b>&nbsp; 3D</div>
-      <div class="stage" id="dstage"><canvas id="dthree" role="img" aria-label="3D model of the selected layout. The plans and rule cards above give the same information as text."></canvas><span class="hint">drag to turn · scroll to zoom</span></div>
-      <div class="bar2"><span>Show:</span><button class="chip" id="dv-walls" aria-pressed="true">walls, doors, windows</button><button class="chip" id="dv-zone" aria-pressed="false">zoning (room blocks)</button></div></div>
-    <aside class="ws-right" aria-label="Details of the selected layout"><div class="wsbox">
-      <div class="tabs wstabs" role="tablist" aria-label="Details of the selected layout"><button type="button" role="tab" id="wt-0" aria-controls="wp-0" aria-selected="true" tabindex="0">Checks</button><button type="button" role="tab" id="wt-1" aria-controls="wp-1" aria-selected="false" tabindex="-1">Other plans</button><button type="button" role="tab" id="wt-2" aria-controls="wp-2" aria-selected="false" tabindex="-1">Compare</button></div>
-      <div class="wspane panel"><div role="tabpanel" id="wp-0" aria-labelledby="wt-0"><div class="cards" id="dcards"></div></div><div role="tabpanel" id="wp-1" aria-labelledby="wt-1" hidden><div id="dgal" class="gal"></div></div><div role="tabpanel" id="wp-2" aria-labelledby="wt-2" hidden><div id="dcmp"></div></div><div hidden><div id="dlaws" class="bk-marks"></div></div></div>
-    </div></aside>
-  </div>
-</div></section>
-
-<section class="sheet" id="rules" data-view="app"><div class="wrap">
-  <p class="eyebrow">The laws · for anyone who wants to read them</p>
-  <h2>Every law NOMAD uses, in one book</h2>
-  <div id="book">
-  <p class="lede">The original official PDFs from Spain, Catalonia, the metropolitan plan and Barcelona, compiled into one book with an index and page numbers. Pick a title in the index to open it. After you check a shop in <a href="#design">Design homes</a>, bookmarks appear for the laws that decided your answer, and the lines are highlighted where the page has text.</p>
-  <div class="bk">
-    <aside class="bk-side panel" aria-label="Rules and index">
-      <div class="bk-marks" id="bkmarks" aria-live="polite"></div>
-      <label class="vh" for="bkfind">Find a document</label>
-      <input id="bkfind" type="search" placeholder="Find a document (e.g. habitabilitat, ruido, PGM)">
-      <nav id="bkindex" aria-label="Rulebook index"></nav>
-    </aside>
-  <div class="fb" id="fb">
-    <div class="fb-tools" role="toolbar" aria-label="Rulebook tools">
-      <a class="fb-ic" id="bkdl" href="#" download title="Download this document (PDF)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17.5a4.5 4.5 0 0 1-.4-9 6 6 0 0 1 11.6 1.5A3.75 3.75 0 0 1 17.5 17.5M12 11v9m-3.5-3.5L12 20l3.5-3.5"/></svg><span class="vh">Download this document (PDF)</span></a>
-      <button type="button" class="fb-ic" id="fbfull" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span class="vh">Full screen</span></button>
+      <div class="mapctl fl fl-r"><button class="chip" id="zin" aria-label="Zoom in">+</button><button class="chip" id="zout" aria-label="Zoom out">−</button><button class="chip" id="zall" title="Whole city">⤢</button><button class="chip" id="to3d" title="See this place in 3D">3D</button></div>
+      <div class="fl fl-bl tally" id="tally"></div>
+      <div class="fl fl-br legend" id="legend"></div>
+      <p class="vh-summary" id="mapsum"></p>
+      <p class="fl-note">Scroll or + − to zoom, drag to move, click a dot to check it. Zones: Mapa Urbanístic de Catalunya (Generalitat). Premises: census of ground-floor premises 2024 (Ajuntament).</p>
     </div>
-    <div class="bk-stage" id="bkstage" tabindex="0" aria-label="Rulebook pages. Use the left and right arrow keys to turn pages.">
-      <div class="bk-spread" id="bkspread"></div>
+
+    <div class="sv sv-map3d citybox" id="citybox">
+      <div class="citystage" id="citystage"><canvas id="citycv" role="img" aria-label="3D view of Barcelona around the chosen shop, with buildings, trees, streets and shadows. The layer list in step 5 says what is shown."></canvas><div class="cityhud" id="cityhud">loading the city…</div></div>
+      <div class="bar2 fl fl-bc"><button class="chip" id="cv-top">from above</button><button class="chip" id="cv-tilt">tilted</button><button class="chip" id="cv-street">street level</button><button class="chip" data-open="city">layers</button>
+        <span class="hint2">Left drag: move · right drag: turn · scroll: zoom</span></div>
     </div>
-    <button type="button" class="fb-arrow prev" id="bkprev" aria-label="Previous pages"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M44 28c-2-11-11-17-24-17H6m0 0 8-7M6 11l8 7"/></svg></button>
-    <button type="button" class="fb-arrow next" id="bknext" aria-label="Next pages"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 28c2-11 11-17 24-17h14m0 0-8-7m8 7-8 7"/></svg></button>
-    <p class="fb-foot"><label class="vh" for="bkpage">Page</label><input id="bkpage" type="number" min="1" value="1"> <span id="bkof"></span><span class="sep"> · </span><span class="bk-where" id="bkwhere"></span></p>
-  </div>
-  </div>
-  <p class="hint2" id="bknote">Click a page to magnify it, and click again to go back. Turn pages with the curling corner, the arrows or the arrow keys. The pages are the official documents; NOMAD only added the index, the dividers and the page numbers.</p>
-  </div>
-</div></section>
 
-<section class="sheet" id="saved" data-view="app"><div class="wrap">
-  <p class="eyebrow" data-t="saved_eb">Step 3 · keep and share</p>
-  <div class="collhead"><h2 data-t="saved_h">Saved shops, side by side</h2><button type="button" class="coll" aria-expanded="false" aria-controls="saved-body" aria-label="Open this section">+</button></div>
-  <div class="collbody" id="saved-body" hidden>
-  <p class="lede" data-t="saved_lede">Every shop you save keeps your requirements and NOMAD's answer. Tick two or more to compare them. Only you can see your saved shops.</p>
-  <div id="savedlist" class="savedlist"></div>
-  <div class="src-table"><table id="compare"></table></div>
-  </div>
-</div></section>
+    <div class="sv sv-homes" id="homes">
+      <div class="homes-empty" id="homesempty"><p class="fig"><b>FIG.4</b>&nbsp; your homes</p><h3>No layouts yet</h3><p class="hint2">Open step 2, <b>Your homes</b>, and press <b>Make the layouts</b>. The plans, the 3D model and every rule check appear here.</p><button type="button" class="go" data-open="design">Go to step 2</button></div>
+      <div class="detail ws" id="ddetail" hidden>
+        <aside class="ws-left panel" id="dkey" aria-label="Key figures of the selected layout"></aside>
+        <div class="viewer panel"><div class="fig" id="dviewfig"><b>FIG.4</b>&nbsp; 3D</div>
+          <div class="stage" id="dstage"><canvas id="dthree" role="img" aria-label="3D model of the selected layout. The plans and rule cards give the same information as text."></canvas><span class="hint">drag to turn · scroll to zoom</span></div>
+          <div class="bar2"><span>Show:</span><button class="chip" id="dv-walls" aria-pressed="true">walls, doors, windows</button><button class="chip" id="dv-zone" aria-pressed="false">zoning (room blocks)</button></div></div>
+        <aside class="ws-right" aria-label="Details of the selected layout"><div class="wsbox">
+          <div class="tabs wstabs" role="tablist" aria-label="Details of the selected layout"><button type="button" role="tab" id="wt-0" aria-controls="wp-0" aria-selected="true" tabindex="0">Checks</button><button type="button" role="tab" id="wt-1" aria-controls="wp-1" aria-selected="false" tabindex="-1">Other plans</button><button type="button" role="tab" id="wt-2" aria-controls="wp-2" aria-selected="false" tabindex="-1">Compare</button></div>
+          <div class="wspane panel"><div role="tabpanel" id="wp-0" aria-labelledby="wt-0"><div class="cards" id="dcards"></div></div><div role="tabpanel" id="wp-1" aria-labelledby="wt-1" hidden><div id="dgal" class="gal"></div></div><div role="tabpanel" id="wp-2" aria-labelledby="wt-2" hidden><div id="dcmp"></div></div><div hidden><div id="dlaws" class="bk-marks"></div></div></div>
+        </div></aside>
+      </div>
+    </div>
 
-<section class="sheet" id="policy" data-view="app"><div class="wrap">
-  <p class="eyebrow">For the city · where to start</p>
-  <div class="collhead"><h2>Where can the city find homes?</h2><button type="button" class="coll" aria-expanded="false" aria-controls="policy-body" aria-label="Open this section">+</button></div>
-  <div class="collbody" id="policy-body" hidden>
-  <p class="lede">Every empty shop and every unused warehouse, commercial or office building in Barcelona was run through NOMAD: zoning, daylight (where a prediction exists), real plans, every rule. Set how many homes the city needs. NOMAD picks the fewest places that reach it and lists the ones to avoid.</p>
-  <div class="reqrow"><label for="pneed">Homes the city needs</label><input id="pneed" type="number" min="1" step="50" value="1000">
-    <label><input type="checkbox" id="pcheck"> also where the zone's own plan decides (to confirm)</label></div>
-  <div class="reqrow" id="pkinds"><span>Use:</span>
-    <label><input type="checkbox" value="shop" checked> empty shops</label><label><input type="checkbox" value="warehouse" checked> warehouses</label>
-    <label><input type="checkbox" value="commercial" checked> commercial buildings</label><label><input type="checkbox" value="office" checked> office buildings</label></div>
-  <div id="pout" aria-live="polite"><p class="hint2">Loading NOMAD's city results…</p></div>
-  <p class="note">Homes: the most legal homes NOMAD finds in each place (asked 2 x 1-bed + 1 x 2-bed, and "most homes"); warehouses at 6 m clear height (two levels). In use or not: the 2024 census of ground-floor premises, a hint, not proof. To build a list for the city, every place still needs its owner and a visit.</p>
+    <div class="sv sv-book" id="book">
+      <div class="bk">
+      <div class="fb" id="fb">
+        <div class="fb-tools" role="toolbar" aria-label="Rulebook tools">
+          <a class="fb-ic" id="bkdl" href="#" download title="Download this document (PDF)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17.5a4.5 4.5 0 0 1-.4-9 6 6 0 0 1 11.6 1.5A3.75 3.75 0 0 1 17.5 17.5M12 11v9m-3.5-3.5L12 20l3.5-3.5"/></svg><span class="vh">Download this document (PDF)</span></a>
+          <button type="button" class="fb-ic" id="fbfull" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span class="vh">Full screen</span></button>
+        </div>
+        <div class="bk-stage" id="bkstage" tabindex="0" aria-label="Rulebook pages. Use the left and right arrow keys to turn pages.">
+          <div class="bk-spread" id="bkspread"></div>
+        </div>
+        <button type="button" class="fb-arrow prev" id="bkprev" aria-label="Previous pages"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M44 28c-2-11-11-17-24-17H6m0 0 8-7M6 11l8 7"/></svg></button>
+        <button type="button" class="fb-arrow next" id="bknext" aria-label="Next pages"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 28c2-11 11-17 24-17h14m0 0-8-7m8 7-8 7"/></svg></button>
+        <p class="fb-foot"><label class="vh" for="bkpage">Page</label><input id="bkpage" type="number" min="1" value="1"> <span id="bkof"></span><span class="sep"> · </span><span class="bk-where" id="bkwhere"></span></p>
+      </div>
+      </div>
+      <p class="hint2 fl-note" id="bknote">Click a page to magnify it, click again to go back. Turn pages with the curling corner, the arrows or the arrow keys. The pages are the official documents; NOMAD only added the index, the dividers and the page numbers.</p>
+    </div>
   </div>
-</div></section>
 
+  <aside class="rp" id="rp" aria-label="The building" hidden>
+    <div class="rp-h"><span class="fig"><b>THE BUILDING</b>&nbsp; plan and 3D</span><button type="button" class="chip rp-x" id="rpclose" aria-label="Close the building panel">×</button></div>
+    <div class="rp-b"><div id="bldgcol"></div></div>
+  </aside>
+</div>
+
+<main id="main" tabindex="-1" class="research">
 <section class="sheet" id="steps" data-view="research"><div class="wrap">
   <p class="eyebrow">Research · the workflow</p>
   <h2>From an empty shop to legal homes in 8 steps</h2>
@@ -1146,10 +1367,11 @@ function dlHtml(d) {                                             // one shop's d
 
 function start() {
   P.forEach(r => { r.n = norm(r.street); });
-  for (const f of [drawTally, initMap, initSearch, drawSteps, drawRules, drawExps, initDesign, initCity, drawReal, initExtras, initBook, initNav, initCols, initWsTabs, initViews, initColl])
+  for (const f of [initShell, drawTally, initMap, initSearch, drawSteps, drawRules, drawExps, initDesign, initCity, drawReal, initExtras, initBook, initNav, initCols, initWsTabs, initViews, initColl])
     try { const r = f(); if (r && r.catch) r.catch(e => console.error(f.name, e)); } catch (e) { console.error(f.name, e); }   // one part failing (no WebGL, say) must not stop the rest
   const first = P.find(r => r.street === "VALÈNCIA" && r.num === "640") || P.find(r => r.housing === "YES");
   show(first);
+  SHELL.ready = true;                                                  // from now on, a building picked opens its panel
   syncDesign = true;                                                   // from now on, the shop you check is also the shop in Design homes
 }
 
@@ -1162,7 +1384,7 @@ function drawTally() {
 function show(r) {
   if (!r) return;
   if (r.other) return showOther(r);
-  sel = r; drawMap(); cityMark((r.ref || "").slice(0, 14)); cityFocus(r.x, r.y, r);
+  sel = r; mapFocus(r); drawMap(); cityMark((r.ref || "").slice(0, 14)); cityFocus(r.x, r.y, r);
   const others = P.filter(x => x !== r && x.ref && x.ref === r.ref).length;
   $("#answer").innerHTML = `
     <div><div class="addr">${esc(r.street)} ${esc(r.num)}</div><div class="meta">${esc(r.barri)} · ${esc(r.district)} · empty, ${esc(r.offer)}${r.ref ? " · ref. " + esc(r.ref) : ""}</div></div>
@@ -1174,7 +1396,7 @@ function show(r) {
         ${r.dl ? `<dt>DAYLIGHT</dt><dd>${dlHtml(r.dl)} <span class="meta">(${dlThreshold()}; ${dlClasses()}. ${dlNote()})</span></dd>` : ""}
         ${r.shops != null ? `<dt>STREET LIFE</dt><dd>${r.shops} shops within 100 m <span class="meta">(city median 16)</span></dd>` : ""}
 </dl><div id="facts" class="facts"></div></details>
-    <div class="next">${r.housing === "YES" ? "Good news: the zone allows homes on this ground floor. Next, see which homes fit: your shop is already in step 2 below." :
+    <div class="next">${r.housing === "YES" ? "Good news: the zone allows homes on this ground floor. Next, see which homes fit: your shop is already in step 2, Your homes." :
       r.housing === "CHECK" ? "Maybe: this zone has its own detailed plan, and that plan decides. Ask the Ajuntament, or see which homes would fit in step 2." :
       "This zone does not take homes (a facility, a park, industry or a future street). Try another shop."}${others ? ` <span class="meta">${others} more empty premises share this cadastral reference.</span>` : ""}</div>`;
   bldgBox(r.ref ? "" : "This premises has no cadastral reference, so NOMAD has no building to draw.");
@@ -1219,7 +1441,7 @@ async function showFacts(r) {                                     /* the city ce
       ${f.n ? `<dt>UNITS</dt><dd>${Object.values(f.n).reduce((x, y) => x + y, 0)}: ${Object.entries(f.n).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${v} × ${esc(USE_EN[k] || k)}`).join(" · ")}</dd>` : `<dt>UNITS</dt><dd>no unit list in the land registry</dd>`}</dl>
     <p class="meta">Sources: Ajuntament de Barcelona, Cens d'activitats econòmiques en planta baixa 2024 (CC BY 4.0); NOMAD's estimate from Dirección General del Catastro data, accessed 11 Nov 2026: unit uses from the CAT file; building parts from INSPIRE Buildings, accessed 29 Oct 2026; address points from INSPIRE Addresses, accessed 11 Nov 2026. NOMAD transformed these data; this is not Catastro information. The outline of each floor: The building, below.</p>`;
 }
-function bldgBox(msg) { $("#bldgcol").innerHTML = msg ? `<p class="meta">${esc(msg)}</p>` : `<div class="bldg" id="bldg"></div>`; }
+function bldgBox(msg) { $("#bldgcol").innerHTML = msg ? `<p class="meta">${esc(msg)}</p>` : `<div class="bldg" id="bldg"></div>`; if (SHELL.ready && !msg) rpOpen(true); }
 
 function showOther(r) {                                         // a building clicked in 3D that is neither an empty premises nor an unused building
   sel = r; drawMap(); cityMark(r.ref); cityFocus(r.x, r.y, null);
@@ -1231,7 +1453,7 @@ function showOther(r) {                                         // a building cl
 }
 
 function showWh(r) {                                           // a whole building: what NOMAD knows, and "design homes in it"
-  sel = r; drawMap(); cityMark(String(r.ref || "").slice(0, 14)); cityFocus(r.x, r.y, r);
+  sel = r; mapFocus(r); drawMap(); cityMark(String(r.ref || "").slice(0, 14)); cityFocus(r.x, r.y, r);
   const where = r.street ? `${esc(r.street)} ${esc(r.num)}` : "Catastro " + esc(r.ref);
   $("#answer").innerHTML = `
     <div><div class="addr">${where}</div><div class="meta">${esc(WHKIND[r.kind])}${r.barri ? " · " + esc(r.barri) : ""}${r.district ? " · " + esc(r.district) : ""} · ref. ${esc(r.ref)}</div></div>
@@ -1244,7 +1466,7 @@ function showWh(r) {                                           // a whole buildi
 </dl>
     <div class="next">${WH.shells[r.ref] ? `<button type="button" class="go" id="whgo">Design homes in this building</button>` :
       r.housing === "NO" ? "This zone does not take housing (industry, a facility or a future street): NOMAD answers NO." : "NOMAD has no usable outline with a façade for this building."}</div>`;
-  const b = $("#whgo"); if (b) b.onclick = () => { pickWh(r); location.hash = "design"; };
+  const b = $("#whgo"); if (b) b.onclick = () => { pickWh(r); openStep("design"); };
   bldgBox(""); showBuilding(r.ref, r);
   if (syncDesign) {
     $("#dq").value = r.street ? `${r.street} ${r.num}` : r.ref;
@@ -1477,55 +1699,64 @@ function initMap() {
   const cv = $("#map"), home = { ...view };
   let drag = null, moved = false;
   const at = e => { const rc = cv.getBoundingClientRect(); return [(e.clientX - rc.left) / rc.width, (e.clientY - rc.top) / rc.height]; };
+  const box = () => [cv.clientWidth || 1, cv.clientHeight || cv.clientWidth || 1], mpp = () => { const [w, h] = box(); return view.s / Math.max(w, h); };   // metres per screen pixel
   const zoom = (k, fx = 0.5, fy = 0.5) => {                      // keep the point under the cursor in place
-    const wx = view.cx + (fx - 0.5) * view.s, wy = view.cy - (fy - 0.5) * view.s;
-    view.s = Math.min(home.s, Math.max(250, view.s * k));
-    view.cx = wx - (fx - 0.5) * view.s; view.cy = wy + (fy - 0.5) * view.s; drawMap();
+    const [w, h] = box(); let m = mpp();
+    const wx = view.cx + (fx - 0.5) * w * m, wy = view.cy - (fy - 0.5) * h * m;
+    view.s = Math.min(home.s * 1.6, Math.max(250, view.s * k)); m = mpp();
+    view.cx = wx - (fx - 0.5) * w * m; view.cy = wy + (fy - 0.5) * h * m; drawMap();
   };
   cv.addEventListener("wheel", e => { e.preventDefault(); const [fx, fy] = at(e); zoom(e.deltaY > 0 ? 1.25 : 0.8, fx, fy); }, { passive: false });
   cv.addEventListener("pointerdown", e => { drag = { p: at(e), cx: view.cx, cy: view.cy }; moved = false; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointercancel", () => { drag = null; });
   cv.addEventListener("pointermove", e => {
     if (!drag) return; const [x, y] = at(e);
     if (Math.abs(x - drag.p[0]) + Math.abs(y - drag.p[1]) > 0.006) moved = true;
-    view.cx = drag.cx - (x - drag.p[0]) * view.s; view.cy = drag.cy + (y - drag.p[1]) * view.s; drawMap();
+    const [w, h] = box(), m = mpp(); view.cx = drag.cx - (x - drag.p[0]) * w * m; view.cy = drag.cy + (y - drag.p[1]) * h * m; drawMap();
   });
   cv.addEventListener("pointerup", e => {
     const wasDrag = moved; drag = null; if (wasDrag) return;
-    const [mx, my] = at(e);
+    const [fx, fy] = at(e), [w, h] = box(), mx = fx * w, my = fy * h;
     let best = null, bd = 1e9;
-    mapPts().forEach(r => { if (!dotOn(r)) return; const [px, py] = proj(r.x, r.y, 1); const d = (px - mx) ** 2 + (py - my) ** 2; if (d < bd) { bd = d; best = r; } });
-    if (best && Math.sqrt(bd) < 0.03) { if (mapMode === "plan") { best.kind === "shop" ? show(best.src) : showWh(best.src); } else if (mapMode === "wh") showWh(best); else { show(best); $("#q").value = best.street + " " + best.num; } }
+    mapPts().forEach(r => { if (!dotOn(r)) return; const [px, py] = proj(r.x, r.y, w, h); const d = (px - mx) ** 2 + (py - my) ** 2; if (d < bd) { bd = d; best = r; } });
+    if (best && Math.sqrt(bd) < 16) { if (mapMode === "plan") { best.kind === "shop" ? show(best.src) : showWh(best.src); } else if (mapMode === "wh") showWh(best); else { show(best); $("#q").value = best.street + " " + best.num; } }
   });
   $("#zin").addEventListener("click", () => zoom(0.6));
   $("#zout").addEventListener("click", () => zoom(1.6));
+  view.s = home.s = home.s * 0.62;                                // the map fills a wide stage: start on the city, not the whole sheet
   $("#zall").addEventListener("click", () => { Object.assign(view, home); drawMap(); });
-  $("#to3d").addEventListener("click", () => { const c = sel || { x: view.cx, y: view.cy }; cityFly(c.x, c.y, sel && !sel.other ? sel : null); location.hash = "city"; });
+  $("#to3d").addEventListener("click", () => { const c = sel || { x: view.cx, y: view.cy }; setStage("map3d"); cityFly(c.x, c.y, sel && !sel.other ? sel : null); });
   new ResizeObserver(drawMap).observe(cv);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawMap);
 }
-function proj(x, y, size) { return [(0.5 + (x - view.cx) / view.s) * size, (0.5 - (y - view.cy) / view.s) * size]; }
+/* view.s = metres across the longer side of the map; W x H in pixels (the map fills the stage, not a square) */
+function mapFocus(r) {                                           // a place picked anywhere: the 2D map moves to it and comes closer
+  if (!view || !SHELL.ready || r.x == null) return;
+  view.cx = r.x; view.cy = r.y; view.s = Math.min(view.s, 4200);
+}
+function proj(x, y, W, H = W) { const k = Math.max(W, H) / view.s; return [W / 2 + (x - view.cx) * k, H / 2 - (y - view.cy) * k]; }
 function drawMap() {
   const cv = $("#map"); if (!view || !cv.clientWidth) return;
-  const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr);
-  cv.width = cv.height = W;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr), H = Math.round((cv.clientHeight || cv.clientWidth) * dpr);
+  if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
   const g = cv.getContext("2d");
-  g.fillStyle = css("--m-sheet"); g.fillRect(0, 0, W, W);
+  g.fillStyle = css("--m-sheet"); g.fillRect(0, 0, W, H);
   for (const [k, col] of [["other", "--map-other"], ["green", "--map-green"], ["res", "--map-res"]]) {
     g.beginPath();
-    for (const ring of B[k] || []) ring.forEach(([x, y], i) => { const [px, py] = proj(x, y, W); i ? g.lineTo(px, py) : g.moveTo(px, py); });
+    for (const ring of B[k] || []) ring.forEach(([x, y], i) => { const [px, py] = proj(x, y, W, H); i ? g.lineTo(px, py) : g.moveTo(px, py); });
     g.fillStyle = css(col); g.fill("evenodd");
   }
-  const r0 = Math.max(1.4, W / 520) * Math.min(3, Math.pow((view.s0 || view.s) / view.s, 0.4));
+  const r0 = Math.max(1.4, Math.min(W, H) / 520) * Math.min(3, Math.pow((view.s0 || view.s) / view.s, 0.4));
   const groups = mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
   for (const [k, col] of groups) {
     if (mapMode !== "wh" && !(mapMode === "zone" ? layers : ansLayers)[k]) continue;
     g.fillStyle = css(col);
     g.beginPath();
-    mapPts().forEach(r => { if (dotKey(r) !== k || (mapMode === "wh" && !dotOn(r))) return; const [px, py] = proj(r.x, r.y, W); g.moveTo(px + r0, py); g.arc(px, py, (k === "YES" || k === "candidate") ? r0 : r0 * 1.25, 0, 7); });
+    mapPts().forEach(r => { if (dotKey(r) !== k || (mapMode === "wh" && !dotOn(r))) return; const [px, py] = proj(r.x, r.y, W, H); g.moveTo(px + r0, py); g.arc(px, py, (k === "YES" || k === "candidate") ? r0 : r0 * 1.25, 0, 7); });
     g.fill();
   }
   if (sel) {
-    const [px, py] = proj(sel.x, sel.y, W);
+    const [px, py] = proj(sel.x, sel.y, W, H);
     g.lineWidth = 2.5 * dpr; g.strokeStyle = css("--m-ink"); g.fillStyle = css("--m-sheet");
     g.beginPath(); g.arc(px, py, 9 * dpr, 0, 7); g.fill(); g.stroke();
     g.fillStyle = css(sel.other ? "--m-slate" : sel.housing === "YES" ? "--m-yes" : sel.housing === "CHECK" ? "--m-check" : "--m-no");
@@ -2186,7 +2417,9 @@ function drawDesign() {
     <div class="dplans">${tiles.map((t, k) => `<button type="button" class="dplan" data-k="${k}" aria-pressed="${k === dSel}">
       <span class="fig">${esc(t.label)}</span>${planSvg(s, t.plan, { label: t.label, daylight: t.daylight })}<span class="row"><span class="pill ${t.verdict}">${t.verdict}</span><span class="num">${esc(t.txt)}</span></span></button>`).join("")}</div>`;
   $("#dres").querySelector(".dplans").onclick = e => { const b = e.target.closest("button"); if (b) { dSel = +b.dataset.k; drawDesign(); } };
-  $("#ddetail").hidden = false;
+  $("#ddetail").hidden = false; $("#homesempty").hidden = true;
+  const ht = $('.st-tabs [data-st="homes"]'); if (ht) ht.classList.add("has");
+  if (SHELL.ready && $("#design").classList.contains("open") && stageNow() !== "homes") setStage("homes");
   drawDesignDetail();
   renderExtras();
   try { bookMarks(); const m = $("#bkmarks"); if (m && $("#dlaws")) $("#dlaws").innerHTML = m.innerHTML; } catch (e) { console.error(e); }
@@ -2477,9 +2710,9 @@ function drawPolicy() {
     <div class="reqrow"><button type="button" class="chip" id="pmap">Show them on the map</button></div>`;
   $("#pout").onclick = async e => {
     const b = e.target.closest("button"); if (!b) return;
-    if (b.id === "pmap") { mapMode = "plan"; document.querySelectorAll("[data-mm]").forEach(x => x.setAttribute("aria-pressed", "false")); drawLegend(); drawMap(); location.hash = "check"; return; }
+    if (b.id === "pmap") { mapMode = "plan"; document.querySelectorAll("[data-mm]").forEach(x => x.setAttribute("aria-pressed", "false")); drawLegend(); setStage("map2d"); drawMap(); return; }
     const x = pick[+b.dataset.pi]; if (!x) return;
-    if (x.kind === "shop") { show(x.src); location.hash = "check"; } else { showWh(x.src); location.hash = "check"; }
+    if (x.kind === "shop") show(x.src); else showWh(x.src);
   };
 }
 
@@ -2664,7 +2897,7 @@ function initCity() {
       ${shops.length ? shops.slice(0, 3).map(p => `<div>${esc(p.street)} ${esc(p.num)}: empty, zone <span class="pill ${p.housing}">${WORD[p.housing]}</span></div>`).join("") : `<div class="hint2">No empty shop in the 2024 census.</div>`}
       ${st ? `<div>NOMAD: <span class="pill ${/ZONE/.test(st) ? "" : st}">${ANSKEY.find(([k]) => k === st)[1]}</span></div>` : ""}
       <div id="hudwh"></div>`;
-    const tok = ++cityPick, jump = () => setTimeout(() => { if (tok === cityPick) $("#hero3").scrollIntoView({ behavior: "smooth", block: "start" }); }, 900);   // see the yellow first; the answer is in Find your shop
+    const tok = ++cityPick, jump = () => setTimeout(() => { if (tok === cityPick) openStep("check", { stage: false }); }, 300);   // see the yellow first; the answer is in Find your shop
     const far = p => Math.hypot(p.x - wx, p.y - wy), shop = shops.slice().sort((a, c) => far(a) - far(c))[0];
     if (shop) { $("#q").value = shop.street + " " + shop.num; show(shop); jump(); return; }
     loadWH().then(() => {
@@ -2760,7 +2993,6 @@ function cityFly(x, y, prem) {
   const [wx, wz] = city.W(x, y);
   city.ctl.target.set(wx, 0, wz); city.cam.position.set(wx - 90, 110, wz + 120); city.ctl.update();
   if (prem) $("#cityhud").innerHTML = `<b>${esc(prem.street)} ${esc(prem.num)}</b><div class="meta">${esc(prem.barri)}</div><div><span class="pill ${prem.housing}">${WORD[prem.housing]}</span> · ${esc(prem.zone)}</div>`;
-  document.getElementById("city").scrollIntoView({ behavior: "smooth" });
 }
 function loadNear() {
   if (!city || !city.index) return;
@@ -2950,27 +3182,22 @@ function applyLang() {
   try { bookMarks(); } catch (e) {}
 }
 /* the header's pill tabs (after SimiStar): groups open a small menu; the tab of the section on screen is lit */
-function initNav() {
-  const nav = $("#mainnav"), links = [...nav.querySelectorAll("a[href^='#']")], groups = [...nav.querySelectorAll(".pgroup")];
-  const close = () => groups.forEach(g => { g.querySelector("button").setAttribute("aria-expanded", "false"); g.querySelector(".pmenu").hidden = true; });
-  groups.forEach(g => { const b = g.querySelector("button"); b.addEventListener("click", () => { const open = b.getAttribute("aria-expanded") !== "true"; close(); if (open) { b.setAttribute("aria-expanded", "true"); g.querySelector(".pmenu").hidden = false; } }); });
-  document.addEventListener("click", e => { if (!nav.contains(e.target)) close(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
-  links.forEach(a => a.addEventListener("click", close));
-  const secs = [...document.querySelectorAll("main > section.sheet")];
+function initNav() {                                              // the header lights the Research section on screen; the app's steps light themselves
+  const links = [...document.querySelectorAll("#mainnav a.ptab[data-view='research']")], secs = [...document.querySelectorAll("main > section.sheet")];
   let last = "";
   const spy = () => {
+    if (document.body.dataset.view !== "research" || !secs.length) return;
     let cur = secs[0];
     for (const x of secs) if (x.offsetParent !== null && x.getBoundingClientRect().top <= innerHeight * .3) cur = x;
     if (cur.id === last) return; last = cur.id;
     links.forEach(a => { const on = a.hash === "#" + cur.id; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); });
-    groups.forEach(g => g.querySelector("button").classList.toggle("on", !!g.querySelector("a.on")));
   };
   addEventListener("scroll", () => requestAnimationFrame(spy), { passive: true });
   spy();
 }
 /* the address check's three columns: drag a handle to share the width; kept in this browser */
 function initCols() {
+  if (!$("#hero3")) return;                                    // the three columns are now the app itself
   const g = $("#hero3"), cols = [...g.children].filter(e => !e.classList.contains("gut")), DEF = [22, 34, 44];
   const set = f => { f.forEach((v, i) => g.style.setProperty(`--c${i + 1}`, v.toFixed(2) + "fr")); };
   let saved = null; try { saved = JSON.parse(localStorage.getItem("nomad-cols2")); } catch (e) {}
@@ -3007,7 +3234,7 @@ function setView(v) {
 }
 function initViews() {
   setView("app");
-  document.querySelectorAll(".vt").forEach(b => b.addEventListener("click", () => { setView(b.dataset.v); scrollTo(0, 0); }));
+  document.querySelectorAll(".vt").forEach(b => b.addEventListener("click", () => { setView(b.dataset.v); scrollTo(0, 0); if (b.dataset.v === "app") requestAnimationFrame(() => { drawMap(); dispatchEvent(new Event("resize")); }); }));
   document.addEventListener("click", e => {
     const a = e.target.closest('a[href^="#"]'); if (!a || a.getAttribute("href").length < 2) return;
     const t = document.querySelector(a.getAttribute("href")), sec = t && t.closest("section[data-view]");
@@ -3015,7 +3242,8 @@ function initViews() {
     e.preventDefault(); setView(sec.dataset.view); requestAnimationFrame(() => t.scrollIntoView({ behavior: "smooth", block: "start" }));
     history.replaceState(null, "", a.getAttribute("href"));
   }, true);
-  const t = location.hash && document.querySelector(location.hash), sec = t && t.closest("section[data-view]");
+  let t = null; try { t = location.hash && document.querySelector(location.hash); } catch (e) {}
+  const sec = t && t.closest("section[data-view]");
   if (sec && sec.dataset.view !== "app") { setView(sec.dataset.view); t.scrollIntoView(); }
 }
 /* the weights as shares of 100 %. The engine keeps its old scale (shares x 0.16: the old 10 / 1 / 3 / 2 = 62 / 6 / 19 / 13 %) */
@@ -3095,7 +3323,7 @@ const cardLaw = c => (CARD_ANCHORS[c.title] || []).find(k => BK.anchors && BK.an
 function openLaw(k) { const a = BK.anchors && BK.anchors[k]; if (a && a.url) window.open(a.url, "_blank", "noopener"); else if (a && a.page) { BK.hl = a; bookGo(a.page, true); lawOn(true); } }   // same as a click on the list beside the rulebook
 function lawOn(reveal) {                                        // the law open in the book is lit in the list beside it
   const k = BK.hl && BK.hl.key; document.querySelectorAll("#bkmarks .bk-item").forEach(i => i.classList.toggle("on", i.dataset.k === k));
-  const it = reveal && $("#bkmarks .bk-item.on"), side = $(".bk-side");
+  const it = reveal && $("#bkmarks .bk-item.on"), side = $("#lp");
   if (it) side.scrollTop += it.getBoundingClientRect().top - side.getBoundingClientRect().top - 12;
 }
 function bkOne() { return window.matchMedia("(max-width: 860px)").matches; }
@@ -3254,7 +3482,7 @@ async function bookShow() {
 }
 function bookGo(n, scroll) {
   BK.at = Math.max(1, Math.min(BK.idx.pages, n || 1));
-  if (scroll) { setView("app"); $("#book").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  if (scroll) { if ($("#rules").classList.contains("open")) setStage("book"); else openStep("rules", { scroll: false }); }
   BK.shown = true; bookShow();
 }
 function bookTurn(dir) {                                         // the page turns over like a leaf, then the new spread is drawn
@@ -3488,5 +3716,103 @@ async function makeReport() {
   doc.text(doc.splitTextToSize("NOMAD (IAAC MaAI 2026-27) is a research prototype: a first check, not a licence. Rules: Decret 141/2012, CTE, PGM, MPGM 2004, Ajuntament de Barcelona. Zoning: MUC (Generalitat).", 180), 15, 285);
   try { await dl.save({ filename: "NOMAD report " + R.shopDrawn.source.split(" (")[0].replace(/[^\w\- ]/g, "") + ".pdf", data: doc.output("blob") }); $("#dactmsg").textContent = T("rep_ok"); }
   catch (e) { $("#dactmsg").textContent = e && e.code === "declined" ? "" : T("rep_no"); }
+}
+/* ---------- the map-first app (30 Nov 2026): a first screen with two starts, the steps on the left (one open at a time),
+   the stage in the middle (2D map, 3D city, your homes, the law book), the building on the right ---------- */
+const SHELL = { ready: false, who: "owner" };
+const STEP_STAGE = { check: "map", saved: "map", design: "homes", policy: "map2d", city: "map3d", rules: "book" };
+const WHO_OF = { check: "owner", design: "owner", saved: "owner", policy: "city", city: "city" };
+const stageNow = () => ($("#app") || { dataset: {} }).dataset.stage;
+function setStage(st) {
+  const app = $("#app"); if (!app) return;
+  if (st === "map3d" && document.body.classList.contains("simple")) st = "map2d";
+  app.dataset.stage = st;
+  document.querySelectorAll(".st-tabs [data-st]").forEach(b => b.setAttribute("aria-selected", b.dataset.st === st));
+  if (st === "map2d") requestAnimationFrame(drawMap);
+  if (st === "book" && typeof BK !== "undefined" && BK.idx) { BK.shown = true; requestAnimationFrame(() => bookShow()); }
+  if (st === "map3d" || st === "homes") requestAnimationFrame(() => dispatchEvent(new Event("resize")));
+  if ((st === "book" || st === "homes") && app.classList.contains("rp-on")) rpOpen(false);   // the book and the homes need the width
+}
+function setWho(w) {
+  SHELL.who = w;
+  document.querySelectorAll(".lp-who .seg").forEach(b => b.setAttribute("aria-pressed", b.dataset.who === w));
+  document.querySelectorAll("nav.main .who").forEach(a => a.classList.toggle("on", a.dataset.who === w && !document.body.classList.contains("landing-on")));
+}
+function setAcc(a, open) {
+  a.classList.toggle("open", open);
+  const h = a.querySelector(".acc-h"); h.setAttribute("aria-expanded", open);
+  const b = $("#" + h.getAttribute("aria-controls")); if (b) b.hidden = !open;
+}
+function openStep(id, opt = {}) {
+  const acc = document.getElementById(id); if (!acc || !acc.classList.contains("acc")) return false;
+  if (document.body.dataset.view !== "app") setView("app");
+  landing(false);
+  document.querySelectorAll(".lp .acc").forEach(a => setAcc(a, a === acc));
+  if (opt.stage !== false) {
+    const s = STEP_STAGE[id];
+    if (s === "homes") setStage(dRes ? "homes" : (["homes", "book"].includes(stageNow()) ? "map2d" : stageNow()));
+    else if (s === "map") { if (["homes", "book"].includes(stageNow())) setStage("map2d"); }
+    else setStage(s);
+  }
+  if (WHO_OF[id]) setWho(WHO_OF[id]);
+  const lp = $("#lp"); if (lp && opt.scroll !== false) requestAnimationFrame(() => lp.scrollTo({ top: Math.max(0, acc.offsetTop - 12), behavior: "smooth" }));
+  history.replaceState(null, "", "#" + id);
+  return true;
+}
+function rpOpen(on = true) {
+  const app = $("#app"), rp = $("#rp"); if (!app || !rp) return;
+  app.classList.toggle("rp-on", on); rp.hidden = !on;
+  $("#rpshow") && $("#rpshow").setAttribute("aria-pressed", on);
+  setTimeout(() => dispatchEvent(new Event("resize")), 320);    // the map and the 3D views take the new width
+}
+function landing(on) {
+  document.body.classList.toggle("landing-on", on);
+  setWho(SHELL.who);
+  if (on) { history.replaceState(null, "", "#start"); setTimeout(() => { const i = $("#lq"); if (i && matchMedia("(min-width: 901px)").matches) i.focus({ preventScroll: true }); }, 50); }
+  else requestAnimationFrame(() => { drawMap(); dispatchEvent(new Event("resize")); });
+}
+function initShell() {
+  // the first screen: the owner's door takes an address, the city's door opens the city
+  $("#lform").addEventListener("submit", e => {
+    e.preventDefault(); const v = $("#lq").value.trim();
+    openStep("check");
+    if (v) { const q = $("#q"); q.value = v; q.dispatchEvent(new Event("input", { bubbles: true })); q.focus(); }
+    else $("#q").focus();
+  });
+  $("#lcity").addEventListener("click", () => { openStep("policy"); });
+  // the steps: + opens, − closes (one open at a time)
+  document.querySelectorAll(".lp .acc").forEach(a => a.querySelector(".acc-h").addEventListener("click", () => {
+    if (a.classList.contains("open")) { setAcc(a, false); history.replaceState(null, "", location.pathname + location.search); }
+    else openStep(a.id);
+  }));
+  document.querySelectorAll(".lp-who .seg").forEach(b => b.addEventListener("click", () => openStep(b.dataset.who === "city" ? "policy" : "check")));
+  // the stage's tabs
+  document.querySelectorAll(".st-tabs [data-st]").forEach(b => b.addEventListener("click", () => {
+    const st = b.dataset.st; setStage(st);
+    if (st === "book" && !$("#rules").classList.contains("open")) setAcc($("#rules"), true);
+  }));
+  $(".st-tabs").addEventListener("keydown", e => { const t = [...document.querySelectorAll(".st-tabs [data-st]")], i = t.indexOf(document.activeElement);
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d || i < 0) return; e.preventDefault(); const j = (i + d + t.length) % t.length; t[j].focus(); t[j].click(); });
+  // buttons that lead to a step
+  document.addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) { e.preventDefault(); openStep(b.dataset.open); } });
+  // links to a step or to the first screen, anywhere on the page
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a) return; const h = a.getAttribute("href").slice(1); if (!h) return;
+    if (h === "start") { e.preventDefault(); e.stopPropagation(); setView("app"); landing(true); return; }
+    const t = document.getElementById(h);
+    if (t && t.classList.contains("acc")) { e.preventDefault(); e.stopPropagation(); openStep(h); }
+  }, true);
+  // the laws: closed, a law shows only its title; + opens what it means (and its page in the book)
+  $("#bkmarks").addEventListener("click", e => { const it = e.target.closest(".bk-item"); if (!it || !e.target.closest(".bk-mark")) return;
+    const open = !it.classList.contains("open"); document.querySelectorAll("#bkmarks .bk-item.open").forEach(x => x.classList.remove("open")); it.classList.toggle("open", open); }, true);
+  // the building panel
+  $("#rpclose").addEventListener("click", () => rpOpen(false));
+  $("#rpshow").addEventListener("click", () => rpOpen(!$("#app").classList.contains("rp-on")));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#app").classList.contains("rp-on") && !document.activeElement.closest(".sugg, #bkstage")) rpOpen(false); });
+  // where to start: a link to a step opens it; otherwise the first screen
+  const h = location.hash.slice(1), t = h && document.getElementById(h);
+  if (t && t.classList.contains("acc")) openStep(h, { scroll: false });
+  else if (t && t.closest("section[data-view='research']")) { /* initViews shows Research */ }
+  else { setAcc($("#check"), true); landing(true); }
 }
 </script>
