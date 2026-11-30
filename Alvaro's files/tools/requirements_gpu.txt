@@ -1,0 +1,19 @@
+# Alvaro's GPU environment for the facade method (.venv-gpu at the repo root), checked 12 Nov 2026 on the RTX 5080.
+# Build it on python.org Python 3.12 (NOT Anaconda's: torch then fails with WinError 1114 on c10.dll):
+#   py install 3.12
+#   C:\Users\Usuario\AppData\Local\Python\pythoncore-3.12-64\python.exe -m venv .venv-gpu
+#   .venv-gpu\Scripts\python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+#   .venv-gpu\Scripts\python -m pip install -r "Alvaro's files/tools/requirements_gpu.txt"
+# The RTX 5080 (Blackwell) needs a CUDA 12.8+ build of torch.
+# transformers MUST stay 4.x: with 5.x Grounding DINO returns different boxes (one wide box per bay instead of the
+# door) and Diagonal 413 draws 2 balcony doors per floor instead of 5 (Alvaro Nomad Notebook A01).
+transformers==4.57.6
+tokenizers==0.22.2
+huggingface_hub==0.36.2
+opencv-python-headless==5.0.0.93
+pillow==13.0.0
+numpy==2.5.4
+matplotlib==3.11.2
+laspy==2.7.0
+lazrs==0.8.2
+scipy==1.18.1          # OneFormer (A03) needs it
