@@ -1084,6 +1084,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp .cby .ckey { margin: 6px 0 2px }
 .lp .cby .cbynote { margin: 4px 0 0; font-size: 12px }
 .lp .cby .whtick { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line) }
+.lp .cby label.off { opacity: .4; cursor: not-allowed }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1221,11 +1222,11 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
         <fieldset class="cby" id="cby"><legend>Buildings coloured by</legend>
           <label><input type="radio" name="cmode" value="zone" checked>What the zone allows</label>
           <label><input type="radio" name="cmode" value="typology">NOMAD typology (PGM zone)</label>
-          <label><input type="radio" name="cmode" value="use">use (Catastro)</label>
           <label><input type="radio" name="cmode" value="nomad">NOMAD answer for empty shops</label>
-          <label><input type="radio" name="cmode" value="height">height</label>
+          <label class="only3d"><input type="radio" name="cmode" value="use">use (Catastro)</label>
+          <label class="only3d"><input type="radio" name="cmode" value="height">height</label>
           <div class="ckey" id="ckey"></div>
-          <p class="hint2 cbynote" id="cbynote" hidden>Use and height are shown in the 3D city; the 2D map keeps its last colours.</p>
+          <p class="hint2 cbynote" id="cbynote">Use and height available in 3D city</p>
           <label class="whtick"><input type="checkbox" id="whtick">Also show empty warehouses and offices (2D map)</label>
         </fieldset>
         <form class="citypanel" id="citypanel" onsubmit="return false"></form>
@@ -1818,8 +1819,16 @@ function setColourBy(v) {                                       // step 5: one c
   const m2 = v === "zone" ? "zone" : v === "nomad" ? "ans" : v === "typology" ? "typo" : null;
   if (m2) lastMM = m2;
   if (!($("#whtick") && $("#whtick").checked)) mapMode = lastMM;
-  if ($("#cbynote")) $("#cbynote").hidden = !!m2;
   drawKey(); recolourAll(); drawLegend(); drawMap();
+}
+function syncColourBy(st) {                                     // use and height colour only the 3D city: locked outside it
+  const in3d = st === "map3d";
+  document.querySelectorAll('#cby input[name="cmode"][value="use"], #cby input[name="cmode"][value="height"]').forEach(i => { i.disabled = !in3d; i.closest("label").classList.toggle("off", !in3d); });
+  if ($("#cbynote")) $("#cbynote").hidden = in3d;
+  if (!in3d && (cityMode === "use" || cityMode === "height")) {      // leaving 3D on use or height: back to the last 2D choice
+    const v = { zone: "zone", typo: "typology", ans: "nomad" }[lastMM] || "zone", i = $(`#cby input[name="cmode"][value="${v}"]`);
+    if (i) i.checked = true; setColourBy(v);
+  }
 }
 function initColourBy() {
   const f = $("#cby"); if (!f) return;
@@ -1831,7 +1840,7 @@ function initColourBy() {
       drawLegend(); drawMap();
     }
   });
-  drawKey();
+  drawKey(); syncColourBy($("#app") ? $("#app").dataset.stage : "map2d");
 }
 function drawLegend() {                                         // the box at the bottom of the 2D map: one count per colour, click to hide or show it
   const lg = $("#legend");
@@ -3934,6 +3943,7 @@ function setStage(st) {
   if (st === "map3d" && document.body.classList.contains("simple")) st = "map2d";
   app.dataset.stage = st;
   document.querySelectorAll(".st-tabs [data-st]").forEach(b => b.setAttribute("aria-selected", b.dataset.st === st));
+  if (typeof syncColourBy === "function" && $("#cby")) syncColourBy(st);
   const t3 = $('.st-tabs [data-st="map3d"]'), sub = $(".st-sub");   // the camera chips sit right under the 3D city tab
   if (st === "map3d" && t3 && sub) requestAnimationFrame(() => { const a = t3.getBoundingClientRect(), g = $("#stage").getBoundingClientRect(); sub.style.left = (a.left + a.width / 2 - g.left) + "px"; });
   if (st === "map2d") requestAnimationFrame(drawMap);
