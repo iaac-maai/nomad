@@ -1041,6 +1041,44 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .rp #dvalue { margin-top: 10px; font-size: 13px }
 .rp .more summary { cursor: pointer; font: 600 12px var(--mono); letter-spacing: .04em; color: var(--muted) }
 @media (max-width: 900px) { .rsz { display: none !important } }
+
+/* ===== round 3 (Alvaro's third video): a clean 3D, colours and sun in one see-through box ===== */
+.sv-map3d .cityhud { display: none }
+.sv-map3d .cityhud.show { display: block }
+.st-sub { position: absolute; z-index: 6; top: 58px; left: 50%; transform: translateX(-50%); display: none; gap: 4px }
+.app[data-stage="map3d"] .st-sub { display: flex }
+.st-sub .chip { min-height: 24px; padding: 2px 9px; font-size: 10.5px; background: rgba(18,19,18,.6); backdrop-filter: blur(6px) }
+.cvhint { padding: 0 !important; background: none !important; border: 0 !important; backdrop-filter: none !important; font-size: 11px; color: rgba(236,237,232,.7); text-shadow: 0 1px 2px #000; pointer-events: none; bottom: 8px !important }
+.mapkey { max-width: min(330px, calc(100% - 28px)); max-height: calc(100% - 120px); overflow: auto; padding: 8px 10px; border-radius: 12px; background: rgba(18,19,18,.55); backdrop-filter: blur(8px); border: 1px solid rgba(58,60,56,.7); font-size: 12px }
+.mapkey > summary { cursor: pointer; list-style: none; font: 700 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.mapkey > summary::after { content: " −"; color: var(--neon) } .mapkey:not([open]) > summary::after { content: " +" }
+.mapkey[open] > summary { margin-bottom: 6px }
+.sv-map3d .mapkey.fl-bl { left: 14px; bottom: 30px }
+.sv-map2d .fl-bottom { bottom: 44px }
+.mapkey .mapmode { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 6px }
+.mapkey .mapmode .chip { min-height: 24px; padding: 2px 8px; font-size: 11px; background: rgba(18,19,18,.5) }
+.mapkey .mapmode .chip[aria-pressed="true"] { background: var(--neon); color: #111211 }
+.sv-map2d .mapkey .legend { padding: 0; border: 0; background: none; backdrop-filter: none }
+.mapkey .citypanel { max-height: none; overflow: visible; gap: 8px }
+.mapkey .citypanel fieldset { border: 0; padding: 0; gap: 2px }
+.mapkey .citypanel legend { padding: 0 0 4px; font: 700 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.mapkey .citypanel label { font-size: 12px; gap: 6px; padding: 1px 0 }
+.mapkey .ckey { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; font-size: 11px }
+.mapkey #sinfo { font-size: 10.5px; color: var(--muted) }
+.rp-h .rpwhere { display: grid; gap: 2px; min-width: 0 }
+.rpw-a { font: 700 16px/1.2 var(--display); color: var(--ink) }
+.rpw-d { font-size: 12px; color: var(--slate) }
+.rpwhere .pill { justify-self: start; margin-top: 4px }
+.mapkey .citypanel fieldset:first-child { display: flex; flex-wrap: wrap; gap: 4px }
+.mapkey .citypanel fieldset:first-child legend { width: 100% }
+.mapkey .citypanel fieldset:first-child label { padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; background: rgba(18,19,18,.5) }
+.mapkey .citypanel fieldset:first-child label:has(input:checked) { background: var(--neon); color: #111211; border-color: var(--neon) }
+.mapkey .citypanel fieldset:first-child input[type=radio] { position: absolute; opacity: 0; pointer-events: none }
+.mapkey .citypanel fieldset:first-child label:focus-within { outline: 2px solid var(--neon) }
+.mapkey .ckey { width: 100%; margin-top: 6px; gap: 1px 8px; font-size: 10.5px; line-height: 1.25 } .mapkey .ckey i { width: 9px; height: 9px; flex: none } .mapkey .ckey > :not(span) { grid-column: 1 / -1; font-size: 10px; color: var(--muted) }
+.mapkey .citypanel label.row { display: grid; grid-template-columns: 70px 1fr; align-items: center }
+.rp-h { align-items: flex-start } .rpwhere .pill { white-space: normal; max-width: 100% }
+@media (max-width: 900px) { .mapkey { max-height: 40vh } .sv-map2d .mapkey .legend { display: flex } .st-sub { top: 50px } }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1172,18 +1210,8 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
       </div>
     </section>
 
-    <section class="acc" id="city" data-view="app" data-go="map3d">
-      <button type="button" class="acc-h" aria-expanded="false" aria-controls="city-b"><span class="an">5</span><span class="at"><b>Colours and sun</b><small>What the map and the 3D city show</small></span><span class="pm" aria-hidden="true"></span></button>
-      <div class="acc-b" id="city-b" hidden>
-        <p class="lp-k">The 2D map, coloured by</p>
-        <div class="mapmode" role="group" aria-label="Colour the map by"><button type="button" class="chip" data-mm="zone" aria-pressed="true">What the zone allows</button><button type="button" class="chip" data-mm="ans" aria-pressed="false">NOMAD's answer</button><button type="button" class="chip" data-mm="wh" aria-pressed="false">Empty warehouses and offices</button></div>
-        <p class="lp-k">The 3D city</p>
-        <form class="citypanel" id="citypanel" onsubmit="return false"></form>
-      </div>
-    </section>
-
     <p class="lp-group">The laws</p>
-    <a class="acc acc-link" href="#rules"><span class="acc-h" aria-hidden="false"><span class="an">6</span><span class="at"><b>Every law NOMAD uses</b><small>Opens the law book in Research</small></span><span class="go-i" aria-hidden="true">↗</span></span></a>
+    <a class="acc acc-link" href="#rules"><span class="acc-h" aria-hidden="false"><span class="an">5</span><span class="at"><b>Every law NOMAD uses</b><small>Opens the law book in Research</small></span><span class="go-i" aria-hidden="true">↗</span></span></a>
     <p class="lp-foot">NOMAD is a research prototype: a first check, not a licence. <a href="#sources">Sources and licences</a></p>
   </aside>
 
@@ -1191,20 +1219,21 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
     <div class="st-tabs" role="tablist" aria-label="What the middle shows">
       <button type="button" role="tab" data-st="map2d" aria-selected="true">2D map</button><button type="button" role="tab" data-st="map3d" aria-selected="false">3D city</button><button type="button" role="tab" data-st="homes" aria-selected="false">Your homes</button>
     </div>
+    <div class="st-sub" role="group" aria-label="Camera"><button type="button" class="chip" id="cv-top">from above</button><button type="button" class="chip" id="cv-tilt">tilted</button></div>
 
     <div class="sv sv-map2d mapbox" id="mapbox">
       <canvas id="map" width="900" height="900" aria-label="Map of Barcelona with every empty ground-floor premises coloured by zoning answer. Click a dot to check it."></canvas>
       <div class="fig" hidden><b>FIG.1</b>&nbsp; every empty ground-floor premises, by what its zone allows</div>
       <div class="mapctl fl fl-r"><button class="chip" id="zin" aria-label="Zoom in">+</button><button class="chip" id="zout" aria-label="Zoom out">−</button><button class="chip" id="zall" title="Whole city">⤢</button><button class="chip" id="to3d" title="See this place in 3D">3D</button></div>
-      <div class="fl fl-bottom"><div class="tally" id="tally"></div><div class="legend" id="legend"></div></div>
+      <div class="fl fl-bottom"><details class="mapkey" open><summary>Colours</summary><div class="mapmode" role="group" aria-label="Colour the map by"><button type="button" class="chip" data-mm="zone" aria-pressed="true">What the zone allows</button><button type="button" class="chip" data-mm="ans" aria-pressed="false">NOMAD's answer</button><button type="button" class="chip" data-mm="wh" aria-pressed="false">Empty warehouses and offices</button></div><div class="legend" id="legend"></div></details><div class="tally" id="tally"></div></div>
       <p class="vh-summary" id="mapsum"></p>
       <p class="fl-note">Scroll or + − to zoom, drag to move, click a dot to check it. Zones: Mapa Urbanístic de Catalunya (Generalitat). Premises: census of ground-floor premises 2024 (Ajuntament).</p>
     </div>
 
     <div class="sv sv-map3d citybox" id="citybox">
-      <div class="citystage" id="citystage"><canvas id="citycv" role="img" aria-label="3D view of Barcelona around the chosen shop, with buildings, trees, streets and shadows. The layer list in step 5 says what is shown."></canvas><div class="cityhud" id="cityhud">loading the city…</div></div>
-      <div class="bar2 fl fl-bc"><button class="chip" id="cv-top">from above</button><button class="chip" id="cv-tilt">tilted</button><button class="chip" id="cv-street">street level</button><button class="chip" data-open="city">layers</button>
-        <span class="hint2">Left drag: move · right drag: turn · scroll: zoom</span></div>
+      <div class="citystage" id="citystage"><canvas id="citycv" role="img" aria-label="3D view of Barcelona around the chosen shop, with buildings, trees, streets and shadows. The box at the bottom left says what the colours mean."></canvas><div class="cityhud" id="cityhud">loading the city…</div></div>
+      <details class="mapkey fl fl-bl" open><summary>Colours and sun</summary><form class="citypanel" id="citypanel" onsubmit="return false"></form></details>
+      <p class="fl fl-bc cvhint">Left drag: move · right drag: turn · scroll: zoom</p>
     </div>
 
     <div class="sv sv-homes" id="homes">
@@ -1226,7 +1255,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
   <div class="rsz rsz-l" role="separator" aria-orientation="vertical" aria-label="Drag to resize the steps panel" tabindex="0"></div>
   <div class="rsz rsz-r" role="separator" aria-orientation="vertical" aria-label="Drag to resize the results panel" tabindex="0"></div>
   <aside class="rp" id="rp" aria-label="Results" hidden>
-    <div class="rp-h"><span class="fig"><b>RESULTS</b>&nbsp; your building</span><button type="button" class="chip rp-x" id="rpclose" aria-label="Close the building panel">×</button></div>
+    <div class="rp-h"><div class="rpwhere" id="rpwhere" aria-live="polite"><span class="fig"><b>RESULTS</b>&nbsp; your building</span></div><button type="button" class="chip rp-x" id="rpclose" aria-label="Close the building panel">×</button></div>
     <div class="rp-b"><section class="rp-sec"><h3 class="rp-t">The building <small>3D and Catastro plan</small></h3><div id="bldgcol"></div></section>
       <section class="rp-sec" id="rplay" hidden><h3 class="rp-t">Your layouts <small>click one to see it</small></h3>
       <div id="dsimple" class="simpleans" aria-live="polite"></div>
@@ -1474,7 +1503,7 @@ function drawTally() {
 function show(r) {
   if (!r) return;
   if (r.other) return showOther(r);
-  sel = r; mapFocus(r); drawMap(); cityMark((r.ref || "").slice(0, 14)); cityFocus(r.x, r.y, r);
+  sel = r; rpWhere(r); mapFocus(r); drawMap(); cityMark((r.ref || "").slice(0, 14)); cityFocus(r.x, r.y, r);
   const others = P.filter(x => x !== r && x.ref && x.ref === r.ref).length;
   $("#answer").innerHTML = `
     <div><div class="addr">${esc(r.street)} ${esc(r.num)}</div><div class="meta">${esc(r.barri)} · ${esc(r.district)} · empty, ${esc(r.offer)}${r.ref ? " · ref. " + esc(r.ref) : ""}</div></div>
@@ -1534,7 +1563,7 @@ async function showFacts(r) {                                     /* the city ce
 function bldgBox(msg) { $("#bldgcol").innerHTML = msg ? `<p class="meta">${esc(msg)}</p>` : `<div class="bldg" id="bldg"></div>`; if (SHELL.ready && !msg) rpOpen(true); }
 
 function showOther(r) {                                         // a building clicked in 3D that is neither an empty premises nor an unused building
-  sel = r; drawMap(); cityMark(r.ref); cityFocus(r.x, r.y, null);
+  sel = r; rpWhere(r); drawMap(); cityMark(r.ref); cityFocus(r.x, r.y, null);
   $("#answer").innerHTML = `
     <div><div class="addr">Catastro ${esc(r.ref)}</div><div class="meta">${esc(r.typology)} · ${esc(r.use)} · ${r.floors} floors${r.dwell ? " · " + r.dwell + " dwellings" : ""}</div></div>
     <div class="next">This building is not in the 2024 census of empty premises, nor among the unused buildings, so NOMAD has no answer for it.</div>`;
@@ -1542,8 +1571,15 @@ function showOther(r) {                                         // a building cl
   if (syncDesign) { dShop = null; $("#dq").value = r.ref; $("#dshop").innerHTML = `<p>Catastro ${esc(r.ref)} is not an empty shop or an unused building. Pick another place.</p>`; }
 }
 
+function rpWhere(r) {                                          // top of the results panel: the address and its district
+  const box = $("#rpwhere"); if (!box || !r) return;
+  const addr = r.street ? `${r.street} ${r.num || ""}`.trim() : "Catastro " + (r.ref || "");
+  const dist = r.district || (r.x != null ? nearDistrict(r.x, r.y) : "");
+  box.innerHTML = `<b class="rpw-a">${esc(addr)}</b><span class="rpw-d">${[r.barri, dist].filter(Boolean).map(esc).join(" · ") || "Barcelona"}</span>${r.housing ? `<span class="pill ${r.housing}">${WORD[r.housing]}</span>` : ""}`;
+}
+
 function showWh(r) {                                           // a whole building: what NOMAD knows, and "design homes in it"
-  sel = r; mapFocus(r); drawMap(); cityMark(String(r.ref || "").slice(0, 14)); cityFocus(r.x, r.y, r);
+  sel = r; rpWhere(r); mapFocus(r); drawMap(); cityMark(String(r.ref || "").slice(0, 14)); cityFocus(r.x, r.y, r);
   const where = r.street ? `${esc(r.street)} ${esc(r.num)}` : "Catastro " + esc(r.ref);
   $("#answer").innerHTML = `
     <div><div class="addr">${where}</div><div class="meta">${esc(WHKIND[r.kind])}${r.barri ? " · " + esc(r.barri) : ""}${r.district ? " · " + esc(r.district) : ""} · ref. ${esc(r.ref)}</div></div>
@@ -2954,7 +2990,7 @@ function initCity() {
   if (!r) {
     cv.hidden = true;
     box.insertAdjacentHTML("afterbegin", `<img class="still3d" src="img/city_still.jpg" alt="The 3D city around Barcelona's Eixample: buildings coloured by PGM zone, streets, trees and shadows"><span class="stilltag">earlier model</span>`);
-    $("#cityhud").textContent = NO_GL_MSG; return;
+    $("#cityhud").textContent = NO_GL_MSG; $("#cityhud").classList.add("show"); return;
   }
   r.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -2983,7 +3019,7 @@ function initCity() {
     r.render(scene, cam); requestAnimationFrame(loop);
   })();
   setInterval(loadNear, 600);
-  ["top", "tilt", "street"].forEach(k => $("#cv-" + k).addEventListener("click", () => cityView(k)));
+  ["top", "tilt"].forEach(k => $("#cv-" + k).addEventListener("click", () => cityView(k)));
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
   let down = null;
   cv.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
@@ -3022,14 +3058,13 @@ function buildPanel() {
   const layHtml = `<fieldset><legend>Layers</legend>${lay.map(([k, l]) => `<label><input type="checkbox" data-l="${k}" ${city.show[k] ? "checked" : ""}>${l}</label>`).join("")}</fieldset>`;
   if ($("#citylayers")) { $("#citylayers").innerHTML = layHtml; $("#citylayers").addEventListener("change", e => { const l = e.target.dataset.l; if (l) { city.show[l] = e.target.checked; applyLayers(); } }); }
   $("#citypanel").innerHTML = `
-    <fieldset><legend>Colour the buildings by</legend>
+    <fieldset><legend>Buildings coloured by</legend>
       ${[["typology", "NOMAD typology (PGM zone)"], ["use", "use (Catastro)"], ["nomad", "NOMAD answer for empty shops"], ["height", "height"]].map(([k, l]) => `<label><input type="radio" name="cmode" value="${k}" ${k === cityMode ? "checked" : ""}>${l}</label>`).join("")}
       <div class="ckey" id="ckey"></div></fieldset>
     <fieldset><legend>Sun and shadows</legend>
       <label class="row"><span>Date</span><input type="date" id="sdate" value="${iso}"></label>
       <label class="row"><span>Time <b id="stime-v"></b></span><input type="range" id="stime" min="5" max="22" step="0.25" value="12.50"></label>
-      <div class="presets"><button type="button" class="chip" data-p="06-21">21 June</button><button type="button" class="chip" data-p="12-21">21 Dec</button><button type="button" class="chip" data-p="03-20">21 March</button></div>
-      <label><input type="checkbox" id="sshadow" checked>shadows</label><div class="hint2" id="sinfo"></div></fieldset>`;
+      <div class="hint2" id="sinfo"></div></fieldset>`;
   $("#citypanel").addEventListener("change", e => {
     const l = e.target.dataset.l;
     if (l) { city.show[l] = e.target.checked; applyLayers(); }
@@ -3841,6 +3876,8 @@ function setStage(st) {
   if (st === "map3d" && document.body.classList.contains("simple")) st = "map2d";
   app.dataset.stage = st;
   document.querySelectorAll(".st-tabs [data-st]").forEach(b => b.setAttribute("aria-selected", b.dataset.st === st));
+  const t3 = $('.st-tabs [data-st="map3d"]'), sub = $(".st-sub");   // the camera chips sit right under the 3D city tab
+  if (st === "map3d" && t3 && sub) requestAnimationFrame(() => { const a = t3.getBoundingClientRect(), g = $("#stage").getBoundingClientRect(); sub.style.left = (a.left + a.width / 2 - g.left) + "px"; });
   if (st === "map2d") requestAnimationFrame(drawMap);
   if (st === "book" && typeof BK !== "undefined" && BK.idx) { BK.shown = true; requestAnimationFrame(() => bookShow()); }
   if (st === "map3d" || st === "homes") requestAnimationFrame(() => dispatchEvent(new Event("resize")));
