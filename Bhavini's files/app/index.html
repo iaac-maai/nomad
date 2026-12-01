@@ -1087,7 +1087,6 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp .cby label.off { opacity: .4; cursor: not-allowed }
 
 /* ===== The city, steps 6 and 7 (Alvaro's sixth video): green spaces and housing prices, results on the right ===== */
-.rp[data-mode] .rp-sec:not(.rp-city) { display: none }
 .lp .cs-k { display: block; margin: 12px 0 6px }
 .lp .cs-sel { width: 100%; box-sizing: border-box; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 14px var(--body) }
 .lp .cs-hint { margin: 10px 0 0; font-size: 12.5px }
@@ -1113,7 +1112,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .cs-bars { display: grid; gap: 5px }
 .cs-bar { display: grid; grid-template-columns: 74px minmax(0, 1fr) 92px; gap: 8px; align-items: center; font-size: 12px; color: var(--slate) }
 .cs-bar i { height: 9px; border-radius: 4px; background: #262825; overflow: hidden }
-.cs-bar b { display: block; height: 100%; border-radius: 4px } .cs-bar b.w { background: #8fd19e } .cs-bar b.b { background: var(--neon) }
+.cs-bar b { display: block; height: 100%; border-radius: 4px } .cs-bar b.w { background: #5598e7 } .cs-bar b.b { background: #9ec5f4 }
 .cs-bar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink) }
 .cs-note { margin: 0; font-size: 11.5px; color: var(--muted) } .cs-note a { color: var(--neon) }
 .cs-map { border-radius: 10px; overflow: hidden; background: #151614; border: 1px solid var(--line) }
@@ -1139,6 +1138,19 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .cs-find { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--paper); font-size: 12.5px; color: var(--slate) } .cs-find b { color: var(--ink) }
 .cs-more summary { cursor: pointer; font: 600 12px var(--mono); color: var(--muted) } .cs-more[open] summary { margin-bottom: 8px }
 #sources .src-g th { padding-top: 16px; text-align: left; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--neon) }
+
+/* ===== right-panel boxes that minimise and close (Alvaro's seventh video) ===== */
+.rp-sec { padding: 0; margin: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--sheet) }
+.rp-sec > .rp-t { margin: 0; padding: 12px 12px 12px 14px; cursor: pointer; align-items: center }
+.rp-sec > .rp-t small { margin-left: auto }
+.rp-sec > .rp-body { padding: 0 14px 14px }
+.rp-sec.min > .rp-body { display: none }
+.rp-tb { display: inline-flex; gap: 4px; margin-left: 8px }
+.rp-tb button { all: unset; cursor: pointer; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line); font: 600 14px var(--mono); color: var(--ink) }
+.rp-tb button:hover, .rp-tb button:focus-visible { border-color: var(--neon); color: var(--neon) }
+.rp-tb .rp-min[aria-expanded="false"] { background: var(--neon); color: #111211; border-color: var(--neon) }
+.cs-maptip { position: absolute; z-index: 7; pointer-events: none; display: grid; gap: 2px; max-width: 240px; padding: 8px 10px; border-radius: 10px; background: rgba(18,19,18,.94); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0,0,0,.45); font-size: 12px; color: var(--slate) }
+.cs-maptip b { font: 700 13px var(--display); color: var(--ink) } .cs-maptip small { color: var(--muted); font-size: 11px }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1296,7 +1308,6 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
           <input id="gq" type="search" autocomplete="off" spellcheck="false" placeholder="Street and number" aria-autocomplete="list" aria-controls="gsugg">
           <ul class="sugg" id="gsugg" role="listbox" hidden></ul>
         </div>
-        <p class="hint2 cs-hint">The map shows every park, wood and beach; the dots are the empty shops, coloured by how close green space is. Click one, or see the results on the right.</p>
       </div>
     </section>
 
@@ -1311,7 +1322,6 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
         </div>
         <label class="lp-k cs-k" for="parea">Or choose an area</label>
         <select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select>
-        <p class="hint2 cs-hint">Where the place sits against Barcelona, how rent and sale prices moved, and rent by postcode. Results on the right.</p>
       </div>
     </section>
 
@@ -1364,7 +1374,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
     <div class="rp-h"><div class="rpwhere" id="rpwhere" aria-live="polite"><span class="fig"><b>RESULTS</b>&nbsp; your building</span></div><button type="button" class="chip rp-x" id="rpclose" aria-label="Close the building panel">×</button></div>
     <div class="rp-b"><section class="rp-sec rp-city" id="rpgreen" hidden><h3 class="rp-t">Green spaces <small>from this place</small></h3><div id="rpgreen-b" class="cs-box"></div></section>
       <section class="rp-sec rp-city" id="rpprices" hidden><h3 class="rp-t">Housing prices <small>where this place sits</small></h3><div id="rpprices-b" class="cs-box"></div></section>
-      <section class="rp-sec"><h3 class="rp-t">The building <small>3D and Catastro plan</small></h3><div id="bldgcol"></div></section>
+      <section class="rp-sec" id="rpbldg"><h3 class="rp-t">The building <small>3D and Catastro plan</small></h3><div id="bldgcol"></div></section>
       <section class="rp-sec" id="rplay" hidden><h3 class="rp-t">Your layouts <small>click one to see it</small></h3>
       <div id="dsimple" class="simpleans" aria-live="polite"></div>
       <div id="dres"><p class="hint2" data-t="res_hint">The shop as it is and its layouts appear here.</p></div>
@@ -1945,7 +1955,7 @@ function drawLegend() {                                         // the box at th
   if (mapMode === "green") {                                     // step 6: empty shops by green-space grade
     const n = {}; P.forEach(r => { const k = r._g ? r._g[0] : "?"; n[k] = (n[k] || 0) + 1; });
     const GL = { A: "very accessible: park within 300 m", B: "accessible: within a 10-min walk", C: "limited: 10 to 15 min", D: "more than a 15-min walk" };
-    const GCOL = { A: "#8fd19e", B: "#4fa36a", C: "#d9a441", D: "#c4473a" };
+    const GCOL = { A: "#9ec5f4", B: "#5598e7", C: "#256abf", D: "#5a5955", "?": "#3a3b39" };
     lg.innerHTML = `<div class="lgts">${["A", "B", "C", "D"].filter(k => n[k]).map(k => tile(`data-k="${k}"`, greenLayers[k] !== false, GCOL[k], fmt(n[k]), `${k} · ${GL[k]}`)).join("")}</div>`;
     return;
   }
@@ -2037,7 +2047,7 @@ function drawMap() {
   }
   if (mapMode === "green" && window.CS_parks) window.CS_parks(g, (x, y) => proj(x, y, W, H));   // step 6: parks, woods, beaches
   const r0 = Math.max(1.4, Math.min(W, H) / 520) * Math.min(3, Math.pow((view.s0 || view.s) / view.s, 0.4));
-  const groups = mapMode === "green" ? [["?", "#5a5955"], ["D", "#c4473a"], ["C", "#d9a441"], ["B", "#4fa36a"], ["A", "#8fd19e"]] : mapMode === "typo" ? TYPO.map(([, c], i) => [String(i), c]) : mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
+  const groups = mapMode === "green" ? [["?", "#3a3b39"], ["D", "#5a5955"], ["C", "#256abf"], ["B", "#5598e7"], ["A", "#9ec5f4"]] : mapMode === "typo" ? TYPO.map(([, c], i) => [String(i), c]) : mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
   for (const [k, col] of groups) {
     if (mapMode !== "wh" && mapMode !== "plan" && LAY()[k] === false) continue;
     g.fillStyle = col.startsWith("--") ? css(col) : col;
@@ -4045,10 +4055,13 @@ async function makeReport() {
   const nf = (v, d = 0) => v == null || Number.isNaN(+v) ? "n/a" : (+v).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
   const mins = m => m == null ? "n/a" : m < 1 ? "under 1 min" : nf(m) + " min";
   const GR = { A: "Very accessible", B: "Accessible", C: "Limited", D: "Not accessible on foot", "?": "Not covered" };
-  const GC = { A: "#8fd19e", B: "#4fa36a", C: "#d9a441", D: "#c4473a", "?": "#5a5955" };
+  const GC = { A: "#9ec5f4", B: "#5598e7", C: "#256abf", D: "#5a5955", "?": "#3a3b39" };
   const GDEF = { A: "a park of 0.5 ha or more, a beach or Collserola within 300 m (WHO Europe)", B: "within a 10-minute walk along streets",
     C: "a 10 to 15-minute walk", D: "more than a 15-minute walk", "?": "no street route found" };
-  const KIND = { park: "park", garden: "garden", beach: "beach", forest: "wood", collserola: "Collserola" };
+  const KIND = { park: "park", garden: "garden", beach: "beach", forest: "wood", collserola: "Collserola Natural Park" };
+  const GFILL = { park: "#3f9150", garden: "#3f9150", forest: "#2f6e36", collserola: "#2f6e36", beach: "#b08f3e" };   // bright on the dark map
+  const GLINE = { park: "#86d896", garden: "#86d896", forest: "#5fae63", collserola: "#5fae63", beach: "#e0c070" };
+  let HOV = null;
   const loading = t => `<p class="hint2">Loading ${t}…</p>`;
 
   /* ---------------- data, loaded the first time a step opens */
@@ -4087,8 +4100,11 @@ async function makeReport() {
   /* ---------------- step open / close: the right panel and the map follow */
   window.CS_step = id => {
     const was = OPEN; OPEN = id === "green" || id === "prices" ? id : null;
-    const rp = $("#rp"); if (rp) { if (OPEN) rp.dataset.mode = OPEN; else delete rp.dataset.mode; }
-    $("#rpgreen").hidden = OPEN !== "green"; $("#rpprices").hidden = OPEN !== "prices";
+    if (OPEN) {                                                    // the step's box: on top, open; the other boxes stay as they are
+      const sec = $(OPEN === "green" ? "#rpgreen" : "#rpprices"), rb = $("#rp .rp-b");
+      sec.hidden = false; boxMin(sec, false); rb.prepend(sec);
+      requestAnimationFrame(() => rb.scrollTo({ top: 0, behavior: "smooth" }));
+    }
     if (OPEN === "green") {
       rpOpen(true); $("#rpgreen-b").innerHTML = loading("the green spaces");
       loadG().then(() => { if (mapMode !== "green") prevMode = mapMode; mapMode = "green"; drawLegend(); drawMap(); render(); })
@@ -4099,28 +4115,51 @@ async function makeReport() {
       loadP().then(render).catch(e => { $("#rpprices-b").innerHTML = `<p class="hint2">The price data did not load (${esc(e.message)}).</p>`; });
     }
   };
-  window.CS_refresh = () => { manual = false; document.querySelectorAll(".cs-name").forEach(b => b.textContent = placeName(sel)); if (OPEN) render(); };
-  function render() { document.querySelectorAll(".cs-name").forEach(b => b.textContent = placeName(sel)); if (OPEN === "green" && G) renderGreen(); if (OPEN === "prices" && PR) renderPrices(); }
+  window.CS_refresh = () => { manual = false; const b = $("#rpbldg"); if (b && b.hidden) { b.hidden = false; boxMin(b, false); } render(); };   // a new place brings the building back
+  function render() { document.querySelectorAll(".cs-name").forEach(b => b.textContent = placeName(sel)); if (G && !$("#rpgreen").hidden) renderGreen(); if (PR && !$("#rpprices").hidden) renderPrices(); }
+
+  /* ---------------- the right panel's boxes: each one minimises (−) or closes (×), like the steps on the left */
+  function boxMin(sec, min) {
+    sec.classList.toggle("min", min);
+    const b = sec.querySelector(".rp-min"); if (b) { b.setAttribute("aria-expanded", !min); b.textContent = min ? "+" : "−"; b.setAttribute("aria-label", (min ? "Open " : "Minimise ") + (sec.dataset.name || "this box")); }
+  }
+  document.querySelectorAll("#rp .rp-sec").forEach(sec => {
+    const h = sec.querySelector(".rp-t"); if (!h) return;
+    sec.dataset.name = h.firstChild.textContent.trim();
+    const body = document.createElement("div"); body.className = "rp-body";
+    while (h.nextSibling) body.appendChild(h.nextSibling);
+    sec.appendChild(body);
+    h.insertAdjacentHTML("beforeend", `<span class="rp-tb"><button type="button" class="rp-min" aria-expanded="true">−</button><button type="button" class="rp-cls" aria-label="Close ${esc(sec.dataset.name)}">×</button></span>`);
+    boxMin(sec, false);
+  });
+  $("#rp").addEventListener("click", e => {
+    const sec = e.target.closest(".rp-sec"); if (!sec) return;
+    if (e.target.closest(".rp-cls")) { sec.hidden = true; return; }
+    if (e.target.closest(".rp-min") || (e.target.closest(".rp-t") && !e.target.closest("button, a"))) boxMin(sec, !sec.classList.contains("min"));
+  });
 
   /* ---------------- the map layer: parks, woods and beaches (drawn under the dots) */
   window.CS_parks = (g, pr) => {
     if (!GP) return;
-    const FILL = { park: "#2f5e3a", garden: "#2f5e3a", forest: "#26381f", collserola: "#26381f", beach: "#5a4c26" };
     for (const k of ["collserola", "forest", "beach", "park", "garden"]) {
       g.beginPath();
       GP.spaces.forEach(sp => { if (sp.k !== k) return; sp.r.forEach(ring => ring.forEach(([x, y], i) => { const [px, py] = pr(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); })); });
-      g.fillStyle = FILL[k]; g.fill("evenodd");
+      g.fillStyle = GFILL[k]; g.fill("evenodd"); g.strokeStyle = GLINE[k]; g.lineWidth = 1; g.stroke();
+    }
+    if (HOV) {                                                     // the space under the mouse, outlined
+      g.beginPath(); HOV.r.forEach(ring => ring.forEach(([x, y], i) => { const [px, py] = pr(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); }));
+      g.strokeStyle = "#E5FF00"; g.lineWidth = 2.5; g.stroke();
     }
   };
 
   /* ================================================================ STEP 6: green spaces */
   function miniMap(r) {
     const R = 1200, W = 400, X = x => (x - r.x + R) / (2 * R) * W, Y = y => W - (y - r.y + R) / (2 * R) * W;
-    const FILL = { park: "#2f5e3a", garden: "#2f5e3a", forest: "#26381f", collserola: "#26381f", beach: "#5a4c26" };
+    const FILL = GFILL;
     let svg = `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="Green spaces within 1.2 km of ${esc(placeName(r))}">`;
     GP.spaces.forEach(sp => { const b = sp.box; if (b[2] < r.x - R || b[0] > r.x + R || b[3] < r.y - R || b[1] > r.y + R) return;
       const d = sp.r.map(ring => "M" + ring.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join("L") + "Z").join("");
-      svg += `<path d="${d}" fill="${FILL[sp.k] || FILL.park}" stroke="#4f8a5c" stroke-width=".6" fill-rule="evenodd"><title>${esc(sp.n)} · ${KIND[sp.k] || sp.k} · ${nf(sp.ha, sp.ha < 10 ? 2 : 0)} ha</title></path>`; });
+      svg += `<path d="${d}" fill="${FILL[sp.k] || FILL.park}" stroke="${GLINE[sp.k] || GLINE.park}" stroke-width=".8" fill-rule="evenodd"><title>${esc(sp.n)} · ${KIND[sp.k] || sp.k} · ${nf(sp.ha, sp.ha < 10 ? 2 : 0)} ha</title></path>`; });
     GP.small.forEach(([n, x, y]) => { if (Math.abs(x - r.x) > R || Math.abs(y - r.y) > R) return; svg += `<rect x="${X(x) - 2.5}" y="${Y(y) - 2.5}" width="5" height="5" fill="#6cbf80" transform="rotate(45 ${X(x)} ${Y(y)})"><title>${esc(n)} (small square)</title></rect>`; });
     [[333, "5"], [667, "10"], [1000, "15"]].forEach(([m, t]) => { const rr = m / (2 * R) * W; svg += `<circle cx="${W / 2}" cy="${W / 2}" r="${rr}" fill="none" stroke="#8a8c86" stroke-dasharray="4 4"/><text x="${W / 2 + 4}" y="${W / 2 - rr - 4}" class="cs-mt">${t} min walk</text>`; });
     return svg + `<circle cx="${W / 2}" cy="${W / 2}" r="7" fill="var(--neon)" stroke="#111211" stroke-width="2"/></svg>`;
@@ -4131,7 +4170,7 @@ async function makeReport() {
     else if (!g) h += `<p class="cs-empty">NOMAD measures green-space access for its empty shops, warehouses and offices. <b>${esc(placeName(r))}</b> is not one of them: pick another place.</p>`;
     else {
       const [gr, d, gi, wm, bm, wh, bh, wn, bn, sq] = g, [gn, gha, gk] = G.greens[gi];
-      h += `<div class="cs-head"><span class="cs-grade" style="background:${GC[gr]}">${gr}</span><div><b>${GR[gr]}</b><small>${GDEF[gr]}</small></div></div>
+      h += `<div class="cs-head"><span class="cs-grade" style="background:${GC[gr]};color:${gr === "A" || gr === "B" ? "#0b0b0b" : "#fff"}">${gr}</span><div><b>${GR[gr]}</b><small>${GDEF[gr]}</small></div></div>
         <div class="cs-tiles">
           <div class="cs-tile"><span class="k">Nearest green ≥ 0.5 ha</span><span class="v">${nf(d)} m</span><span class="s">${esc(gn)} (${KIND[gk] || gk}, ${nf(gha, gha < 10 ? 2 : 0)} ha), straight line</span></div>
           <div class="cs-tile"><span class="k">Walk</span><span class="v">${mins(wm)}</span><span class="s">along streets, 4 km/h</span></div>
@@ -4298,6 +4337,28 @@ async function makeReport() {
       if (r.rent_new) svg += `<circle cx="${X(r.rent_new)}" cy="${y}" r="3.5" fill="#eb6834"><title>${r.cp}: new contracts ${nf(r.rent_new)} €</title></circle>`; });
     box.innerHTML = svg + `</svg><div class="cs-legend"><span><i style="background:#5598e7"></i>all contracts</span><span><i style="background:#eb6834"></i>new contracts</span><span><i style="background:#5598e7;opacity:.5"></i>dashed: Barcelona ${nf(city.rent)} €</span></div>`;
   }
+
+  /* ---------------- hover on the 2D map: the green space's name, kind and size */
+  (() => {
+    const cv = $("#map"), box = $("#mapbox"); if (!cv || !box) return;
+    const t = document.createElement("div"); t.className = "cs-maptip"; t.hidden = true; box.appendChild(t);
+    const inRing = (x, y, r) => { let a = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; };
+    const hide = () => { t.hidden = true; if (HOV) { HOV = null; drawMap(); } };
+    cv.addEventListener("mousemove", ev => {
+      if (mapMode !== "green" || !GP || ev.buttons) return hide();
+      const rc = cv.getBoundingClientRect(), W = rc.width, H = rc.height, k = Math.max(W, H) / view.s;
+      const x = view.cx + (ev.clientX - rc.left - W / 2) / k, y = view.cy - (ev.clientY - rc.top - H / 2) / k;
+      let best = null;                                             // the smallest space under the mouse (a garden inside a park wins)
+      GP.spaces.forEach(sp => { const b = sp.box; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) return;
+        let ins = false; sp.r.forEach(r => { if (inRing(x, y, r)) ins = !ins; }); if (ins && (!best || sp.ha < best.ha)) best = sp; });
+      if (!best) return hide();
+      if (best !== HOV) { HOV = best; drawMap(); }
+      t.innerHTML = `<b>${esc(best.n)}</b><span>${KIND[best.k] || best.k} · ${nf(best.ha, best.ha < 10 ? 2 : 0)} ha</span><small>${esc(best.s || "")}</small>`;
+      t.hidden = false; const bx = box.getBoundingClientRect(); let lx = ev.clientX - bx.left + 14; if (lx > bx.width - 240) lx -= 260;
+      t.style.left = lx + "px"; t.style.top = (ev.clientY - bx.top + 12) + "px";
+    });
+    cv.addEventListener("mouseleave", hide);
+  })();
 
   /* ---------------- wiring */
   wireSearch("gq", "gsugg"); wireSearch("prq", "prsugg");
