@@ -1210,6 +1210,10 @@ body:has(.app[data-stage="homes"]) .lp .back-map { display: inline-flex }
   .hv > #dkey > div:first-child { grid-column: 1 / -1 }
 }
 @container homes (max-width: 560px) { .hv > #dkey { grid-template-columns: minmax(0, 1fr) } }
+
+/* ===== the counts box: one line per label, the same height for every colour choice ===== */
+.sv-map2d .lgbox .lgt { height: 56px; align-content: center; max-width: none }
+.sv-map2d .lgbox .lgt span { white-space: nowrap }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -2035,9 +2039,14 @@ function drawLegend() {                                         // the box at th
   const lg = $("#legend");
   const tile = (attrs, on, col, n, label) => `<button type="button" class="lgt" ${attrs} aria-pressed="${on}"><b class="num" style="color:${col}">${n}</b><span><i style="background:${col}"></i>${label}</span></button>`;
   const ZC = k => `var(--m-${k === "YES" ? "yes" : k === "CHECK" ? "check" : "no"})`;
+  const SL = {                                                    // short labels: one line each (Alvaro, 1 Dec 2026)
+    en: { YES: "Admitted", CHECK: "Check", NO: "Not admitted", candidate: "Candidate", "not liveable": "Not liveable", "keep it a shop": "Keep a shop", "not allowed": "Zone says no", "not modelled": "Not modelled" },
+    ca: { YES: "Admesa", CHECK: "Revisar", NO: "No admesa", candidate: "Candidata", "not liveable": "No habitable", "keep it a shop": "Millor botiga", "not allowed": "La zona diu no", "not modelled": "Sense model" },
+    es: { YES: "Admitida", CHECK: "Revisar", NO: "No admitida", candidate: "Candidata", "not liveable": "No habitable", "keep it a shop": "Mejor tienda", "not allowed": "La zona dice no", "not modelled": "Sin modelo" } }[typeof LANG !== "undefined" && LANG] || null;
+  const sl = k => (SL || {})[k] || ({ YES: "Admitted", CHECK: "Check", NO: "Not admitted" }[k] || k);
   if (mapMode === "green") {                                     // step 6: empty shops by green-space grade
     const n = {}; P.forEach(r => { const k = r._g ? r._g[0] : "?"; n[k] = (n[k] || 0) + 1; });
-    const GL = { A: "very accessible: park within 300 m", B: "accessible: within a 10-min walk", C: "limited: 10 to 15 min", D: "more than a 15-min walk" };
+    const GL = { A: "≤ 300 m", B: "≤ 10 min walk", C: "10–15 min walk", D: "> 15 min walk" };
     const GCOL = { A: "#9ec5f4", B: "#5598e7", C: "#256abf", D: "#5a5955", "?": "#3a3b39" };
     lg.innerHTML = `<div class="lgts">${["A", "B", "C", "D"].filter(k => n[k]).map(k => tile(`data-k="${k}"`, greenLayers[k] !== false, GCOL[k], fmt(n[k]), `${k} · ${GL[k]}`)).join("")}</div>`;
     return;
@@ -2045,22 +2054,22 @@ function drawLegend() {                                         // the box at th
   if (mapMode === "plan") { lg.innerHTML = `<span class="hint2 lgnote">${fmt(policySel.length)} places chosen for ${fmt(policySel.reduce((a, x) => a + x.homes, 0))} homes (For the city)</span>`; return; }
   if (mapMode === "wh") {
     const n = k => (WH || []).filter(r => r.housing === k && whKinds[r.kind] && (!whUnused || r.status !== "active business")).length;
-    lg.innerHTML = `<div class="lgts">${["YES", "CHECK", "NO"].map(k => tile(`data-k="${k}"`, whLayers[k], ZC(k), fmt(n(k)), WORD[k].toLowerCase())).join("")}</div>`
+    lg.innerHTML = `<div class="lgts">${["YES", "CHECK", "NO"].map(k => tile(`data-k="${k}"`, whLayers[k], ZC(k), fmt(n(k)), sl(k))).join("")}</div>`
       + `<div class="lgx">${Object.keys(WHKIND).map(k => `<button type="button" data-kind="${k}" aria-pressed="${whKinds[k]}">${WHKIND[k]}</button>`).join("")}`
       + `<button type="button" data-unused="1" aria-pressed="${whUnused}">only not in use (census hint)</button></div>`;
     return;
   }
   if (mapMode === "zone") {
     const z = D.experiments.zoning, h = z.housing;
-    lg.innerHTML = `<div class="lgts">${["YES", "CHECK", "NO"].map(k => tile(`data-k="${k}"`, layers[k], ZC(k), fmt(h[k] || 0), `${WORD[k].toLowerCase()} (${Math.round(100 * (h[k] || 0) / z.empty_premises)} %)`)).join("")}</div>`;
+    lg.innerHTML = `<div class="lgts">${["YES", "CHECK", "NO"].map(k => tile(`data-k="${k}"`, layers[k], ZC(k), fmt(h[k] || 0), `${sl(k)} (${Math.round(100 * (h[k] || 0) / z.empty_premises)} %)`)).join("")}</div>`;
     return;
   }
   if (mapMode === "typo") {
     const n = {}; P.forEach(r => { const k = typoKey(r); n[k] = (n[k] || 0) + 1; });
-    lg.innerHTML = `<div class="lgts">${TYPO.map(([l, c], i) => [String(i), l, c]).filter(([k]) => n[k]).map(([k, l, c]) => tile(`data-k="${k}"`, typoLayers[k] !== false, c, fmt(n[k]), esc(l))).join("")}</div>`;
+    lg.innerHTML = `<div class="lgts">${TYPO.map(([l, c], i) => [String(i), l, c]).filter(([k]) => n[k]).map(([k, l, c]) => tile(`data-k="${k}"`, typoLayers[k] !== false, c, fmt(n[k]), esc(l.replace(/ \(.*\)$/, "")))).join("")}</div>`;
     return;
   }
-  lg.innerHTML = `<div class="lgts">${ANS.map(([k, c, l]) => tile(`data-k="${k}"`, ansLayers[k], `var(${c})`, fmt(P.filter(r => (r.ans || "not modelled") === k).length), l)).join("")}</div>`;
+  lg.innerHTML = `<div class="lgts">${ANS.map(([k, c, l]) => tile(`data-k="${k}"`, ansLayers[k], `var(${c})`, fmt(P.filter(r => (r.ans || "not modelled") === k).length), sl(k))).join("")}</div>`;
 }
 function initMap() {
   const xs = P.map(r => r.x), ys = P.map(r => r.y);
