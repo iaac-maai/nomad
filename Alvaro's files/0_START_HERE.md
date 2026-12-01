@@ -14,6 +14,7 @@ Each test has its own `README.md`: what it does, its structure, how to run it, r
 
 | Folder | What it does | Published |
 |---|---|---|
+| `app/` | Alvaro's copy of the NOMAD app: the interface work (reads Bhavini's app data read-only; Alvaro's own data in `app/data/`) | PR #25 |
 | `0_shared_input/` | Data that several tests use, kept **once**: Barcelona's postal addresses and street names (Open Data BCN) | — |
 | `3_facade/` | Catastro facade photo → straightened, measured, labelled elevation (windows, doors, balconies, floors) | handover, 30 Nov 2026 |
 | `8_report_and_city/green_space_access/` | For every Barcelona address: nearest green space, walk and bike times, green space reachable | artifact *Barcelona Green Space Access* |
@@ -33,6 +34,7 @@ Every command runs **from the repo root**; each script prints its commands when 
 
 | I want to… | Do this |
 |---|---|
+| Open my app | `python -m http.server 8000` at the repo root, then http://localhost:8000/Alvaro's%20files/app/ |
 | Read a facade | `.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref>` (see `3_facade/README.md`) |
 | Rebuild the green space data | `python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py" baseline`, then `network`, then `site` |
 | Rebuild the price data | `python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" sales`, then `data`, then `site` |

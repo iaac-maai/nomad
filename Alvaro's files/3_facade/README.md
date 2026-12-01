@@ -1,7 +1,7 @@
 # The facade (step 3; Alvaro's handover, 30 Nov 2026)
 
-Alvaro moves to the UX and UI of the NOMAD app. **The facade and window detection work is handed over** to the
-teammate who takes it forward. This README is the handover: what the work is, what it already does, how to run it,
+Alvaro moves to the UX and UI of the NOMAD app (Alvaro's files/app/). **The facade and window detection work is handed over
+to Bhavini**, who takes it forward. This README is the handover: what the work is, what it already does, how to run it,
 which sources and licences it depends on, what we learned, its limits, and what to do next.
 
 Read in this order: this README (sections 4 and 5 are the short run guide), then the Alvaro Nomad Notebook
