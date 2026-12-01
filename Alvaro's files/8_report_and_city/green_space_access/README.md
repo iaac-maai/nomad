@@ -40,7 +40,7 @@ python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py
 python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py" app     # the NOMAD app's step 6
 ```
 
-`app` writes `Bhavini's files/app/data/green.json` (every empty shop, warehouse and office) and `green_parks.json`
+`app` writes `Alvaro's files/app/data/green.json` (every empty shop, warehouse and office) and `green_parks.json`
 (the map), which the NOMAD app's step 6 "Green spaces" reads. Then publish `output/site/` to the artifact (index.html plus `points.json`, `parks.json`, `summary.json`, `addr/`).
 
 ## Results (1 Dec 2026)

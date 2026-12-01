@@ -19,7 +19,8 @@ REPO = MINE.parent
 IN, OUTD = TOPIC / "input", TOPIC / "output"
 ADDRESSES = MINE / "0_shared_input" / "addresses" / "adreces_postals_elementals.csv"
 DISTRICTS = MINE / "0_shared_input" / "districts" / "BarcelonaCiutat_Districtes.csv"   # Open Data BCN, unitats administratives (CC BY 4.0)
-APPDATA = REPO / "Bhavini's files" / "app" / "data"            # the NOMAD app reads its data from here
+APPDATA = REPO / "Bhavini's files" / "app" / "data"            # Bhavini's app data: read only (premises, warehouses)
+MYAPP = MINE / "app" / "data"                                  # Alvaro's copy of the app: the app command writes here
 PREMISES = APPDATA / "premises.json"
 WAREHOUSES = APPDATA / "warehouses.json"
 
@@ -387,7 +388,7 @@ def v1():
 # premises.json order, warehouses by ref) -> its district, barri and postcode from the nearest postal address; and the
 # ten districts' outlines. Optional argument: another app/data folder. Out: <app/data>/prices.json, districts.json
 def app(target=None):
-    dst = Path(target) if target else APPDATA
+    dst = Path(target) if target else MYAPP
     v = json.loads((OUTD / "v3.json").read_text(encoding="utf-8"))
     page = (TOPIC / "code" / "page.html").read_text(encoding="utf-8")
     D = json.loads(re.search(r"const D = (\{.*?\});\n", page).group(1))          # the postcode rents live in the page

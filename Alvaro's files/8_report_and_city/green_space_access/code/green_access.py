@@ -19,7 +19,8 @@ MINE = TOPIC.parents[1]                                        # Alvaro's files/
 REPO = MINE.parent
 IN, OUT = str(TOPIC / "input"), str(TOPIC / "output")
 SHARED = str(MINE / "0_shared_input" / "addresses")      # used by several tests
-APPDATA = REPO / "Bhavini's files" / "app" / "data"            # the NOMAD app reads its data from here
+APPDATA = REPO / "Bhavini's files" / "app" / "data"            # Bhavini's app data: read only (premises, warehouses)
+MYAPP = MINE / "app" / "data"                                  # Alvaro's copy of the app: the app command writes here
 PREMISES = str(APPDATA / "premises.json")
 WAREHOUSES = str(APPDATA / "warehouses.json")             # the app's warehouses, commercial and office buildings
 
@@ -667,7 +668,7 @@ def site():
 # Out: <app/data>/green.json (every premises in premises.json order, every warehouse by ref, the district shares) and
 #      <app/data>/green_parks.json (the green spaces and small squares for the map)
 def app(target=None):
-    dst = Path(target) if target else APPDATA
+    dst = Path(target) if target else MYAPP
     pts = json.load(open(OUT + "/points.json", encoding="utf-8")); c = {k: i for i, k in enumerate(pts["cols"])}
     wh = json.load(open(OUT + "/warehouses.json", encoding="utf-8")); summ = json.load(open(OUT + "/summary.json", encoding="utf-8"))
     GI = {}
