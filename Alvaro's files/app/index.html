@@ -1218,7 +1218,7 @@ body:has(.app[data-stage="homes"]) .lp .back-map { display: inline-flex }
 /* ===== video 1 Dec 22:26: right panel order follows the left panel; 'Your homes' = 3D, options, other plans, checks, compare,
    with 'Selected' alone in the right panel; dark text on every yellow background ===== */
 #rpsel { display: none }
-body:has(.app[data-stage="homes"]) #rp .rp-sec:not(#rpsel) { display: none !important }
+body:has(.app[data-stage="homes"]) #rp .rp-sec:not(#rpsel):not(#rpopts) { display: none !important }
 body:has(.app[data-stage="homes"]) #rpsel { display: block }
 #rpsel #dkey { contain: none; overflow: visible; padding: 0; display: flex; flex-direction: column; gap: 12px; border: 0; background: none }
 #rpsel .hv-mix { position: static; border-bottom: 1px solid var(--line); padding-bottom: 10px }
@@ -1240,6 +1240,24 @@ body:has(.app[data-stage="homes"]) #rpsel { display: block }
 .rp .dplan[aria-pressed="true"] *, .chip[aria-pressed="true"], .tabs button[aria-selected="true"], .seg[aria-pressed="true"] { color: #111211 !important }
 .hv-opts .vlist button[aria-pressed="true"] .pill { background: #111211 !important; color: #E5FF00 !important; border-color: #111211 !important }
 .hv-opts .vlist button[aria-pressed="true"] .pill::before { background: #E5FF00 !important }
+
+/* ===== video 1 Dec 22:52: options grid in the right panel, bigger 3D with floor plan / tilted, focused left panel ===== */
+#rpopts { display: none }
+body:has(.app[data-stage="homes"]) #rp .rp-sec:not(#rpsel):not(#rpopts) { display: none !important }
+body:has(.app[data-stage="homes"]) #rpopts { display: block }
+#rpopts .hv-opts .vlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; overflow: visible }
+#rpopts .hv-opts .vlist button { min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink) }
+#rpopts .hv-opts .vlist button[aria-pressed="true"] { background: var(--neon); border-color: var(--neon) }
+.sv-homes .detail.ws.hv { grid-template-areas: "view" "tabs" }
+.sv-homes .hv .viewer .stage { height: clamp(380px, 72vh, 820px) }
+.lp .back-map { position: sticky; top: 0; z-index: 5; display: none; width: 100%; justify-content: center; margin: 0 0 12px; background: var(--paper) !important; color: var(--neon) !important; border: 1px solid var(--neon) !important }
+body:has(.app[data-stage="homes"]) .lp .back-map { display: inline-flex }
+body:has(.app[data-stage="homes"]) .lp > :not(#design):not(#drawings):not(.back-map):not(.rsz) { display: none !important }
+.lp #drawings { display: none }
+body:has(.app[data-stage="homes"]) .lp #drawings { display: block }
+#drawplan #bldgcol .bstage, #drawplan #bldgcol .bhead { display: none !important }
+#drawplan #bldgcol .bplan svg { width: 100%; max-height: 320px }
+.lp .draw-soon { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1292,6 +1310,7 @@ body:has(.app[data-stage="homes"]) #rpsel { display: block }
 <!-- the app: steps on the left, the map in the middle, the building on the right -->
 <div class="app" id="app" data-view="app" data-stage="map2d">
   <aside class="lp" id="lp" tabindex="-1" aria-label="Steps">
+    <button type="button" class="go back-map" id="backmap" onclick="setStage('map2d')">← Back to the map</button>
     <div class="lp-who" role="group" aria-label="Who is this for">
       <button type="button" class="seg" data-who="owner" aria-pressed="true">For owners</button><button type="button" class="seg" data-who="city" aria-pressed="false">For the city</button>
     </div>
@@ -1314,7 +1333,6 @@ body:has(.app[data-stage="homes"]) #rpsel { display: block }
     <section class="acc" id="design" data-view="app" data-go="homes">
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="design-b"><span class="an">2</span><span class="at"><b>Your homes</b><small>Floor plans that fit, checked rule by rule</small></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="design-b" hidden>
-        <button type="button" class="go back-map" id="backmap" onclick="setStage('map2d')">← Back to the map</button>
         <p class="forshop">For <b id="forname">the shop of step 1</b> <button type="button" class="chip" data-open="check">change</button></p>
         <ol class="wiz" id="wiz">
           <li class="wstep" id="w1" hidden><h3><span class="wn">a</span> Your shop</h3>
@@ -1336,11 +1354,6 @@ body:has(.app[data-stage="homes"]) #rpsel { display: block }
               <label><input type="radio" name="scheme" value="shared"> shared-space homes: small private homes (24 m² and up) with shared living rooms and kitchens</label>
               <details class="more"><summary>What are shared-space homes?</summary><p class="hint2">Shared-space homes ("allotjaments amb espais comuns complementaris", Llei 18/2007 art. 18 bis): a fast, small-home route for people who need a home now. The whole shop stays one property. In Barcelona each home needs 40 m² of private space plus its share of the shared rooms. Density may be exceeded for homes for groups needing social attention (MPGM 2004 DA2). "Temporary protection housing" is only allowed on public land for facilities, not in a private shop.</p></details></div>
             <div class="weights" id="wts" hidden><p class="hint2"><b>Five layouts, each made for one thing.</b> 1 The flats you asked for. 2 As many homes as fit. 3 How well real plans fit. 4 Best circulation. 5 Most daylight. Every one must pass the same rules.</p></div>
-            <details class="weights" id="ownp"><summary>Your own plans</summary>
-              <p class="hint2">Add a flat plan you drew: a DXF (Rhino: File &gt; Export Selected) or JSON. Each room is a closed polyline on a layer named by its use (living, bedroom, kitchen, bath, hall, storage; or estar, dormitori, cuina, bany, rebedor). Doors and windows are lines across the opening, on layers "door" and "window". The flat's entrance door goes on "entrance", and rooms open to each other get a line on "open". NOMAD checks your plan like every real plan and furnishes it. If it passes, your layouts can use it, with its walls kept.</p>
-              <div class="reqrow"><label for="ownfile" class="chip">Add a plan (.dxf, .json)</label><input type="file" id="ownfile" accept=".dxf,.json" multiple hidden><span id="ownmsg" class="hint2" aria-live="polite"></span></div>
-              <div id="ownlist" class="ownlist"></div>
-            </details>
             <div class="reqrow"><button class="go" id="go">Make the layouts</button><span id="status" class="hint2" aria-live="polite"></span></div></li>
           <li class="wstep" id="w3" hidden><div class="agent" id="agent" hidden>
               <h4>Ask NOMAD</h4>
@@ -1350,6 +1363,19 @@ body:has(.app[data-stage="homes"]) #rpsel { display: block }
                 <button class="go" id="agentgo" type="submit">Ask</button><button class="chip" id="agentstop" type="button" hidden>Stop</button></form>
             </div></li>
         </ol>
+      </div>
+    </section>
+
+    <section class="acc" id="drawings" data-view="app">
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="drawings-b"><span class="an">✎</span><span class="at"><b>Your drawings</b><small>The Catastro plan of the shop, and your own plans</small></span><span class="pm" aria-hidden="true"></span></button>
+      <div class="acc-b" id="drawings-b" hidden>
+        <div id="drawplan"></div>
+            <details class="weights" id="ownp" open><summary>Your own plans</summary>
+              <p class="hint2">Add a flat plan you drew: a DXF (Rhino: File &gt; Export Selected) or JSON. Each room is a closed polyline on a layer named by its use (living, bedroom, kitchen, bath, hall, storage; or estar, dormitori, cuina, bany, rebedor). Doors and windows are lines across the opening, on layers "door" and "window". The flat's entrance door goes on "entrance", and rooms open to each other get a line on "open". NOMAD checks your plan like every real plan and furnishes it. If it passes, your layouts can use it, with its walls kept.</p>
+              <div class="reqrow"><label for="ownfile" class="chip">Add a plan (.dxf, .json)</label><input type="file" id="ownfile" accept=".dxf,.json" multiple hidden><span id="ownmsg" class="hint2" aria-live="polite"></span></div>
+              <div id="ownlist" class="ownlist"></div>
+            </details>
+        <p class="hint2 draw-soon">Coming: upload your shop's floor plan, or draw its outline, windows and entrance on the Catastro plan.</p>
       </div>
     </section>
 
@@ -1447,8 +1473,7 @@ body:has(.app[data-stage="homes"]) #rpsel { display: block }
       <div class="detail ws hv" id="ddetail" hidden>
         <div class="viewer panel"><div class="fig" id="dviewfig"><b>FIG.4</b>&nbsp; 3D</div>
           <div class="stage" id="dstage"><canvas id="dthree" role="img" aria-label="3D model of the selected layout. The plans and rule cards give the same information as text."></canvas><span class="hint">drag to turn · scroll to zoom</span></div>
-          <div class="bar2"><span>Show:</span><button class="chip" id="dv-walls" aria-pressed="true">walls, doors, windows</button><button class="chip" id="dv-zone" aria-pressed="false">zoning (room blocks)</button></div></div>
-        <div class="hv-opts" id="dopts" role="group" aria-label="Pick a layout"></div>
+          <div class="bar2"><span>View:</span><button class="chip" id="dv-plan" aria-pressed="false">floor plan</button><button class="chip" id="dv-tilt" aria-pressed="true">tilted</button><span>Show:</span><button class="chip" id="dv-walls" aria-pressed="true">walls, doors, windows</button><button class="chip" id="dv-zone" aria-pressed="false">zoning (room blocks)</button></div></div>
         <aside class="ws-right" aria-label="Details of the selected layout"><div class="wsbox">
           <div class="tabs wstabs" role="tablist" aria-label="Details of the selected layout"><button type="button" role="tab" id="wt-0" aria-controls="wp-0" aria-selected="true" tabindex="0">Checks</button><button type="button" role="tab" id="wt-1" aria-controls="wp-1" aria-selected="false" tabindex="-1">Other plans</button><button type="button" role="tab" id="wt-2" aria-controls="wp-2" aria-selected="false" tabindex="-1">Compare</button></div>
           <div class="wspane panel"><div role="tabpanel" id="wp-0" aria-labelledby="wt-0"><div class="cards" id="dcards"></div></div><div role="tabpanel" id="wp-1" aria-labelledby="wt-1" hidden><div id="dgal" class="gal"></div></div><div role="tabpanel" id="wp-2" aria-labelledby="wt-2" hidden><div id="dcmp"></div></div><div hidden><div id="dlaws" class="bk-marks"></div></div></div>
@@ -1463,6 +1488,7 @@ body:has(.app[data-stage="homes"]) #rpsel { display: block }
   <aside class="rp" id="rp" aria-label="Results" hidden>
     <div class="rp-h"><div class="rpwhere" id="rpwhere" aria-live="polite"><span class="fig"><b>RESULTS</b>&nbsp; your building</span></div><button type="button" class="chip rp-x" id="rpclose" aria-label="Close the building panel">×</button></div>
     <div class="rp-b"><section class="rp-sec rp-sel" id="rpsel"><h3 class="rp-t">Selected layout <small>room mix and key figures</small></h3><aside class="ws-left" id="dkey" aria-label="The selected layout: room mix and key figures"></aside></section>
+      <section class="rp-sec rp-sel" id="rpopts"><h3 class="rp-t">Layout options <small>pick one to see it</small></h3><div class="hv-opts" id="dopts" role="group" aria-label="Pick a layout"></div></section>
       <section class="rp-sec" id="rpbldg"><h3 class="rp-t">The building <small>3D and Catastro plan</small></h3><div id="bldgcol"></div></section>
       <section class="rp-sec" id="rplay" hidden><h3 class="rp-t">Your layouts <small>click one to see it</small></h3>
       <div id="dsimple" class="simpleans" aria-live="polite"></div>
@@ -2577,6 +2603,7 @@ function miniViewer(canvas, box) {
   r.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
   const scene = new THREE.Scene(), sun = modelLook(scene, r);
   const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 3000);
+  let fitAt = null, look = "tilt";
   const ctl = new THREE.OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.addEventListener("change", () => { r.dirty = true; });
   const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   new ResizeObserver(size).observe(box); size();
@@ -2602,9 +2629,14 @@ function miniViewer(canvas, box) {
       restyle(group);
       scene.add(group);
       const b = new THREE.Box3().setFromObject(group), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length() || 10;
-      cam.position.set(c.x - s * 0.7, c.y + s * 0.95, c.z + s * 0.85); ctl.target.copy(c); cam.near = s / 300; cam.far = s * 30; cam.updateProjectionMatrix();
+      fitAt = { c, s }; this.view(look);
       aimSun(sun, c, s);
       ctl.update(); r.render(scene, cam);
+    },
+    view(kind) {                                               // "plan": straight down, like a floor plan; "tilt": the axonometric view
+      look = kind || look; if (!fitAt) return; const { c, s } = fitAt;
+      if (look === "plan") cam.position.set(c.x, c.y + s * 1.35, c.z + s * 0.001); else cam.position.set(c.x - s * 0.7, c.y + s * 0.95, c.z + s * 0.85);
+      ctl.target.copy(c); cam.near = s / 300; cam.far = s * 30; cam.updateProjectionMatrix(); ctl.update(); r.dirty = true; r.render(scene, cam);
     }
   };
 }
@@ -2657,6 +2689,9 @@ async function initDesign() {
   $("#ownfile").addEventListener("change", addOwnPlans); drawOwn(); startAgent(); initPolicy();
   document.querySelectorAll("#wts input[type=range]").forEach(i => i.addEventListener("input", () => setShare(i.id.slice(2), +i.value)));
   $("#dv-walls").addEventListener("click", () => { dMode = "walls"; drawDesignDetail(); });
+  ["plan", "tilt"].forEach(k => $("#dv-" + k).addEventListener("click", () => {   // floor plan or tilted view of the 3D
+    $("#dv-plan").setAttribute("aria-pressed", k === "plan"); $("#dv-tilt").setAttribute("aria-pressed", k === "tilt");
+    if (dView && dView.view) dView.view(k); }));
   $("#dv-zone").addEventListener("click", () => { dMode = "zone"; drawDesignDetail(); });
   pickDemoShop(0);
 }
@@ -4516,7 +4551,7 @@ async function makeReport() {
 /* ---------- the map-first app (30 Nov 2026): a first screen with two starts, the steps on the left (one open at a time),
    the stage in the middle (2D map, 3D city, your homes, the law book), the building on the right ---------- */
 const SHELL = { ready: false, who: "owner" };
-const STEP_STAGE = { check: "map", saved: "map", design: "map", policy: "map", city: "map", green: "map", prices: "map" };
+const STEP_STAGE = { drawings: "homes", check: "map", saved: "map", design: "map", policy: "map", city: "map", green: "map", prices: "map" };
 const WHO_OF = { check: "owner", design: "owner", saved: "owner", policy: "city", city: "city", green: "city", prices: "city" };
 const stageNow = () => ($("#app") || { dataset: {} }).dataset.stage;
 function setStage(st) {
@@ -4528,6 +4563,8 @@ function setStage(st) {
   const t3 = $('.st-tabs [data-st="map3d"]'), sub = $(".st-sub");   // the camera chips sit right under the 3D city tab
   if (st === "map3d" && t3 && sub) requestAnimationFrame(() => { const a = t3.getBoundingClientRect(), g = $("#stage").getBoundingClientRect(); sub.style.left = (a.left + a.width / 2 - g.left) + "px"; });
   if (st === "homes" && $("#ddetail") && !$("#ddetail").hidden) { rpOpen(true); const rb = $("#rp .rp-b"); if (rb) rb.scrollTop = 0; }
+  { const bc = $("#bldgcol"), home = $("#rpbldg .rp-body") || $("#rpbldg"), dp = $("#drawplan");   // the Catastro plan: in 'Your drawings' while in Your homes
+    if (bc && dp && home) { if (st === "homes") { if (bc.parentNode !== dp) dp.appendChild(bc); } else if (bc.parentNode !== home) home.appendChild(bc); } }
   if (st === "map2d") requestAnimationFrame(drawMap);
   if (st === "book" && typeof BK !== "undefined" && BK.idx) { BK.shown = true; requestAnimationFrame(() => bookShow()); }
   if (st === "map3d" || st === "homes") requestAnimationFrame(() => dispatchEvent(new Event("resize")));
