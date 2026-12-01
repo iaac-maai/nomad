@@ -6,6 +6,7 @@ Run from the repo root, in this order:
   python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py" network    # version 3: OpenStreetMap streets, every
                                                                                #   address, bike at one average speed (~5 min)
   python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py" site       # output/site/: the page + its data, to publish
+  python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py" app [dir]  # the NOMAD app's data: app/data/green.json, green_parks.json
 Inputs (input/, local only): green_raw/ (Open Data BCN), osm_raw/ (OpenStreetMap). Addresses and street names (Open Data
 BCN): Alvaro's files/0_shared_input/addresses/. Premises: Bhavini's files/app/data/premises.json. Outputs: output/ (local only)."""
 import csv, heapq, json, os, shutil, sqlite3, struct, sys, time, zlib
@@ -18,7 +19,9 @@ MINE = TOPIC.parents[1]                                        # Alvaro's files/
 REPO = MINE.parent
 IN, OUT = str(TOPIC / "input"), str(TOPIC / "output")
 SHARED = str(MINE / "0_shared_input" / "addresses")      # used by several tests
-PREMISES = str(REPO / "Bhavini's files" / "app" / "data" / "premises.json")
+APPDATA = REPO / "Bhavini's files" / "app" / "data"            # the NOMAD app reads its data from here
+PREMISES = str(APPDATA / "premises.json")
+WAREHOUSES = str(APPDATA / "warehouses.json")             # the app's warehouses, commercial and office buildings
 
 
 # ======================================================================================================================
@@ -299,6 +302,9 @@ def network():
     NA = len(addr)
     PX = np.r_[np.array([r[ix["x"]] for r in prem["rows"]], float), np.array([a[4] for a in addr])]
     PY = np.r_[np.array([r[ix["y"]] for r in prem["rows"]], float), np.array([a[5] for a in addr])]
+    # the app's warehouses, commercial and office buildings: measured too, so every place the app can find has figures
+    WH = json.load(open(WAREHOUSES, encoding="utf-8")); wx = {c: i for i, c in enumerate(WH["cols"])}; NW = len(WH["rows"])
+    PX = np.r_[PX, np.array([r[wx["x"]] for r in WH["rows"]], float)]; PY = np.r_[PY, np.array([r[wx["y"]] for r in WH["rows"]], float)]
 
     # ---------- street network
     ways = json.load(open(IN + "/osm_raw/streets.json", encoding="utf-8"))["elements"]
@@ -326,7 +332,7 @@ def network():
                 if not fwd_only: bike_e.append((b, a, push, h == "cycleway"))
     del ways
     nlat = np.array(nlat); nlon = np.array(nlon); NX, NY = T.to_utm31(nlat, nlon); N = len(NX)
-    log("points", NP, "premises +", NA, "addresses"); log("nodes", N, "walk edges", len(walk_e), "bike edges", len(bike_e))
+    log("points", NP, "premises +", NA, "addresses +", NW, "warehouses"); log("nodes", N, "walk edges", len(walk_e), "bike edges", len(bike_e))
 
     def bike_speed(push): return (BIKE_PUSH_KMH if push else BIKE_KMH) / 3.6
 
@@ -574,7 +580,7 @@ def network():
     for j, r in enumerate(prem["rows"]): by_d[r[ix["district"]]][gr[j]] += 1
     old = base; oc = {c: i for i, c in enumerate(old["cols"])}
     old_g = [r[oc["grade"]] for r in old["rows"]]; moves = Counter(zip(old_g, gr[:NP]))
-    summ = {"n": NP, "n_addresses": NA, "grades": dict(Counter(gr[:NP])), "grades_addresses": dict(Counter(gr[NP:])), "by_district": {k: dict(v) for k, v in sorted(by_d.items())},
+    summ = {"n": NP, "n_addresses": NA, "grades": dict(Counter(gr[:NP])), "grades_addresses": dict(Counter(gr[NP:NP + NA])), "grades_warehouses": dict(Counter(gr[NP + NA:])), "by_district": {k: dict(v) for k, v in sorted(by_d.items())},
             "old_grades": dict(Counter(old_g)), "moves": {f"{a}>{b}": n for (a, b), n in moves.items() if a != b},
             "spaces": dict(Counter(s["kind"] for s in spaces)), "spaces_src": dict(Counter(s["src"] for s in spaces)), "skipped": dict(skipped), "small_points": len(small),
             "agree_official_same_band": agree, "agree_within_one_band": within1, "confusion": {f"{a}>{b}": n for (a, b), n in conf.items()},
@@ -631,6 +637,15 @@ def network():
                "cols": ["street", "num", "barri", "x", "y", "grade", "d_green_m", "green", "walk_min", "bike_min", "walk_ha_5_10_15", "bike_ha_5_10_15", "walk_n_5_10_15", "bike_n_5_10_15", "small_green_5min"],
                "files": len(chunks)}, open(OUT + "/addr/index.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     log("addresses written", len(arows), "in", len(chunks), "chunks")
+    wrows = []
+    for k, r in enumerate(WH["rows"]):
+        j = NP + NA + k; s = BIG[nearest[j]]
+        wrows.append([r[wx["ref"]], gr[j], round(dmin[j]), [s["name"], round(s["ha"], 2), s["kind"]], fin(round(float(walk_min[j]), 1)), fin(round(float(bike_min[j]), 1)),
+                      [round(float(v), 1) for v in walk_ha[:, j]], [round(float(v), 1) for v in bike_ha[:, j]],
+                      [int(v) for v in walk_n[:, j]], [int(v) for v in bike_n[:, j]], int(small5[j])])
+    json.dump({"cols": ["ref", "grade", "d_green_m", "green", "walk_min", "bike_min", "walk_ha_5_10_15", "bike_ha_5_10_15", "walk_n_5_10_15", "bike_n_5_10_15", "small_green_5min"],
+               "rows": wrows}, open(OUT + "/warehouses.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    log("warehouses written", len(wrows))
 
 
 
@@ -646,8 +661,33 @@ def site():
     print("site ->", dst, sum(1 for _ in dst.rglob("*") if _.is_file()), "files")
 
 
+# ======================================================================================================================
+# APP: the data the NOMAD app's "Green spaces" step reads, written straight into the app's data folder (team rule: the
+# step writes into app/data, nothing is copied by hand). Optional argument: another app/data folder.
+# Out: <app/data>/green.json (every premises in premises.json order, every warehouse by ref, the district shares) and
+#      <app/data>/green_parks.json (the green spaces and small squares for the map)
+def app(target=None):
+    dst = Path(target) if target else APPDATA
+    pts = json.load(open(OUT + "/points.json", encoding="utf-8")); c = {k: i for i, k in enumerate(pts["cols"])}
+    wh = json.load(open(OUT + "/warehouses.json", encoding="utf-8")); summ = json.load(open(OUT + "/summary.json", encoding="utf-8"))
+    GI = {}
+    def gi(g): return GI.setdefault(tuple(g), len(GI))
+    row = lambda r: [r[c["grade"]], r[c["d_green_m"]], gi([r[c["green"]], r[c["green_ha"]], r[c["green_kind"]]]), r[c["walk_min"]], r[c["bike_min"]],
+                     r[c["walk_ha_5_10_15"]], r[c["bike_ha_5_10_15"]], r[c["walk_n_5_10_15"]], r[c["bike_n_5_10_15"]], r[c["small_green_5min"]]]
+    out = {"source": "Alvaro's files/8_report_and_city/green_space_access (green_access.py app)",
+           "cols": ["grade", "d_green_m", "green", "walk_min", "bike_min", "walk_ha_5_10_15", "bike_ha_5_10_15", "walk_n_5_10_15", "bike_n_5_10_15", "small_green_5min"],
+           "premises": [row(r) for r in pts["rows"]],
+           "warehouses": {w[0]: [w[1], w[2], gi(w[3])] + w[4:] for w in wh["rows"]},
+           "by_district": summ["by_district"], "grades": summ["grades"], "speeds": summ["assumptions"]}
+    out["greens"] = [list(g) for g, _ in sorted(GI.items(), key=lambda t: t[1])]
+    json.dump(out, open(dst / "green.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    shutil.copy(Path(OUT) / "parks.json", dst / "green_parks.json")
+    print("app ->", dst, "green.json", (dst / "green.json").stat().st_size // 1024, "KB, green_parks.json", (dst / "green_parks.json").stat().st_size // 1024, "KB")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd not in ("baseline", "network", "site"): sys.exit(__doc__)
-    {"baseline": baseline, "network": network, "site": site}[cmd]()
+    if cmd not in ("baseline", "network", "site", "app"): sys.exit(__doc__)
+    if cmd == "app": app(sys.argv[2] if len(sys.argv) > 2 else None)
+    else: {"baseline": baseline, "network": network, "site": site}[cmd]()

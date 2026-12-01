@@ -36,7 +36,11 @@ From the repo root (`sales` needs `pdftotext`, which comes with Git for Windows)
 python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" sales
 python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" data
 python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" site
+python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" app     # the NOMAD app's step 7
 ```
+
+`app` writes `Bhavini's files/app/data/prices.json` (every area, rent by postcode, and the barri, district and postcode
+of every empty shop, warehouse and office), which the NOMAD app's step 7 "Housing prices" reads.
 
 ## Results
 

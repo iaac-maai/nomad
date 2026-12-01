@@ -37,9 +37,11 @@ From the repo root (needs `numpy` only; the network step takes about 5 minutes):
 python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py" baseline
 python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py" network
 python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py" site
+python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py" app     # the NOMAD app's step 6
 ```
 
-Then publish `output/site/` to the artifact (index.html plus `points.json`, `parks.json`, `summary.json`, `addr/`).
+`app` writes `Bhavini's files/app/data/green.json` (every empty shop, warehouse and office) and `green_parks.json`
+(the map), which the NOMAD app's step 6 "Green spaces" reads. Then publish `output/site/` to the artifact (index.html plus `points.json`, `parks.json`, `summary.json`, `addr/`).
 
 ## Results (1 Dec 2026)
 

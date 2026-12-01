@@ -4,6 +4,7 @@ Run from the repo root:
   python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" sales   # Generalitat registrars' PDFs -> output/sale_bcn.json (needs pdftotext)
   python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" data    # -> output/v3.json (the page's data) and output/lookup.json
   python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" site    # output/site/: the page + its data, to publish
+  python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" app [dir] # the NOMAD app's data: app/data/prices.json
   python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" v1      # version 1's data (output/prices_v1.json), kept for the record
 Inputs (input/, local only): gencat_xlsx/, sale_pdf/, data_raw/ (Generalitat, Ajuntament, INE, AEAT downloads), ohb_raw/
 (saved pages). Addresses: Alvaro's files/0_shared_input/addresses/. Premises: Bhavini's files/app/data/premises.json."""
@@ -17,7 +18,9 @@ MINE = TOPIC.parents[1]                                        # Alvaro's files/
 REPO = MINE.parent
 IN, OUTD = TOPIC / "input", TOPIC / "output"
 ADDRESSES = MINE / "0_shared_input" / "addresses" / "adreces_postals_elementals.csv"
-PREMISES = REPO / "Bhavini's files" / "app" / "data" / "premises.json"
+APPDATA = REPO / "Bhavini's files" / "app" / "data"            # the NOMAD app reads its data from here
+PREMISES = APPDATA / "premises.json"
+WAREHOUSES = APPDATA / "warehouses.json"
 
 
 # ======================================================================================================================
@@ -377,8 +380,44 @@ def v1():
 
 
 
+# ======================================================================================================================
+# APP: the data the NOMAD app's "Housing prices" step reads, written straight into the app's data folder. Every area
+# (city, 10 districts, 73 barris), the Tax Agency's rent by postcode, and each place the app can find (premises in
+# premises.json order, warehouses by ref) -> its district, barri and postcode from the nearest postal address.
+# Optional argument: another app/data folder. Out: <app/data>/prices.json
+def app(target=None):
+    dst = Path(target) if target else APPDATA
+    v = json.loads((OUTD / "v3.json").read_text(encoding="utf-8"))
+    page = (TOPIC / "code" / "page.html").read_text(encoding="utf-8")
+    D = json.loads(re.search(r"const D = (\{.*?\});\n", page).group(1))          # the postcode rents live in the page
+    pts = []
+    for r in csv.DictReader(open(ADDRESSES, encoding="utf-8-sig")):
+        try: pts.append((float(r["x_etrs89"]), float(r["y_etrs89"]), "080" + r["dist_post"].zfill(2), str(int(r["districte"])), str(int(r["barri"]))))
+        except (ValueError, KeyError, TypeError): pass
+    A = np.array([(a, b) for a, b, *_ in pts]); meta = [p[2:] for p in pts]
+    cell = 50.0; grid = defaultdict(list)
+    for i, (x, y) in enumerate(A): grid[(int(x // cell), int(y // cell))].append(i)
+    def near(x, y):
+        cx, cy = int(x // cell), int(y // cell); rad = 1
+        while True:
+            c = [i for a in range(-rad, rad + 1) for b in range(-rad, rad + 1) for i in grid.get((cx + a, cy + b), [])]
+            if c: break
+            rad += 1
+        c = np.array(c); j = c[np.hypot(A[c, 0] - x, A[c, 1] - y).argmin()]; cp, dd, bb = meta[j]
+        return ["d" + dd, "b" + bb, cp]
+    prem = json.load(open(PREMISES, encoding="utf-8")); ix = {c: i for i, c in enumerate(prem["cols"])}
+    wh = json.load(open(WAREHOUSES, encoding="utf-8")); wx = {c: i for i, c in enumerate(wh["cols"])}
+    out = {"source": "Alvaro's files/8_report_and_city/housing_prices (prices.py app)", "areas": v["areas"], "sale_src": v["sale_src"],
+           "aeat": D["aeat"], "lookup_cols": ["district", "barri", "postcode"],
+           "premises": [near(r[ix["x"]], r[ix["y"]]) for r in prem["rows"]],
+           "warehouses": {r[wx["ref"]]: near(r[wx["x"]], r[wx["y"]]) for r in wh["rows"]}}
+    (dst / "prices.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("app ->", dst / "prices.json", (dst / "prices.json").stat().st_size // 1024, "KB")
+
+
 if __name__ == "__main__":
     OUTD.mkdir(exist_ok=True)
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd not in ("sales", "data", "site", "v1"): sys.exit(__doc__)
-    {"sales": sales, "data": data, "site": site, "v1": v1}[cmd]()
+    if cmd not in ("sales", "data", "site", "v1", "app"): sys.exit(__doc__)
+    if cmd == "app": app(sys.argv[2] if len(sys.argv) > 2 else None)
+    else: {"sales": sales, "data": data, "site": site, "v1": v1}[cmd]()
