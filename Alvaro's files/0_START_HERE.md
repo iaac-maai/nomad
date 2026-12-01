@@ -22,7 +22,7 @@ Each test has its own `README.md`: what it does, its structure, how to run it, r
 | `3_facade/` | Catastro facade photo → straightened, measured, labelled elevation (windows, doors, balconies, floors) | handover, 30 Nov 2026 |
 | `8_report_and_city/green_space_access/` | For every Barcelona address: nearest green space, walk and bike times, green space reachable | artifact *Barcelona Green Space Access* |
 | `8_report_and_city/housing_prices/` | Rent and sale prices by city, district and barri, from official sources only | artifact *Barcelona Housing Price Sources* |
-| `validation/` | Where the course's losses, metrics and validation graphs apply in NOMAD, and the plan to measure them | — |
+| `validation/` | NOMAD's validation steps and the metrics we get (what is measured, what is still to measure) | — |
 | `docs/pipeline_diagrams/` | The NOMAD and MiraTuZona pipelines as diagrams, Miro boards and pseudocode posters | pages on this computer |
 | `lab_book/` | The Alvaro Nomad Notebook: `experiments.json` and `lab_book.py` (figures and page: local) | — |
 | `docs/` | `NOTES.md`: training plan, the whole team repo, every function (18 Nov 2026) | — |
