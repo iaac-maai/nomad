@@ -93,13 +93,18 @@ def test_party_wall_edge_is_rejected():
 
 # 7 ------------------------------------------------------------------------------------------------------------------
 def test_no_open_space_in_front_is_rejected_and_open_street_is_kept():
-    shed = ("SHED", 1, box(-5, 2.0, 15, 8))                      # 2 m in front: no street here
+    shed = ("SHED", 1, box(-5, 1.2, 15, 8))                      # 1.1 m in front (< 1.5 m ray): no street here
     f = v.facade(v.City([own_block(), shed]), (0, 0, 10, 0), "OWN")
     assert not f["ok"] and f["reason"] == "no_open_space"
     street = ("OPP", 5, box(-50, 12, 60, 30))                    # 12 m street: a real facade, facing north
     f = v.facade(v.City([own_block(), street]), (10, 0, 0, 0), "OWN")
     assert f["ok"] and f["bearing"] == pytest.approx(0.0, abs=0.5)
     assert f["point"] == pytest.approx((5.0, 0.1), abs=1e-6)
-    # facade line drawn 2 m in front of the footprint (map and Catastro disagree): still faces the street
+    # facade line drawn 2 m in front of the footprint (map and Catastro disagree): still faces the street, and the
+    # observer moves back to 0.1 m outside the own footprint
     f = v.facade(v.City([own_block(), ("OPP", 5, box(-50, 14, 60, 30))]), (10, 2, 0, 2), "OWN")
     assert f["ok"] and f["bearing"] == pytest.approx(0.0, abs=0.5)
+    assert f["normal_guess"] and f["moved"] and f["point"] == pytest.approx((5.0, 0.1), abs=1e-6)
+    # a 1.6 m lane is a real street with the 1.5 m open-space ray
+    f = v.facade(v.City([own_block(), ("LANE", 4, box(-50, 1.7, 60, 15))]), (10, 0, 0, 0), "OWN")
+    assert f["ok"]

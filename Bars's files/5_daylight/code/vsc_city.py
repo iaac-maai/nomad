@@ -15,15 +15,20 @@ Geometry (all inputs read only):
   borders    Bhavini's files/app/data/amb_base.json -> "towns" (neighbouring municipalities; tiles stop at the border)
   weather    data/ESP_CT_Barcelona.081800_TMYx/*.epw (git-ignored)
 Method per facade segment: reference point = middle of the segment, 0.1 m outside, 1.95 m high. Outward side = the
-side not inside the own building. Rejected: party wall (another building within 0.3 m) and no open space (a building
-within 3 m straight out). Obstruction angle per azimuth -90..+90 deg (1 deg) from every building wall within 150 m;
+side not inside the own building (if neither side is: the side farther from it, flag normal_guess, and the observer
+moves to 0.1 m outside the nearest parallel own-footprint edge within 12 m, flag observer_moved). Segments < 1 m are
+skipped. Rejected: party wall (another building within 0.3 m) and no open space (a building within 1.5 m straight
+out). Obstruction angle per azimuth -90..+90 deg (1 deg) from every building wall within 150 m;
 the shop's own building is ignored only within the first 1.0 m. Corner shops: nearest segment of the shop's ref, plus
 every segment of the same ref within 15 m of it; best VSC reported, with each facade direction.
 
 Run from the repo root (conda env cadaster):
   python "Bars's files/5_daylight/code/vsc_city.py" run          # 4 m main run + 5 m sensitivity -> output/*.csv
+  python "Bars's files/5_daylight/code/vsc_city.py" validate     # vs the Radiance runs -> output/vsc_validation.csv
   python -m pytest "Bars's files/5_daylight/code/test_vsc_city.py" -q
 """
+import os
+os.environ.setdefault("MKL_THREADING_LAYER", "SEQUENTIAL")   # conda MKL crashes (0xc06d007f) when the env is not activated
 import argparse
 import base64
 import collections
@@ -45,8 +50,9 @@ TOWNS = REPO / "Bhavini's files/app/data/amb_base.json"
 
 Z_REF, OFFSET = 1.95, 0.1          # reference point: 1.95 m high, 0.1 m outside the facade line
 RADIUS, OWN_SKIP = 150.0, 1.0      # obstructions within 150 m; own building ignored only within 1.0 m
-PARTY, OPEN_RAY = 0.3, 3.0         # party wall: other building within 0.3 m; open space: nothing within 3 m straight out
-CORNER, FAR, MIN_SEG = 15.0, 30.0, 1.0
+PARTY, OPEN_RAY = 0.3, 1.5         # party wall: other building within 0.3 m; open space: nothing within 1.5 m straight out
+CORNER, FAR, MIN_SEG = 15.0, 30.0, 1.0   # corner search, far-from-facade flag, segments shorter than 1 m are skipped
+MOVE_MAX = 12.0                    # normal_guess: observer moved to the own footprint edge if it is within 12 m
 UPPER = 3.0                        # m per upper floor (our assumption)
 GOOD, BORDERLINE = 27.0, 15.0      # BRE screening classes (UK guidance, not Spanish law)
 DNI_SUN = 120.0                    # W/m2, WMO threshold for bright sunshine
@@ -208,17 +214,47 @@ def facade(city, seg, own_ref):
     s = min(sides)[4]               # not inside own building, then farther from it, then not inside another, then freer
     n = s * n0
     point = mid + OFFSET * n
-    out = {"ok": False, "reason": "", "bearing": math.degrees(math.atan2(n[0], n[1])) % 360.0,
-           "point": (float(point[0]), float(point[1])), "length": length, "normal_guess": bool(guess)}
-    if length < MIN_SEG:
-        out["reason"] = "short"
-    elif (city.part_ref[city.parts_at(point, PARTY)] != own_id).any():
-        out["reason"] = "party_wall"
-    elif _cast(city, point, [out["bearing"]], own_ref, radius=OPEN_RAY)[1][0] <= OPEN_RAY:
-        out["reason"] = "no_open_space"
-    else:
-        out["ok"] = True
-    return out
+    moved = False
+    if guess and len(own_geoms):
+        # the map's facade line is off the Catastro footprint: put the observer 0.1 m outside the nearest own-footprint
+        # edge that is roughly parallel (< 30 deg), behind the line and within MOVE_MAX, and not inside another own part
+        own_parts = near[city.part_ref[near] == own_id]
+        e = np.concatenate([np.arange(city.start[k], city.start[k] + city.count[k]) for k in own_parts])
+        P, D = city.P[e], city.Q[e] - city.P[e]
+        L2 = (D ** 2).sum(axis=1)
+        ok = L2 > 1e-6
+        k = np.clip(((mid - P) * D).sum(axis=1) / np.where(ok, L2, 1.0), 0, 1)
+        foot = P + k[:, None] * D
+        dist = np.hypot(*(foot - mid).T)
+        par = np.abs(D @ n) / np.sqrt(np.where(ok, L2, 1.0)) < math.sin(math.radians(30))
+        behind = (foot - mid) @ n <= 0.05
+        for j in np.argsort(np.where(ok & par & behind & (dist <= MOVE_MAX), dist, np.inf)):
+            if not (ok[j] and par[j] and behind[j] and dist[j] <= MOVE_MAX):
+                break
+            cand = foot[j] + OFFSET * n
+            # it must see straight back out to the street: no wall at all (own or other) between it and the map's
+            # facade line plus the open-space distance; else it sits in a light well or a gap between own parts
+            back = _cast(city, cand, [math.degrees(math.atan2(n[0], n[1]))], own_ref, radius=dist[j] + OPEN_RAY,
+                         own_skip=0.05)[1][0]
+            if back > dist[j] + OPEN_RAY and not (city.part_ref[city.parts_at(cand)] == own_id).any():
+                point, moved = cand, bool(dist[j] > 1e-6)
+                break
+    bearing = math.degrees(math.atan2(n[0], n[1])) % 360.0
+
+    def reason(p):
+        if length < MIN_SEG:
+            return "short"
+        if (city.part_ref[city.parts_at(p, PARTY)] != own_id).any():
+            return "party_wall"
+        if _cast(city, p, [bearing], own_ref, radius=OPEN_RAY)[1][0] <= OPEN_RAY:
+            return "no_open_space"
+        return ""
+    why = reason(point)
+    if why and moved:                                   # a move must never make a facade invalid: back to the map line
+        point, moved = mid + OFFSET * n, False
+        why = reason(point)
+    return {"ok": not why, "reason": why, "bearing": bearing, "point": (float(point[0]), float(point[1])),
+            "length": length, "normal_guess": bool(guess), "moved": moved}
 
 
 def _seg_dist(p, s):
@@ -236,7 +272,9 @@ def classify(v):
 COLS = ["shop_idx", "key", "duplicate_of", "ref", "street", "num", "barri", "district", "housing", "status",
         "vsc_best", "bearing_best", "sun_h_wmo", "sun_h_geo", "sun_h_wmo_max", "n_facades", "facades",
         "n_segments", "n_valid", "invalid_reasons", "dist_facade_m", "far_from_facade", "seg_removed",
-        "border_missing_neighbours", "normal_guess"]
+        "border_missing_neighbours", "normal_guess", "observer_moved"]
+NO_DATA = {"n_facades": 0, "n_segments": 0, "n_valid": 0, "far_from_facade": 0, "seg_removed": 0, "normal_guess": 0,
+           "observer_moved": 0}
 
 
 def border_towns():
@@ -279,7 +317,7 @@ def screen(grounds=(4.0, 5.0)):
         S = segs.get(ref, [])
         if not S:
             for g in grounds:
-                out[g].append(dict(base, status="no facade data", n_segments=0, n_valid=0))
+                out[g].append(dict(base, status="no facade data", **NO_DATA))
             continue
         dists = [_seg_dist((x, y), s) for s in S]
         j = int(np.argmin(dists))
@@ -295,7 +333,8 @@ def screen(grounds=(4.0, 5.0)):
         base.update(n_segments=len(use), n_valid=sum(f["ok"] for _, f in F), dist_facade_m=round(dists[j], 1),
                     far_from_facade=int(dists[j] > FAR), seg_removed=int(any(s[4] == "REMOVED" for s in use)),
                     invalid_reasons=";".join("%s:%d" % kv for kv in sorted(bad.items())),
-                    normal_guess=int(any(f["normal_guess"] for _, f in F if f["ok"])))
+                    normal_guess=int(any(f["normal_guess"] for _, f in F if f["ok"])),
+                    observer_moved=int(any(f["moved"] for _, f in F if f["ok"])))
         for g in grounds:
             res = []
             for s, f in F:
@@ -307,7 +346,7 @@ def screen(grounds=(4.0, 5.0)):
                     hcache[k] = (vsc(a), *sun_hours(a, f["bearing"], sun))
                 res.append((hcache[k][0], f["bearing"], hcache[k][1], hcache[k][2]))
             if not res:
-                out[g].append(dict(base, status="no valid facade"))
+                out[g].append(dict(base, status="no valid facade", n_facades=0))
                 continue
             res.sort(reverse=True)
             dirs = []                                                        # distinct directions, > 30 deg apart
@@ -355,9 +394,10 @@ def summary(rows, label):
     nf = collections.Counter(r.get("n_facades") for r in V)
     print("facade directions per shop:", dict(sorted(nf.items())))
     print("flags: duplicate rows %d | far_from_facade %d | seg_removed %d | border_missing_neighbours %d | normal_guess %d"
+          " | observer_moved %d"
           % (sum(r["duplicate_of"] != "" for r in rows), sum(r.get("far_from_facade") == 1 for r in rows),
              sum(r.get("seg_removed") == 1 for r in rows), sum(bool(r["border_missing_neighbours"]) for r in rows),
-             sum(r.get("normal_guess") == 1 for r in rows)))
+             sum(r.get("normal_guess") == 1 for r in rows), sum(r.get("observer_moved") == 1 for r in rows)))
     bt = collections.Counter(t for r in rows for t in r["border_missing_neighbours"].split(";") if t)
     print("border towns:", dict(bt.most_common()))
     rs = collections.Counter()
@@ -368,11 +408,121 @@ def summary(rows, label):
     print("rejected segments by reason:", dict(rs))
 
 
+# ---------------------------------------------------------------------------------------------- validation
+def _box(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def variant_vsc(width, depth, obs_dist, obs_height):
+    """VSC at the middle of a Radiance variant's street window (gh_read_variant.py geometry: shop box W x D, street
+    facade at y = 0 facing south, opposite block x -20..W+20, y -(d+10)..-d, obs_height high). Observer 0.1 m out,
+    1.95 m high. Returns (analytic infinite wall, engine on an infinite wall, engine on the Radiance block)."""
+    pt, own = (width / 2, -OFFSET), ("OWN", 1, _box(0, 0, width, depth))
+    if obs_height <= 0.5:                                         # no building opposite in the Radiance run
+        open_sky = vsc(np.zeros(len(PHI)))
+        return vsc_wall(1.0, 0.0), open_sky, open_sky
+    h, d = obs_height - Z_REF, obs_dist - OFFSET
+    inf = City([own, ("OPP", 1, _box(-20000, -(obs_dist + 10), 20000, -obs_dist))])
+    blk = City([own, ("OPP", 1, _box(-20, -(obs_dist + 10), width + 20, -obs_dist))])
+    # up = 1, so the part's height is `ground`: the block's real height in metres
+    return (vsc_wall(d, h), vsc(horizon(inf, pt, 180.0, "OWN", ground=obs_height, radius=5000.0)),
+            vsc(horizon(blk, pt, 180.0, "OWN", ground=obs_height)))
+
+
+def validate():
+    """(a) analytic vs engine VSC for the 80 Radiance variants; (b) Spearman VSC vs Radiance mean daylight factor,
+    for the variants (n = 80) and for the real shops joined by address to output/vsc_city.csv."""
+    from scipy.stats import spearmanr
+    V = list(csv.DictReader(open(OUT / "results.csv", encoding="utf-8")))
+    rows = []
+    for r in V:
+        a, e_inf, e_blk = variant_vsc(float(r["width_m"]), float(r["depth_m"]), float(r["obs_dist_m"]), float(r["obs_height_m"]))
+        rows.append({"set": "variant", "id": r["id"], "address": "", "obs_dist_m": r["obs_dist_m"], "obs_height_m": r["obs_height_m"],
+                     "lit_facades": r["lit_facades"], "vsc_analytic_inf": round(a, 2), "vsc_engine_inf": round(e_inf, 2),
+                     "vsc_engine_block": round(e_blk, 2), "vsc_city": "", "mean_df": r["mean_df"]})
+    city = list(csv.DictReader(open(OUT / "vsc_city.csv", encoding="utf-8")))
+    by_addr = collections.defaultdict(list)
+    for c in city:
+        by_addr[("%s %s" % (c["street"], c["num"])).strip().upper()].append(c)
+    S = list(csv.DictReader(open(OUT / "results_shops.csv", encoding="utf-8")))
+    for r in S:
+        m = [c for c in by_addr.get(r["address"].strip().upper(), []) if c["vsc_best"]]
+        vals = sorted({float(c["vsc_best"]) for c in m})
+        a, e_inf, e_blk = variant_vsc(float(r["width_m"]), float(r["depth_m"]), float(r["obs_dist_m"]), float(r["obs_height_m"]))
+        rows.append({"set": "real shop", "id": r["id"], "address": r["address"], "obs_dist_m": r["obs_dist_m"],
+                     "obs_height_m": r["obs_height_m"], "lit_facades": r["lit_facades"], "vsc_analytic_inf": round(a, 2),
+                     "vsc_engine_inf": round(e_inf, 2), "vsc_engine_block": round(e_blk, 2),
+                     "vsc_city": ";".join("%.1f" % x for x in vals), "mean_df": r["mean_df"]})
+    cols = list(rows[0])
+    with open(OUT / "vsc_validation.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, cols)
+        w.writeheader()
+        w.writerows(rows)
+
+    var = [r for r in rows if r["set"] == "variant"]
+    da = np.array([r["vsc_engine_inf"] - r["vsc_analytic_inf"] for r in var])
+    db = np.array([r["vsc_engine_block"] - r["vsc_engine_inf"] for r in var])
+    print("(a) %d variants: engine (infinite wall) - analytic: mean %+.3f, max |diff| %.3f VSC points"
+          % (len(var), da.mean(), np.abs(da).max()))
+    print("    finite Radiance block vs infinite wall: engine VSC higher by mean %.2f, max %.2f points" % (db.mean(), db.max()))
+    df = np.array([float(r["mean_df"]) for r in var])
+    for k in ("vsc_engine_block", "vsc_analytic_inf"):
+        rho, p = spearmanr([r[k] for r in var], df)
+        print("(b) variants: Spearman %s vs Radiance mean_df: rho = %.3f, p = %.2g, n = %d" % (k, rho, p, len(var)))
+    for lit in ("1", "2"):
+        sub = [r for r in var if r["lit_facades"] == lit]
+        if len(sub) >= 3:
+            rho, p = spearmanr([r["vsc_engine_block"] for r in sub], [float(r["mean_df"]) for r in sub])
+            print("    lit_facades = %s: rho = %.3f, p = %.2g, n = %d" % (lit, rho, p, len(sub)))
+    shops = [r for r in rows if r["set"] == "real shop"]
+    for r in shops:
+        print("    real shop %-20s city VSC %-12s Radiance-setup VSC %5.1f  mean_df %s"
+              % (r["address"], r["vsc_city"] or "NOT MATCHED", r["vsc_engine_block"], r["mean_df"]))
+    ok = [r for r in shops if r["vsc_city"] and ";" not in r["vsc_city"]]
+    n_multi = sum(1 for r in shops if ";" in r["vsc_city"])
+    if len(ok) >= 3:
+        rho, p = spearmanr([float(r["vsc_city"]) for r in ok], [float(r["mean_df"]) for r in ok])
+        print("(b) real shops: Spearman city VSC vs mean_df: rho = %.3f, p = %.2g, n = %d (of %d; %d with several VSC values left out)"
+              % (rho, p, len(ok), len(shops), n_multi))
+    else:
+        print("(b) real shops: only %d of %d matched to one VSC value: too few for a rank correlation" % (len(ok), len(shops)))
+
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    ink, ink2, c1, c2, c3 = "#191919", "#666666", "#257de0", "#f47230", "#00b894"
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4.6))
+    x = [r["vsc_analytic_inf"] for r in var]
+    ax[0].plot([0, 40], [0, 40], color=ink2, lw=1, ls="--", label="identity")
+    ax[0].scatter(x, [r["vsc_engine_inf"] for r in var], s=36, color=c1, edgecolor="white", lw=1, label="engine, infinite wall")
+    ax[0].scatter(x, [r["vsc_engine_block"] for r in var], s=36, color=c2, edgecolor="white", lw=1, label="engine, Radiance block")
+    ax[0].set(xlabel="analytic VSC, infinite wall (%)", ylabel="engine VSC (%)", title="(a) engine vs analytic, n = %d" % len(var))
+    for lit, col, lab in (("1", c1, "variant, 1 lit facade"), ("2", c2, "variant, 2 lit facades")):
+        sub = [r for r in var if r["lit_facades"] == lit]
+        ax[1].scatter([r["vsc_engine_block"] for r in sub], [float(r["mean_df"]) for r in sub], s=36, color=col,
+                      edgecolor="white", lw=1, label="%s (n = %d)" % (lab, len(sub)))
+    if ok:
+        ax[1].scatter([float(r["vsc_city"]) for r in ok], [float(r["mean_df"]) for r in ok], s=70, marker="D", color=c3,
+                      edgecolor=ink, lw=1, label="real shop, city VSC (n = %d)" % len(ok))
+    ax[1].set(xlabel="VSC at the window (%)", ylabel="Radiance mean daylight factor (%)", title="(b) VSC vs Radiance mean DF")
+    for a_ in ax:
+        a_.grid(color="#e6e6e6", lw=0.8)
+        a_.legend(frameon=False, fontsize=8, labelcolor=ink)
+        for s in ("top", "right"):
+            a_.spines[s].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(OUT / "vsc_validation.png", dpi=130)
+    print("wrote output/vsc_validation.csv and output/vsc_validation.png (local only)")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("run", help="4 m main run and 5 m sensitivity -> output/vsc_city.csv, output/vsc_city_g5.csv")
+    sub.add_parser("validate", help="analytic check and Spearman vs the Radiance runs -> output/vsc_validation.csv")
     a = ap.parse_args()
+    if a.cmd == "validate":
+        validate()
     if a.cmd == "run":
         out, sec = screen((4.0, 5.0))
         write(out[4.0], OUT / "vsc_city.csv")
