@@ -2636,7 +2636,8 @@ function miniViewer(canvas, box) {
       restyle(group);
       scene.add(group);
       const b = new THREE.Box3().setFromObject(group), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length() || 10;
-      fitAt = { c, s }; this.view(look);
+      const keep = fitAt && Math.abs(fitAt.s - s) / s < 0.3;   // same shop: keep the camera where you left it (walls/zoning, another option)
+      fitAt = { c, s }; if (!keep) this.view(look);
       aimSun(sun, c, s);
       ctl.update(); r.render(scene, cam);
     },
@@ -3204,8 +3205,7 @@ function drawDesignDetail() {
   if (!dView) { try { dView = miniViewer($("#dthree"), $("#dstage")); } catch (e) { $("#dviewfig").textContent = NO_GL_MSG + " The plans and rule cards above are complete."; return; } }
   const it = dSel === 0 ? null : dRes.iterations[dSel - 1];
   $("#dviewfig").innerHTML = `<b>FIG.4</b>&nbsp; ${it ? esc(it.label) : "pick a layout to see it in 3D"}`;
-  if (it && it.swapped && dMode === "walls") $("#dviewfig").innerHTML += " · <span class=\"hint2\">you swapped a plan: showing its room blocks (Make the layouts again for walls)</span>";
-  dView.show(it ? (dMode === "walls" && !it.swapped ? wallSolids(it.prisms) : zoneSolids(it.plan)) : [{ pts: dRes.shopDrawn.outline, z0: 0, h: 0.15, rgb: [245, 245, 243] }]);
+  dView.show(it ? (dMode === "walls" && it.prisms ? wallSolids(it.prisms) : zoneSolids(it.plan)) : [{ pts: dRes.shopDrawn.outline, z0: 0, h: 0.15, rgb: [245, 245, 243] }]);
 }
 
 /* ---------- the 3D city: Catastro buildings in 1 km tiles, MUC ground layers, Open Data BCN trees, the sun of any date ---------- */
