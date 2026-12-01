@@ -1218,7 +1218,7 @@ body:has(.app[data-stage="homes"]) .lp .back-map { display: inline-flex }
 /* ===== video 1 Dec 22:26: right panel order follows the left panel; 'Your homes' = 3D, options, other plans, checks, compare,
    with 'Selected' alone in the right panel; dark text on every yellow background ===== */
 #rpsel { display: none }
-body:has(.app[data-stage="homes"]) #rp .rp-sec:not(#rpsel):not(#rpopts) { display: none !important }
+body:has(.app[data-stage="homes"]) #rp .rp-sec:not(#rpsel):not(#rpopts):not(#rpcmp) { display: none !important }
 body:has(.app[data-stage="homes"]) #rpsel { display: block }
 #rpsel #dkey { contain: none; overflow: visible; padding: 0; display: flex; flex-direction: column; gap: 12px; border: 0; background: none }
 #rpsel .hv-mix { position: static; border-bottom: 1px solid var(--line); padding-bottom: 10px }
@@ -1243,7 +1243,7 @@ body:has(.app[data-stage="homes"]) #rpsel { display: block }
 
 /* ===== video 1 Dec 22:52: options grid in the right panel, bigger 3D with floor plan / tilted, focused left panel ===== */
 #rpopts { display: none }
-body:has(.app[data-stage="homes"]) #rp .rp-sec:not(#rpsel):not(#rpopts) { display: none !important }
+body:has(.app[data-stage="homes"]) #rp .rp-sec:not(#rpsel):not(#rpopts):not(#rpcmp) { display: none !important }
 body:has(.app[data-stage="homes"]) #rpopts { display: block }
 #rpopts .hv-opts .vlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; overflow: visible }
 #rpopts .hv-opts .vlist button { min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink) }
@@ -1269,6 +1269,17 @@ body:has(.app[data-stage="homes"]) #design .acc-h .an::before { content: "⌂"; 
 /* ===== video 1 Dec 23:17: the checks as a full grid: every card in a row as tall as the row ===== */
 .sv-homes .hv .wspane .cards > ul { align-items: stretch }
 .sv-homes .hv .wspane .cards > ul > li { height: 100% }
+
+/* ===== video 1 Dec 23:23: 'Compare the options' as its own box in the right panel; the box you last clicked has the yellow line ===== */
+#rpcmp { display: none }
+body:has(.app[data-stage="homes"]) #rpcmp { display: block }
+.sv-homes .hv #wp-2 { display: none !important }
+#rpcmp .cmp { width: 100%; font-size: 12px } #rpcmp .cmp th, #rpcmp .cmp td { padding: 4px 3px }
+#rpcmp .cmp th:first-child, #rpcmp .cmp td:first-child { width: 30% }
+#rpcmp .cmp th { white-space: nowrap }
+#rpcmp .cmp td.vd { font-size: 8.5px; padding: 3px 1px; letter-spacing: 0; overflow: hidden; text-overflow: clip; text-align: center }
+#rp .rp-sec.sel { border-color: var(--neon) }
+#rpcmp .cmp td.vd.YES { color: var(--yes) !important } #rpcmp .cmp td.vd.NO { color: var(--no) !important }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1487,7 +1498,7 @@ body:has(.app[data-stage="homes"]) #design .acc-h .an::before { content: "⌂"; 
           <div class="bar2"><span>View:</span><button class="chip" id="dv-plan" aria-pressed="false">floor plan</button><button class="chip" id="dv-tilt" aria-pressed="true">tilted</button><span>Show:</span><button class="chip" id="dv-walls" aria-pressed="true">walls, doors, windows</button><button class="chip" id="dv-zone" aria-pressed="false">zoning (room blocks)</button></div></div>
         <aside class="ws-right" aria-label="Details of the selected layout"><div class="wsbox">
           <div class="tabs wstabs" role="tablist" aria-label="Details of the selected layout"><button type="button" role="tab" id="wt-0" aria-controls="wp-0" aria-selected="true" tabindex="0">Checks</button><button type="button" role="tab" id="wt-1" aria-controls="wp-1" aria-selected="false" tabindex="-1">Other plans</button><button type="button" role="tab" id="wt-2" aria-controls="wp-2" aria-selected="false" tabindex="-1">Compare</button></div>
-          <div class="wspane panel"><div role="tabpanel" id="wp-0" aria-labelledby="wt-0"><div class="cards" id="dcards"></div></div><div role="tabpanel" id="wp-1" aria-labelledby="wt-1" hidden><div id="dgal" class="gal"></div></div><div role="tabpanel" id="wp-2" aria-labelledby="wt-2" hidden><div id="dcmp"></div></div><div hidden><div id="dlaws" class="bk-marks"></div></div></div>
+          <div class="wspane panel"><div role="tabpanel" id="wp-0" aria-labelledby="wt-0"><div class="cards" id="dcards"></div></div><div role="tabpanel" id="wp-1" aria-labelledby="wt-1" hidden><div id="dgal" class="gal"></div></div><div role="tabpanel" id="wp-2" aria-labelledby="wt-2" hidden></div><div hidden><div id="dlaws" class="bk-marks"></div></div></div>
         </div></aside>
       </div>
     </div>
@@ -1499,6 +1510,7 @@ body:has(.app[data-stage="homes"]) #design .acc-h .an::before { content: "⌂"; 
   <aside class="rp" id="rp" aria-label="Results" hidden>
     <div class="rp-h"><div class="rpwhere" id="rpwhere" aria-live="polite"><span class="fig"><b>RESULTS</b>&nbsp; your building</span></div><button type="button" class="chip rp-x" id="rpclose" aria-label="Close the building panel">×</button></div>
     <div class="rp-b"><section class="rp-sec rp-sel" id="rpsel"><h3 class="rp-t">Selected layout <small>room mix and key figures</small></h3><aside class="ws-left" id="dkey" aria-label="The selected layout: room mix and key figures"></aside></section>
+      <section class="rp-sec rp-sel" id="rpcmp"><h3 class="rp-t">Compare the options <small>side by side</small></h3><div id="dcmp"></div></section>
       <section class="rp-sec rp-sel" id="rpopts"><h3 class="rp-t">Layout options <small>pick one to see it</small></h3><div class="hv-opts" id="dopts" role="group" aria-label="Pick a layout"></div></section>
       <section class="rp-sec" id="rpbldg"><h3 class="rp-t">The building <small>3D and Catastro plan</small></h3><div id="bldgcol"></div></section>
       <section class="rp-sec" id="rplay" hidden><h3 class="rp-t">Your layouts <small>click one to see it</small></h3>
@@ -3199,8 +3211,8 @@ function drawPolicy() {
 
 function checkOrder(cards) {                                    // the checks: cards with a law in the rulebook first, NOMAD's own last;
   const len = c => (cardName(c.title) + (c.value || "") + (c.limit || "") + cardPlain(c).replace(/<[^>]*>/g, "") + (c.cite || "")).length;
-  const grp = c => cardLaw(c) ? 0 : 1;                           // inside each group, cards of a similar length side by side (longest first)
-  return cards.map((c, i) => [c, i]).sort((a, b) => grp(a[0]) - grp(b[0]) || len(b[0]) - len(a[0]) || a[1] - b[1]).map(x => x[0]);
+  const grp = c => cardLaw(c) ? 0 : 1;                           // inside each group, cards of a similar length side by side (shortest first)
+  return cards.map((c, i) => [c, i]).sort((a, b) => grp(a[0]) - grp(b[0]) || len(a[0]) - len(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
 function drawDesignDetail() {
   if (!dRes) return;
@@ -4322,6 +4334,10 @@ async function makeReport() {
     sec.appendChild(body);
     h.insertAdjacentHTML("beforeend", `<span class="rp-tb"><button type="button" class="rp-min" aria-expanded="true">−</button><button type="button" class="rp-cls" aria-label="Close ${esc(sec.dataset.name)}">×</button></span>`);
     boxMin(sec, false);
+  });
+  $("#rp").addEventListener("pointerdown", e => {               // the box you last clicked gets the yellow line, like the open step on the left
+    const sec = e.target.closest(".rp-sec"); if (!sec || e.target.closest(".rp-cls")) return;
+    document.querySelectorAll("#rp .rp-sec.sel").forEach(x => x !== sec && x.classList.remove("sel")); sec.classList.add("sel");
   });
   $("#rp").addEventListener("click", e => {
     const sec = e.target.closest(".rp-sec"); if (!sec) return;
