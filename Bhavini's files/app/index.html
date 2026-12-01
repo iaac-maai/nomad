@@ -1500,6 +1500,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
       <tr><td>Second-hand sale prices by barri, 2019 to 2025</td><td>Generalitat de Catalunya, from the property registrars: <a href="https://habitatge.gencat.cat/ca/dades/publicacions_estadistiques/compravendes-habitatge-preu-venda-hipoteques/" target="_blank" rel="noopener">Compravendes d'habitatges registrades</a></td><td>not checked yet</td></tr>
       <tr><td>Rent by postcode, 2024</td><td>Agencia Tributaria, <a href="https://sede.agenciatributaria.gob.es/AEAT/Contenidos_Comunes/La_Agencia_Tributaria/Estadisticas/Publicaciones/sites/irpfvivienda/2024/jrubik57516e9b05dec25fa980640fd51a74f5c6543f9a.html" target="_blank" rel="noopener">Estadística de viviendas declaradas en el IRPF</a></td><td>not stated</td></tr>
       <tr><td>Household income; postal addresses (place → barri, district, postcode)</td><td>Ajuntament de Barcelona, Open Data BCN: <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/renda-disponible-llars-bcn" target="_blank" rel="noopener">renda disponible</a> (2015 to 2023), <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/taula-direle" target="_blank" rel="noopener">adreces postals</a></td><td>CC BY 4.0</td></tr>
+      <tr><td>District outlines on the map</td><td>Ajuntament de Barcelona, Open Data BCN: <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/20170706-districtes-barris" target="_blank" rel="noopener">unitats administratives</a> (districts), downloaded 1 Dec 2026, simplified to 4 m</td><td>CC BY 4.0</td></tr>
       <tr class="src-g"><th colspan="3">The rest of NOMAD</th></tr>
       <tr><td>Empty ground-floor premises, 2024</td><td><a href="https://opendata-ajuntament.barcelona.cat/data/dataset/cens-locals-planta-baixa-act-economica" target="_blank" rel="noopener">Cens de locals en planta baixa 2024</a>, Ajuntament de Barcelona, Open Data BCN (CC BY 4.0)</td><td>CC BY 4.0</td></tr>
       <tr><td>District names on premises</td><td>District labels carried by the Ajuntament's 2024 ground-floor premises census; no district-boundary polygon layer is loaded by Bhavini's site</td><td>Open Data BCN, CC BY 4.0 (census labels; boundaries not included)</td></tr>
@@ -2055,6 +2056,7 @@ function drawMap() {
     mapPts().forEach(r => { if (dotKey(r) !== k || (mapMode === "wh" && !dotOn(r))) return; const [px, py] = proj(r.x, r.y, W, H); g.moveTo(px + r0, py); g.arc(px, py, (k === "YES" || k === "candidate") ? r0 : r0 * 1.25, 0, 7); });
     g.fill();
   }
+  if (window.CS_outline) window.CS_outline(g, (x, y) => proj(x, y, W, H));   // steps 6 and 7: the chosen place's district
   if (sel) {
     const [px, py] = proj(sel.x, sel.y, W, H);
     g.lineWidth = 2.5 * dpr; g.strokeStyle = css("--m-ink"); g.fillStyle = css("--m-sheet");
@@ -4070,6 +4072,25 @@ async function makeReport() {
       P.forEach((r, i) => { r._g = G.premises[i]; }); });
   const loadP = () => PR ? Promise.resolve() : fetch("data/prices.json").then(r => { if (!r.ok) throw new Error("prices.json"); return r.json(); }).then(j => { PR = j; fillAreas(); });
 
+  /* ---------------- the ten districts (Open Data BCN boundaries, data/districts.json): the chosen place's one is outlined */
+  let DIST = null;
+  const loadD = () => DIST ? Promise.resolve() : fetch("data/districts.json").then(r => r.ok ? r.json() : null).then(j => { DIST = j ? j.districts : {}; }).catch(() => { DIST = {}; });
+  const inRingD = (x, y, r) => { let a = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; };
+  const districtOf = r => !DIST || !r || r.x == null ? null : Object.values(DIST).find(d => d.rings.some(ring => inRingD(r.x, r.y, ring))) || null;
+  window.CS_outline = (g, pr) => {
+    if (!OPEN || !sel) return; const d = districtOf(sel); if (!d) return;
+    const k = g.canvas.width / (g.canvas.clientWidth || g.canvas.width);
+    g.beginPath(); d.rings.forEach(ring => ring.forEach(([x, y], i) => { const [px, py] = pr(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); }));
+    g.closePath(); g.fillStyle = "rgba(229,255,0,0.07)"; g.fill("evenodd");
+    g.lineJoin = "round"; g.strokeStyle = "#111211"; g.lineWidth = 5 * k; g.stroke(); g.strokeStyle = "#E5FF00"; g.lineWidth = 2.5 * k; g.stroke();
+  };
+  function fitDistrict() {                                         // the 2D map frames the chosen place's whole district
+    const d = districtOf(sel), cv = $("#map"); if (!d || !cv || !view || !cv.clientWidth) return;
+    const pts = d.rings.flat(), x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
+    const W = cv.clientWidth, H = cv.clientHeight || W, k = Math.min(W / (x1 - x0), H / (y1 - y0)) / 1.12;
+    view.cx = (x0 + x1) / 2; view.cy = (y0 + y1) / 2; view.s = Math.max(W, H) / k; drawMap();
+  }
+
   /* ---------------- the chosen place */
   const placeName = r => !r ? "no place chosen yet" : r.street ? `${r.street} ${r.num || ""}`.trim() : "Catastro " + (r.ref || "");
   const isShop = r => r && !r.other && P.indexOf(r) >= 0;
@@ -4107,15 +4128,16 @@ async function makeReport() {
     }
     if (OPEN === "green") {
       rpOpen(true); $("#rpgreen-b").innerHTML = loading("the green spaces");
-      loadG().then(() => { if (mapMode !== "green") prevMode = mapMode; mapMode = "green"; drawLegend(); drawMap(); render(); })
+      Promise.all([loadG(), loadD()]).then(() => { if (mapMode !== "green") prevMode = mapMode; mapMode = "green"; drawLegend(); fitDistrict(); drawMap(); render(); })
         .catch(e => { $("#rpgreen-b").innerHTML = `<p class="hint2">The green-space data did not load (${esc(e.message)}).</p>`; });
     } else if (was === "green" && mapMode === "green") { mapMode = prevMode || "zone"; drawLegend(); drawMap(); }
+    if (!OPEN && (was === "green" || was === "prices")) drawMap();   // the outline goes with the step
     if (OPEN === "prices") {
       rpOpen(true); $("#rpprices-b").innerHTML = loading("the price data");
-      loadP().then(render).catch(e => { $("#rpprices-b").innerHTML = `<p class="hint2">The price data did not load (${esc(e.message)}).</p>`; });
+      Promise.all([loadP(), loadD()]).then(() => { fitDistrict(); drawMap(); render(); }).catch(e => { $("#rpprices-b").innerHTML = `<p class="hint2">The price data did not load (${esc(e.message)}).</p>`; });
     }
   };
-  window.CS_refresh = () => { manual = false; const b = $("#rpbldg"); if (b && b.hidden) { b.hidden = false; boxMin(b, false); } render(); };   // a new place brings the building back
+  window.CS_refresh = () => { manual = false; if (OPEN) requestAnimationFrame(fitDistrict); const b = $("#rpbldg"); if (b && b.hidden) { b.hidden = false; boxMin(b, false); } render(); };   // a new place brings the building back
   function render() { document.querySelectorAll(".cs-name").forEach(b => b.textContent = placeName(sel)); if (G && !$("#rpgreen").hidden) renderGreen(); if (PR && !$("#rpprices").hidden) renderPrices(); }
 
   /* ---------------- the right panel's boxes: each one minimises (−) or closes (×), like the steps on the left */
@@ -4217,7 +4239,6 @@ async function makeReport() {
   function fillAreas() {
     const A = PR.areas, ds = Object.keys(A).filter(k => lvlOf(k) === "district").sort((a, b) => +a.slice(1) - +b.slice(1));
     let h = `<option value="0">Barcelona (whole city)</option><optgroup label="Districts">` + ds.map(d => `<option value="${d}">${esc(nm(d))}</option>`).join("") + `</optgroup>`;
-    ds.forEach(d => { const bs = Object.keys(A).filter(k => lvlOf(k) === "barri" && A[k].parent === d).sort((a, b) => nm(a).localeCompare(nm(b))); h += `<optgroup label="Barris of ${esc(nm(d))}">` + bs.map(b => `<option value="${b}">${esc(nm(b))}</option>`).join("") + `</optgroup>`; });
     $("#parea").innerHTML = h;
   }
   function el(tag, attrs, parent) { const e = document.createElementNS(NSV, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
@@ -4275,7 +4296,7 @@ async function makeReport() {
   }
   function renderPrices() {
     const A = PR.areas, r = sel, lk = pRow(r);
-    if (!manual) { if (lk) { area = lk[1] in A ? lk[1] : lk[0]; cur = { addr: placeName(r), cp: lk[2] }; } else { area = area || "0"; cur = { addr: null, cp: null }; } }
+    if (!manual) { if (lk) { area = lk[0]; cur = { addr: placeName(r), cp: lk[2] }; } else { area = area || "0"; cur = { addr: null, cp: null }; } }
     $("#parea").value = area;
     const L = lvlOf(area) === "city" ? "district" : lvlOf(area), units = Object.keys(A).filter(x => lvlOf(x) === L), lv = L === "barri" ? "barris" : "districts";
     const it = f => units.map(k => ({ k, label: nm(k), v: f(A[k]) })), e0 = v => nf(v) + " €", e1 = v => nf(v, 1) + " €";
