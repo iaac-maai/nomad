@@ -7,8 +7,8 @@ Everything Alvaro wrote down besides the handover (README.md), in one file.
 3. [Every Python file and its functions](#part-3-every-python-file-and-its-functions) (18 Nov 2026)
 
 Parts 2 and 3 are snapshots of `origin/main` on 18 Nov 2026, kept as they were: paths in them such as
-`3_facade/code/` describe Alvaro's folder at that date. Today the code is in `facade/facade.py`,
-`facade/facade_tools.py` and `lab_book/lab_book.py` (see README.md, section 4).
+`3_facade/code/` describe Alvaro's folder at that date. Today the code is in `3_facade/code/facade.py`,
+`3_facade/code/facade_tools.py` and `lab_book/lab_book.py` (see README.md, section 4).
 
 ---
 

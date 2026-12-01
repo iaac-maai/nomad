@@ -1,0 +1,221 @@
+<!doctype html><html data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: one wide stage-by-stage diagram (collect → use) in six coloured lanes, then a key of every labelled item.
+   Tokens follow the NOMAD website: grey paper, ink, neon for the one thing that goes public. */
+:root {
+  --paper: #D3D5D0; --sheet: #ECEDE8; --band: #C9CBC6; --ink: #111211; --muted: #5F615D; --line: #9EA09B;
+  --neon: #E5FF00; --neon-ink: #111211;
+  --lA: #3F8F5A; --lB: #2C5D8F; --lC: #6B7A2E; --lD: #B57A1E; --lE: #C4473A; --lF: #7D5BA6;
+  --display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #121312; --sheet: #1C1D1B; --band: #171816; --ink: #ECEDE8; --muted: #A9ABA5; --line: #3A3C38;
+  --lA: #6CBB85; --lB: #79A6D6; --lC: #B5C46A; --lD: #DDA548; --lE: #E2766B; --lF: #B89BE0; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #121312; --sheet: #1C1D1B; --band: #171816; --ink: #ECEDE8; --muted: #A9ABA5; --line: #3A3C38;
+  --lA: #6CBB85; --lB: #79A6D6; --lC: #B5C46A; --lD: #DDA548; --lE: #E2766B; --lF: #B89BE0; color-scheme: dark }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px; max-width: 1640px; margin: 0 auto; display: grid; gap: 22px; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 10px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.02em; margin: 0;
+  text-wrap: balance; }
+h1 mark { background: var(--neon); color: var(--neon-ink); padding: 0 .18em; }
+.lede { max-width: 72ch; margin: 0; line-height: 1.55; color: var(--ink); }
+.lede code, td code { font-family: var(--mono); font-size: .9em; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 0; margin: 4px 0 0; list-style: none; font-size: 12.5px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.legend i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.legend .k { width: 22px; height: 13px; border-radius: 3px; border: 1.4px solid var(--ink); background: var(--sheet); }
+.legend .k.local { border-style: dashed; background: transparent; }
+.legend .k.func { border-color: var(--muted); border-radius: 2px; }
+.legend .k.neon { background: var(--neon); }
+.diagram { overflow-x: auto; border-radius: 14px; background: var(--paper); }
+.diagram svg { display: block; width: 100%; min-width: 1180px; height: auto; }
+/* svg classes */
+.band { fill: var(--band); opacity: .55; }
+.stage { stroke: none; }
+.s0 { fill: #2C5D8F; } .s1 { fill: #5F615D; } .s2 { fill: #3F8F5A; } .s3 { fill: #4A4F55; }
+.s4 { fill: #B57A1E; } .s5 { fill: #111211; } .s6 { fill: #C4473A; } .s7 { fill: #7D5BA6; }
+.stage-t { font: 800 15px var(--display); fill: #fff; letter-spacing: .06em; text-transform: uppercase; }
+.stage-s { font: 500 10px var(--mono); fill: #fff; opacity: .8; }
+.lanehead { fill: var(--sheet); stroke-width: 1.4; }
+.lane-t { font: 700 12.5px var(--display); fill: var(--ink); }
+.lanebox { fill: none; stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
+.group { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+.webbox { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.web-t { font: 700 13px var(--mono); fill: var(--ink); }
+.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+.web-s { font: 400 11px var(--body); fill: var(--muted); }
+.rail { fill: var(--sheet); fill-opacity: .55; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 5 3; }
+.rail-t { font: 700 12px var(--display); fill: var(--ink); }
+.rail-s { font: 400 10.5px var(--body); fill: var(--muted); }
+.edge { fill: none; stroke-width: 1.6; }
+.edge.lane { stroke-width: 1.3; }
+.node .box { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.2; }
+.n-source .box { stroke: var(--lc); stroke-width: 1.6; }
+.n-local .box { fill: none; stroke: var(--lc); stroke-dasharray: 5 3; stroke-width: 1.4; }
+.n-git .box { stroke: var(--lc); stroke-width: 1.6; }
+.n-func .box { fill: color-mix(in srgb, var(--lc) 13%, var(--sheet)); stroke: var(--lc); stroke-width: 1.1; }
+.n-files .box { fill: var(--sheet); stroke: var(--lc); stroke-width: 1.4; }
+.n-serve .box { stroke: var(--ink); stroke-width: 1.6; }
+.n-publish .box { fill: var(--neon); stroke: #111211; stroke-width: 1.6; }
+.n-publish text { fill: #111211 !important; }
+.n-use .box { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.2; }
+.n-check .box { fill: var(--sheet); stroke: var(--line); stroke-width: 1; }
+.cyl ellipse, .cyl path { fill: none; stroke: var(--lc); stroke-width: 1.4; }
+.tag { opacity: 1; }
+.tag-t { font: 700 9.5px var(--mono); fill: var(--paper); }
+.n-publish .tag-t { fill: var(--neon) !important; }
+.n-publish .tag { fill: #111211 !important; }
+.t-display { font: 700 13.5px var(--display); fill: var(--ink); }
+.t-func { font: 700 11.5px var(--mono); fill: var(--ink); }
+.t-store { font: 700 11.5px var(--mono); fill: var(--ink); }
+.t-folder { font: 400 10px var(--mono); fill: var(--muted); }
+.t-body { font: 400 11px var(--body); fill: var(--ink); }
+.t-small { font: 400 10.3px var(--body); fill: var(--ink); }
+.t-check { font: 700 11px var(--mono); fill: var(--ink); }
+.t-where { font: 500 9px var(--mono); fill: var(--muted); letter-spacing: .03em; }
+.chip { fill: none; stroke: var(--muted); stroke-width: 1; }
+.chip-t { font: 500 9.5px var(--mono); fill: var(--muted); }
+.f-file { font: 700 11.5px var(--mono); fill: var(--ink); }
+.f-desc { font: 400 10.3px var(--body); fill: var(--muted); }
+/* key table */
+h2 { font-family: var(--display); font-size: 22px; margin: 8px 0 0; }
+.keywrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13px; background: var(--sheet); border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 8px 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+td code { color: var(--muted); font-size: 11.5px; word-break: break-all; }
+.kh th { background: var(--band); font-family: var(--display); font-size: 14px; letter-spacing: .02em; }
+.kh th span { font: 400 12px var(--mono); color: var(--muted); margin-left: 8px; }
+.kid { font: 700 12px var(--mono); white-space: nowrap; }
+td:last-child { color: var(--muted); font-size: 12px; white-space: nowrap; }
+footer { font-size: 12.5px; color: var(--muted); line-height: 1.6; max-width: 90ch; }
+footer code { font-family: var(--mono); }
+
+html, body { margin: 0; background: var(--paper); }
+.poster { width: 1500px; padding: 40px 36px 36px; display: grid; gap: 14px; }
+.poster header { margin-bottom: 8px; }
+.lede { max-width: 100ch; }
+.step { display: grid; grid-template-columns: 64px 1fr; background: var(--sheet); border: 1.4px solid var(--line);
+  border-radius: 12px; overflow: hidden; }
+.step.last { border-style: dashed; background: transparent; }
+.tab { color: #fff; display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 10px; }
+.tab .n { font: 800 20px var(--display); }
+.tab .t { writing-mode: vertical-rl; transform: rotate(180deg); font: 800 15px var(--display); letter-spacing: .06em;
+  text-transform: uppercase; }
+.tab .s { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 10px var(--mono); opacity: .85; }
+pre { margin: 0; padding: 16px 22px 16px 24px; font: 400 13.5px/1.62 var(--mono); color: var(--ink); white-space: pre; }
+.kw { font-weight: 800; }
+.op { font-weight: 800; }
+.str { color: #2C5D8F; }
+.com { color: var(--muted); }
+.sub { font: 700 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.id { color: #fff; font-weight: 700; border-radius: 3px; }
+.id.neon { background: var(--neon); color: var(--neon-ink); box-shadow: 0 0 0 1px var(--neon); }
+.credit { font: 400 12px var(--mono); color: var(--muted); }
+</style></head><body><div class="poster"><header>
+<h1>How <mark>NOMAD</mark> works · Pseudocode</h1>
+<p class="lede">The pipeline diagram written as pseudocode: steps in order, not runnable code. Every coloured id is a box in
+the diagram and a row in its key; <code>←</code> means "is made from", <code>#</code> starts a note.</p>
+<ul class="legend"><li><i style="background:var(--lA)"></i>A · Shops &amp; zoning</li><li><i style="background:var(--lB)"></i>B · Buildings</li><li><i style="background:var(--lC)"></i>C · City context</li><li><i style="background:var(--lD)"></i>D · Rule cards</li><li><i style="background:var(--lE)"></i>E · The law book</li><li><i style="background:var(--lF)"></i>F · Daylight</li></ul></header>
+<section class="step"><div class="tab" style="background:#2C5D8F">
+<span class="n">1</span><span class="t">Collect</span></div>
+<pre><span class="sub">official sources</span>
+shops     = fetch(<span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">S1</span>)    <span class="com"># Cens de locals en planta baixa 2024 · 6,149 empty premises</span>
+zones     = fetch(<span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">S2</span>)    <span class="com"># MUC zone polygons (DIBA ArcGIS)</span>
+buildings = fetch(<span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">S3</span>)    <span class="com"># Catastro INSPIRE: footprints, parts, floors</span>
+units     = fetch(<span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">S4</span>)    <span class="com"># Catastro CAT file · login · never online as original</span>
+city      = fetch(<span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">S5</span>)    <span class="com"># Open Data BCN: trees, 10 districts</span>
+laws      = fetch(<span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">S6</span>)    <span class="com"># 22 official texts: BOE, CTE, Decret 141/2012, PGM, AMB…</span>
+weather   = fetch(<span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">S7</span>)    <span class="com"># TMYx Barcelona weather file</span>
+targets   = read(<span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">S8</span>)     <span class="com"># EN 17037 daylight targets</span></pre></section><section class="step"><div class="tab" style="background:#5F615D">
+<span class="n">2</span><span class="t">Store</span></div>
+<pre><span class="sub">on your computer</span>
+<span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">D1</span> <span class="op">←</span> shops, zones                 <span class="com"># data/barcelona/          not in git</span>
+<span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">D2</span> <span class="op">←</span> buildings, units             <span class="com"># data/…/catastro/         not in git</span>
+<span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">D3</span> <span class="op">←</span> laws cut into pieces         <span class="com"># data/&lt;level&gt;/            not in git</span>
+<span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">D4</span> <span class="op">←</span> pin(url, version, hash)      <span class="com"># sources.lock.json        in git · never by hand</span>
+<span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">D5</span> <span class="op">←</span> weather                      <span class="com"># TMYx .epw                not in git</span></pre></section><section class="step"><div class="tab" style="background:#3F8F5A">
+<span class="n">3</span><span class="t">Build</span></div>
+<pre><span class="sub">scripts</span>
+<span class="com"># A · shops &amp; zoning</span>
+<b class="kw">for</b> shop <b class="kw">in</b> <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">D1</span>.shops:
+    shop.zone     = zone_under(shop.door)                 <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">F1</span>  zoning.py
+    shop.answer   = PGM_225_7(shop.zone)                  <span class="com"># YES · CHECK · NO</span>
+    shop.category = first_reason(shop)                    <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">F2</span>  avoid.py
+                    <span class="com"># not allowed · keep it a shop · candidate</span>
+<span class="com"># B · buildings</span>
+blds       = read_inspire(<span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">D2</span>)                             <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">F3</span>  catastro_buildings.py
+shells     = outline_and_facade(blds)                     <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">F4</span>  real_shops.py
+warehouses = whole_buildings_without_homes(blds)          <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">F5</span>  warehouses.py
+b_files    = building_of_each_shop(blds)                  <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">F6</span>  catastro_site.py
+facts      = units_doors_shapes(<span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">D2</span>.cat)                   <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">F7</span>  shop_data.py
+shop.grup  = annex4(shop_area / building_area)            <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">F8</span>  annex4_grup.py   <span class="com"># B · C · D</span>
+<span class="com"># C · city context</span>
+districts  = simplify(city.districts, 1 m)                <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">F9</span>  districts.py
+tiles     <span class="op">+=</span> city.trees                                   <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">F10</span> add_trees.py
+<span class="com"># D · rule cards</span>
+pieces     = fetch_and_cut_by_article(<span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">D3</span>)                 <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">F11</span> fetch_*.py   <span class="com"># OCR for PGM scans</span>
+rulebook   = merge(pieces)                                <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">F12</span> build_rulebook.py   <span class="com"># 2,470 pieces</span>
+cards      = 16 × {value, article, exact quote}           <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">F13</span> build_rules.py
+cards.who  = who_it_applies_to(cards)                     <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">F14</span> annex4_cards.py
+<span class="com"># E · law book</span>
+pdfs       = download_pinned(<span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">D4</span>)                          <span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">F15</span> get_rulebook.py
+book       = compile(pdfs)                                <span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">F16</span> compile_rulebook.py   <span class="com"># index, bookmarks, OCR</span>
+<span class="com"># F · daylight</span>
+variants   = real_shops(<span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">D2</span>) + sample(80)                  <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">F17</span> <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">F18</span>
+df_grid    = radiance(variants, 5 real shops)             <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">F19</span> Grasshopper · by Bars
+target     = to_daylight_factor(<span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">D5</span>, <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">S8</span>)                   <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">F20</span> daylight_threshold.py   <span class="com"># 2,04 %</span></pre></section><section class="step"><div class="tab" style="background:#4A4F55">
+<span class="n">4</span><span class="t">Results</span></div>
+<pre><span class="sub">kept in git</span>
+<span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">R1</span> <span class="op">←</span> <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">F2</span>           <span class="com"># 06_Results/: zoning, avoid, eval, shop facts</span>
+<span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">R2</span> <span class="op">←</span> <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">F13</span> <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">F14</span>      <span class="com"># rules.json (16 cards), annex4.json, golden_set.csv</span>
+<span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">R3</span> <span class="op">←</span> <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">F19</span> <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">F20</span>      <span class="com"># exp1_daylight/*.csv, daylight_thresholds.json</span></pre></section><section class="step"><div class="tab" style="background:#B57A1E">
+<span class="n">5</span><span class="t">Assemble</span></div>
+<pre><span class="sub">site data</span>
+build_site(<span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">R1</span>, <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">R2</span>, blds, zones):                          <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">F21</span> build_site.py   <span class="com"># nothing typed in</span>
+    <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">W1</span> <span class="op">←</span> premises.json, basemap.json
+    <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">W3</span> <span class="op">←</span> data/city/
+    <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">W4</span> <span class="op">←</span> nomad.json
+lit_depth(<span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">R3</span>) <b class="kw">for</b> 5 shops <span class="op">→</span> <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">W6</span>                            <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">F22</span> daylight_validated.py   <span class="com"># no prediction</span></pre></section><section class="step"><div class="tab" style="background:#111211">
+<span class="n">6</span><span class="t">Website</span></div>
+<pre><span class="sub">04_Website/</span>
+<span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">W1</span> premises.json, basemap.json                            <span class="op">←</span> <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">F21</span>
+<span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">W2</span> catastro/b_*.json, warehouses.json, annex4_grup.json   <span class="op">←</span> <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">F6</span> <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">F5</span> <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">F8</span>   <span class="com"># transformed only</span>
+<span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">W3</span> city/, districts.json                                  <span class="op">←</span> <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">F21</span> <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">F10</span> <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">F9</span>
+<span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">W4</span> nomad.json                                             <span class="op">←</span> <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">F21</span>
+<span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">W5</span> rulebook/index.json, rulebook/parts/                   <span class="op">←</span> <span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">F16</span>
+<span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">W6</span> daylight_validated.json                                <span class="op">←</span> <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">F22</span></pre></section><section class="step"><div class="tab" style="background:#C4473A">
+<span class="n">7</span><span class="t">Serve</span></div>
+<pre><span class="sub">open &amp; publish</span>
+<span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">X1</span> python serve.py              <span class="com"># localhost:8000 · first run builds the law pages</span>
+<span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">X2</span> index.html                   <span class="com"># loads <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">W1</span>–<span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">W6</span> as you use it</span>
+<span class="id neon">X3</span> <b class="kw">if</b> branch <span class="op">==</span> main <b class="kw">and</b> PR merged:
+       <b class="kw">publish</b>(team artifact)   <span class="com"># never from a branch</span></pre></section><section class="step"><div class="tab" style="background:#7D5BA6">
+<span class="n">8</span><span class="t">Use</span></div>
+<pre><span class="sub">what people see</span>
+<b class="kw">def</b> find_your_shop(address):                              <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U1</span>
+    shop = <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">W1</span>.find(address)
+    <b class="kw">show</b> shop.zone, shop.answer, shop.category, street life
+    <b class="kw">show</b> <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">W2</span>.building (2D, 3D), <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">W2</span>.grup
+    <b class="kw">show</b> <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">W6</span>.daylight <b class="kw">if</b> shop <b class="kw">in</b> 5 simulated <b class="kw">else</b> <span class="str">"coming"</span>
+the_map()       <span class="op">←</span> <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">W1</span> <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">W2</span>                                   <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U2</span>
+saved_pdf()     <span class="op">←</span> made <b class="kw">in</b> the page                        <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U3</span>
+for_the_city()  <span class="op">←</span> <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">W1</span> <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">W2</span> <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">W3</span>                                <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U4</span>   <span class="com"># candidate · risky · not allowed</span>
+city_in_3d()    <span class="op">←</span> <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">W3</span>                                      <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U5</span>
+the_laws()      <span class="op">←</span> <span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">W5</span>                                      <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U6</span>
+research()      <span class="op">←</span> <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">W4</span> <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">W6</span>                                   <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U7</span></pre></section><section class="step last"><div class="tab" style="background:var(--muted)">
+<span class="n"></span><span class="t">Checks</span></div>
+<pre><span class="sub">before a PR · when a law changes</span>
+<b class="kw">assert</b> quotes(<span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">R2</span>) <span class="op">==</span> official PDFs                        <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C1</span> check_quotes.py
+changed = get_rulebook --check                            <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C2</span>   <span class="com"># --accept only if people agree</span>
+<b class="kw">assert</b> golden(16 questions): value <b class="kw">and</b> citation           <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C3</span> run_golden.py
+<b class="kw">test</b> cat_reader(hand-written records)                     <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C4</span> test_annex4_grup.py
+<b class="kw">assert</b> catastro online <span class="op">==</span> transformed                     <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C5</span> transform_catastro.py
+check_setup()                                             <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C6</span> check_setup.py
+<b class="kw">log</b> every AI use <b class="kw">and</b> every licence                        <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C7</span> AI_LOG · LICENCES</pre></section>
+<div class="credit">NOMAD · IAAC MaAI 2026-27 · branch main · 26 Nov 2026</div></div></body></html>

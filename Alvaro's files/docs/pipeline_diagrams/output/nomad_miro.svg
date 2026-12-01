@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<text x="0" y="70" font-size="67" font-weight="bold" fill="#1a1a1a">How NOMAD works: flowchart</text>
+<textArea x="0" y="110" width="2400" font-size="24" fill="#595959">Read each part top to bottom. Diamonds are questions (if), arrows going back are loops, circles jump to another part. Under each flowchart, the same steps as pseudocode. Ids (S1, F21, W6...) match the pipeline diagram and its key. Colours are the lanes; yellow is the one step that publishes.</textArea>
+<rect data-shape="round_rectangle" x="0" y="210" width="200" height="80" fill="#81E7DE" stroke="#25B6A9" stroke-width="2" data-text-color="#0E4343" data-font-size="14" data-content="Start / Stop" />
+<rect data-shape="parallelogram" x="230" y="210" width="200" height="80" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="Input / output" />
+<rect x="460" y="210" width="200" height="80" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="Step" />
+<rect data-shape="rhombus" x="690" y="210" width="200" height="80" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="Question (if)" />
+<rect data-shape="can" x="920" y="210" width="200" height="80" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="Stored data" />
+<rect x="1150" y="210" width="200" height="80" fill="#FFE86D" stroke="#CBB333" stroke-width="2" data-text-color="#574900" data-font-size="14" data-content="Publish / AI" />
+<circle cx="1430" cy="250" r="44" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="Go to part" />
+<rect x="0" y="330" width="260" height="64" rx="12" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="16" data-font-weight="bold" data-content="A  Shops &amp; zoning" />
+<rect x="290" y="330" width="260" height="64" rx="12" fill="#A0C4FB" stroke="#6A8BBF" stroke-width="2" data-text-color="#14315E" data-font-size="16" data-font-weight="bold" data-content="B  Buildings" />
+<rect x="580" y="330" width="260" height="64" rx="12" fill="#BDD1B9" stroke="#879983" stroke-width="2" data-text-color="#273920" data-font-size="16" data-font-weight="bold" data-content="C  City context" />
+<rect x="870" y="330" width="260" height="64" rx="12" fill="#FFB575" stroke="#CA7933" stroke-width="2" data-text-color="#542700" data-font-size="16" data-font-weight="bold" data-content="D  Rule cards" />
+<rect x="1160" y="330" width="260" height="64" rx="12" fill="#FD9AE7" stroke="#D04EB3" stroke-width="2" data-text-color="#511341" data-font-size="16" data-font-weight="bold" data-content="E  The law book" />
+<rect x="1450" y="330" width="260" height="64" rx="12" fill="#B8ACFB" stroke="#7D6DD4" stroke-width="2" data-text-color="#231266" data-font-size="16" data-font-weight="bold" data-content="F  Daylight" />
+<g id="f0" transform="translate(0,520)" data-frame="1  Build the data">
+<rect data-type="frame" x="0" y="0" width="1978" height="2070" fill="#ffffff" data-title="1  Build the data" />
+<g id="d0" data-diagram="1  Build the data" data-width="1850" data-height="1476" transform="translate(64,64)">
+<rect id="n_start" data-shape="round_rectangle" x="800" y="40" width="250" height="76" fill="#81E7DE" stroke="#25B6A9" stroke-width="2" data-text-color="#0E4343" data-font-size="14" data-content="&lt;b&gt;Start&lt;/b&gt;&lt;br&gt;build the data on your computer" />
+<rect id="n_S1" data-shape="parallelogram" x="40" y="200" width="270" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;S1 S2&lt;/b&gt;&lt;br&gt;empty shops, zone map" />
+<rect id="n_D1" data-shape="can" x="50" y="358" width="250" height="100" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;D1&lt;/b&gt;&lt;br&gt;data/barcelona/" />
+<rect id="n_F1" x="50" y="520" width="250" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;F1 zoning.py&lt;/b&gt;&lt;br&gt;the zone of each door" />
+<rect id="n_F2" x="50" y="680" width="250" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;F2 avoid.py&lt;/b&gt;&lt;br&gt;a category per shop" />
+<rect id="n_R1" data-shape="can" x="50" y="838" width="250" height="100" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;R1&lt;/b&gt;&lt;br&gt;06_Results/" />
+<rect id="n_S3" data-shape="parallelogram" x="340" y="200" width="270" height="96" fill="#A0C4FB" stroke="#6A8BBF" stroke-width="2" data-text-color="#14315E" data-font-size="14" data-content="&lt;b&gt;S3 S4&lt;/b&gt;&lt;br&gt;Catastro buildings, CAT file" />
+<rect id="n_D2" data-shape="can" x="350" y="358" width="250" height="100" fill="#A0C4FB" stroke="#6A8BBF" stroke-width="2" data-text-color="#14315E" data-font-size="14" data-content="&lt;b&gt;D2&lt;/b&gt;&lt;br&gt;catastro/ (not in git)" />
+<rect id="n_F3" x="350" y="520" width="250" height="96" fill="#A0C4FB" stroke="#6A8BBF" stroke-width="2" data-text-color="#14315E" data-font-size="14" data-content="&lt;b&gt;F3 F4&lt;/b&gt;&lt;br&gt;buildings, shop shells" />
+<rect id="n_F5" x="350" y="680" width="250" height="96" fill="#A0C4FB" stroke="#6A8BBF" stroke-width="2" data-text-color="#14315E" data-font-size="14" data-content="&lt;b&gt;F5 F6 F7&lt;/b&gt;&lt;br&gt;warehouses, buildings, facts" />
+<rect id="n_F8" x="350" y="840" width="250" height="96" fill="#A0C4FB" stroke="#6A8BBF" stroke-width="2" data-text-color="#14315E" data-font-size="14" data-content="&lt;b&gt;F8 annex4_grup.py&lt;/b&gt;&lt;br&gt;Grup B, C or D" />
+<rect id="n_S5" data-shape="parallelogram" x="640" y="200" width="270" height="96" fill="#BDD1B9" stroke="#879983" stroke-width="2" data-text-color="#273920" data-font-size="14" data-content="&lt;b&gt;S5&lt;/b&gt;&lt;br&gt;trees, districts" />
+<rect id="n_F9" x="650" y="520" width="250" height="96" fill="#BDD1B9" stroke="#879983" stroke-width="2" data-text-color="#273920" data-font-size="14" data-content="&lt;b&gt;F9 districts.py&lt;/b&gt;&lt;br&gt;the 10 districts" />
+<rect id="n_F10" x="650" y="680" width="250" height="96" fill="#BDD1B9" stroke="#879983" stroke-width="2" data-text-color="#273920" data-font-size="14" data-content="&lt;b&gt;F10 add_trees.py&lt;/b&gt;&lt;br&gt;trees in the 3D city" />
+<rect id="n_S6" data-shape="parallelogram" x="965" y="200" width="520" height="96" fill="#FFB575" stroke="#CA7933" stroke-width="2" data-text-color="#542700" data-font-size="14" data-content="&lt;b&gt;S6&lt;/b&gt;&lt;br&gt;22 official law texts" />
+<rect id="n_D3" data-shape="can" x="950" y="358" width="250" height="100" fill="#FFB575" stroke="#CA7933" stroke-width="2" data-text-color="#542700" data-font-size="14" data-content="&lt;b&gt;D3&lt;/b&gt;&lt;br&gt;laws cut by article" />
+<rect id="n_F11" x="950" y="520" width="250" height="96" fill="#FFB575" stroke="#CA7933" stroke-width="2" data-text-color="#542700" data-font-size="14" data-content="&lt;b&gt;F11 F12&lt;/b&gt;&lt;br&gt;fetch, OCR, merge" />
+<rect id="n_F13" x="950" y="680" width="250" height="96" fill="#FFB575" stroke="#CA7933" stroke-width="2" data-text-color="#542700" data-font-size="14" data-content="&lt;b&gt;F13 F14&lt;/b&gt;&lt;br&gt;16 rule cards" />
+<rect id="n_R2" data-shape="can" x="950" y="838" width="250" height="100" fill="#FFB575" stroke="#CA7933" stroke-width="2" data-text-color="#542700" data-font-size="14" data-content="&lt;b&gt;R2&lt;/b&gt;&lt;br&gt;rules.json" />
+<rect id="n_D4" data-shape="can" x="1250" y="358" width="250" height="100" fill="#FD9AE7" stroke="#D04EB3" stroke-width="2" data-text-color="#511341" data-font-size="14" data-content="&lt;b&gt;D4&lt;/b&gt;&lt;br&gt;sources.lock.json (pinned)" />
+<rect id="n_F15" x="1250" y="520" width="250" height="96" fill="#FD9AE7" stroke="#D04EB3" stroke-width="2" data-text-color="#511341" data-font-size="14" data-content="&lt;b&gt;F15 get_rulebook.py&lt;/b&gt;&lt;br&gt;the pinned PDFs" />
+<rect id="n_F16" x="1250" y="680" width="250" height="96" fill="#FD9AE7" stroke="#D04EB3" stroke-width="2" data-text-color="#511341" data-font-size="14" data-content="&lt;b&gt;F16&lt;/b&gt;&lt;br&gt;compile the law book" />
+<rect id="n_S7" data-shape="parallelogram" x="1540" y="200" width="270" height="96" fill="#B8ACFB" stroke="#7D6DD4" stroke-width="2" data-text-color="#231266" data-font-size="14" data-content="&lt;b&gt;S7 S8&lt;/b&gt;&lt;br&gt;weather, EN 17037" />
+<rect id="n_D5" data-shape="can" x="1550" y="358" width="250" height="100" fill="#B8ACFB" stroke="#7D6DD4" stroke-width="2" data-text-color="#231266" data-font-size="14" data-content="&lt;b&gt;D5&lt;/b&gt;&lt;br&gt;TMYx .epw" />
+<rect id="n_F17" x="1550" y="520" width="250" height="96" fill="#B8ACFB" stroke="#7D6DD4" stroke-width="2" data-text-color="#231266" data-font-size="14" data-content="&lt;b&gt;F17 F18&lt;/b&gt;&lt;br&gt;80 variants + real shops" />
+<rect id="n_F19" x="1550" y="680" width="250" height="96" fill="#B8ACFB" stroke="#7D6DD4" stroke-width="2" data-text-color="#231266" data-font-size="14" data-content="&lt;b&gt;F19 F20&lt;/b&gt;&lt;br&gt;Radiance, 2,04 % target" />
+<rect id="n_R3" data-shape="can" x="1550" y="838" width="250" height="100" fill="#B8ACFB" stroke="#7D6DD4" stroke-width="2" data-text-color="#231266" data-font-size="14" data-content="&lt;b&gt;R3&lt;/b&gt;&lt;br&gt;exp1_daylight/" />
+<rect id="n_F21" x="715" y="1030" width="420" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;F21 F22 assemble&lt;/b&gt;&lt;br&gt;build_site.py, daylight_validated.py" />
+<rect id="n_W" data-shape="parallelogram" x="715" y="1190" width="420" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;W1 to W6&lt;/b&gt;&lt;br&gt;the website files in 04_Website/" />
+<circle id="n_go2" cx="925" cy="1388" r="48" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;Go to 2&lt;/b&gt;" />
+<line id="d0_e0" x1="925" y1="116" x2="175" y2="200" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_start" data-end="n_S1" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e1" x1="925" y1="116" x2="475" y2="200" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_start" data-end="n_S3" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e2" x1="925" y1="116" x2="775" y2="200" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_start" data-end="n_S5" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e3" x1="925" y1="116" x2="1225" y2="200" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_start" data-end="n_S6" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e4" x1="925" y1="116" x2="1675" y2="200" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_start" data-end="n_S7" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e5" x1="175" y1="296" x2="175" y2="358" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_S1" data-end="n_D1" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e6" x1="175" y1="458" x2="175" y2="520" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_D1" data-end="n_F1" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e7" x1="175" y1="616" x2="175" y2="680" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F1" data-end="n_F2" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e8" x1="175" y1="776" x2="175" y2="838" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F2" data-end="n_R1" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e9" x1="175" y1="938" x2="925" y2="1030" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_R1" data-end="n_F21" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e10" x1="475" y1="296" x2="475" y2="358" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_S3" data-end="n_D2" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e11" x1="475" y1="458" x2="475" y2="520" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_D2" data-end="n_F3" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e12" x1="475" y1="616" x2="475" y2="680" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F3" data-end="n_F5" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e13" x1="475" y1="776" x2="475" y2="840" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F5" data-end="n_F8" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e14" x1="475" y1="936" x2="925" y2="1030" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F8" data-end="n_F21" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e15" x1="775" y1="296" x2="775" y2="520" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_S5" data-end="n_F9" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e16" x1="775" y1="616" x2="775" y2="680" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F9" data-end="n_F10" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e17" x1="775" y1="776" x2="925" y2="1030" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F10" data-end="n_F21" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e18" x1="1075" y1="458" x2="1075" y2="520" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_D3" data-end="n_F11" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e19" x1="1075" y1="616" x2="1075" y2="680" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F11" data-end="n_F13" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e20" x1="1075" y1="776" x2="1075" y2="838" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F13" data-end="n_R2" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e21" x1="1075" y1="938" x2="925" y2="1030" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_R2" data-end="n_F21" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e22" x1="1375" y1="458" x2="1375" y2="520" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_D4" data-end="n_F15" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e23" x1="1375" y1="616" x2="1375" y2="680" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F15" data-end="n_F16" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e24" x1="1375" y1="776" x2="925" y2="1030" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F16" data-end="n_F21" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e25" x1="1675" y1="296" x2="1675" y2="358" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_S7" data-end="n_D5" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e26" x1="1675" y1="458" x2="1675" y2="520" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_D5" data-end="n_F17" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e27" x1="1675" y1="616" x2="1675" y2="680" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F17" data-end="n_F19" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e28" x1="1675" y1="776" x2="1675" y2="838" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F19" data-end="n_R3" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e29" x1="1675" y1="938" x2="925" y2="1030" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_R3" data-end="n_F21" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e30" x1="1225" y1="296" x2="1075" y2="358" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_S6" data-end="n_D3" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e31" x1="1225" y1="296" x2="1375" y2="358" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_S6" data-end="n_D4" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e32" x1="925" y1="1126" x2="925" y2="1190" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_F21" data-end="n_W" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e33" x1="925" y1="1286" x2="925" y2="1340" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="n_W" data-end="n_go2" data-start-side="bottom" data-end-side="top" />
+</g>
+<rect data-type="custom-widget" data-widget-type="code" data-language="python" data-title="pseudocode" data-line-numbers="false" x="64" y="1604" width="1850" height="402" fill="none" stroke="none"># 1. Build the data (runs on your computer)
+sources = download(S1 ... S8)
+
+# the six lanes run side by side
+A:  D1 = store(S1, S2);  F1 zone of each door;  F2 category  -&gt;  R1
+B:  D2 = store(S3, S4);  F3 F4 buildings;  F5 F6 F7 facts;  F8 Annex 4 group
+C:  F9 districts(S5);  F10 trees in the 3D city
+D:  D3 = cut(S6);  F11 F12 fetch, OCR, merge;  F13 F14 rule cards  -&gt;  R2
+E:  D4 = pin(S6);  F15 download the pinned PDFs;  F16 law book
+F:  D5 = store(S7);  F17 F18 variants;  F19 F20 Radiance + target  -&gt;  R3
+
+W1 ... W6 = F21 F22 assemble(R1, R2, R3, ...)
+go to 2</rect>
+</g>
+<g id="f1" transform="translate(2138.0,520)" data-frame="2  Check and publish">
+<rect data-type="frame" x="0" y="0" width="1491" height="2242" fill="#ffffff" data-title="2  Check and publish" />
+<g id="d1" data-diagram="2  Check and publish" data-width="1363" data-height="1576" transform="translate(64,64)">
+<circle id="c_in" cx="515" cy="88" r="48" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;From 1&lt;/b&gt;" />
+<rect id="c_X1" x="390" y="180" width="250" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;X1 python serve.py&lt;/b&gt;&lt;br&gt;open the site on your computer" />
+<rect id="c_q1" data-shape="rhombus" x="375" y="333" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;C1 C3&lt;/b&gt;&lt;br&gt;quotes match the PDFs and the golden set passes?" />
+<rect id="c_fix" x="790" y="360" width="250" height="96" fill="#FFB575" stroke="#CA7933" stroke-width="2" data-text-color="#542700" data-font-size="14" data-content="&lt;b&gt;Fix the rule card&lt;/b&gt;&lt;br&gt;F13, then rebuild" />
+<rect id="c_q2" data-shape="rhombus" x="375" y="533" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;C2&lt;/b&gt;&lt;br&gt;a law changed online?" />
+<rect id="c_show" data-shape="parallelogram" x="780" y="560" width="270" height="96" fill="#FD9AE7" stroke="#D04EB3" stroke-width="2" data-text-color="#511341" data-font-size="14" data-content="&lt;b&gt;Show the changed articles&lt;/b&gt;" />
+<rect id="c_q3" data-shape="rhombus" x="775" y="723" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;People agree?&lt;/b&gt;" />
+<circle id="c_back" cx="1275" cy="608" r="48" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;Back to 1&lt;/b&gt;" />
+<rect id="c_pr" x="390" y="940" width="250" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;Open a PR&lt;/b&gt;&lt;br&gt;ask to add the changes to main" />
+<rect id="c_q4" data-shape="rhombus" x="375" y="1093" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;PR merged into main?&lt;/b&gt;" />
+<rect id="c_rev" x="40" y="1120" width="250" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;Review and fix&lt;/b&gt;" />
+<rect id="c_pub" x="390" y="1300" width="250" height="96" fill="#FFE86D" stroke="#CBB333" stroke-width="2" data-text-color="#574900" data-font-size="14" data-content="&lt;b&gt;X3 Publish&lt;/b&gt;&lt;br&gt;to the team's artifact, only from main" />
+<rect id="c_end" data-shape="round_rectangle" x="390" y="1460" width="250" height="76" fill="#81E7DE" stroke="#25B6A9" stroke-width="2" data-text-color="#0E4343" data-font-size="14" data-content="&lt;b&gt;Website is live&lt;/b&gt;" />
+<line id="d1_e0" x1="515" y1="136" x2="515" y2="180" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_in" data-end="c_X1" data-start-side="bottom" data-end-side="top" />
+<line id="d1_e1" x1="515" y1="276" x2="515" y2="333" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_X1" data-end="c_q1" data-start-side="bottom" data-end-side="top" />
+<line id="d1_e2" x1="655" y1="408" x2="790" y2="408" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_q1" data-end="c_fix" data-start-side="right" data-end-side="left" data-content="No" />
+<line id="d1_e3" x1="1040" y1="408" x2="1275" y2="560" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_fix" data-end="c_back" data-start-side="right" data-end-side="top" />
+<line id="d1_e4" x1="515" y1="483" x2="515" y2="533" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_q1" data-end="c_q2" data-start-side="bottom" data-end-side="top" data-content="Yes" />
+<line id="d1_e5" x1="655" y1="608" x2="780" y2="608" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_q2" data-end="c_show" data-start-side="right" data-end-side="left" data-content="Yes" />
+<line id="d1_e6" x1="915" y1="656" x2="915" y2="723" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_show" data-end="c_q3" data-start-side="bottom" data-end-side="top" />
+<line id="d1_e7" x1="1055" y1="798" x2="1275" y2="656" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_q3" data-end="c_back" data-start-side="right" data-end-side="bottom" data-content="Yes: accept, rebuild" />
+<line id="d1_e8" x1="915" y1="873" x2="640" y2="988" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_q3" data-end="c_pr" data-start-side="bottom" data-end-side="right" data-content="No: keep the pinned version" />
+<line id="d1_e9" x1="515" y1="683" x2="515" y2="940" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_q2" data-end="c_pr" data-start-side="bottom" data-end-side="top" data-content="No" />
+<line id="d1_e10" x1="515" y1="1036" x2="515" y2="1093" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_pr" data-end="c_q4" data-start-side="bottom" data-end-side="top" />
+<line id="d1_e11" x1="375" y1="1168" x2="290" y2="1168" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_q4" data-end="c_rev" data-start-side="left" data-end-side="right" data-content="No" />
+<line id="d1_e12" x1="165" y1="1120" x2="390" y2="988" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_rev" data-end="c_pr" data-start-side="top" data-end-side="left" />
+<line id="d1_e13" x1="515" y1="1243" x2="515" y2="1300" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_q4" data-end="c_pub" data-start-side="bottom" data-end-side="top" data-content="Yes" />
+<line id="d1_e14" x1="515" y1="1396" x2="515" y2="1460" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="c_pub" data-end="c_end" data-start-side="bottom" data-end-side="top" />
+</g>
+<rect data-type="custom-widget" data-widget-type="code" data-language="python" data-title="pseudocode" data-line-numbers="false" x="64" y="1704" width="1363" height="474" fill="none" stroke="none"># 2. Check and publish
+X1 serve the site on your computer
+if not (C1 quotes match the PDFs and C3 golden set passes):
+    fix the rule card (F13)
+    go to 1
+if C2 a law changed online:
+    show the changed articles
+    if people agree:
+        accept the new version in D4
+        go to 1
+    # else: keep the pinned version
+open a PR
+while the PR is not merged into main:
+    review and fix
+X3 publish to the team's artifact
+stop  # the website is live</rect>
+</g>
+<g id="f2" transform="translate(3789.0,520)" data-frame="3  Find your shop">
+<rect data-type="frame" x="0" y="0" width="1238" height="2494" fill="#ffffff" data-title="3  Find your shop" />
+<g id="d2" data-diagram="3  Find your shop" data-width="1110" data-height="1876" transform="translate(64,64)">
+<rect id="u_start" data-shape="round_rectangle" x="430" y="40" width="250" height="76" fill="#81E7DE" stroke="#25B6A9" stroke-width="2" data-text-color="#0E4343" data-font-size="14" data-content="&lt;b&gt;Person opens NOMAD&lt;/b&gt;&lt;br&gt;X2 index.html" />
+<rect id="u_in" data-shape="parallelogram" x="420" y="180" width="270" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;Input&lt;/b&gt;&lt;br&gt;an address, or a shop on the map" />
+<rect id="u_find" x="430" y="340" width="250" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;Find the shop&lt;/b&gt;&lt;br&gt;W1 premises.json" />
+<rect id="u_q1" data-shape="rhombus" x="415" y="493" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;F1 zone allows homes?&lt;/b&gt;&lt;br&gt;PGM art. 225.7" />
+<rect id="u_chk" data-shape="parallelogram" x="40" y="700" width="270" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;Risky&lt;/b&gt;&lt;br&gt;the local plan decides" />
+<rect id="u_no" data-shape="parallelogram" x="800" y="700" width="270" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;Homes not allowed&lt;/b&gt;&lt;br&gt;and the reason" />
+<rect id="u_yes" x="430" y="700" width="250" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;F2 candidate&lt;/b&gt;&lt;br&gt;or keep it a shop: few shops near" />
+<rect id="u_bld" x="430" y="870" width="250" height="96" fill="#A0C4FB" stroke="#6A8BBF" stroke-width="2" data-text-color="#14315E" data-font-size="14" data-content="&lt;b&gt;Show the building&lt;/b&gt;&lt;br&gt;2D, 3D and Annex 4 group (W2)" />
+<rect id="u_q2" data-shape="rhombus" x="415" y="1023" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;W6 simulated in Radiance?&lt;/b&gt;&lt;br&gt;5 shops" />
+<rect id="u_lit" x="810" y="1230" width="250" height="96" fill="#B8ACFB" stroke="#7D6DD4" stroke-width="2" data-text-color="#231266" data-font-size="14" data-content="&lt;b&gt;Show the lit depth&lt;/b&gt;" />
+<rect id="u_soon" x="50" y="1230" width="250" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;Daylight: coming&lt;/b&gt;" />
+<rect id="u_out" data-shape="parallelogram" x="420" y="1400" width="270" height="96" fill="#FFB575" stroke="#CA7933" stroke-width="2" data-text-color="#542700" data-font-size="14" data-content="&lt;b&gt;Output&lt;/b&gt;&lt;br&gt;the answer, rule cards W4, the laws W5" />
+<rect id="u_q3" data-shape="rhombus" x="415" y="1553" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;Another shop?&lt;/b&gt;" />
+<rect id="u_end" data-shape="round_rectangle" x="430" y="1760" width="250" height="76" fill="#81E7DE" stroke="#25B6A9" stroke-width="2" data-text-color="#0E4343" data-font-size="14" data-content="&lt;b&gt;Stop&lt;/b&gt;" />
+<line id="d2_e0" x1="555" y1="116" x2="555" y2="180" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_start" data-end="u_in" data-start-side="bottom" data-end-side="top" />
+<line id="d2_e1" x1="555" y1="276" x2="555" y2="340" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_in" data-end="u_find" data-start-side="bottom" data-end-side="top" />
+<line id="d2_e2" x1="555" y1="436" x2="555" y2="493" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_find" data-end="u_q1" data-start-side="bottom" data-end-side="top" />
+<line id="d2_e3" x1="415" y1="568" x2="175" y2="700" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_q1" data-end="u_chk" data-start-side="left" data-end-side="top" data-content="CHECK" />
+<line id="d2_e4" x1="695" y1="568" x2="935" y2="700" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_q1" data-end="u_no" data-start-side="right" data-end-side="top" data-content="NO" />
+<line id="d2_e5" x1="555" y1="643" x2="555" y2="700" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_q1" data-end="u_yes" data-start-side="bottom" data-end-side="top" data-content="YES" />
+<line id="d2_e6" x1="175" y1="796" x2="430" y2="918" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_chk" data-end="u_bld" data-start-side="bottom" data-end-side="left" />
+<line id="d2_e7" x1="935" y1="796" x2="680" y2="918" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_no" data-end="u_bld" data-start-side="bottom" data-end-side="right" />
+<line id="d2_e8" x1="555" y1="796" x2="555" y2="870" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_yes" data-end="u_bld" data-start-side="bottom" data-end-side="top" />
+<line id="d2_e9" x1="555" y1="966" x2="555" y2="1023" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_bld" data-end="u_q2" data-start-side="bottom" data-end-side="top" />
+<line id="d2_e10" x1="695" y1="1098" x2="935" y2="1230" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_q2" data-end="u_lit" data-start-side="right" data-end-side="top" data-content="Yes" />
+<line id="d2_e11" x1="415" y1="1098" x2="175" y2="1230" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_q2" data-end="u_soon" data-start-side="left" data-end-side="top" data-content="No" />
+<line id="d2_e12" x1="935" y1="1326" x2="690" y2="1448" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_lit" data-end="u_out" data-start-side="bottom" data-end-side="right" />
+<line id="d2_e13" x1="175" y1="1326" x2="420" y2="1448" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_soon" data-end="u_out" data-start-side="bottom" data-end-side="left" />
+<line id="d2_e14" x1="555" y1="1496" x2="555" y2="1553" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_out" data-end="u_q3" data-start-side="bottom" data-end-side="top" />
+<line id="d2_e15" x1="415" y1="1628" x2="420" y2="228" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_q3" data-end="u_in" data-start-side="left" data-end-side="left" data-content="Yes" />
+<line id="d2_e16" x1="555" y1="1703" x2="555" y2="1760" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="u_q3" data-end="u_end" data-start-side="bottom" data-end-side="top" data-content="No" />
+</g>
+<rect data-type="custom-widget" data-widget-type="code" data-language="python" data-title="pseudocode" data-line-numbers="false" x="64" y="2004" width="1110" height="426" fill="none" stroke="none"># 3. Find your shop (what people see)
+repeat:
+    place = input(address or shop on the map)
+    shop = find(W1, place)
+    zone = F1 PGM art. 225.7 (shop)
+    if zone == CHECK:   say "Risky: the local plan decides"
+    elif zone == NO:    say "Homes not allowed" + reason
+    else:               say F2 candidate, or keep it a shop
+    show W2 building in 2D / 3D and its Annex 4 group
+    if shop in W6 (5 simulated shops):  show lit depth
+    else:                               say "Daylight: coming"
+    output answer + rule cards W4 + laws W5
+until no other shop
+stop</rect>
+</g>
+</svg>

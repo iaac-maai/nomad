@@ -2,7 +2,7 @@
 fetches its inputs, reads a person's marks, checks and scores the result, and runs many buildings at once.
 
 Run from the repo root with the GPU environment (see requirements_gpu.txt):
-  .venv-gpu/Scripts/python "Alvaro's files/facade/facade_tools.py" <command> ...
+  .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade_tools.py" <command> ...
 
   fetch   <ref>                          download one building's inputs (Catastro buildings, photo, address, LiDAR)
   marks   <ref> <picture> ["source"]     a person's coloured marks on a picture -> corrections.json
@@ -12,7 +12,7 @@ Run from the repo root with the GPU environment (see requirements_gpu.txt):
   screen  <name> <how many> [seed]       which of the app's buildings have a usable photo -> output/runs/<name>.json
   parse-test                            the A03 parsing-model test (OneFormer, rejected) -> output/parse_test.json
 
-<ref> = the 14-character cadastral reference. Inputs and outputs stay on this PC (facade/input/, facade/output/,
+<ref> = the 14-character cadastral reference. Inputs and outputs stay on this PC (3_facade/input/, 3_facade/output/,
 private/): they are made from Catastro photos, which are PRIVATE USE ONLY.
 """
 import datetime
@@ -38,7 +38,7 @@ try:                                   # OpenCV and Pillow: marks, overlay and s
 except ImportError:
     cv2 = Image = None
 
-HERE = Path(__file__).resolve().parent                       # Alvaro's files/facade/
+HERE = Path(__file__).resolve().parent                       # Alvaro's files/3_facade/code/
 sys.path.insert(0, str(HERE))
 _argv, sys.argv = sys.argv, sys.argv[:1]                     # facade.py reads argv[1] as a building ref when imported
 from facade import BUILDINGS, FACADES, INPUT, PHOTOS, REPO, checked, save_corrections   # noqa: E402
@@ -59,8 +59,8 @@ PY = sys.executable
 #   photo       Catastro facade photo (OVCFotoFachada, free, no sign-in). Sede legal notice: PRIVATE USE ONLY. Saved with its
 #               access date -> data/catastro/facades/<ref>.jpg + <ref>.json. Never on GitHub, the site or shared.
 #
-# Run:  .venv-gpu/Scripts/python "Alvaro's files/facade/facade_tools.py" fetch <ref>
-# (laspy[lazrs] is needed for the LiDAR: .venv-gpu has it). Everything lands in Alvaro's files/facade/input/ and the photos in private/catastro_facade_photos/ (git-ignored).
+# Run:  .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade_tools.py" fetch <ref>
+# (laspy[lazrs] is needed for the LiDAR: .venv-gpu has it). Everything lands in Alvaro's files/3_facade/input/ and the photos in private/catastro_facade_photos/ (git-ignored).
 # ======================================================================================================================
 
 INSPIRE = "https://www.catastro.hacienda.gob.es/INSPIRE/Buildings/08/08900-BARCELONA/A.ES.SDGC.BU.08900.zip"
@@ -213,7 +213,7 @@ POINTS = INPUT / "lidar/points"
 
 def points(ref, margin=15.0):
     """Every LiDAR point within `margin` m of the building's Catastro footprint (x, y, z, class), saved as
-    facade/input/lidar/points/<ref>.npz. The grids keep only the roof's top and the ground per square metre, which
+    3_facade/input/lidar/points/<ref>.npz. The grids keep only the roof's top and the ground per square metre, which
     cannot show a balcony slab or a canopy in front of the facade; these points can. The tile is downloaded again from
     the ICGC (CC BY 4.0) into lidar/tmp and deleted after use."""
     import laspy
@@ -284,7 +284,7 @@ def fetch(ref):
 # MARKS: a person's boxes and lines become checked facts (was marks.py)
 # MARKS: a person's boxes and lines, drawn on any picture of a building's straightened photo, become checked facts.
 #
-#     .venv-gpu/Scripts/python "Alvaro's files/facade/facade_tools.py" marks <ref> <marked picture> ["who, date, what"]
+#     .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade_tools.py" marks <ref> <marked picture> ["who, date, what"]
 #
 # A24 (Alvaro on Diagonal 411: "i attach my boxes for reference, please look into it and adapt the facade"). The marked
 # picture can be a screenshot of any step picture (step 3, 4 or 6), at any size: it is lined up with the building's
@@ -296,7 +296,7 @@ def fetch(ref):
 #     yellow        a floor line (a horizontal line)
 #     bright green  an edge of the building (a vertical line)
 #
-# They are written to facade/corrections.json, under the building's ref (in straight.jpg pixels, with their source), where facade.py
+# They are written to 3_facade/input/corrections.json, under the building's ref (in straight.jpg pixels, with their source), where facade.py
 # reads them: edges_px, floor_lines_px, openings_px. A picture of the marks back on the photo is saved for checking
 # (output/<ref>/marks_PRIVATE.jpg: made from the Catastro photo, private use only).
 # ======================================================================================================================
@@ -489,8 +489,8 @@ def show(ref, m, out):
 # NOMAD - draw a facade drawing (openings.json) over its straightened photo, to see where they differ (Alvaro, A09).
 # PRIVATE: the picture contains the Catastro photo; it stays on this computer.
 #
-# Run:  .venv-gpu/Scripts/python "Alvaro's files/facade/facade_tools.py" overlay <ref> [<ref> ...]
-# Out: Alvaro's files/facade/output/<ref>/overlay_PRIVATE.jpg
+# Run:  .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade_tools.py" overlay <ref> [<ref> ...]
+# Out: Alvaro's files/3_facade/output/<ref>/overlay_PRIVATE.jpg
 # ======================================================================================================================
 
 BGR = {"window": (143, 93, 44), "balcony door": (198, 155, 110), "balcony": (58, 71, 196), "ground floor access": (90, 143, 63),
@@ -522,12 +522,12 @@ def overlay(ref):
 # SCORE: the drawing against a person's reference answer (was score.py)
 # NOMAD - score a facade drawing against a person's reference answer (Alvaro, A04).
 #
-# A reference answer (facade/corrections.json, "reference_answers") is what a person marked on the facade: how many floors, how many
+# A reference answer (3_facade/input/corrections.json, "reference_answers") is what a person marked on the facade: how many floors, how many
 # window columns, where the symmetry axis is, which openings on each upper floor (left to right), where the balconies are,
-# and the ground floor's shopfronts and door. This script compares NOMAD's drawing (facade/output/<ref>/openings.json)
+# and the ground floor's shopfronts and door. This script compares NOMAD's drawing (3_facade/output/<ref>/openings.json)
 # with it, item by item, and prints a score. These reference answers are also the first examples for training later.
 #
-# Run:  .venv-gpu/Scripts/python "Alvaro's files/facade/facade_tools.py" score [<ref> ...]
+# Run:  .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade_tools.py" score [<ref> ...]
 # (no ref: every building that has a reference answer)
 # ======================================================================================================================
 
@@ -592,9 +592,9 @@ def score(ref):
 # run says about itself (Alvaro, A07). A building that fails does not stop the others.
 #
 # Run from the repo root (GPU environment):
-#   .venv-gpu/Scripts/python "Alvaro's files/facade/facade_tools.py" batch <name> <ref> [<ref> ...]
-# Out: Alvaro's files/facade/output/runs/<name>.json (per building: address, floors, heights, width, checks, the drawing's counts,
-#      the error if any) and each building's usual files in facade/output/<ref>/.
+#   .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade_tools.py" batch <name> <ref> [<ref> ...]
+# Out: Alvaro's files/3_facade/output/runs/<name>.json (per building: address, floors, heights, width, checks, the drawing's counts,
+#      the error if any) and each building's usual files in 3_facade/output/<ref>/.
 # ======================================================================================================================
 
 def run(args):
@@ -633,9 +633,9 @@ def batch_one(ref):
 #   - the lens correction is moderate (|k| <= 0,2) and the straightened frame is at least 400 px wide;
 #   - the roofline is in the photo: sky (white, grey or blue) over at least 30 % of the frame's top rows.
 # Run from the repo root (GPU environment, for OpenCV):
-#   .venv-gpu/Scripts/python "Alvaro's files/facade/facade_tools.py" screen <name> <how many> [seed]
-# Out: Alvaro's files/facade/output/runs/<name>.json (every building tried, its numbers, kept or why not), and a contact sheet of
-# the kept ones (straightened photos: PRIVATE) facade/output/sheets/<name>_PRIVATE.jpg.
+#   .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade_tools.py" screen <name> <how many> [seed]
+# Out: Alvaro's files/3_facade/output/runs/<name>.json (every building tried, its numbers, kept or why not), and a contact sheet of
+# the kept ones (straightened photos: PRIVATE) 3_facade/output/sheets/<name>_PRIVATE.jpg.
 # ======================================================================================================================
 
 TESTED = {"9331705DF2893A", "0006311DF3800E", "1282436DF3818C", "2580804DF3828B", "2733307DF3823D", "8431601DF2883A",
@@ -731,12 +731,12 @@ def screen(name, n, seed=1):
 # It knows 150 kinds of things; we group the ones that matter on a facade (GROUPS below).
 #
 # Run from the repo root (GPU environment):
-#   .venv-gpu/Scripts/python "Alvaro's files/facade/facade_tools.py" parse-test
-# Out per building, in Alvaro's files/facade/output/<ref>/ (git-ignored):
+#   .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade_tools.py" parse-test
+# Out per building, in Alvaro's files/3_facade/output/<ref>/ (git-ignored):
 #   parse_labels.png   the label map only (our own drawing, no photo pixels)
 #   parse_PRIVATE.jpg  the label map over the photo (private: Catastro photo)
 #   parse.json         the numbers
-# and a summary: Alvaro's files/facade/output/parse_test.json
+# and a summary: Alvaro's files/3_facade/output/parse_test.json
 # ======================================================================================================================
 
 MODEL = "shi-labs/oneformer_ade20k_swin_large"

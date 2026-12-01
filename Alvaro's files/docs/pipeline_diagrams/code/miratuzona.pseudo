@@ -1,0 +1,67 @@
+## Collect | sources they cite
+people   = fetch(S1 S2 S3)        # INE: Censo 2024 · Atlas de renta · sección boundaries
+crime    = fetch(S4 S5)           # Ministerio del Interior · city police (BCN, Madrid)
+housing  = fetch(S6 S7 S8)        # Transportes prices · Catastro · tourist dwellings
+env      = fetch(S9 … S13)        # flood · noise · ERA5 climate · PM2.5 · land cover
+services = fetch(S14 … S17)       # OSM + hospitals · schools · Google Maps · Ookla
+user     = you(S18)               # address, quiz, saved places, Google account
+agents   = estate_agents(S19)     # claim a barrio, write reviews
+llm      = claude_api(S20)        # writes text, does not make the numbers
+
+## Build | offline · inferred
+# their build code is not public: these steps are read from the data fields
+for seccion in INE.secciones:
+    row = join_all(seccion.cusec)                         F1   # ~200 fields
+    row.safety   = score_0_10(crime per 1,000)            F3   # city or district level
+    row.price    = calibrate(appraised value)             F4   # "~4 % median error"
+    row.env      = average(flood, noise, pm25, climate, green)   F6
+    row.services = nearest_and_counts(health, schools, internet) F7
+    row.night    = venues_hours_ratings()                 F8
+comparativas = percentiles(rows, by=[España, provincia, municipio])   F2
+tiles        = buildings_to_pmtiles(Catastro)             F5
+
+## Publish | Cloudflare R2
+W1 provincias/<prov>.topojson, comparativas.json, cusec_labels.json   ← F1 F2
+W2 crimen_tendencia.json                                  ← F3
+W3 catastro_edificios.pmtiles                             ← F5
+W4 provincias/index.json + MITECO flood tiles (live)      ← F6
+W5 salud/ · educacion/ · ocio_nocturno/ *.geojson         ← F7 F8
+
+## Browser | js/ in your browser
+def report(address):                                      X2 search.js
+    point   = geocode(address)                            X1 geocoder.js   # Photon, Nominatim fallback
+    seccion = polygon_containing(W1[province], point)
+    data    = seccion.fields
+    compare(data, W1.comparativas)                        # vs municipio · provincia · España
+    data.green_walk = overlap(W5, 3 / 5 / 10 min)         # turf.js
+    draw_map(point, W3, W4, W5)                           X3 map.js   # MapLibre + CARTO
+    text = POST /api/report-analysis(data, profile)       Y2
+    return 15 panels + map + text
+match = quiz_weights · zone_scores                        X4 compatibility.js
+
+## Server | miratuzona.com/api
+Y1 /api/messages                  # user ↔ agent chat → leads
+Y2 /api/report-analysis           # data + profile → Claude S20 → AI text · 90 s limit
+Y3 /api/generate-pdf              # PDF, share link, saved addresses
+Y4 /api/expert-reviews            # agent reviews per sección
+Y5 /api/compatibility-summary     # quiz + scores → Claude S20 → summary · free uses counted
+Y6 /api/auth · stripe · events    # Google sign-in, checkout, analytics after consent
+D1 database ← Y6                  # users, plans, saved places, reviews, messages · not visible
+
+## Use | what people see
+report()        ← X2 Y2           U1   # address → 15 panels, map, AI analysis
+descubrir()     ← X4 Y5           U2   # quiz → zones that fit you
+rankings()                        U3   # static pages · search traffic
+municipio()                       U4   # static pages · search traffic
+pdf_report()    ← Y3              U5   # 1 free · 10 a month with Plus
+plus()          ← D1              U6   # 9 €/month · unlimited assistant
+partners()      ← Y1              U7   # agents claim barrios, get leads
+
+## Caveats | what we noticed · 22 Nov 2026
+warn C1  crime is city or district level, shown as if local
+warn C2  prices per city and estimated; the FAQ says "no estimates"
+warn C3  odd numbers: BCN robos 0,1 per 1,000 · report shows "17.60159%"
+warn C4  Ookla is non-commercial, Google has strict terms; the site sells a plan
+warn C5  Claude writes text from fixed numbers; no model makes the scores
+warn C6  your address and profile go to their server and to Claude
+warn C7  "150,000 people a month", 23,428 reports: not checkable

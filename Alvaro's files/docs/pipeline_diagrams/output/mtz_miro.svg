@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<text x="0" y="70" font-size="67" font-weight="bold" fill="#1a1a1a">How MiraTuZona works: flowchart</text>
+<textArea x="0" y="110" width="2400" font-size="24" fill="#595959">Read from the public site miratuzona.com on 22 Nov 2026. Read each part top to bottom: diamonds are questions (if), arrows going back are loops. Under each flowchart, the same steps as pseudocode. Dashed boxes are inferred; yellow marks the calls to Claude. Ids match the pipeline diagram and its key.</textArea>
+<rect data-shape="round_rectangle" x="0" y="210" width="200" height="80" fill="#81E7DE" stroke="#25B6A9" stroke-width="2" data-text-color="#0E4343" data-font-size="14" data-content="Start / Stop" />
+<rect data-shape="parallelogram" x="230" y="210" width="200" height="80" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="Input / output" />
+<rect x="460" y="210" width="200" height="80" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="Step" />
+<rect data-shape="rhombus" x="690" y="210" width="200" height="80" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="Question (if)" />
+<rect data-shape="can" x="920" y="210" width="200" height="80" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="Stored data" />
+<rect x="1150" y="210" width="200" height="80" fill="#FFE86D" stroke="#CBB333" stroke-width="2" data-text-color="#574900" data-font-size="14" data-content="Publish / AI" />
+<circle cx="1430" cy="250" r="44" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="Go to part" />
+<rect x="1510" y="210" width="200" height="80" fill="#FFFFFF" stroke="#757575" stroke-width="2" stroke-dasharray="5,5" data-text-color="#1a1a1a" data-font-size="14" data-content="Dashed: inferred" />
+<rect x="0" y="330" width="260" height="64" rx="12" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="16" data-font-weight="bold" data-content="A  People &amp; income" />
+<rect x="290" y="330" width="260" height="64" rx="12" fill="#A0C4FB" stroke="#6A8BBF" stroke-width="2" data-text-color="#14315E" data-font-size="16" data-font-weight="bold" data-content="B  Safety" />
+<rect x="580" y="330" width="260" height="64" rx="12" fill="#BDD1B9" stroke="#879983" stroke-width="2" data-text-color="#273920" data-font-size="16" data-font-weight="bold" data-content="C  Housing &amp; buildings" />
+<rect x="870" y="330" width="260" height="64" rx="12" fill="#FFB575" stroke="#CA7933" stroke-width="2" data-text-color="#542700" data-font-size="16" data-font-weight="bold" data-content="D  Environment" />
+<rect x="1160" y="330" width="260" height="64" rx="12" fill="#FD9AE7" stroke="#D04EB3" stroke-width="2" data-text-color="#511341" data-font-size="16" data-font-weight="bold" data-content="E  Services &amp; life" />
+<rect x="1450" y="330" width="260" height="64" rx="12" fill="#B8ACFB" stroke="#7D6DD4" stroke-width="2" data-text-color="#231266" data-font-size="16" data-font-weight="bold" data-content="F  Users, agents &amp; AI" />
+<g id="f0" transform="translate(0,520)" data-frame="1  Their build">
+<rect data-type="frame" x="0" y="0" width="1758" height="1644" fill="#ffffff" data-title="1  Their build" />
+<g id="d0" data-diagram="1  Their build" data-width="1630" data-height="1146" transform="translate(64,64)">
+<rect id="m_start" data-shape="round_rectangle" x="690" y="40" width="250" height="76" fill="#81E7DE" stroke="#25B6A9" stroke-width="2" data-text-color="#0E4343" data-font-size="14" data-content="&lt;b&gt;Start&lt;/b&gt;&lt;br&gt;their offline build (not public)" />
+<rect id="m_r2" data-shape="can" x="605" y="848" width="420" height="100" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;Cloudflare R2&lt;/b&gt;&lt;br&gt;public files W1 to W5" />
+<rect id="m_s0" data-shape="parallelogram" x="40" y="200" width="270" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;S1 S2 S3&lt;/b&gt;&lt;br&gt;INE: census, income, boundaries" />
+<rect id="m_f00" x="50" y="360" width="250" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" stroke-dasharray="5,5" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;F1&lt;/b&gt;&lt;br&gt;join every dataset to its sección" />
+<rect id="m_f01" x="50" y="520" width="250" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" stroke-dasharray="5,5" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;F2&lt;/b&gt;&lt;br&gt;percentiles: municipio, provincia, España" />
+<rect id="m_w0" data-shape="parallelogram" x="40" y="680" width="270" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;W1&lt;/b&gt;&lt;br&gt;provincias/*.topojson, comparativas" />
+<rect id="m_s1" data-shape="parallelogram" x="360" y="200" width="270" height="96" fill="#A0C4FB" stroke="#6A8BBF" stroke-width="2" data-text-color="#14315E" data-font-size="14" data-content="&lt;b&gt;S4 S5&lt;/b&gt;&lt;br&gt;Interior ministry, city police" />
+<rect id="m_f10" x="370" y="360" width="250" height="96" fill="#A0C4FB" stroke="#6A8BBF" stroke-width="2" stroke-dasharray="5,5" data-text-color="#14315E" data-font-size="14" data-content="&lt;b&gt;F3&lt;/b&gt;&lt;br&gt;crime to a 0-10 score (caveat C1)" />
+<rect id="m_w1" data-shape="parallelogram" x="360" y="680" width="270" height="96" fill="#A0C4FB" stroke="#6A8BBF" stroke-width="2" data-text-color="#14315E" data-font-size="14" data-content="&lt;b&gt;W2&lt;/b&gt;&lt;br&gt;crimen_tendencia.json" />
+<rect id="m_s2" data-shape="parallelogram" x="680" y="200" width="270" height="96" fill="#BDD1B9" stroke="#879983" stroke-width="2" data-text-color="#273920" data-font-size="14" data-content="&lt;b&gt;S6 S7 S8&lt;/b&gt;&lt;br&gt;prices, Catastro, tourist homes" />
+<rect id="m_f20" x="690" y="360" width="250" height="96" fill="#BDD1B9" stroke="#879983" stroke-width="2" stroke-dasharray="5,5" data-text-color="#273920" data-font-size="14" data-content="&lt;b&gt;F4&lt;/b&gt;&lt;br&gt;price estimate (caveat C2)" />
+<rect id="m_f21" x="690" y="520" width="250" height="96" fill="#BDD1B9" stroke="#879983" stroke-width="2" stroke-dasharray="5,5" data-text-color="#273920" data-font-size="14" data-content="&lt;b&gt;F5&lt;/b&gt;&lt;br&gt;buildings to 3D tiles" />
+<rect id="m_w2" data-shape="parallelogram" x="680" y="680" width="270" height="96" fill="#BDD1B9" stroke="#879983" stroke-width="2" data-text-color="#273920" data-font-size="14" data-content="&lt;b&gt;W3&lt;/b&gt;&lt;br&gt;catastro_edificios.pmtiles" />
+<rect id="m_s3" data-shape="parallelogram" x="1000" y="200" width="270" height="96" fill="#FFB575" stroke="#CA7933" stroke-width="2" data-text-color="#542700" data-font-size="14" data-content="&lt;b&gt;S9 to S13&lt;/b&gt;&lt;br&gt;flood, noise, climate, air, green" />
+<rect id="m_f30" x="1010" y="360" width="250" height="96" fill="#FFB575" stroke="#CA7933" stroke-width="2" stroke-dasharray="5,5" data-text-color="#542700" data-font-size="14" data-content="&lt;b&gt;F6&lt;/b&gt;&lt;br&gt;average per sección" />
+<rect id="m_w3" data-shape="parallelogram" x="1000" y="680" width="270" height="96" fill="#FFB575" stroke="#CA7933" stroke-width="2" data-text-color="#542700" data-font-size="14" data-content="&lt;b&gt;W4&lt;/b&gt;&lt;br&gt;index.json, MITECO flood tiles" />
+<rect id="m_s4" data-shape="parallelogram" x="1320" y="200" width="270" height="96" fill="#FD9AE7" stroke="#D04EB3" stroke-width="2" data-text-color="#511341" data-font-size="14" data-content="&lt;b&gt;S14 to S17&lt;/b&gt;&lt;br&gt;health, schools, night life, internet (C4)" />
+<rect id="m_f40" x="1330" y="360" width="250" height="96" fill="#FD9AE7" stroke="#D04EB3" stroke-width="2" stroke-dasharray="5,5" data-text-color="#511341" data-font-size="14" data-content="&lt;b&gt;F7&lt;/b&gt;&lt;br&gt;nearest and counts" />
+<rect id="m_f41" x="1330" y="520" width="250" height="96" fill="#FD9AE7" stroke="#D04EB3" stroke-width="2" stroke-dasharray="5,5" data-text-color="#511341" data-font-size="14" data-content="&lt;b&gt;F8&lt;/b&gt;&lt;br&gt;night-life risk" />
+<rect id="m_w4" data-shape="parallelogram" x="1320" y="680" width="270" height="96" fill="#FD9AE7" stroke="#D04EB3" stroke-width="2" data-text-color="#511341" data-font-size="14" data-content="&lt;b&gt;W5&lt;/b&gt;&lt;br&gt;salud, educacion, ocio .geojson" />
+<circle id="m_go" cx="815" cy="1058" r="48" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;Go to 2, 3&lt;/b&gt;" />
+<line id="d0_e0" x1="815" y1="116" x2="175" y2="200" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_start" data-end="m_s0" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e1" x1="175" y1="296" x2="175" y2="360" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_s0" data-end="m_f00" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e2" x1="175" y1="456" x2="175" y2="520" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_f00" data-end="m_f01" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e3" x1="175" y1="616" x2="175" y2="680" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_f01" data-end="m_w0" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e4" x1="175" y1="776" x2="815" y2="848" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_w0" data-end="m_r2" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e5" x1="815" y1="116" x2="495" y2="200" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_start" data-end="m_s1" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e6" x1="495" y1="296" x2="495" y2="360" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_s1" data-end="m_f10" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e7" x1="495" y1="456" x2="495" y2="680" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_f10" data-end="m_w1" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e8" x1="495" y1="776" x2="815" y2="848" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_w1" data-end="m_r2" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e9" x1="815" y1="116" x2="815" y2="200" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_start" data-end="m_s2" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e10" x1="815" y1="296" x2="815" y2="360" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_s2" data-end="m_f20" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e11" x1="815" y1="456" x2="815" y2="520" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_f20" data-end="m_f21" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e12" x1="815" y1="616" x2="815" y2="680" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_f21" data-end="m_w2" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e13" x1="815" y1="776" x2="815" y2="848" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_w2" data-end="m_r2" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e14" x1="815" y1="116" x2="1135" y2="200" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_start" data-end="m_s3" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e15" x1="1135" y1="296" x2="1135" y2="360" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_s3" data-end="m_f30" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e16" x1="1135" y1="456" x2="1135" y2="680" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_f30" data-end="m_w3" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e17" x1="1135" y1="776" x2="815" y2="848" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_w3" data-end="m_r2" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e18" x1="815" y1="116" x2="1455" y2="200" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_start" data-end="m_s4" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e19" x1="1455" y1="296" x2="1455" y2="360" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_s4" data-end="m_f40" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e20" x1="1455" y1="456" x2="1455" y2="520" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_f40" data-end="m_f41" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e21" x1="1455" y1="616" x2="1455" y2="680" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_f41" data-end="m_w4" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e22" x1="1455" y1="776" x2="815" y2="848" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_w4" data-end="m_r2" data-start-side="bottom" data-end-side="top" />
+<line id="d0_e23" x1="815" y1="948" x2="815" y2="1010" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="m_r2" data-end="m_go" data-start-side="bottom" data-end-side="top" />
+</g>
+<rect data-type="custom-widget" data-widget-type="code" data-language="python" data-title="pseudocode" data-line-numbers="false" x="64" y="1274" width="1630" height="306" fill="none" stroke="none"># 1. Their build (inferred: their code is not public)
+# the five lanes run side by side
+A:  S1 S2 S3 INE  -&gt;  F1 join to sección  -&gt;  F2 percentiles      -&gt;  W1
+B:  S4 S5 crime   -&gt;  F3 score 0-10  (C1: city level)               -&gt;  W2
+C:  S6 S7 S8      -&gt;  F4 price estimate (C2)  -&gt;  F5 3D tiles      -&gt;  W3
+D:  S9 ... S13    -&gt;  F6 average per sección                       -&gt;  W4
+E:  S14 ... S17   -&gt;  F7 nearest and counts  -&gt;  F8 night life     -&gt;  W5
+upload W1 ... W5 to Cloudflare R2
+go to 2, 3</rect>
+</g>
+<g id="f1" transform="translate(1918.0,520)" data-frame="2  The report">
+<rect data-type="frame" x="0" y="0" width="1223" height="3250" fill="#ffffff" data-title="2  The report" />
+<g id="d1" data-diagram="2  The report" data-width="1095" data-height="2536" transform="translate(64,64)">
+<rect id="r_start" data-shape="round_rectangle" x="55" y="40" width="250" height="76" fill="#81E7DE" stroke="#25B6A9" stroke-width="2" data-text-color="#0E4343" data-font-size="14" data-content="&lt;b&gt;Person types an address&lt;/b&gt;&lt;br&gt;U1 the report" />
+<rect id="r_in" data-shape="parallelogram" x="45" y="180" width="270" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;Input&lt;/b&gt;&lt;br&gt;an address in Spain" />
+<rect id="r_x1" x="55" y="340" width="250" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;X1 geocoder.js&lt;/b&gt;&lt;br&gt;Photon, Nominatim as fallback" />
+<rect id="r_q1" data-shape="rhombus" x="40" y="493" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;Address found?&lt;/b&gt;" />
+<rect id="r_sec" x="55" y="700" width="250" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;Find the sección&lt;/b&gt;&lt;br&gt;its polygon in W1" />
+<rect id="r_x2" x="55" y="860" width="250" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;X2 search.js&lt;/b&gt;&lt;br&gt;~200 fields vs municipio, provincia, España (C1 C2 C3)" />
+<rect id="r_x3" x="55" y="1020" width="250" height="96" fill="#FFB575" stroke="#CA7933" stroke-width="2" data-text-color="#542700" data-font-size="14" data-content="&lt;b&gt;X3 map.js&lt;/b&gt;&lt;br&gt;3D buildings, flood, points" />
+<rect id="r_y2" x="55" y="1180" width="250" height="96" fill="#FFE86D" stroke="#CBB333" stroke-width="2" data-text-color="#574900" data-font-size="14" data-content="&lt;b&gt;Y2 report-analysis&lt;/b&gt;&lt;br&gt;data + your profile to Claude S20 (C5 C6)" />
+<rect id="r_out" data-shape="parallelogram" x="45" y="1340" width="270" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;Output: the report&lt;/b&gt;&lt;br&gt;15 panels, map, AI text" />
+<rect id="r_q2" data-shape="rhombus" x="40" y="1493" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;Wants a PDF?&lt;/b&gt;" />
+<rect id="r_q3" data-shape="rhombus" x="420" y="1493" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;PDFs left?&lt;/b&gt;&lt;br&gt;1 free, 10 a month with Plus" />
+<rect id="r_y3" x="435" y="1700" width="250" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;Y3 make the PDF&lt;/b&gt;" />
+<rect id="r_plus" data-shape="parallelogram" x="785" y="1700" width="270" height="96" fill="#B8ACFB" stroke="#7D6DD4" stroke-width="2" data-text-color="#231266" data-font-size="14" data-content="&lt;b&gt;Offer MiraTuZona+&lt;/b&gt;&lt;br&gt;9 euros a month (U6)" />
+<rect id="r_q4" data-shape="rhombus" x="40" y="1853" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;Agent reviews here?&lt;/b&gt;&lt;br&gt;Y4, by sección" />
+<rect id="r_ag" data-shape="parallelogram" x="425" y="2060" width="270" height="96" fill="#B8ACFB" stroke="#7D6DD4" stroke-width="2" data-text-color="#231266" data-font-size="14" data-content="&lt;b&gt;Reviews, chat with the agent&lt;/b&gt;&lt;br&gt;Y1: a lead for the agent (U7)" />
+<rect id="r_q5" data-shape="rhombus" x="40" y="2213" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;Another address?&lt;/b&gt;" />
+<rect id="r_end" data-shape="round_rectangle" x="55" y="2420" width="250" height="76" fill="#81E7DE" stroke="#25B6A9" stroke-width="2" data-text-color="#0E4343" data-font-size="14" data-content="&lt;b&gt;Stop&lt;/b&gt;" />
+<line id="d1_e0" x1="180" y1="116" x2="180" y2="180" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_start" data-end="r_in" data-start-side="bottom" data-end-side="top" />
+<line id="d1_e1" x1="180" y1="276" x2="180" y2="340" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_in" data-end="r_x1" data-start-side="bottom" data-end-side="top" />
+<line id="d1_e2" x1="180" y1="436" x2="180" y2="493" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_x1" data-end="r_q1" data-start-side="bottom" data-end-side="top" />
+<line id="d1_e3" x1="320" y1="568" x2="315" y2="228" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_q1" data-end="r_in" data-start-side="right" data-end-side="right" data-content="No: try again" />
+<line id="d1_e4" x1="180" y1="643" x2="180" y2="700" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_q1" data-end="r_sec" data-start-side="bottom" data-end-side="top" data-content="Yes" />
+<line id="d1_e5" x1="180" y1="796" x2="180" y2="860" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_sec" data-end="r_x2" data-start-side="bottom" data-end-side="top" />
+<line id="d1_e6" x1="180" y1="956" x2="180" y2="1020" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_x2" data-end="r_x3" data-start-side="bottom" data-end-side="top" />
+<line id="d1_e7" x1="180" y1="1116" x2="180" y2="1180" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_x3" data-end="r_y2" data-start-side="bottom" data-end-side="top" />
+<line id="d1_e8" x1="180" y1="1276" x2="180" y2="1340" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_y2" data-end="r_out" data-start-side="bottom" data-end-side="top" />
+<line id="d1_e9" x1="180" y1="1436" x2="180" y2="1493" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_out" data-end="r_q2" data-start-side="bottom" data-end-side="top" />
+<line id="d1_e10" x1="320" y1="1568" x2="420" y2="1568" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_q2" data-end="r_q3" data-start-side="right" data-end-side="left" data-content="Yes" />
+<line id="d1_e11" x1="180" y1="1643" x2="180" y2="1853" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_q2" data-end="r_q4" data-start-side="bottom" data-end-side="top" data-content="No" />
+<line id="d1_e12" x1="560" y1="1643" x2="560" y2="1700" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_q3" data-end="r_y3" data-start-side="bottom" data-end-side="top" data-content="Yes" />
+<line id="d1_e13" x1="700" y1="1568" x2="920" y2="1700" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_q3" data-end="r_plus" data-start-side="right" data-end-side="top" data-content="No" />
+<line id="d1_e14" x1="560" y1="1796" x2="320" y2="1928" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_y3" data-end="r_q4" data-start-side="bottom" data-end-side="right" />
+<line id="d1_e15" x1="920" y1="1796" x2="320" y2="1928" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_plus" data-end="r_q4" data-start-side="bottom" data-end-side="right" />
+<line id="d1_e16" x1="320" y1="1928" x2="560" y2="2060" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_q4" data-end="r_ag" data-start-side="right" data-end-side="top" data-content="Yes" />
+<line id="d1_e17" x1="180" y1="2003" x2="180" y2="2213" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_q4" data-end="r_q5" data-start-side="bottom" data-end-side="top" data-content="No" />
+<line id="d1_e18" x1="560" y1="2156" x2="320" y2="2288" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_ag" data-end="r_q5" data-start-side="bottom" data-end-side="right" />
+<line id="d1_e19" x1="40" y1="2288" x2="45" y2="228" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_q5" data-end="r_in" data-start-side="left" data-end-side="left" data-content="Yes" />
+<line id="d1_e20" x1="180" y1="2363" x2="180" y2="2420" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="r_q5" data-end="r_end" data-start-side="bottom" data-end-side="top" data-content="No" />
+</g>
+<rect data-type="custom-widget" data-widget-type="code" data-language="python" data-title="pseudocode" data-line-numbers="false" x="64" y="2664" width="1095" height="522" fill="none" stroke="none"># 2. The report (U1)
+repeat:
+    address = input()
+    point = X1 geocode(address)        # Photon, Nominatim as fallback
+    if not point:
+        continue                       # try again
+    seccion = polygon in W1 containing point
+    X2 compare ~200 fields with municipio, provincia, España
+    X3 draw the map: 3D buildings, flood, points
+    text = Y2 Claude(S20, data + your profile)
+    output report: 15 panels + map + text
+    if wants a PDF:
+        if PDFs left (1 free, 10 a month with Plus):  Y3 make the PDF
+        else:  offer MiraTuZona+ (9 euros a month)
+    if Y4 agent reviews for this sección:
+        show reviews, chat with the agent (Y1)   # a lead for the agent
+until no other address
+stop</rect>
+</g>
+<g id="f2" transform="translate(3301.0,520)" data-frame="3  Descubrir quiz">
+<rect data-type="frame" x="0" y="0" width="1028" height="1644" fill="#ffffff" data-title="3  Descubrir quiz" />
+<g id="d2" data-diagram="3  Descubrir quiz" data-width="735" data-height="1146" transform="translate(64,64)">
+<rect id="q_start" data-shape="round_rectangle" x="55" y="40" width="250" height="76" fill="#81E7DE" stroke="#25B6A9" stroke-width="2" data-text-color="#0E4343" data-font-size="14" data-content="&lt;b&gt;Person takes the quiz&lt;/b&gt;&lt;br&gt;U2 Descubrir" />
+<rect id="q_in" data-shape="parallelogram" x="45" y="180" width="270" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;Input&lt;/b&gt;&lt;br&gt;quiz answers" />
+<rect id="q_x4" x="55" y="340" width="250" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;X4 compatibility.js&lt;/b&gt;&lt;br&gt;weighted match score per zone" />
+<rect id="q_q1" data-shape="rhombus" x="40" y="493" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;Free uses left?&lt;/b&gt;&lt;br&gt;counted in D1" />
+<rect id="q_plus" data-shape="parallelogram" x="425" y="520" width="270" height="96" fill="#B8ACFB" stroke="#7D6DD4" stroke-width="2" data-text-color="#231266" data-font-size="14" data-content="&lt;b&gt;Offer MiraTuZona+&lt;/b&gt;&lt;br&gt;9 euros a month" />
+<rect id="q_y5" x="55" y="700" width="250" height="96" fill="#FFE86D" stroke="#CBB333" stroke-width="2" data-text-color="#574900" data-font-size="14" data-content="&lt;b&gt;Y5 compatibility-summary&lt;/b&gt;&lt;br&gt;scores to Claude S20" />
+<rect id="q_out" data-shape="parallelogram" x="45" y="860" width="270" height="96" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="14" data-content="&lt;b&gt;Output&lt;/b&gt;&lt;br&gt;zones that fit you" />
+<rect id="q_end" data-shape="round_rectangle" x="55" y="1030" width="250" height="76" fill="#81E7DE" stroke="#25B6A9" stroke-width="2" data-text-color="#0E4343" data-font-size="14" data-content="&lt;b&gt;Stop&lt;/b&gt;" />
+<line id="d2_e0" x1="180" y1="116" x2="180" y2="180" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="q_start" data-end="q_in" data-start-side="bottom" data-end-side="top" />
+<line id="d2_e1" x1="180" y1="276" x2="180" y2="340" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="q_in" data-end="q_x4" data-start-side="bottom" data-end-side="top" />
+<line id="d2_e2" x1="180" y1="436" x2="180" y2="493" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="q_x4" data-end="q_q1" data-start-side="bottom" data-end-side="top" />
+<line id="d2_e3" x1="320" y1="568" x2="425" y2="568" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="q_q1" data-end="q_plus" data-start-side="right" data-end-side="left" data-content="No" />
+<line id="d2_e4" x1="180" y1="643" x2="180" y2="700" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="q_q1" data-end="q_y5" data-start-side="bottom" data-end-side="top" data-content="Yes" />
+<line id="d2_e5" x1="180" y1="796" x2="180" y2="860" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="q_y5" data-end="q_out" data-start-side="bottom" data-end-side="top" />
+<line id="d2_e6" x1="180" y1="956" x2="180" y2="1030" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="q_out" data-end="q_end" data-start-side="bottom" data-end-side="top" />
+<line id="d2_e7" x1="560" y1="616" x2="305" y2="1068" stroke="#313131" stroke-width="2" data-arrow="end" data-shape="elbowed" data-start="q_plus" data-end="q_end" data-start-side="bottom" data-end-side="right" />
+</g>
+<rect data-type="custom-widget" data-widget-type="code" data-language="python" data-title="pseudocode" data-line-numbers="false" x="64" y="1274" width="900" height="306" fill="none" stroke="none"># 3. Descubrir, the quiz (U2)
+answers = input(quiz)
+scores = X4 weighted match per zone(answers)
+if free uses left (D1):
+    summary = Y5 Claude(S20, scores)
+    output zones that fit you
+else:
+    offer MiraTuZona+ (9 euros a month)
+stop</rect>
+</g>
+<g id="fc" transform="translate(4489.0,520)" data-frame="What we noticed">
+<rect data-type="frame" x="0" y="0" width="688" height="1018" fill="#ffffff" data-title="What we noticed" />
+<rect x="64" y="64" width="560" height="110" rx="12" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="16" data-text-align="left" data-content="&lt;b&gt;C1 Crime scale&lt;/b&gt;&lt;br&gt;per city or district, shown at your address as if local" />
+<rect x="64" y="194" width="560" height="110" rx="12" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="16" data-text-align="left" data-content="&lt;b&gt;C2 Price scale&lt;/b&gt;&lt;br&gt;per city and estimated, while the FAQ says 'no estimates'" />
+<rect x="64" y="324" width="560" height="110" rx="12" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="16" data-text-align="left" data-content="&lt;b&gt;C3 Odd numbers&lt;/b&gt;&lt;br&gt;BCN robos 0,1 per 1,000; the report shows '17.60159%'" />
+<rect x="64" y="454" width="560" height="110" rx="12" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="16" data-text-align="left" data-content="&lt;b&gt;C4 Licences&lt;/b&gt;&lt;br&gt;Ookla is non-commercial, Google has strict terms; the site sells a plan" />
+<rect x="64" y="584" width="560" height="110" rx="12" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="16" data-text-align="left" data-content="&lt;b&gt;C5 AI on top&lt;/b&gt;&lt;br&gt;Claude writes text from fixed numbers; no model makes the scores" />
+<rect x="64" y="714" width="560" height="110" rx="12" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="16" data-text-align="left" data-content="&lt;b&gt;C6 Your data&lt;/b&gt;&lt;br&gt;your address and profile go to their server and to Claude" />
+<rect x="64" y="844" width="560" height="110" rx="12" fill="#FFFFFF" stroke="#757575" stroke-width="2" data-text-color="#1a1a1a" data-font-size="16" data-text-align="left" data-content="&lt;b&gt;C7 Claims&lt;/b&gt;&lt;br&gt;'150,000 people a month', 23,428 reports: not checkable" />
+</g>
+</svg>

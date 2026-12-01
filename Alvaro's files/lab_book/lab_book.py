@@ -15,7 +15,7 @@ Run from the repo root with the GPU environment:
   diagram                                         the facade pipeline in one picture -> figures/facade_pipeline.png
 
 After every experiment: an entry in experiments.json, then `figures` and `notebook`.
-Sheets with a photo go to facade/output/sheets/*_PRIVATE.jpg; the notebook gets drawings only.
+Sheets with a photo go to 3_facade/output/sheets/*_PRIVATE.jpg; the notebook gets drawings only.
 """
 import gzip
 import html
@@ -41,21 +41,21 @@ except ImportError:
     cv2 = None
 
 MINE = Path(__file__).resolve().parents[1]                   # Alvaro's files/
-sys.path.insert(0, str(MINE / "facade"))                     # facade.py, for the roofline in `steps`
+sys.path.insert(0, str(MINE / "3_facade" / "code"))                     # facade.py, for the roofline in `steps`
 BOOK = MINE / "lab_book"
 SITE = BOOK / "site"                                         # the page (local)
 FIG = BOOK / "figures"                                       # the notebook's figures (local)
-FACADES = MINE / "facade" / "output"                         # one folder per building (local)
+FACADES = MINE / "3_facade" / "output"                         # one folder per building (local)
 HISTORY = FACADES / "history"                                # 'before' results kept from earlier entries
 SHEETS = FACADES / "sheets"                                  # the sheets with photos (private)
 PHOTOS = MINE / "private" / "catastro_facade_photos"         # Catastro photos: private use only
-INPUT = MINE / "facade" / "input"
+INPUT = MINE / "3_facade" / "input"
 PAPER = "#F4F4F1"
 
 
 # ======================================================================================================================
 # FIGURES: each entry's figures, written once (was make_figures.py)
-# Alvaro Nomad Notebook - the figures, made from Alvaro's result files (Alvaro's files/facade/output/).
+# Alvaro Nomad Notebook - the figures, made from Alvaro's result files (Alvaro's files/3_facade/output/).
 #
 # Only NOMAD's own drawings go into the notebook: never the Catastro photo or any *_PRIVATE.jpg (private use only).
 # Run from the repo root after every experiment, then build the page:
@@ -266,12 +266,12 @@ def notebook():
 #   1. Before / after a change, on the three test buildings:
 #        .venv-gpu/Scripts/python "Alvaro's files/lab_book/lab_book.py" compare <name> <before folder> [<before folder> ...]
 #      e.g. lab_book.py compare a05_grid facade_a01 facade_a05_before
-#      Each building's 'before' drawing comes from the first folder (under Alvaro's files/facade/output/history/) that has it, as
-#      <folder>/<ref>/elevation.png or <folder>/<ref>_elevation.png; 'after' is facade/output/<ref>/elevation.png.
+#      Each building's 'before' drawing comes from the first folder (under Alvaro's files/3_facade/output/history/) that has it, as
+#      <folder>/<ref>/elevation.png or <folder>/<ref>_elevation.png; 'after' is 3_facade/output/<ref>/elevation.png.
 #   2. New buildings, photo | drawing:
 #        .venv-gpu/Scripts/python "Alvaro's files/lab_book/lab_book.py" compare <name> --refs <ref> [<ref> ...]
 # Out:
-#   facade/output/sheets/<name>_PRIVATE.jpg               with the photo (Catastro, private use only: stays on this computer)
+#   3_facade/output/sheets/<name>_PRIVATE.jpg               with the photo (Catastro, private use only: stays on this computer)
 #   lab_book/figures/<name>.png              without the photo (NOMAD's drawings only), for the notebook
 # ======================================================================================================================
 
@@ -346,7 +346,7 @@ def elevations_sheet(name, refs, height=900):
 # Run from the repo root after drawing the buildings and making their overlays (facade_tools.py overlay):
 #   .venv-gpu/Scripts/python "Alvaro's files/lab_book/lab_book.py" pipeline <name> <ref> [<ref> ...]
 # Out:
-#   Alvaro's files/facade/output/sheets/<name>_PRIVATE.jpg   all five steps (Catastro photos: private use only, stays on this computer)
+#   Alvaro's files/3_facade/output/sheets/<name>_PRIVATE.jpg   all five steps (Catastro photos: private use only, stays on this computer)
 #   Alvaro's files/lab_book/figures/<name>.png  step 5 only (NOMAD's drawings), for the notebook
 # ======================================================================================================================
 
@@ -391,7 +391,7 @@ def pipeline_sheet(name, refs, steps, out, width_per=4.2, height_per=5.4):
 # its overlay made (facade_tools.py overlay <ref>):
 #   .venv-gpu/Scripts/python "Alvaro's files/lab_book/lab_book.py" steps <name> <ref> [<neighbour ref>]
 # Out:
-#   Alvaro's files/facade/output/sheets/<name>_PRIVATE.jpg   steps 0-7 (Catastro photo: private use only, stays here)
+#   Alvaro's files/3_facade/output/sheets/<name>_PRIVATE.jpg   steps 0-7 (Catastro photo: private use only, stays here)
 #   Alvaro's files/lab_book/figures/<name>_map.png             step 0 only (Catastro + LiDAR: no photo), for the notebook
 #   Alvaro's files/lab_book/figures/<name>_elevation.png       step 7 only (NOMAD's drawing), for the notebook
 # ======================================================================================================================
@@ -405,7 +405,7 @@ def load(ref):
 
 
 def lidar_top(x0, y0, x1, y1):
-    """the LiDAR top height (m above sea level) on a 1 m grid over the box, from the tiles in facade/input/lidar/grid"""
+    """the LiDAR top height (m above sea level) on a 1 m grid over the box, from the tiles in 3_facade/input/lidar/grid"""
     out = np.full((int(y1 - y0), int(x1 - x0)), np.nan)
     for e in range(int(x0 // 1000), int(x1 // 1000) + 1):
         for n in range(int(y0 // 1000), int(y1 // 1000) + 1):
@@ -607,8 +607,8 @@ KIND = {
 COLS = [  # (x of the column's left edge, width, title)
     (0.2, 4.6, "1  SOURCES"),
     (5.3, 4.4, "2  INPUTS  ·  facade_tools.py fetch"),
-    (10.2, 6.4, "3  THE METHOD  ·  facade/facade.py"),
-    (17.1, 4.5, "4  OUTPUTS  ·  facade/output/<ref>/"),
+    (10.2, 6.4, "3  THE METHOD  ·  3_facade/code/facade.py"),
+    (17.1, 4.5, "4  OUTPUTS  ·  3_facade/output/<ref>/"),
     (22.1, 4.7, "5  WHERE IT GOES"),
 ]
 
@@ -647,7 +647,7 @@ def diagram():
     ax.axis("off")
     ax.text(0.2, 16.75, "NOMAD · the facade pipeline (Alvaro's files, 22 Nov 2026)", fontsize=20, fontweight="bold", color=DIAGRAM_INK, va="top")
     ax.text(0.2, 16.2, "From a building's Catastro reference to a measured facade on NOMAD's 3D model. Python 3.12 on "
-            "this computer, GPU environment .venv-gpu (facade/requirements_gpu.txt). Run from the repo root.",
+            "this computer, GPU environment .venv-gpu (3_facade/code/requirements_gpu.txt). Run from the repo root.",
             fontsize=10.5, color=MUTED, va="top")
     for x, w, t in COLS:
         ax.text(x, 15.55, t, fontsize=11.5, fontweight="bold", color=DIAGRAM_INK, va="top")
@@ -682,7 +682,7 @@ def diagram():
     i_addr = box(ax, 1, "code", "address(ref)", ["-> input/catastro/address/<ref>.json", "  every unit's address"])
     i_lidar = box(ax, 1, "code", "lidar(ref) · tile() · points(ref)", [
         "-> input/lidar/grid/<tile>.npz", "  1 m grids: roof top, ground", "-> input/lidar/points/<ref>.npz"])
-    i_corr = box(ax, 1, "person", "corrections() · checked()", ["facade/corrections.json", "  (in git)"])
+    i_corr = box(ax, 1, "person", "corrections() · checked()", ["3_facade/input/corrections.json", "  (in git)"])
     box(ax, 1, "code", "fetch(ref)", ["runs buildings, photo, address, lidar", "  one command per building"])
 
     # ---- 3 facade.py -------------------------------------------------------------------------------------------------
@@ -722,7 +722,7 @@ def diagram():
     o_open = box(ax, 3, "out", "openings.json · elevation.png", [
         "the facade on NOMAD's 3D model", "  (Catastro width, model height)", "measured: the drawing on the photo",
         "  for the overlay, the score, the notebook"])
-    o_chk = box(ax, 3, "code", "Checks · facade/facade_tools.py", [
+    o_chk = box(ax, 3, "code", "Checks · 3_facade/code/facade_tools.py", [
         "overlay -> overlay_PRIVATE.jpg", "score   -> score.json (reference answers)", "batch, screen: many at once",
         "marks: a person's marks -> corrections.json", "  every rule tried on every building"])
     o_exp = box(ax, 3, "out", "output/facades.json", ["approved facades only (none yet:", "  website use is a team decision)"])

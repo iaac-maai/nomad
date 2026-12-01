@@ -1,15 +1,17 @@
-# Alvaro's files: the facade (handover, 30 Nov 2026)
+# The facade (step 3; Alvaro's handover, 30 Nov 2026)
 
 Alvaro moves to the UX and UI of the NOMAD app. **The facade and window detection work is handed over** to the
 teammate who takes it forward. This README is the handover: what the work is, what it already does, how to run it,
 which sources and licences it depends on, what we learned, its limits, and what to do next.
 
 Read in this order: this README (sections 4 and 5 are the short run guide), then the Alvaro Nomad Notebook
-(`lab_book/site/index.html`, entries A01 to A29, built on your own computer: see section 5), then `NOTES.md`.
+(`../lab_book/site/index.html`, entries A01 to A29, built on your own computer: see section 5), then `../docs/NOTES.md`.
+This is step 3 (facade) of Alvaro's files; the map of all his tests is `../0_START_HERE.md`.
 
-**The whole folder is five things:** `README.md` (this file), `NOTES.md` (analysis, function index, training plan),
-`facade/` (the method and its tools), `lab_book/` (the notebook's entries and the script that builds it) and the
-local-only data (`facade/input/`, `facade/output/`, `private/`, never on GitHub).
+**This folder has Bhavini's three boxes:** `code/` (the method and its tools), `input/` (the inputs, local only, except
+`corrections.json`) and `output/` (every result, local only). Shared with Alvaro's other tests: `../lab_book/` (the
+notebook's entries and the script that builds it), `../docs/NOTES.md` (analysis, function index, training plan) and
+`../private/` (Catastro photos, never on GitHub).
 
 > **Figures are off GitHub (30 Nov 2026).** The notebook's figures and page (`lab_book/figures/`, `lab_book/site/`) are
 > drawings made from Catastro facade photos. They were removed from the branch and are git-ignored: build them on
@@ -33,7 +35,7 @@ from Bhavini's facade method (her lab book E43 to E48).
 
 ### The method
 
-- **One script, `facade/facade.py` (about 3,960 lines, 78 functions)**, in five steps plus an approval
+- **One script, `3_facade/code/facade.py` (about 3,960 lines, 78 functions)**, in five steps plus an approval
   checkpoint: straighten, heights (LiDAR), read (detector), analyse (floor types), draw (rules), export (approved
   facades only).
 - **Reproducible:** Bhavini's two facades (Av. Diagonal 413 and Pl. Sortidor 4) give her exact numbers on this
@@ -41,7 +43,7 @@ from Bhavini's facade method (her lab book E43 to E48).
 - **Measured against a person:** `facade_tools.py score` compares a drawing with a reference answer a person marked. Font de
   Canyelles 78 scores **11 of 12** (the only miss: the facade width, 12,99 m drawn against 14,04 m marked).
 - **A person can correct it:** `facade_tools.py marks` reads coloured boxes and lines drawn on any step picture (blue openings,
-  red balconies, yellow floor lines, green edges) and writes them as checked facts in `facade/corrections.json`.
+  red balconies, yellow floor lines, green edges) and writes them as checked facts in `3_facade/input/corrections.json`.
   The method then draws from them (A24, A29).
 - **SAM 2 is in the method (A26):** each marked box is refined to the element's own outline before the rules draw the
   elevation. It does not help on the detector's own boxes (A25), because the detector misses elements, which is the
@@ -70,7 +72,7 @@ from Bhavini's facade method (her lab book E43 to E48).
 Also tried and dropped: Platja d'Aro 6 (photo and Catastro do not agree, A10), Almansa 5, Cinca 51, Laforja 105 (A07,
 A08). `screen.py` passed only **3 of 24** app buildings' Catastro photos as usable (A08).
 
-**Nothing has been approved in Alvaro's copy:** `facade/output/facades.json` is empty, so the app still shows only
+**Nothing has been approved in Alvaro's copy:** `3_facade/output/facades.json` is empty, so the app still shows only
 Bhavini's approved Diagonal 413. What the website may show from a facade is still a team decision.
 
 ## 3. How the method works
@@ -84,7 +86,7 @@ Catastro ref (14 characters)
    ├─ Catastro facade photo       → private/catastro_facade_photos/<ref>.jpg (+ access date)
    └─ Catastro address (DNPRC)    → which address the ref is (private use only)
    │
-   ▼  facade/facade.py <ref>          (default: straighten, read, analyse)
+   ▼  3_facade/code/facade.py <ref>          (default: straighten, read, analyse)
    1 STRAIGHTEN  lens bend, vertical and horizontal vanishing points, face the facade, level it   → straight.jpg
    2 HEIGHTS     street level and cornice from LiDAR, measured where the facade is
    3 READ        building edges (roofline steps, colour changes, Catastro width), Grounding DINO
@@ -112,17 +114,19 @@ Useful switches when testing a rule: `--no-sam`, `--no-grid`, `--no-a08`, `--no-
 
 ## 4. Folder map: what is on GitHub and what is not
 
+Paths are from `Alvaro's files/`.
+
 | Path | What | On GitHub |
 |---|---|---|
-| `README.md` | This handover: run guide, sources, licences, legal notes (appendix) | yes |
-| `NOTES.md` | Training plan, the whole team repo step by step, every function (18 Nov) | yes |
-| `facade/facade.py` | The method (steps 1 to 5 + approve) | yes |
-| `facade/facade_tools.py` | Everything around it: `fetch`, `marks`, `overlay`, `score`, `batch`, `screen`, `parse-test` | yes |
-| `facade/corrections.json` | What a person checked by hand: `corrections` (per building) and `reference_answers` (Font de Canyelles 78) | yes |
-| `facade/sam2_test.ipynb` | The SAM 2 test (A25), saved without outputs | yes |
-| `facade/requirements_gpu.txt` | The GPU environment | yes |
-| `facade/input/` | Catastro buildings, raw zip, addresses (DNPRC), LiDAR grids | **no** (size, licence) |
-| `facade/output/` | Per-building results, check pictures, history, batch runs, sheets, SAM 2 pictures | **no** (made from the photos) |
+| `3_facade/README.md` | This handover: run guide, sources, licences, legal notes (appendix) | yes |
+| `docs/NOTES.md` | Training plan, the whole team repo step by step, every function (18 Nov) | yes |
+| `3_facade/code/facade.py` | The method (steps 1 to 5 + approve) | yes |
+| `3_facade/code/facade_tools.py` | Everything around it: `fetch`, `marks`, `overlay`, `score`, `batch`, `screen`, `parse-test` | yes |
+| `3_facade/input/corrections.json` | What a person checked by hand: `corrections` (per building) and `reference_answers` (Font de Canyelles 78) | yes |
+| `3_facade/code/sam2_test.ipynb` | The SAM 2 test (A25), saved without outputs | yes |
+| `3_facade/code/requirements_gpu.txt` | The GPU environment | yes |
+| `3_facade/input/` | Catastro buildings, raw zip, addresses (DNPRC), LiDAR grids | **no** (size, licence) |
+| `3_facade/output/` | Per-building results, check pictures, history, batch runs, sheets, SAM 2 pictures | **no** (made from the photos) |
 | `private/` | Catastro facade photos, raw marks | **no, never** (private use only) |
 | `lab_book/experiments.json` | The notebook's entries A01 to A29 | yes |
 | `lab_book/lab_book.py` | Builds the figures, the page, comparison sheets and the pipeline diagram | yes |
@@ -144,7 +148,7 @@ building. A CPU works for straightening and drawing but is slow for the detector
 py install 3.12
 C:\...\pythoncore-3.12-64\python.exe -m venv .venv-gpu            # python.org Python 3.12, NOT Anaconda (c10.dll error)
 .venv-gpu\Scripts\python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
-.venv-gpu\Scripts\python -m pip install -r "Alvaro's files/facade/requirements_gpu.txt"
+.venv-gpu\Scripts\python -m pip install -r "Alvaro's files/3_facade/code/requirements_gpu.txt"
 .venv-gpu\Scripts\python -m pip install torchvision ipykernel      # needed by SAM 2 and the notebook (not in the file yet)
 ```
 
@@ -155,20 +159,20 @@ Diagonal 413 draws 2 balcony doors per floor instead of 5 (A01). The models down
 Run everything **from the repo root**:
 
 ```
-.venv-gpu/Scripts/python "Alvaro's files/facade/facade_tools.py" fetch <ref>         # inputs, on this PC only
-.venv-gpu/Scripts/python "Alvaro's files/facade/facade.py" <ref>                     # straighten, read, analyse
-.venv-gpu/Scripts/python "Alvaro's files/facade/facade_tools.py" marks <ref> <picture> "who, date, what"   # optional
-.venv-gpu/Scripts/python "Alvaro's files/facade/facade.py" <ref> draw                # the elevation
-.venv-gpu/Scripts/python "Alvaro's files/facade/facade_tools.py" score               # every building with a reference answer
-.venv-gpu/Scripts/python "Alvaro's files/facade/facade_tools.py" overlay <ref>       # drawing over the photo (private)
-.venv-gpu/Scripts/python "Alvaro's files/facade/facade.py" <ref> approve             # only after the team agrees
+.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade_tools.py" fetch <ref>         # inputs, on this PC only
+.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref>                     # straighten, read, analyse
+.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade_tools.py" marks <ref> <picture> "who, date, what"   # optional
+.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref> draw                # the elevation
+.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade_tools.py" score               # every building with a reference answer
+.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade_tools.py" overlay <ref>       # drawing over the photo (private)
+.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref> approve             # only after the team agrees
 .venv-gpu/Scripts/python "Alvaro's files/lab_book/lab_book.py" figures
 .venv-gpu/Scripts/python "Alvaro's files/lab_book/lab_book.py" notebook
 ```
 
 Each script prints its own list of commands when run with none.
 
-Before any change, save a copy of `facade/output/` (e.g. into `output/history/<name>/`) and compare after it with
+Before any change, save a copy of `3_facade/output/` (e.g. into `output/history/<name>/`) and compare after it with
 `lab_book.py compare`: the reference buildings must not move unless the change is meant to move them.
 
 ## 6. Sources and licences
@@ -245,7 +249,7 @@ Credit line for any facade shown: *"Facade measured by NOMAD from a photo of the
 
 - **Figures in the git history:** they are off the branch now, but commit `50ddc15` still holds them (see the top).
 - **On hold since A28:** Sortidor 4 (floor lines), Diagonal 417 (big floor-1 window) and Diagonal 411 (arches) must be
-  fixed on their levelled photos; their entries in `facade/corrections.json` carry a `level: hold` entry.
+  fixed on their levelled photos; their entries in `3_facade/input/corrections.json` carry a `level: hold` entry.
 - **Approvals:** Diagonal 413's new drawing needs re-approval (the app keeps Bhavini's 10 Nov copy); nothing approved in
   this copy; what the site may show is a team decision.
 - **Unrecorded work:** Pujades 125 (`2936520DF3823F`) has a drawing but no notebook entry A30; Pujades 123 waits for a
@@ -288,14 +292,14 @@ In the order we would do it:
   goes to `main` directly.
 - Nothing from a facade reaches the app before its drawing is approved (`facade.py <ref> approve`).
 - **Keep the folder small:** one file per topic. A new tool is a new command in `facade_tools.py` or `lab_book.py`,
-  a new note is a section in `NOTES.md`, a new checked fact goes in `corrections.json`. No new files for those.
+  a new note is a section in `docs/NOTES.md`, a new checked fact goes in `input/corrections.json`. No new files for those.
 
 ## 12. Where to read more
 
-- `lab_book/site/index.html` (build it first): the Alvaro Nomad Notebook (A01 to A29), every question, result, lesson
+- `../lab_book/site/index.html` (build it first): the Alvaro Nomad Notebook (A01 to A29), every question, result, lesson
   and decision.
-- `lab_book/figures/facade_pipeline.png` (`lab_book.py diagram`): the pipeline in one diagram (sources, functions, files).
-- `NOTES.md`: how we test and would train; the whole team repository and every function, as of 18 Nov.
+- `../lab_book/figures/facade_pipeline.png` (`lab_book.py diagram`): the pipeline in one diagram (sources, functions, files).
+- `../docs/NOTES.md`: how we test and would train; the whole team repository and every function, as of 18 Nov.
 - The appendix below: photo sources and the decisions on each.
 - `Bhavini's files/docs/facade_workflow.md`, `handoff_bars_facade.md` and her lab book E43 to E48: where the method
   came from.
@@ -315,7 +319,7 @@ Catastro or any map service. These notes are our reading of the terms, not legal
 | Google Street View | **Not used at all** (Alvaro, 22 Nov 2026): not downloaded, not screenshotted, not processed, not looked at to settle a facade. | See the Google terms below. |
 | Mapillary street photos | Allowed as a second photo when the Catastro one is not enough. | CC BY-SA 4.0: credit the photographer and Mapillary; share-alike: a facade reconstruction built from a Mapillary photo is published under CC BY-SA 4.0 too. Needs a free API token that Alvaro creates. |
 | Our own site photos | Allowed as a second photo. | Ours. They show people and number plates, so under the GDPR they stay private like the Catastro photos; only the reconstruction is shown. |
-| A person's check | Allowed, written in `facade/corrections.json` with its source. | A fact a person knows or checks (e.g. "the narrow strip belongs to Diagonal 419") is not a copy of anyone's image. |
+| A person's check | Allowed, written in `3_facade/input/corrections.json` with its source. | A fact a person knows or checks (e.g. "the narrow strip belongs to Diagonal 419") is not a copy of anyone's image. |
 
 ### Open point
 
