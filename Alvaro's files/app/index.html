@@ -1157,6 +1157,17 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .zl b { font-weight: 700; color: #fff }
 .answer .zl { font-size: 13px }
 .rpwhere .zl { justify-self: start; margin-top: 4px }
+
+/* ===== the counts box: always one line, centred on the map, growing to both sides (scrolls sideways if it ever runs out of room) ===== */
+.mapfoot { align-items: center }
+.sv-map2d .mapfoot .fl-bottom { margin: 0 14px 8px; max-width: calc(100% - 28px); display: flex; justify-content: center }
+.sv-map2d .lgbox { max-width: 100%; overflow-x: auto; scrollbar-width: thin }
+.lgts, .lgx { flex-wrap: nowrap !important }
+.sv-map2d .lgbox .lgt { flex: 0 1 auto; min-width: 0 !important; max-width: 170px; padding: 7px 10px }
+.sv-map2d .lgbox .lgt .num { white-space: nowrap; font-size: clamp(15px, 1.4vw, 20px) }
+.sv-map2d .lgbox .lgt span { white-space: normal }
+.lgx button { white-space: nowrap; flex: none }
+@media (max-width: 900px) { .sv-map2d .lgbox .lgt { flex: none } }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
