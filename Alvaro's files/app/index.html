@@ -1258,6 +1258,13 @@ body:has(.app[data-stage="homes"]) .lp #drawings { display: block }
 #drawplan #bldgcol .bstage, #drawplan #bldgcol .bhead { display: none !important }
 #drawplan #bldgcol .bplan svg { width: 100%; max-height: 320px }
 .lp .draw-soon { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px }
+
+/* ===== video 1 Dec 23:02: house icon on 'Your homes' in its view, small floor buttons and no links in 'Your drawings' ===== */
+body:has(.app[data-stage="homes"]) #design .acc-h .an { font-size: 0 }
+body:has(.app[data-stage="homes"]) #design .acc-h .an::before { content: "⌂"; font-size: 17px }
+#drawplan #bldgcol p.meta { display: none !important }
+#drawplan .bfloors { gap: 3px; margin-bottom: 6px }
+#drawplan .bfloors .chip { min-height: 0; padding: 1px 6px; font-size: 10px; line-height: 1.4; border-radius: 6px }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -3196,7 +3203,7 @@ function drawDesignDetail() {
   if (!window.THREE || document.body.classList.contains("simple")) return;
   if (!dView) { try { dView = miniViewer($("#dthree"), $("#dstage")); } catch (e) { $("#dviewfig").textContent = NO_GL_MSG + " The plans and rule cards above are complete."; return; } }
   const it = dSel === 0 ? null : dRes.iterations[dSel - 1];
-  $("#dviewfig").innerHTML = `<b>FIG.4</b>&nbsp; ${it ? (dMode === "walls" ? "walls, doors and windows" : "zoning: each room a block") + " · " + esc(it.label) : "pick a layout to see it in 3D"}`;
+  $("#dviewfig").innerHTML = `<b>FIG.4</b>&nbsp; ${it ? esc(it.label) : "pick a layout to see it in 3D"}`;
   if (it && it.swapped && dMode === "walls") $("#dviewfig").innerHTML += " · <span class=\"hint2\">you swapped a plan: showing its room blocks (Make the layouts again for walls)</span>";
   dView.show(it ? (dMode === "walls" && !it.swapped ? wallSolids(it.prisms) : zoneSolids(it.plan)) : [{ pts: dRes.shopDrawn.outline, z0: 0, h: 0.15, rgb: [245, 245, 243] }]);
 }
@@ -4587,7 +4594,7 @@ function openStep(id, opt = {}) {
   if (window.CS_step) window.CS_step(id);                        // steps 6 and 7 take over the right panel and the map
   if (opt.stage !== false) {
     const s = STEP_STAGE[id];
-    if (s === "map" && ["homes", "book"].includes(stageNow())) setStage("map2d");
+    if (s === "map" && ["homes", "book"].includes(stageNow()) && !(id === "design" && stageNow() === "homes")) setStage("map2d");   // 'Your homes' opens in place while you are in it
   }
   if (WHO_OF[id]) setWho(WHO_OF[id]);
   const lp = $("#lp"); if (lp && opt.scroll !== false) requestAnimationFrame(() => lp.scrollTo({ top: Math.max(0, acc.offsetTop - 12), behavior: "smooth" }));
