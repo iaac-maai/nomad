@@ -8,7 +8,7 @@ the date. A pull request that does not update its author's row is not approved. 
 
 | Who | Working on now | Where | Updated |
 | --- | --- | --- | --- |
-| Alvaro | The app's interface (UX/UI): the redesign of the website, including the Green spaces and Housing prices steps. **The facade work is handed over to Bhavini**: everything she needs is in Alvaro's files/3_facade/README.md | Alvaro's files/app/ (PR #25) | 1 Dec 2026 |
+| Alvaro | The app's interface (UX/UI): the redesign of the website, including the Green spaces and Housing prices steps; a validation plan (Alvaro's files/validation/: which metrics and graphs prove each NOMAD model works). **The facade work is handed over to Bhavini**: everything she needs is in Alvaro's files/3_facade/README.md | Alvaro's files/app/ (PR #25), Alvaro's files/validation/ | 2 Dec 2026 |
 | Bhavini | Takes over the facade from Alvaro (Bhavini: please fill in the rest of your row) | Bhavini's files/ | to fill in |
 | Bars | (Bars: please fill in your row) | Bars's files/ | to fill in |
 
@@ -19,7 +19,7 @@ Each teammate keeps their work in their own folder with the same numbered steps 
 | --- | --- |
 | Bhavini's files/ | The team website (app/), zoning, buildings, floor-plan scenarios, city report |
 | Bars's files/ | Rule cards and law texts, Annex 4 conversion groups, daylight, energy; the earlier version of the site (app/) |
-| Alvaro's files/ | His copy of the app (app/, the interface work), facade method handed over (3_facade), green space access and housing prices (8_report_and_city), pipeline diagrams (docs); start at 0_START_HERE.md |
+| Alvaro's files/ | His copy of the app (app/, the interface work), facade method handed over (3_facade), green space access and housing prices (8_report_and_city), validation plan (validation), pipeline diagrams (docs); start at 0_START_HERE.md |
 | docs/ | Shared: LICENCES.md (every source and its licence), AI_LOG.md (every use of AI), DATA_INVENTORY.md |
 | nomad/ | Older shared scripts and local data (raw data is never in git) |
 
