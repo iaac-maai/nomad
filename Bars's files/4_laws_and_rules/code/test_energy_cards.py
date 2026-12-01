@@ -50,9 +50,11 @@ def test_card_has_every_field(rid):
 @pytest.mark.parametrize("rid", IDS)
 def test_every_quote_is_word_for_word_on_its_page(rid):
     c = CARDS[rid]
-    pages = ec.pages(pdf_or_skip(c["source"]["norm"]))
-    for q, page in [(c["quote"], c["source"]["page"])] + [(x["quote"], x["page"]) for x in c.get("extra_quotes", [])]:
-        assert ec.fold(q) in pages[page - 1], "not on p. %d: %s" % (page, q[:80])
+    norm = c["source"]["norm"]
+    quotes = [(c["quote"], c["source"]["page"], norm)]
+    quotes += [(x["quote"], x["page"], x.get("norm", norm)) for x in c.get("extra_quotes", [])]   # an extra quote may
+    for q, page, n in quotes:                                                                    # come from another PDF
+        assert ec.fold(q) in ec.pages(pdf_or_skip(n))[page - 1], "not on p. %d of %s: %s" % (page, n, q[:80])
 
 
 # 3 -- the values are the ones printed in the official tables -------------------------------------------------------------
@@ -103,4 +105,4 @@ def test_small_shop_range_brackets_the_estimate():
     r = ec.small_shops(built, ratios=(0.80, 0.90), rounding=10)
     assert r["surely_le_50"] <= r["maybe_le_50"] <= len(built)
     assert r["surely_le_50"] == 2                               # 20, 40: true built < 45 m2, so useful < 45 m2
-    assert r["maybe_le_50"] == 5                                # 50, 60, 70 can still be <= 50 m2 useful at 0.80
+    assert r["maybe_le_50"] == 4                                # 50, 60 can still be <= 50 m2 useful at 0.80; 70 (>= 65) not
