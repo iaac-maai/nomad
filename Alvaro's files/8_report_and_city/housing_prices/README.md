@@ -45,9 +45,9 @@ python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" site
 - **Partly:** postcode level has rent only (Tax Agency, 2024); sales by postcode exist at the notaries but cannot be
   downloaded.
 - **Address lookup:** with the full address list (1 Dec 2026) each premises snaps to its nearest postal address at a
-  median 4.1 m, and the official barri agrees with NOMAD's own list for 5,982 of 6,149. The published page (29 Nov)
-  still uses the earlier, partial address file: 75 premises would get a different barri, district or postcode if it
-  were republished from `output/site/`.
+  median 4.1 m, and the official barri agrees with NOMAD's own list for 5,982 of 6,149. Republished on 1 Dec 2026
+  (artifact version 7): 75 premises got a corrected barri, district or postcode compared with the 29 Nov page, which
+  used a partial address file.
 
 ## Sources and licences
 
@@ -66,4 +66,4 @@ python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" site
 - Sale history by barri starts in 2019 (earlier years not found as files); small barris have few sales a year.
 - Postcodes and barris do not line up; figures are means, not medians.
 - **Before anything goes on the public NOMAD site:** check the Generalitat, Tax Agency, INE and O-HB terms.
-- Next: republish with the full address lookup (see Results), ask the Generalitat for 2013-2018 sales by barri.
+- Next: ask the Generalitat for 2013-2018 sales by barri; re-download the rent files every quarter.
