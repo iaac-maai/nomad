@@ -1168,6 +1168,14 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .sv-map2d .lgbox .lgt span { white-space: normal }
 .lgx button { white-space: nowrap; flex: none }
 @media (max-width: 900px) { .sv-map2d .lgbox .lgt { flex: none } }
+
+/* ===== the map tabs live in the header, so the map is clear (Alvaro, 1 Dec 2026) ===== */
+.stg-ctl { display: flex; align-items: center; gap: 10px; margin: 0 auto }
+.stg-ctl .st-tabs { position: static; transform: none; top: auto; left: auto }
+.stg-ctl .st-sub { position: static; transform: none; top: auto; left: auto !important; display: none }
+body:has(.app[data-stage="map3d"]) .stg-ctl .st-sub { display: flex }
+.stg-ctl .st-sub .chip { background: transparent; backdrop-filter: none }
+@media (max-width: 900px) { .stg-ctl { margin: 0; flex-wrap: wrap } }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1175,8 +1183,12 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
   <a class="logo" href="#start">NOMAD<small>BARCELONA · IAAC MaAI</small></a>
   <div class="views" role="tablist" aria-label="Part of NOMAD"><button type="button" role="tab" class="vt" data-v="app" aria-selected="true">App</button><button type="button" role="tab" class="vt" data-v="research" aria-selected="false">Research</button></div>
   <nav class="main" id="mainnav" aria-label="Sections">
-    <a class="ptab who" data-view="app" href="#check" data-who="owner">For owners</a>
-    <a class="ptab who" data-view="app" href="#policy" data-who="city">For the city</a>
+    <div class="stg-ctl" data-view="app">
+    <div class="st-tabs" role="tablist" aria-label="What the middle shows">
+        <button type="button" role="tab" data-st="map2d" aria-selected="true">2D map</button><button type="button" role="tab" data-st="map3d" aria-selected="false">3D city</button><button type="button" role="tab" data-st="homes" aria-selected="false">Your homes</button>
+      </div>
+      <div class="st-sub" role="group" aria-label="Camera"><button type="button" class="chip" id="cv-top">from above</button><button type="button" class="chip" id="cv-tilt">tilted</button></div>
+    </div>
     <a class="ptab" data-view="research" href="#steps">Workflow</a>
     <a class="ptab" data-view="research" href="#real">Results</a>
     <a class="ptab" data-view="research" href="#rulecards">Rule cards</a>
@@ -1348,10 +1360,6 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
   </aside>
 
   <div class="stg" id="stage">
-    <div class="st-tabs" role="tablist" aria-label="What the middle shows">
-      <button type="button" role="tab" data-st="map2d" aria-selected="true">2D map</button><button type="button" role="tab" data-st="map3d" aria-selected="false">3D city</button><button type="button" role="tab" data-st="homes" aria-selected="false">Your homes</button>
-    </div>
-    <div class="st-sub" role="group" aria-label="Camera"><button type="button" class="chip" id="cv-top">from above</button><button type="button" class="chip" id="cv-tilt">tilted</button></div>
 
     <div class="sv sv-map2d mapbox" id="mapbox">
       <canvas id="map" width="900" height="900" aria-label="Map of Barcelona with every empty ground-floor premises coloured by zoning answer. Click a dot to check it."></canvas>

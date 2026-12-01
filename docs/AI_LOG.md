@@ -80,6 +80,7 @@ IAAC asks us to declare every AI tool we use. Add one row each time.
 | 2026-12-01 | Alvaro | Claude | The app redesign moved out of Bhavini's folder: Alvaro's copy in Alvaro's files/app/ (reads Bhavini's data, pictures, law book and worker read-only; Alvaro's own data in Alvaro's files/app/data/); Bhavini's files restored to main | Checked in the browser: Alvaro's copy loads 6,149 shops, the 3D city, steps 6 and 7, the worker, law files and pictures (all found); Bhavini's folder has no difference from main |
 | 2026-12-01 | Alvaro | Claude | Alvaro's app, step 5: use and height can be picked at any time; picking one opens the 3D city | Checked in the browser: height from the 2D map opens the 3D city coloured by height; back on 2D the colours return to the last 2D choice; no console errors |
 | 2026-12-01 | Alvaro | Claude | Alvaro's app: the map's counts box is always one line, centred, growing to both sides; labels wrap inside each count; scrolls sideways only if it still does not fit | Checked in the browser: 3, 5 and 10 counts in one row, equal gaps both sides |
+| 2026-12-01 | Alvaro | Claude | Alvaro's app: 'For owners / For the city' removed from the header (already in the left panel); the map tabs and camera buttons moved into the header, so the map is clear | Checked in the browser: tabs switch views from the header, camera buttons show only in 3D, hidden in Research; no console errors |
 
 ## Sources, tools and licences
 
