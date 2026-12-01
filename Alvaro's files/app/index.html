@@ -1214,6 +1214,32 @@ body:has(.app[data-stage="homes"]) .lp .back-map { display: inline-flex }
 /* ===== the counts box: one line per label, the same height for every colour choice ===== */
 .sv-map2d .lgbox .lgt { height: 56px; align-content: center; max-width: none }
 .sv-map2d .lgbox .lgt span { white-space: nowrap }
+
+/* ===== video 1 Dec 22:26: right panel order follows the left panel; 'Your homes' = 3D, options, other plans, checks, compare,
+   with 'Selected' alone in the right panel; dark text on every yellow background ===== */
+#rpsel { display: none }
+body:has(.app[data-stage="homes"]) #rp .rp-sec:not(#rpsel) { display: none !important }
+body:has(.app[data-stage="homes"]) #rpsel { display: block }
+#rpsel #dkey { contain: none; overflow: visible; padding: 0; display: flex; flex-direction: column; gap: 12px; border: 0; background: none }
+#rpsel .hv-mix { position: static; border-bottom: 1px solid var(--line); padding-bottom: 10px }
+#rpsel .hv-mix .ring { grid-template-columns: 90px 1fr } #rpsel .hv-mix .ring svg { width: 90px; height: 90px }
+.sv-homes .detail.ws.hv { grid-template-columns: minmax(0, 1fr); grid-template-areas: "view" "opts" "tabs" }
+.sv-homes .hv .viewer .stage { height: clamp(320px, 56vh, 640px) }
+.sv-homes .hv .wstabs { display: none }
+.sv-homes .hv .wspane { display: flex; flex-direction: column; gap: 18px; border: 0; background: none; padding: 0 }
+.sv-homes .hv .wspane > [role="tabpanel"] { display: block !important; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--sheet) }
+.sv-homes .hv .wspane > [role="tabpanel"]::before { display: block; margin: 0 0 10px; font: 700 15px var(--display); color: var(--ink) }
+.sv-homes .hv #wp-1 { order: 1 } .sv-homes .hv #wp-1::before { content: "Other plans · pick one to see it in 3D" }
+.sv-homes .hv #wp-0 { order: 2 } .sv-homes .hv #wp-0::before { content: "Checks" }
+.sv-homes .hv #wp-2 { order: 3 } .sv-homes .hv #wp-2::before { content: "Compare the options" }
+.sv-homes .hv #dgal { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px }
+.sv-homes .hv #dgal .galflat { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper) }
+.sv-homes .hv #dgal .galopts { display: flex; flex-wrap: wrap; gap: 8px }
+/* dark text on yellow, everywhere it happens */
+.hv-opts .vlist button[aria-pressed="true"], .hv-opts .vlist button[aria-pressed="true"] *, .galopt[aria-pressed="true"], .galopt[aria-pressed="true"] *,
+.rp .dplan[aria-pressed="true"] *, .chip[aria-pressed="true"], .tabs button[aria-selected="true"], .seg[aria-pressed="true"] { color: #111211 !important }
+.hv-opts .vlist button[aria-pressed="true"] .pill { background: #111211 !important; color: #E5FF00 !important; border-color: #111211 !important }
+.hv-opts .vlist button[aria-pressed="true"] .pill::before { background: #E5FF00 !important }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1422,7 +1448,6 @@ body:has(.app[data-stage="homes"]) .lp .back-map { display: inline-flex }
         <div class="viewer panel"><div class="fig" id="dviewfig"><b>FIG.4</b>&nbsp; 3D</div>
           <div class="stage" id="dstage"><canvas id="dthree" role="img" aria-label="3D model of the selected layout. The plans and rule cards give the same information as text."></canvas><span class="hint">drag to turn · scroll to zoom</span></div>
           <div class="bar2"><span>Show:</span><button class="chip" id="dv-walls" aria-pressed="true">walls, doors, windows</button><button class="chip" id="dv-zone" aria-pressed="false">zoning (room blocks)</button></div></div>
-        <aside class="ws-left panel" id="dkey" aria-label="The selected layout: room mix and key figures"></aside>
         <div class="hv-opts" id="dopts" role="group" aria-label="Pick a layout"></div>
         <aside class="ws-right" aria-label="Details of the selected layout"><div class="wsbox">
           <div class="tabs wstabs" role="tablist" aria-label="Details of the selected layout"><button type="button" role="tab" id="wt-0" aria-controls="wp-0" aria-selected="true" tabindex="0">Checks</button><button type="button" role="tab" id="wt-1" aria-controls="wp-1" aria-selected="false" tabindex="-1">Other plans</button><button type="button" role="tab" id="wt-2" aria-controls="wp-2" aria-selected="false" tabindex="-1">Compare</button></div>
@@ -1437,14 +1462,15 @@ body:has(.app[data-stage="homes"]) .lp .back-map { display: inline-flex }
   <div class="rsz rsz-r" role="separator" aria-orientation="vertical" aria-label="Drag to resize the results panel" tabindex="0"></div>
   <aside class="rp" id="rp" aria-label="Results" hidden>
     <div class="rp-h"><div class="rpwhere" id="rpwhere" aria-live="polite"><span class="fig"><b>RESULTS</b>&nbsp; your building</span></div><button type="button" class="chip rp-x" id="rpclose" aria-label="Close the building panel">×</button></div>
-    <div class="rp-b"><section class="rp-sec rp-city" id="rpgreen" hidden><h3 class="rp-t">Green spaces <small>from this place</small></h3><div id="rpgreen-b" class="cs-box"></div></section>
-      <section class="rp-sec rp-city" id="rpprices" hidden><h3 class="rp-t">Housing prices <small>where this place sits</small></h3><div id="rpprices-b" class="cs-box"></div></section>
+    <div class="rp-b"><section class="rp-sec rp-sel" id="rpsel"><h3 class="rp-t">Selected layout <small>room mix and key figures</small></h3><aside class="ws-left" id="dkey" aria-label="The selected layout: room mix and key figures"></aside></section>
       <section class="rp-sec" id="rpbldg"><h3 class="rp-t">The building <small>3D and Catastro plan</small></h3><div id="bldgcol"></div></section>
       <section class="rp-sec" id="rplay" hidden><h3 class="rp-t">Your layouts <small>click one to see it</small></h3>
       <div id="dsimple" class="simpleans" aria-live="polite"></div>
       <div id="dres"><p class="hint2" data-t="res_hint">The shop as it is and its layouts appear here.</p></div>
       <div class="reqrow" id="dacts" hidden><button type="button" class="chip" id="dsave" data-t="save">Save this shop</button><button type="button" class="chip" id="dpdf" data-t="report">Download the report (PDF)</button><button type="button" class="chip" data-st-go="homes">See it in full ↗</button><span id="dactmsg" class="hint2" aria-live="polite"></span></div>
-      <div id="dvalue" class="value"></div></section></div>
+      <div id="dvalue" class="value"></div></section>
+      <section class="rp-sec rp-city" id="rpgreen" hidden><h3 class="rp-t">Green spaces <small>from this place</small></h3><div id="rpgreen-b" class="cs-box"></div></section>
+      <section class="rp-sec rp-city" id="rpprices" hidden><h3 class="rp-t">Housing prices <small>where this place sits</small></h3><div id="rpprices-b" class="cs-box"></div></section></div>
   </aside>
 </div>
 
@@ -4214,8 +4240,9 @@ async function makeReport() {
     const was = OPEN; OPEN = id === "green" || id === "prices" ? id : null;
     if (OPEN) {                                                    // the step's box: on top, open; the other boxes stay as they are
       const sec = $(OPEN === "green" ? "#rpgreen" : "#rpprices"), rb = $("#rp .rp-b");
-      sec.hidden = false; boxMin(sec, false); rb.prepend(sec);
-      requestAnimationFrame(() => rb.scrollTo({ top: 0, behavior: "smooth" }));
+      sec.hidden = false; boxMin(sec, false);
+      const go = () => rb.scrollTo({ top: Math.max(0, sec.getBoundingClientRect().top - rb.getBoundingClientRect().top + rb.scrollTop - 8) });
+      requestAnimationFrame(go); setTimeout(go, 400); setTimeout(go, 1500);   // again once the box has its content
     }
     if (OPEN === "green") {
       rpOpen(true); $("#rpgreen-b").innerHTML = loading("the green spaces");
@@ -4500,6 +4527,7 @@ function setStage(st) {
   if (typeof syncColourBy === "function" && $("#cby")) syncColourBy(st);
   const t3 = $('.st-tabs [data-st="map3d"]'), sub = $(".st-sub");   // the camera chips sit right under the 3D city tab
   if (st === "map3d" && t3 && sub) requestAnimationFrame(() => { const a = t3.getBoundingClientRect(), g = $("#stage").getBoundingClientRect(); sub.style.left = (a.left + a.width / 2 - g.left) + "px"; });
+  if (st === "homes" && $("#ddetail") && !$("#ddetail").hidden) { rpOpen(true); const rb = $("#rp .rp-b"); if (rb) rb.scrollTop = 0; }
   if (st === "map2d") requestAnimationFrame(drawMap);
   if (st === "book" && typeof BK !== "undefined" && BK.idx) { BK.shown = true; requestAnimationFrame(() => bookShow()); }
   if (st === "map3d" || st === "homes") requestAnimationFrame(() => dispatchEvent(new Event("resize")));
