@@ -100,3 +100,6 @@ def test_no_open_space_in_front_is_rejected_and_open_street_is_kept():
     f = v.facade(v.City([own_block(), street]), (10, 0, 0, 0), "OWN")
     assert f["ok"] and f["bearing"] == pytest.approx(0.0, abs=0.5)
     assert f["point"] == pytest.approx((5.0, 0.1), abs=1e-6)
+    # facade line drawn 2 m in front of the footprint (map and Catastro disagree): still faces the street
+    f = v.facade(v.City([own_block(), ("OPP", 5, box(-50, 14, 60, 30))]), (10, 2, 0, 2), "OWN")
+    assert f["ok"] and f["bearing"] == pytest.approx(0.0, abs=0.5)

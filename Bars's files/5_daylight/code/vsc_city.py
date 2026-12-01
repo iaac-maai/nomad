@@ -78,6 +78,7 @@ class City:
         self.P = np.concatenate(rings) if rings else np.zeros((0, 2))
         self.Q = np.concatenate([np.roll(r, -1, axis=0) for r in rings]) if rings else np.zeros((0, 2))
         self.edge_part = np.repeat(np.arange(len(rings)), self.count)
+        self.geoms = np.asarray(polys, dtype=object)
         self.tree = shapely.STRtree(polys)
 
     @classmethod
@@ -194,13 +195,17 @@ def facade(city, seg, own_ref):
     t = (b - a) / length if length > 0 else np.array([1.0, 0.0])
     n0 = np.array([-t[1], t[0]])
     own_id = city.ref_id.get(own_ref, -1)
+    near = city.tree.query(shapely.box(*(mid - 30), *(mid + 30)))
+    own_geoms = city.geoms[near[city.part_ref[near] == own_id]]
     sides = []
     for s in (1.0, -1.0):
-        parts = city.parts_at(mid + s * 1.5 * n0)
+        probe = mid + s * 1.5 * n0
+        parts = city.parts_at(probe)
+        d_own = float(shapely.distance(own_geoms, shapely.Point(*probe)).min()) if len(own_geoms) else 99.0
         free = _cast(city, mid + s * OFFSET * n0, [math.degrees(math.atan2(*(s * n0)))], own_ref, radius=30.0)[1][0]
-        sides.append((bool((city.part_ref[parts] == own_id).any()), parts.size > 0, -min(free, 30.0), s))
-    guess = sides[0][:2] == sides[1][:2]                                 # decided only by the free distance
-    s = min(sides)[3]                                                    # not in own building, then free, then farther
+        sides.append((bool((city.part_ref[parts] == own_id).any()), -round(d_own, 1), parts.size > 0, -min(free, 30.0), s))
+    guess = sides[0][0] == sides[1][0]                                   # neither (or both) side inside own building
+    s = min(sides)[4]               # not inside own building, then farther from it, then not inside another, then freer
     n = s * n0
     point = mid + OFFSET * n
     out = {"ok": False, "reason": "", "bearing": math.degrees(math.atan2(n[0], n[1])) % 360.0,
@@ -310,7 +315,7 @@ def screen(grounds=(4.0, 5.0)):
                 if all(abs((b_ - d[1] + 180) % 360 - 180) > 30 for d in dirs):
                     dirs.append((v_, b_, geo, wmo))
             v_, b_, geo, wmo = res[0]
-            out[g].append(dict(base, status=classify(v_), vsc_best=round(v_, 1), bearing_best=round(b_),
+            out[g].append(dict(base, status=classify(round(v_, 1)), vsc_best=round(v_, 1), bearing_best=round(b_),
                                sun_h_wmo=wmo, sun_h_geo=geo, sun_h_wmo_max=max(q[3] for q in res), n_facades=len(dirs),
                                facades="|".join("%d:%.1f:%d" % (round(d[1]), d[0], d[3]) for d in dirs)))
         if (i + 1) % 1000 == 0:
