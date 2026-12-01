@@ -43,3 +43,6 @@ __pycache__/
 # An AI review of the repo from 3 Nov, out of date (CLAUDE.md: do not commit)
 docs/REPOSITORY_ANALYSIS.md
 outputs/repository_file_inventory.md
+
+# Bars: ICGC LiDAR 1 m grids for the VSC screening (rebuilt by 5_daylight/code/lidar_grid.py)
+Bars's files/5_daylight/input/lidar/
