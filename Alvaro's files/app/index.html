@@ -1265,6 +1265,10 @@ body:has(.app[data-stage="homes"]) #design .acc-h .an::before { content: "⌂"; 
 #drawplan #bldgcol p.meta { display: none !important }
 #drawplan .bfloors { gap: 3px; margin-bottom: 6px }
 #drawplan .bfloors .chip { min-height: 0; padding: 1px 6px; font-size: 10px; line-height: 1.4; border-radius: 6px }
+
+/* ===== video 1 Dec 23:17: the checks as a full grid: every card in a row as tall as the row ===== */
+.sv-homes .hv .wspane .cards > ul { align-items: stretch }
+.sv-homes .hv .wspane .cards > ul > li { height: 100% }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -3193,13 +3197,18 @@ function drawPolicy() {
   };
 }
 
+function checkOrder(cards) {                                    // the checks: cards with a law in the rulebook first, NOMAD's own last;
+  const len = c => (cardName(c.title) + (c.value || "") + (c.limit || "") + cardPlain(c).replace(/<[^>]*>/g, "") + (c.cite || "")).length;
+  const grp = c => cardLaw(c) ? 0 : 1;                           // inside each group, cards of a similar length side by side (longest first)
+  return cards.map((c, i) => [c, i]).sort((a, b) => grp(a[0]) - grp(b[0]) || len(b[0]) - len(a[0]) || a[1] - b[1]).map(x => x[0]);
+}
 function drawDesignDetail() {
   if (!dRes) return;
   try { drawWorkspace(); } catch (e) { console.error(e); }
   $("#dv-walls").setAttribute("aria-pressed", dMode === "walls"); $("#dv-zone").setAttribute("aria-pressed", dMode === "zone");
   const src = dSel === 0 ? dRes.before : dRes.iterations[dSel - 1];
   const head = dSel === 0 ? "the shop as it is" : src.label;
-  $("#dcards").innerHTML = `<div class="fig"><b>FIG.5</b>&nbsp; rule cards · ${esc(head)}</div><ul>${src.cards.map(c => `<li${cardLaw(c) ? ` data-law="${cardLaw(c)}" role="button" tabindex="0" title="Open this law in the rulebook"` : ""}><span class="mark ${c.ok ? "ok" : c.check ? "chk" : "bad"}">${c.ok ? "✓" : c.check ? "?" : "✕"}</span><div><b>${esc(cardName(c.title))}</b> <span class="v">${esc(c.value)}${c.limit ? " · " + esc(c.limit) : ""}</span>${cardPlain(c)}<div class="c">${esc(c.cite)}${cardLaw(c) ? ' <span class="lawgo">→ rulebook</span>' : ""}</div></div></li>`).join("")}</ul>
+  $("#dcards").innerHTML = `<div class="fig"><b>FIG.5</b>&nbsp; rule cards · ${esc(head)}</div><ul>${checkOrder(src.cards).map(c => `<li${cardLaw(c) ? ` data-law="${cardLaw(c)}" role="button" tabindex="0" title="Open this law in the rulebook"` : ""}><span class="mark ${c.ok ? "ok" : c.check ? "chk" : "bad"}">${c.ok ? "✓" : c.check ? "?" : "✕"}</span><div><b>${esc(cardName(c.title))}</b> <span class="v">${esc(c.value)}${c.limit ? " · " + esc(c.limit) : ""}</span>${cardPlain(c)}<div class="c">${esc(c.cite)}${cardLaw(c) ? ' <span class="lawgo">→ rulebook</span>' : ""}</div></div></li>`).join("")}</ul>
     ${src.plan.interventions && src.plan.interventions.length ? `<p class="note">Changes: ${esc(src.plan.interventions.join("; "))}</p>` : ""}`;
   if (!window.THREE || document.body.classList.contains("simple")) return;
   if (!dView) { try { dView = miniViewer($("#dthree"), $("#dstage")); } catch (e) { $("#dviewfig").textContent = NO_GL_MSG + " The plans and rule cards above are complete."; return; } }
