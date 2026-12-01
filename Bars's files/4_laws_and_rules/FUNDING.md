@@ -64,22 +64,16 @@ Neither call contains "canvi d'ús".
 4. **Catalonia's definition of an empty home** decides the "two years empty" test (113.4: "el que tuviera regulado la
    correspondiente comunidad autónoma"). It has not been checked here.
 
-## 4. The question for the Agència de l'Habitatge de Catalunya
+## 4. The question sent to the Agència de l'Habitatge de Catalunya
 
-Already sent on **1 Dec 2026** through the Generalitat contact form (ID **Z6TGS7D93**). The text below is the question
-as it should read. It may differ in wording from what was sent.
+Sent on **1 Dec 2026** through the Generalitat contact form (ID **Z6TGS7D93**), in Spanish. It asks three things
+(summarised here in English; the Spanish text is not kept in the repo):
 
-> Un local comercial en planta baixa d'un edifici plurifamiliar a Barcelona, sense ús des de fa més de dos anys, es
-> transforma en habitatge (canvi d'ús, amb llicència i cèdula d'habitabilitat) per destinar-lo a lloguer social o
-> assequible durant almenys cinc anys. Pot acollir-se a l'ajuda de l'article 113 del Reial decret 326/2026 (Pla Estatal
-> d'Habitatge 2026-2030) com a "vivienda vacía situada en un edificio de tipología residencial de vivienda"? Si no,
-> quina línia del Pla (articles 23, 51, 55 o 61) o del Consorci de l'Habitatge de Barcelona s'aplica, i les obres es
-> consideren rehabilitació o nova construcció (Annex I)?
-
-*In English:* a ground-floor shop in a block of flats in Barcelona has been unused for more than two years. It is
-turned into a home (change of use, with a licence and a habitability certificate) to be let as social or affordable
-housing for at least five years. Can it get the art. 113 aid as an "empty home in a residential building"? If not,
-which line of the Plan (arts. 23, 51, 55 or 61) or of the Consorci applies, and do the works count as rehabilitation
-or as new construction (Anexo I)?
+1. Can converting an empty commercial premises into a home (a change of use) get aid under **any line of the Plan
+   Estatal de Vivienda 2026–2030 or the Agència's programmes**? For example, does protected housing that comes from
+   the **rehabilitation of existing buildings (arts. 51 and 55)** include it?
+2. If so, **which energy requirement applies**: the Plan's **Anexo I** (zone C: Cep,nren ≤ 25,6 kWh/m²·year), or the
+   **CTE DB-HE limits for a change of use** (zone C: Cep,nren,lim 65, Cep,tot,lim 90)?
+3. Is there **any real case in Catalonia** of a shop-to-home conversion that received aid?
 
 Until the answer comes, NOMAD shows funding as an **open question**, not as eligible.

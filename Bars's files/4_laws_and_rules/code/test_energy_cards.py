@@ -77,6 +77,9 @@ def test_barcelona_climate_zone_is_c2_below_250_m():
     assert z["zone"] == "C2" and z["max_altitude_m"] == 250 and "Barcelona C2" in z["quote"]
     pages = ec.pages(pdf_or_skip("CTE DB-HE"))
     assert ec.fold(z["quote"]) in pages[z["page"] - 1]
+    row = next(x["quote"] for x in c["extra_quotes"] if "3.1.a" in x["where"])
+    d_nren = [int(n) for n in re.findall(r"\b\d+\b", row.split("reformas", 1)[1])][4]          # column D
+    assert "D2" in c["todo"] and "Cep,nren,lim is %d" % d_nren in c["todo"] and d_nren == 70
 
 
 def test_he1_applies_to_every_change_of_use():
@@ -99,10 +102,9 @@ def test_rd326_art113_values():
     assert c["source"]["article"].startswith("Artículo 113")
 
 
-# 5 -- small shops: useful area estimated from built area ----------------------------------------------------------------
-def test_small_shop_range_brackets_the_estimate():
-    built = [20, 40, 50, 60, 70, 80, 100]                       # rounded to 10 m2, as in the team copy
-    r = ec.small_shops(built, ratios=(0.80, 0.90), rounding=10)
-    assert r["surely_le_50"] <= r["maybe_le_50"] <= len(built)
-    assert r["surely_le_50"] == 2                               # 20, 40: true built < 45 m2, so useful < 45 m2
-    assert r["maybe_le_50"] == 4                                # 50, 60 can still be <= 50 m2 useful at 0.80; 70 (>= 65) not
+# 5 -- small shops: useful area estimated from the CAT built area --------------------------------------------------------
+def test_small_shop_sure_needs_no_ratio_and_up_to_uses_it():
+    assert ec.small_shop(40, 48) == (True, True, True)             # even the largest candidate is <= 50 m2 built
+    assert ec.small_shop(40, 60) == (False, True, True)            # another candidate unit could be bigger
+    assert ec.small_shop(60, 60) == (False, False, True)           # 60 x 0.90 = 54 > 50; 60 x 0.75 = 45 <= 50
+    assert ec.small_shop(70, 70) == (False, False, False)          # 70 x 0.75 = 52.5 > 50

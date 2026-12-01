@@ -97,6 +97,9 @@ CARDS = [
                                   "C2 cell of the Barcelona row spans the bands from ≤ 50 m to 201-250 m; D2 251-450 m, "
                                   "D1 451-800 m, E1 above. The header prints '111 - 200 m' where 151-200 m is meant. "
                                   "Shops above 250 m (if any) would be D2.")},
+        "todo": ("Shops above 250 m of altitude are zone D2: for a change of use Cep,nren,lim is 70 and Cep,tot,lim "
+                 "105 kWh/m2.año (Tablas 3.1.a and 3.2.a, column D). Flag them from the LiDAR ground grid "
+                 "(Bars's files/5_daylight/code/lidar_grid.py) when the download is done."),
         "note": ("Scope only: the HE 0 calculation itself (Cep of the unit) needs a project. 'Useful area' is the "
                  "unit's superficie útil, not the Catastro built area."),
         "scope": "conversions (change of use of a unit)",
@@ -201,9 +204,9 @@ def build():
         card["source"] = {"norm": c["norm"], "article": c["article"], "url": pin["url"], "page": page,
                           "version": {k: pin[k] for k in ("version_date", "version_basis", "sha256", "downloaded")}}
         card["quote"], card["plain"], card["extra_quotes"] = c["quote"], c["plain"], extra
-        for k in ("limits", "climate_zone"):
+        for k in ("limits", "climate_zone", "todo"):
             if k in c:
-                card[k] = dict(c[k])
+                card[k] = dict(c[k]) if isinstance(c[k], dict) else c[k]
         if "climate_zone" in card:
             z = card["climate_zone"]
             z["page"] = find_page(texts[z["norm"]], z["quote"])
@@ -229,31 +232,99 @@ def build():
 
 
 # ---------------------------------------------------------------------------------------------- small shops
-def small_shops(built, ratios=(0.80, 0.90), rounding=10):
-    """Built areas are rounded to `rounding` m2, so a value b means a true built area in [b - rounding/2, b + rounding/2].
-    surely_le_50: no assumption: even the largest true built area is <= 50 m2, and useful area is always below built.
-    maybe_le_50: useful = built x ratio (our assumption, not law) with the smallest ratio and the smallest true area."""
-    lo = min(ratios)
-    half = rounding / 2.0
-    surely = sum(1 for b in built if b + half <= 50)
-    maybe = sum(1 for b in built if (b - half) * lo <= 50)
-    return {"n": len(built), "surely_le_50": surely, "maybe_le_50": maybe, "ratios": [lo, max(ratios)], "rounding": rounding}
+def small_shop(ground_lo, total_hi, ratios=(0.75, 0.90)):
+    """One premises: (surely, up_to_hi_ratio, up_to_lo_ratio) for useful area <= 50 m2.
+    surely: no assumption: even the largest candidate's built area, basement included, is <= 50 m2 (useful < built).
+    up to: useful = ground-floor built area x ratio (our assumption, not law)."""
+    return total_hi <= 50, ground_lo * max(ratios) <= 50, ground_lo * min(ratios) <= 50
 
 
-def small():
-    shells = json.loads(SHELLS.read_text(encoding="utf-8"))
+def cat_areas(cat, census):
+    """Built area of each premises (ref|x|y) from the CAT file, with the unit picked exactly as Bars's Annex 4 tool does
+    (Bars's files/6_check_the_shop/code/annex4_grup.py: classify by door, only candidate, or several candidates that give
+    the same group). Returns {key: (ground_lo, total_hi, method)} in m2, kept in memory only (Catastro figures: never
+    written to the repo). ground_lo = the chosen unit's ground-floor built area; total_hi = the largest candidate's
+    built area including its own basement (an upper bound)."""
+    import csv
+    sys.path.insert(0, str(BARS / "6_check_the_shop" / "code"))
+    import annex4_grup as a4
+    P = a4.open_cat(cat)
+    doors = {}
+    with open(census, encoding="utf-8-sig", newline="") as fh:
+        for r in csv.DictReader(fh):
+            if r["Nom_Sector_Activitat"].startswith("Locals buits") and r["Referencia_Cadastral"]:
+                k = "%s|%d|%d" % (r["Referencia_Cadastral"], round(float(r["X_UTM_ETRS89"])), round(float(r["Y_UTM_ETRS89"])))
+                doors.setdefault(k, []).append(r["Porta"])
+    prem = json.loads(a4.PREMISES.read_text(encoding="utf-8"))
+    out = {}
+    for row in prem["rows"]:
+        r = dict(zip(prem["cols"], row))
+        key = "%s|%s|%s" % (r["ref"], r["x"], r["y"])
+        if key in out:
+            continue
+        res = [a4.classify(P, r["ref"], d) for d in doors.get(key, [])] or [a4.classify(P, r["ref"], "")]
+        o = res[0] if len({x["grup"] for x in res}) == 1 else {"grup": "unknown", "why": "premises at this point differ"}
+        if "shop_m2" not in o or o["grup"] == "unknown":
+            out[key] = (None, None, o.get("why", "unknown"))
+            continue
+        hi = o["ratio_max"] * o["building_m2"] if o.get("ratio_max") else o["shop_m2"]
+        out[key] = (o["shop_m2"] - o["shop_below_m2"], max(hi, o["shop_m2"]), o["method"])
+    return out
+
+
+def small(cat, census, ratios=(0.75, 0.90)):
+    """Shops whose useful area is <= 50 m2 (outside HE 0): surely (no ratio: even the largest candidate's built area,
+    basement included, is <= 50 m2, and useful < built), and up to (useful = ground-floor built x ratio, our assumption).
+    Counts only, also by district; Bhavini's cut_shells.json as a cross-check where both exist."""
+    import collections
+    A = cat_areas(cat, census)
     prem = json.loads((BARS / "app/data/premises.json").read_text(encoding="utf-8"))
-    keys = ["%s|%s|%s" % (r[6], r[0], r[1]) for r in prem["rows"]]
-    built = [shells[k]["m2"] for k in keys if k in shells]
-    print("premises rows %d; with a Catastro-derived area (Bhavini's cut_shells.json) %d; without %d"
-          % (len(keys), len(built), len(keys) - len(built)))
-    for ratios in ((0.80, 0.90), (0.75, 0.90)):
-        r = small_shops(built, ratios)
-        print("useful = built x %.2f-%.2f, built rounded to 10 m2: useful <= 50 m2 surely %d, possibly %d (of %d)"
-              % (r["ratios"][0], r["ratios"][1], r["surely_le_50"], r["maybe_le_50"], r["n"]))
-    for t in (40, 50, 60, 70):
-        print("  rounded built <= %d m2: %d" % (t, sum(b <= t for b in built)))
+    dist = {}
+    for r in prem["rows"]:
+        dist.setdefault("%s|%s|%s" % (r[6], r[0], r[1]), r[5])
+    lo_r, hi_r = min(ratios), max(ratios)
+    rows = collections.defaultdict(collections.Counter)
+    for k, (g, t, m) in A.items():
+        c = rows[dist[k]]
+        c["premises"] += 1
+        if g is None:
+            c["no area"] += 1
+            continue
+        c["with area"] += 1
+        sure, up_hi, up_lo = small_shop(g, t, ratios)
+        c["surely"] += sure
+        c["up to %.2f" % hi_r] += up_hi
+        c["up to %.2f" % lo_r] += up_lo
+    tot = sum(rows.values(), collections.Counter())
+    cols = ["premises", "with area", "surely", "up to %.2f" % hi_r, "up to %.2f" % lo_r]
+    print("Useful area <= 50 m2 (outside HE 0), per unique premises (ref|x|y), from the CAT file via annex4_grup.py")
+    print("| district | " + " | ".join(cols) + " |")
+    for d in sorted(rows):
+        print("| %s | " % d + " | ".join(str(rows[d][c]) for c in cols) + " |")
+    print("| **all** | " + " | ".join("**%d**" % tot[c] for c in cols) + " |")
+    why = collections.Counter(m for g, t, m in A.values() if g is None)
+    print("no area:", dict(why.most_common()))
+    print("unit found by:", dict(collections.Counter(m for g, t, m in A.values() if g is not None).most_common()))
+    # cross-check with Bhavini's cut shapes (built area with common share, rounded to 10 m2)
+    shells = json.loads(SHELLS.read_text(encoding="utf-8"))
+    both = [(A[k][0], shells[k]["m2"]) for k in A if A[k][0] is not None and k in shells]
+    if both:
+        import statistics
+        d = [b - a for a, b in both]
+        same = sum(1 for a, b in both if (a <= 50) == (b <= 50))
+        print("cross-check, %d premises in both: cut_shells - CAT ground floor: median %+.0f m2, within 10 m2: %d (%.0f %%); "
+              "same side of 50 m2 built: %d (%.0f %%)" % (len(both), statistics.median(d), sum(abs(x) <= 10 for x in d),
+                                                          100 * sum(abs(x) <= 10 for x in d) / len(d), same, 100 * same / len(both)))
 
 
 if __name__ == "__main__":
-    small() if sys.argv[1:] == ["small"] else build()
+    if sys.argv[1:2] == ["small"]:
+        import argparse
+        ap = argparse.ArgumentParser()
+        ap.add_argument("cmd")
+        ap.add_argument("--cat", required=True, help="the Barcelona urban CAT file (local, never committed)")
+        ap.add_argument("--census", default=str(DATA / "barcelona" / "census" / "2024_CensComercial_BCN.csv"))
+        a = ap.parse_args()
+        small(a.cat, a.census)
+    else:
+        build()
