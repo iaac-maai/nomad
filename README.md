@@ -33,6 +33,7 @@ The team website needs its data in Bhavini's files/app/data/ (being added to the
 
 ## How we work
 - Start from the latest main; work on your own branch, in your own folder. Never change a teammate's folder: read or copy from it, then work on the copy in yours.
+  **Exception: Alvaro's files/ is open to the whole team.** Bhavini and Bars may edit anything in it, including the app (Alvaro's files/app/). Alvaro's decision, 1 Dec 2026.
 - In every pull request, update your row in "Who is working on what" above.
 - Every change goes through a pull request that another teammate approves.
 - Every new data source goes into docs/LICENCES.md before use; private or licence-restricted data (Catastro CAT file, Visor, facade photos) stays on our computers.

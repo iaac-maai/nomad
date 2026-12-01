@@ -8,6 +8,9 @@ three boxes:**
 - **code** — the Python that does the work, and the page when the test is published as an artifact
 - **output** — what comes out (kept on this computer, except the pipeline diagrams)
 
+**Open to the team:** Bhavini and Bars may edit anything in this folder, including the app (`app/`). Say what you changed
+in your pull request and in your row of the README's "Who is working on what".
+
 Each test has its own `README.md`: what it does, its structure, how to run it, results, sources and licences, limits.
 
 ## The map: what is where

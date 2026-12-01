@@ -31,6 +31,7 @@ original language, plus how that sentence was checked (`checked`). Run
 ## Rules for agents
 - **In every pull request, update the author's row in README.md "Who is working on what"** (what they work on now, where, the date). Edit only that person's row.
 - Only change the folder of the person you work for. Other teammates' folders are read only: copy what you need into your person's folder.
+  **Exception: `Alvaro's files/` is open to the whole team** (Alvaro, Bhavini, Bars): anyone may edit anything in it, including the app in `Alvaro's files/app/`.
 - Never put API keys in code, notebooks, .gh files or commits. Read them from `.env` (never committed).
 - Never invent regulation values. A value without an exact quote from the official text is not a card.
 - Never use OCR text as a quote without checking it against the official page.
