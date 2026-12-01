@@ -1,0 +1,106 @@
+"""Tests for the energy and funding rule cards (energy_cards.py) and the new pinned sources.
+
+Run from the repo root:  python -m pytest "Bars's files/4_laws_and_rules/code/test_energy_cards.py" -q
+The PDF checks need the pinned PDFs on this computer
+(python "Bars's files/4_laws_and_rules/code/get_rulebook.py" --add "CTE DB-HE" "CTE DccHE" "RD 326/2026" ...).
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import energy_cards as ec  # noqa: E402
+
+LOCK = json.loads((HERE.parent / "input/rulebook/sources.lock.json").read_text(encoding="utf-8"))
+RULES = json.loads((HERE.parent / "output/rules/rules.json").read_text(encoding="utf-8"))
+CARDS = {c["rule_id"]: c for c in RULES}
+IDS = ("CTE-HE0-change-of-use-01", "CTE-HE1-change-of-use-01", "ES-RD326-2026-funding-01")
+NEW_SOURCES = ("CTE DccHE", "RD 326/2026", "Consorci NextGen 2026", "Consorci interiors 2026")
+
+
+def pdf_or_skip(norm):
+    p = ec.pdf_path(norm)
+    if not p.exists():
+        pytest.skip("%s not on this computer: run get_rulebook.py --add" % norm)
+    return p
+
+
+# 1 -- the official texts are pinned (URL, date, hash) ----------------------------------------------------------------
+@pytest.mark.parametrize("name", NEW_SOURCES + ("CTE DB-HE",))
+def test_source_is_pinned(name):
+    e = LOCK["docs"][name]
+    assert e["url"].startswith("https://") and re.fullmatch(r"[0-9a-f]{64}", e["sha256"])
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", e["downloaded"]) and e["pages"] > 0
+
+
+# 2 -- each card: plain sentence, verbatim quote, article, page, source version -----------------------------------------
+@pytest.mark.parametrize("rid", IDS)
+def test_card_has_every_field(rid):
+    c = CARDS[rid]
+    assert c["plain"] and c["quote"] and c["source"]["article"] and c["source"]["page"] >= 1
+    pin = LOCK["docs"][c["source"]["norm"]]
+    assert c["source"]["version"]["sha256"] == pin["sha256"]          # the card was made from the pinned file
+    assert c["checks"]["quote_in_source"] and c["checks"]["value_in_quote"]
+
+
+@pytest.mark.parametrize("rid", IDS)
+def test_every_quote_is_word_for_word_on_its_page(rid):
+    c = CARDS[rid]
+    pages = ec.pages(pdf_or_skip(c["source"]["norm"]))
+    for q, page in [(c["quote"], c["source"]["page"])] + [(x["quote"], x["page"]) for x in c.get("extra_quotes", [])]:
+        assert ec.fold(q) in pages[page - 1], "not on p. %d: %s" % (page, q[:80])
+
+
+# 3 -- the values are the ones printed in the official tables -------------------------------------------------------------
+def test_he0_scope_threshold_is_in_the_quote():
+    c = CARDS["CTE-HE0-change-of-use-01"]
+    assert c["value"] == 50 and c["operator"] == ">" and "supere los 50 m2" in c["quote"]
+
+
+def test_he0_zone_c_limits_match_the_table_rows():
+    c = CARDS["CTE-HE0-change-of-use-01"]
+    for key, table in (("Cep_nren_lim", "3.1.a"), ("Cep_tot_lim", "3.2.a")):
+        row = next(x["quote"] for x in c["extra_quotes"] if table in x["where"])
+        nums = [int(n) for n in re.findall(r"\b\d+\b", row.split("reformas", 1)[1])][:6]   # columns: α A B C D E
+        assert c["limits"]["zone"] == "C" and c["limits"][key] == nums[3]
+
+
+def test_barcelona_climate_zone_is_c2_below_250_m():
+    c = CARDS["CTE-HE0-change-of-use-01"]
+    z = c["climate_zone"]
+    assert z["zone"] == "C2" and z["max_altitude_m"] == 250 and "Barcelona C2" in z["quote"]
+    pages = ec.pages(pdf_or_skip("CTE DB-HE"))
+    assert ec.fold(z["quote"]) in pages[z["page"] - 1]
+
+
+def test_he1_applies_to_every_change_of_use():
+    c = CARDS["CTE-HE1-change-of-use-01"]
+    assert "cambios de uso" in c["quote"] and c["value"] is None
+
+
+# 4 -- RD 326/2026 never says "cambio de uso" --------------------------------------------------------------------------
+def test_rd326_has_no_change_of_use():
+    c = CARDS["ES-RD326-2026-funding-01"]
+    assert c["checks"]["cambio_de_uso_hits"] == 0
+    text = " ".join(ec.pages(pdf_or_skip("RD 326/2026")))
+    assert ec.count_change_of_use(text) == 0
+    assert ec.count_change_of_use("... un cambio de uso de local a vivienda ... cambios  de\nuso") == 2   # the search works
+
+
+def test_rd326_art113_values():
+    c = CARDS["ES-RD326-2026-funding-01"]
+    assert c["value"] == 30000 and c["operator"] == "<=" and "30.000 euros por vivienda" in c["quote"]
+    assert c["source"]["article"].startswith("Artículo 113")
+
+
+# 5 -- small shops: useful area estimated from built area ----------------------------------------------------------------
+def test_small_shop_range_brackets_the_estimate():
+    built = [20, 40, 50, 60, 70, 80, 100]                       # rounded to 10 m2, as in the team copy
+    r = ec.small_shops(built, ratios=(0.80, 0.90), rounding=10)
+    assert r["surely_le_50"] <= r["maybe_le_50"] <= len(built)
+    assert r["surely_le_50"] == 2                               # 20, 40: true built < 45 m2, so useful < 45 m2
+    assert r["maybe_le_50"] == 5                                # 50, 60, 70 can still be <= 50 m2 useful at 0.80
