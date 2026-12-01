@@ -4139,15 +4139,21 @@ async function makeReport() {
   });
 
   /* ---------------- the map layer: parks, woods and beaches (drawn under the dots) */
+  let MUCG = null;                                               // the base map's green zones (MUC), with box and area, once
+  const mucGreen = () => MUCG || (MUCG = (B.green || []).map(r => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] + r[i][0]) * (r[j][1] - r[i][1]);
+    return { r, ha: Math.abs(a) / 2 / 1e4, box: [Math.min(...r.map(q => q[0])), Math.min(...r.map(q => q[1])), Math.max(...r.map(q => q[0])), Math.max(...r.map(q => q[1]))] }; }));
   window.CS_parks = (g, pr) => {
     if (!GP) return;
+    g.beginPath();                                               // green zones of the urban plan (no names): bright, under the rest
+    (B.green || []).forEach(ring => ring.forEach(([x, y], i) => { const [px, py] = pr(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); }));
+    g.fillStyle = "#2f7a40"; g.fill("evenodd"); g.strokeStyle = "#5fae6e"; g.lineWidth = 1; g.stroke();
     for (const k of ["collserola", "forest", "beach", "park", "garden"]) {
       g.beginPath();
       GP.spaces.forEach(sp => { if (sp.k !== k) return; sp.r.forEach(ring => ring.forEach(([x, y], i) => { const [px, py] = pr(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); })); });
       g.fillStyle = GFILL[k]; g.fill("evenodd"); g.strokeStyle = GLINE[k]; g.lineWidth = 1; g.stroke();
     }
     if (HOV) {                                                     // the space under the mouse, outlined
-      g.beginPath(); HOV.r.forEach(ring => ring.forEach(([x, y], i) => { const [px, py] = pr(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); }));
+      g.beginPath(); (HOV.muc ? [HOV.r] : HOV.r).forEach(ring => ring.forEach(([x, y], i) => { const [px, py] = pr(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); }));
       g.strokeStyle = "#E5FF00"; g.lineWidth = 2.5; g.stroke();
     }
   };
@@ -4351,9 +4357,12 @@ async function makeReport() {
       let best = null;                                             // the smallest space under the mouse (a garden inside a park wins)
       GP.spaces.forEach(sp => { const b = sp.box; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) return;
         let ins = false; sp.r.forEach(r => { if (inRing(x, y, r)) ins = !ins; }); if (ins && (!best || sp.ha < best.ha)) best = sp; });
+      if (!best) mucGreen().forEach(z => { const b = z.box; if (x < b[0] || x > b[2] || y < b[1] || y > b[3] || !inRing(x, y, z.r)) return;
+        if (!best || z.ha < best.ha) best = { muc: true, r: z.r, ha: z.ha }; });
       if (!best) return hide();
-      if (best !== HOV) { HOV = best; drawMap(); }
-      t.innerHTML = `<b>${esc(best.n)}</b><span>${KIND[best.k] || best.k} · ${nf(best.ha, best.ha < 10 ? 2 : 0)} ha</span><small>${esc(best.s || "")}</small>`;
+      if (!HOV || best.r !== HOV.r) { HOV = best; drawMap(); }
+      t.innerHTML = best.muc ? `<b>Green zone in the urban plan</b><span>about ${nf(best.ha, best.ha < 10 ? 2 : 0)} ha, estimated from the base map</span><small>No name in the data · Mapa Urbanístic de Catalunya · not counted in the walk and bike times</small>`
+        : `<b>${esc(best.n)}</b><span>${KIND[best.k] || best.k} · ${nf(best.ha, best.ha < 10 ? 2 : 0)} ha</span><small>${esc(best.s || "")}</small>`;
       t.hidden = false; const bx = box.getBoundingClientRect(); let lx = ev.clientX - bx.left + 14; if (lx > bx.width - 240) lx -= 260;
       t.style.left = lx + "px"; t.style.top = (ev.clientY - bx.top + 12) + "px";
     });
