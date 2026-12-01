@@ -1151,6 +1151,12 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .rp-tb .rp-min[aria-expanded="false"] { background: var(--neon); color: #111211; border-color: var(--neon) }
 .cs-maptip { position: absolute; z-index: 7; pointer-events: none; display: grid; gap: 2px; max-width: 240px; padding: 8px 10px; border-radius: 10px; background: rgba(18,19,18,.94); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0,0,0,.45); font-size: 12px; color: var(--slate) }
 .cs-maptip b { font: 700 13px var(--display); color: var(--ink) } .cs-maptip small { color: var(--muted); font-size: 11px }
+
+/* ===== the zoning label: white text on black, a thin yellow line ===== */
+.zl { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #0b0b0b; border: 1px solid var(--neon); color: #fff; font: 600 12px/1.35 var(--mono); letter-spacing: .02em; max-width: 100%; white-space: normal }
+.zl b { font-weight: 700; color: #fff }
+.answer .zl { font-size: 13px }
+.rpwhere .zl { justify-self: start; margin-top: 4px }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1556,6 +1562,19 @@ const fmt = n => Number(n).toLocaleString("en-US");
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const norm = s => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
 const WORD = { YES: "Zoning allows it; other checks not done yet", CHECK: "Maybe: the local plan decides", NO: "Homes not allowed" };   // changed by applyLang
+/* the zoning label (1 Dec 2026): "Zoning: Allowed; Checks: Pending". Zoning from the zone's answer; Checks from NOMAD's answer for the
+   shop (candidate = passed; not liveable or keep it a shop = failed; not modelled yet, warehouses and offices = pending) */
+const ZL = {
+  en: { z: "Zoning", c: "Checks", YES: "Allowed", CHECK: "Plan decides", NO: "Not allowed", pass: "Passed", fail: "Failed", wait: "Pending" },
+  ca: { z: "Zonificació", c: "Comprovacions", YES: "Permesa", CHECK: "Decideix el pla", NO: "No permesa", pass: "Superades", fail: "No superades", wait: "Pendents" },
+  es: { z: "Zonificación", c: "Comprobaciones", YES: "Permitida", CHECK: "Decide el plan", NO: "No permitida", pass: "Superadas", fail: "No superadas", wait: "Pendientes" } };
+function zoneLabel(r) {
+  if (!r || !r.housing) return "";
+  const L = ZL[typeof LANG !== "undefined" && ZL[LANG] ? LANG : "en"], a = r.ans || "not modelled";
+  const chk = r.housing === "NO" ? "—" : a === "candidate" ? L.pass : (a === "not liveable" || a === "keep it a shop") ? L.fail : L.wait;
+  const st = r.housing === "NO" ? "no" : chk === L.pass ? "ok" : chk === L.fail ? "no" : "wait";
+  return `<span class="zl" title="${esc(WORD[r.housing] || "")}">${L.z}: <b class="z-${r.housing}">${L[r.housing]}</b>; ${L.c}: <b class="c-${st}">${chk}</b></span>`;
+}
 let D, P, B, DL = null;
 
 Promise.all(["data/nomad.json", "data/premises.json", "data/basemap.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); }))
@@ -1637,7 +1656,7 @@ function show(r) {
   const others = P.filter(x => x !== r && x.ref && x.ref === r.ref).length;
   $("#answer").innerHTML = `
     <div><div class="addr">${esc(r.street)} ${esc(r.num)}</div><div class="meta">${esc(r.barri)} · ${esc(r.district)} · empty, ${esc(r.offer)}${r.ref ? " · ref. " + esc(r.ref) : ""}</div></div>
-    <div><span class="pill ${r.housing}">${WORD[r.housing]}</span></div>
+    <div>${zoneLabel(r)}</div>
     <details class="more"><summary>Show the details</summary><dl><dt>ZONE</dt><dd>${esc(r.zone)}${r.key ? ` <span class="num">(PGM key ${esc(r.key)})</span>` : ""}</dd>
         <dt>WHY</dt><dd>${esc(r.why)}</dd>
         <dt>RULE</dt><dd>PGM art. 225.7 (MPGM 1999): housing on the ground floor in zones built along street lines</dd>
@@ -1706,7 +1725,7 @@ function rpWhere(r) {                                          // top of the res
   if (window.CS_refresh) setTimeout(window.CS_refresh, 0);       // steps 6 and 7 follow the chosen place
   const addr = r.street ? `${r.street} ${r.num || ""}`.trim() : "Catastro " + (r.ref || "");
   const dist = r.district || (r.x != null ? nearDistrict(r.x, r.y) : "");
-  box.innerHTML = `<b class="rpw-a">${esc(addr)}</b><span class="rpw-d">${[r.barri, dist].filter(Boolean).map(esc).join(" · ") || "Barcelona"}</span>${r.housing ? `<span class="pill ${r.housing}">${WORD[r.housing]}</span>` : ""}`;
+  box.innerHTML = `<b class="rpw-a">${esc(addr)}</b><span class="rpw-d">${[r.barri, dist].filter(Boolean).map(esc).join(" · ") || "Barcelona"}</span>${r.housing ? `${zoneLabel(r)}` : ""}`;
 }
 
 function showWh(r) {                                           // a whole building: what NOMAD knows, and "design homes in it"
@@ -1714,7 +1733,7 @@ function showWh(r) {                                           // a whole buildi
   const where = r.street ? `${esc(r.street)} ${esc(r.num)}` : "Catastro " + esc(r.ref);
   $("#answer").innerHTML = `
     <div><div class="addr">${where}</div><div class="meta">${esc(WHKIND[r.kind])}${r.barri ? " · " + esc(r.barri) : ""}${r.district ? " · " + esc(r.district) : ""} · ref. ${esc(r.ref)}</div></div>
-    <div><span class="pill ${r.housing}">${WORD[r.housing]}</span></div>
+    <div>${zoneLabel(r)}</div>
     <dl><dt>ZONE</dt><dd>${esc(r.zone)}${r.key ? ` <span class="num">(PGM key ${esc(r.key)})</span>` : ""}</dd>
         <dt>WHY</dt><dd>${esc(r.why)}</dd>
         <dt>IN USE?</dt><dd>${esc(r.status)} <span class="meta">(hint from the 2024 census of ground-floor premises, not proof)</span></dd>
@@ -1741,7 +1760,7 @@ function pickWh(r) {
   useHeight(r.ref, s.kind, dShop.height);
   $("#hgtlab").textContent = wh ? "Clear height inside the warehouse (m)" : "Height of one storey, floor to floor (m)";
   shopCard(dShop, `<b>${r.street ? esc(r.street) + " " + esc(r.num) : "Catastro " + esc(r.ref)}</b><div class="meta">${esc(WHKIND[s.kind])} · Catastro ${esc(r.ref)}</div>
-    <div>${fmt(r.ground_m2)} m² a floor · ${s.floors} storey${s.floors > 1 ? "s" : ""} · <span class="pill ${r.housing}">${WORD[r.housing]}</span></div>
+    <div>${fmt(r.ground_m2)} m² a floor · ${s.floors} storey${s.floors > 1 ? "s" : ""} · ${zoneLabel(r)}</div>
     <div class="hint2">${wh ? "A warehouse with 5,10 m or more of clear height gets a mezzanine: two levels of homes (2,40 m each and a floor)." : "Every storey gets the same layout, with a stair and lift core."} Deep floors get patios cut through them. Whole building = Decret 141/2012 Annex 4 Group B.</div>`);
 }
 
@@ -2595,7 +2614,7 @@ async function pickRealShop(r) {
   const area = Math.abs(s.outline.reduce((a, p, i) => { const q = s.outline[(i + 1) % s.outline.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
   if (cut) dShop.source += `, shape assumed by rule ${cut.rule}`;
   shopCard(dShop, `<b>${esc(r.street)} ${esc(r.num)}</b><div class="meta">${esc(r.barri)} · Catastro ${esc(ref)}</div>
-    <div>${fmt(Math.round(area))} m² ground floor · ${s.floors} floors · <span class="pill ${r.housing}">${WORD[r.housing]}</span></div>
+    <div>${fmt(Math.round(area))} m² ground floor · ${s.floors} floors · ${zoneLabel(r)}</div>
     <div class="hint2">${u ? `Shape: this premises' own Catastro unit (${fmt(s.m2)} m²). Its boundary is from the Catastro; columns and services inside are not known.` : cut ? `<b>Shape: assumed (rule ${cut.rule}).</b> ${esc(cut.why)}. The dashed line is the building's whole ground floor. A real plan replaces this.` : `${(unitSkips || {})[`${ref}|${r.x}|${r.y}`] ? `The Catastro has a unit plan of this building (see The building), but NOMAD cannot tell which unit is this premises: ${esc(unitSkips[`${ref}|${r.x}|${r.y}`])}. ` : ""}Shape: the building's whole ground floor, from its footprint. This premises' own boundary, columns, stairs and services are not known. A real plan replaces this.`}</div>
     ${r.dl ? `<div>Daylight: ${dlHtml(r.dl)}<div class="hint2">${dlThreshold()}. ${dlClasses()}. ${dlNote()} From the street width and the building opposite.</div></div>` : ""}
     ${r.ans ? `<div class="hint2">NOMAD's city answer: <b>${esc(r.ans)}</b> (${esc(r.awhy)}).</div>` : ""}
@@ -3219,7 +3238,7 @@ function initCity() {
     const shops = P.filter(p => (p.ref || "").slice(0, 14) === ref);
     const wx = hit.point.x + city.cx, wy = -hit.point.z + city.cy;
     $("#cityhud").innerHTML = `<b>Catastro ${esc(ref)}</b><div class="meta">${esc((TYPO[typ] || TYPO[10])[0])} · ${esc(String(use).replace(/^[\d_]+/, "").replace(/_/g, " "))} · ${floors} floors${dwell ? " · " + dwell + " dwellings" : ""}</div>
-      ${shops.length ? shops.slice(0, 3).map(p => `<div>${esc(p.street)} ${esc(p.num)}: empty, zone <span class="pill ${p.housing}">${WORD[p.housing]}</span></div>`).join("") : `<div class="hint2">No empty shop in the 2024 census.</div>`}
+      ${shops.length ? shops.slice(0, 3).map(p => `<div>${esc(p.street)} ${esc(p.num)}: empty, zone ${zoneLabel(p)}</div>`).join("") : `<div class="hint2">No empty shop in the 2024 census.</div>`}
       ${st ? `<div>NOMAD: <span class="pill ${/ZONE/.test(st) ? "" : st}">${ANSKEY.find(([k]) => k === st)[1]}</span></div>` : ""}
       <div id="hudwh"></div>`;
     const tok = ++cityPick, jump = () => setTimeout(() => { if (tok === cityPick) openStep("check", { stage: false }); }, 300);   // see the yellow first; the answer is in Find your shop
@@ -3228,7 +3247,7 @@ function initCity() {
     loadWH().then(() => {
       if (tok !== cityPick) return;                                     // another building was clicked meanwhile
       const wh = WH.find(r => String(r.ref).slice(0, 14) === ref);
-      if (wh) { $("#hudwh").innerHTML = `<div>${esc(WHKIND[wh.kind])}: zone <span class="pill ${wh.housing}">${WORD[wh.housing]}</span></div>`; $("#q").value = wh.street ? wh.street + " " + wh.num : wh.ref; showWh(wh); jump(); return; }
+      if (wh) { $("#hudwh").innerHTML = `<div>${esc(WHKIND[wh.kind])}: zone ${zoneLabel(wh)}</div>`; $("#q").value = wh.street ? wh.street + " " + wh.num : wh.ref; showWh(wh); jump(); return; }
       $("#q").value = ref;
       show({ other: true, ref, x: wx, y: wy, typology: (TYPO[typ] || TYPO[10])[0], use: String(use).replace(/^[\d_]+/, "").replace(/_/g, " "), floors, dwell }); jump();
     }).catch(e => console.error("loadWH", e));
@@ -3315,7 +3334,7 @@ function cityFly(x, y, prem) {
   if (!city) return;
   const [wx, wz] = city.W(x, y);
   city.ctl.target.set(wx, 0, wz); city.cam.position.set(wx - 90, 110, wz + 120); city.ctl.update();
-  if (prem) $("#cityhud").innerHTML = `<b>${esc(prem.street)} ${esc(prem.num)}</b><div class="meta">${esc(prem.barri)}</div><div><span class="pill ${prem.housing}">${WORD[prem.housing]}</span> · ${esc(prem.zone)}</div>`;
+  if (prem) $("#cityhud").innerHTML = `<b>${esc(prem.street)} ${esc(prem.num)}</b><div class="meta">${esc(prem.barri)}</div><div>${zoneLabel(prem)} · ${esc(prem.zone)}</div>`;
 }
 function loadNear() {
   if (!city || !city.index) return;
@@ -3338,7 +3357,7 @@ function cityFocus(x, y, prem) {                                 // frame a buil
   if (city.pick3d && Date.now() - city.pick3d < 4000) return;   // picked in the 3D itself: keep the user's view
   const [wx, wz] = city.W(x, y);
   city.ctl.target.set(wx, 0, wz); city.cam.position.set(wx - 90, 110, wz + 120); city.ctl.update();
-  if (prem) $("#cityhud").innerHTML = `<b>${esc(prem.street || "Catastro " + (prem.ref || ""))} ${esc(prem.num || "")}</b><div class="meta">${esc(prem.barri || "")}</div>${prem.housing ? `<div><span class="pill ${prem.housing}">${WORD[prem.housing]}</span> · ${esc(prem.zone || "")}</div>` : ""}`;
+  if (prem) $("#cityhud").innerHTML = `<b>${esc(prem.street || "Catastro " + (prem.ref || ""))} ${esc(prem.num || "")}</b><div class="meta">${esc(prem.barri || "")}</div>${prem.housing ? `<div>${zoneLabel(prem)} · ${esc(prem.zone || "")}</div>` : ""}`;
   loadNear();                                                    // its tile loads; cityMark runs again when it arrives
 }
 function cityMark(ref) {                                         // ref = the 14-character Catastro reference, "" clears
