@@ -1298,7 +1298,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
           <label class="only3d"><input type="radio" name="cmode" value="use">use (Catastro)</label>
           <label class="only3d"><input type="radio" name="cmode" value="height">height</label>
           <div class="ckey" id="ckey"></div>
-          <p class="hint2 cbynote" id="cbynote">Use and height available in 3D city</p>
+          <p class="hint2 cbynote" id="cbynote">Use and height open the 3D city</p>
           <label class="whtick"><input type="checkbox" id="whtick">Also show empty warehouses and offices (2D map)</label>
         </fieldset>
         <form class="citypanel" id="citypanel" onsubmit="return false"></form>
@@ -1950,14 +1950,14 @@ function dotOn(r) {
 }
 function setColourBy(v) {                                       // step 5: one choice colours the 2D dots and the 3D buildings
   cityMode = v;
+  if ((v === "use" || v === "height") && stageNow() !== "map3d") setStage("map3d");   // only the 3D city has use and height
   const m2 = v === "zone" ? "zone" : v === "nomad" ? "ans" : v === "typology" ? "typo" : null;
   if (m2) lastMM = m2;
   if (!($("#whtick") && $("#whtick").checked)) mapMode = lastMM;
   drawKey(); recolourAll(); drawLegend(); drawMap();
 }
-function syncColourBy(st) {                                     // use and height colour only the 3D city: locked outside it
+function syncColourBy(st) {                                     // use and height colour only the 3D city: picking them opens it
   const in3d = st === "map3d";
-  document.querySelectorAll('#cby input[name="cmode"][value="use"], #cby input[name="cmode"][value="height"]').forEach(i => { i.disabled = !in3d; i.closest("label").classList.toggle("off", !in3d); });
   if ($("#cbynote")) $("#cbynote").hidden = in3d;
   if (!in3d && (cityMode === "use" || cityMode === "height")) {      // leaving 3D on use or height: back to the last 2D choice
     const v = { zone: "zone", typo: "typology", ans: "nomad" }[lastMM] || "zone", i = $(`#cby input[name="cmode"][value="${v}"]`);
