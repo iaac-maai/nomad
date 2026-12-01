@@ -1,0 +1,94 @@
+## Collect | official sources
+shops     = fetch(S1)    # Cens de locals en planta baixa 2024 · 6,149 empty premises
+zones     = fetch(S2)    # MUC zone polygons (DIBA ArcGIS)
+buildings = fetch(S3)    # Catastro INSPIRE: footprints, parts, floors
+units     = fetch(S4)    # Catastro CAT file · login · never online as original
+city      = fetch(S5)    # Open Data BCN: trees, 10 districts
+laws      = fetch(S6)    # 22 official texts: BOE, CTE, Decret 141/2012, PGM, AMB…
+weather   = fetch(S7)    # TMYx Barcelona weather file
+targets   = read(S8)     # EN 17037 daylight targets
+
+## Store | on your computer
+D1 ← shops, zones                 # data/barcelona/          not in git
+D2 ← buildings, units             # data/…/catastro/         not in git
+D3 ← laws cut into pieces         # data/<level>/            not in git
+D4 ← pin(url, version, hash)      # sources.lock.json        in git · never by hand
+D5 ← weather                      # TMYx .epw                not in git
+
+## Build | scripts
+# A · shops & zoning
+for shop in D1.shops:
+    shop.zone     = zone_under(shop.door)                 F1  zoning.py
+    shop.answer   = PGM_225_7(shop.zone)                  # YES · CHECK · NO
+    shop.category = first_reason(shop)                    F2  avoid.py
+                    # not allowed · keep it a shop · candidate
+# B · buildings
+blds       = read_inspire(D2)                             F3  catastro_buildings.py
+shells     = outline_and_facade(blds)                     F4  real_shops.py
+warehouses = whole_buildings_without_homes(blds)          F5  warehouses.py
+b_files    = building_of_each_shop(blds)                  F6  catastro_site.py
+facts      = units_doors_shapes(D2.cat)                   F7  shop_data.py
+shop.grup  = annex4(shop_area / building_area)            F8  annex4_grup.py   # B · C · D
+# C · city context
+districts  = simplify(city.districts, 1 m)                F9  districts.py
+tiles     += city.trees                                   F10 add_trees.py
+# D · rule cards
+pieces     = fetch_and_cut_by_article(D3)                 F11 fetch_*.py   # OCR for PGM scans
+rulebook   = merge(pieces)                                F12 build_rulebook.py   # 2,470 pieces
+cards      = 16 × {value, article, exact quote}           F13 build_rules.py
+cards.who  = who_it_applies_to(cards)                     F14 annex4_cards.py
+# E · law book
+pdfs       = download_pinned(D4)                          F15 get_rulebook.py
+book       = compile(pdfs)                                F16 compile_rulebook.py   # index, bookmarks, OCR
+# F · daylight
+variants   = real_shops(D2) + sample(80)                  F17 F18
+df_grid    = radiance(variants, 5 real shops)             F19 Grasshopper · by Bars
+target     = to_daylight_factor(D5, S8)                   F20 daylight_threshold.py   # 2,04 %
+
+## Results | kept in git
+R1 ← F2           # 06_Results/: zoning, avoid, eval, shop facts
+R2 ← F13 F14      # rules.json (16 cards), annex4.json, golden_set.csv
+R3 ← F19 F20      # exp1_daylight/*.csv, daylight_thresholds.json
+
+## Assemble | site data
+build_site(R1, R2, blds, zones):                          F21 build_site.py   # nothing typed in
+    W1 ← premises.json, basemap.json
+    W3 ← data/city/
+    W4 ← nomad.json
+lit_depth(R3) for 5 shops → W6                            F22 daylight_validated.py   # no prediction
+
+## Website | 04_Website/
+W1 premises.json, basemap.json                            ← F21
+W2 catastro/b_*.json, warehouses.json, annex4_grup.json   ← F6 F5 F8   # transformed only
+W3 city/, districts.json                                  ← F21 F10 F9
+W4 nomad.json                                             ← F21
+W5 rulebook/index.json, rulebook/parts/                   ← F16
+W6 daylight_validated.json                                ← F22
+
+## Serve | open & publish
+X1 python serve.py              # localhost:8000 · first run builds the law pages
+X2 index.html                   # loads W1–W6 as you use it
+X3 if branch == main and PR merged:
+       publish(team artifact)   # never from a branch
+
+## Use | what people see
+def find_your_shop(address):                              U1
+    shop = W1.find(address)
+    show shop.zone, shop.answer, shop.category, street life
+    show W2.building (2D, 3D), W2.grup
+    show W6.daylight if shop in 5 simulated else "coming"
+the_map()       ← W1 W2                                   U2
+saved_pdf()     ← made in the page                        U3
+for_the_city()  ← W1 W2 W3                                U4   # candidate · risky · not allowed
+city_in_3d()    ← W3                                      U5
+the_laws()      ← W5                                      U6
+research()      ← W4 W6                                   U7
+
+## Checks | before a PR · when a law changes
+assert quotes(R2) == official PDFs                        C1 check_quotes.py
+changed = get_rulebook --check                            C2   # --accept only if people agree
+assert golden(16 questions): value and citation           C3 run_golden.py
+test cat_reader(hand-written records)                     C4 test_annex4_grup.py
+assert catastro online == transformed                     C5 transform_catastro.py
+check_setup()                                             C6 check_setup.py
+log every AI use and every licence                        C7 AI_LOG · LICENCES

@@ -29,11 +29,19 @@ original language, plus how that sentence was checked (`checked`). Run
 `python "Bars's files/4_laws_and_rules/code/check_quotes.py"` to check Bars's cards.
 
 ## Rules for agents
+- **In every pull request, update the author's row in README.md "Who is working on what"** (what they work on now, where, the date). Edit only that person's row.
+- Only change the folder of the person you work for. Other teammates' folders are read only: copy what you need into your person's folder.
 - Never put API keys in code, notebooks, .gh files or commits. Read them from `.env` (never committed).
 - Never invent regulation values. A value without an exact quote from the official text is not a card.
 - Never use OCR text as a quote without checking it against the official page.
 - Do not commit the law PDFs, the built rulebook pages or `data/ESP_CT_Barcelona.081800_TMYx/` (see .gitignore).
 - Keep scripts runnable from the repo root.
+- **Keep the repo small and easy to read: the fewest files per topic.** Before adding a file, extend the one that
+  already covers its topic (a new command in an existing script, a new section in an existing doc, a new entry in an
+  existing JSON). One script per tool, not one per step; one notes file per person, not one per subject. Generated
+  files (figures, pages, results, caches, virtual environments such as `.venv*/`) are git-ignored and rebuilt by a
+  script, never committed. After any change, `git status` must list only the files you meant to change; if it lists
+  hundreds, something is missing from `.gitignore`: fix that first.
 - Log AI-assisted work in `docs/AI_LOG.md`.
 - Shop conversions fall under Decret 141/2012 Annex 4, Group C (minimum ceiling height 2,40 m).
 - Bars's law versions are pinned in `Bars's files/4_laws_and_rules/input/rulebook/sources.lock.json`. Never edit it by hand; run

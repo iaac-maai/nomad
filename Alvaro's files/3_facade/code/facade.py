@@ -12,12 +12,13 @@ docs/facade_workflow.md). Read it top to bottom. It runs in five steps:
   APPROVE (checkpoint) the user looks at elevation.png and approves: facade.py <ref> approve -> the app, 3D and plans
 
 ALVARO'S COPY (12 Nov 2026), carried on from Bhavini's files/3_facade/code/facade.py. Run from the repo root,
-with the GPU environment (.venv-gpu, see Alvaro's files/tools/requirements_gpu.txt: transformers MUST stay 4.x):
-  .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/inputs.py" <ref>                 inputs, on this PC only
-  .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref>                 straighten, read, analyse
-  .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref> draw            the drawing
+with the GPU environment (.venv-gpu, see Alvaro's files/3_facade/code/requirements_gpu.txt: transformers MUST stay 4.x):
+  .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade_tools.py" fetch <ref>      inputs, on this PC only
+  .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref>                   straighten, read, analyse
+  .venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref> draw              the drawing
+Everything around it (fetch inputs, read a person's marks, overlay, score, batch runs, screening) is in facade_tools.py.
 (<ref> = 14-character cadastral reference; default 9331705DF2893A, Av. Diagonal 413.)
-Folders (the team layout, 18 Nov): inputs in 3_facade/input/ (Catastro buildings, LiDAR grids, reference answers),
+Folders (the team layout, 18 Nov): inputs in 3_facade/input/ (Catastro buildings, LiDAR grids), checked facts in 3_facade/input/corrections.json,
 the Catastro photos in private/catastro_facade_photos/ (private use only), outputs in 3_facade/output/<ref>/ (git-ignored:
 made from the photos). EXPORT writes 3_facade/output/facades.json, NOT the website: what the site may show from a
 facade is still a team decision.
@@ -48,21 +49,23 @@ except ImportError:
     cv2 = Image = ImageDraw = None
 
 ROOT = Path(__file__).resolve().parents[2]                  # Alvaro's files/ (team rule: paths from the folder)
+TOPIC = Path(__file__).resolve().parents[1]                 # Alvaro's files/3_facade/
 REPO = ROOT.parent                                          # the repo root
-INPUT = ROOT / "3_facade" / "input"                         # git-ignored raw inputs (+ labels/, in git)
+INPUT = TOPIC / "input"                           # git-ignored raw inputs (Catastro buildings, LiDAR)
+CHECKED = INPUT / "corrections.json"             # facts a person checked by hand (in git)
 PHOTOS = ROOT / "private" / "catastro_facade_photos"        # Catastro facade photos: PRIVATE USE ONLY, never shared
-BUILDINGS = INPUT / "catastro/buildings.json.gz"            # Catastro INSPIRE buildings (inputs.py buildings)
+BUILDINGS = INPUT / "catastro/buildings.json.gz"            # Catastro INSPIRE buildings (facade_tools.py fetch)
 PREMISES = next((p for p in (REPO / "Bhavini's files/app/data/premises.json",       # the NOMAD app's premises: on
                              REPO / "nomad/04_Website/data/premises.json") if p.exists()),   # today's main, else older
                 REPO / "Bhavini's files/app/data/premises.json")
-FACADES = ROOT / "3_facade" / "output"                      # one folder per building, approved/, facades.json
+FACADES = TOPIC / "output"                        # one folder per building, approved/, facades.json
 REF = sys.argv[1] if len(sys.argv) > 1 and len(sys.argv[1]) == 14 else "9331705DF2893A"
 PHOTO = PHOTOS / f"{REF}.jpg"           # PRIVATE USE ONLY (Catastro Sede): never committed or published
 D = FACADES / REF                                           # every output of this building
 
 
 def accessed(ref=REF):
-    """The date the Catastro photo was downloaded (saved next to it by inputs.py)."""
+    """The date the Catastro photo was downloaded (saved next to it by facade_tools.py fetch)."""
     p = PHOTOS / f"{ref}.json"
     return json.load(open(p, encoding="utf-8"))["accessed"] if p.exists() else "unknown date"
 
@@ -205,10 +208,9 @@ def move_corrections(lev):
     """A28: a person's marks in straight.jpg pixels (corrections floor_lines_px, openings_px) moved onto the levelled
     photo (level_y); x does not change, so edges_px and one_edge stay as they are. A floor line, drawn level on the old
     photo, is moved at the middle of the building's edges. Each levelling is recorded in the file."""
-    p = INPUT / "corrections" / f"{REF}.json"
-    if not p.exists():
+    c = corrections()
+    if not c:
         return
-    c = json.load(open(p, encoding="utf-8"))
     ny = lambda x, y: round(float(level_y(lev, x, y)), 1)
     moved = []
     if "floor_lines_px" in c:
@@ -224,7 +226,7 @@ def move_corrections(lev):
     if moved:
         c.setdefault("levelled", []).append({"value": lev, "source": "A28: %s moved onto the levelled straight.jpg (%s)"
                                              % (", ".join(moved), datetime.date.today().isoformat())})
-        json.dump(c, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        save_corrections(REF, c)
         print("a person's marks moved onto the levelled photo:", moved)
 
 
@@ -653,7 +655,7 @@ def sides_across_notches(edges, runs, turn=10.0, off=1.6, gap=2.0):
 def city_only(ref, b):
     """A building of the app's 3D city with no empty premises (A13, Alvaro: the building next to Diagonal 413). The same
     Catastro reference must be in the app's city tiles with the same use, dwellings and floors, and the address comes
-    from the Catastro's own record (inputs.py address). It can be read and drawn, but NEVER approved or exported."""
+    from the Catastro's own record (facade_tools.py fetch). It can be read and drawn, but NEVER approved or exported."""
     rec = None
     for t in sorted((PREMISES.parent / "city").glob("t_*.json")):
         rec = next((m for m in json.load(open(t, encoding="utf-8")).get("b", []) if m[0] == ref), None)
@@ -667,7 +669,7 @@ def city_only(ref, b):
                          % (ref, rec[1:4], (b["use"], b["dwellings"], floors)))
     p = INPUT / "catastro/address" / f"{ref}.json"
     if not p.exists():
-        raise SystemExit("no Catastro address for %s: run  .venv-gpu/Scripts/python \"Alvaro's files/3_facade/code/inputs.py\" %s" % (ref, ref))
+        raise SystemExit("no Catastro address for %s: run  .venv-gpu/Scripts/python \"Alvaro's files/3_facade/code/facade_tools.py\" fetch %s" % (ref, ref))
     adr = json.load(open(p, encoding="utf-8"))["addresses"]
     app = {"ref": ref, "in_app": "3D city only: no empty premises, so it can be drawn but never approved or exported",
            "address": adr[0]["address"], "addresses": adr, "city": {"use": rec[1], "dwellings": rec[2], "floors": rec[3]},
@@ -722,7 +724,7 @@ def roof(b, ring):
                 if not math.isnan(t):
                     top.append(t)
     if len(top) < 8 or len(gnd) < 8:
-        raise SystemExit("no LiDAR under %s: run  .venv-gpu/Scripts/python \"Alvaro's files/3_facade/code/inputs.py\" %s" % (REF, REF))
+        raise SystemExit("no LiDAR under %s: run  .venv-gpu/Scripts/python \"Alvaro's files/3_facade/code/facade_tools.py\" fetch %s" % (REF, REF))
     h = np.array(top) - float(np.median(gnd))
     print("building: %d floors above ground (Catastro); LiDAR roof p50 %.1f m, p75 %.1f m above the street; %d m2, roof cover %.2f"
           % (floors, np.percentile(h, 50), np.percentile(h, 75), len(inn), len(top) / max(len(inn), 1)))
@@ -1125,7 +1127,7 @@ def read():
                 info["edges_how"] = {"not_the_building": [int(v) for v in old_], "ground_floor_edge": int(limit)}
                 print("edges: a tree hides the %s side's roofline; the ground floor's wall ends at %d px: edges %d-%d px "
                       "(the pair %d-%d fitted the scale)" % (side_, limit, left, right, old_[0], old_[1]))
-    # A19: edges a person checked on the photo (3_facade/input/corrections/<ref>.json) win, with their source
+    # A19: edges a person checked on the photo (3_facade/input/corrections.json) win, with their source
     chk = corrections().get("edges_px")
     if chk:
         left, right = chk["value"]
@@ -1244,7 +1246,7 @@ def read():
             return read()
         if lev:
             print("level: the front's horizontals within 1 deg (%+.1f / %+.1f deg): the photo is left as it is" % tuple(lev["tilt_deg"]))
-    # A24 (Alvaro's marks on Diagonal 411, marks.py): FLOOR LINES A PERSON DREW. With one line more than the floors
+    # A24 (Alvaro's marks on Diagonal 411, facade_tools.py marks): FLOOR LINES A PERSON DREW. With one line more than the floors
     # inside the facade, the top one is the cornice, and the scale up runs from the street to it at the LiDAR front
     # height (Diagonal 411: the roofline read at row 722 crossed the attic windows, its crown taken for sky; Alvaro's
     # cornice, row 669, makes the two scales agree within 3,5 % instead of 6 %)
@@ -1450,7 +1452,7 @@ def read():
             z = (f["m"][1] + f["m"][3]) / 2
             f["floor"] = max(i for i, l in enumerate(lines) if l <= z + 1e-6)
     # A24 (Alvaro: "i attach my boxes for reference, please look into it and adapt the facade"): BOXES A PERSON DREW
-    # (marks.py: blue an opening, red a balcony) replace the detector's on every floor where the person drew any; a
+    # (facade_tools.py marks: blue an opening, red a balcony) replace the detector's on every floor where the person drew any; a
     # floor left unmarked (Diagonal 411's ground floor) keeps the detector's. They are measured like the detector's boxes
     # (the same pixels, the same scales), so every measuring rule after this treats them alike.
     chk_o = corrections().get("openings_px")
@@ -1774,7 +1776,7 @@ def analyse():
     rest = [k for k in ks if k not in types[0]]
     while rest:
         c = rest[0]; t = [k for k in rest if sim[(c, k)] >= SAME]; types.append(t); rest = [k for k in rest if k not in t]
-    # A22: floor types a person checked on the photo win (3_facade/input/corrections/<ref>.json "floor_types": a list of
+    # A22: floor types a person checked on the photo win (3_facade/input/corrections.json "floor_types": a list of
     # floor groups, or "each_own"): Diagonal 411's floors differ in design floor by floor, and its pictures are as alike
     # as Avila 91's equal floors, so the photo alone cannot tell them apart
     chk_t = corrections().get("floor_types")
@@ -1793,7 +1795,7 @@ def analyse():
         seen_px = np.where(hid, np.nan, stack)
         tpl = np.where(hid.all(0), np.median(stack, 0), np.nanmedian(np.where(hid.all(0), 0, seen_px), 0)).astype(np.uint8)
         cv2.imwrite(str(D / ("type_%d.jpg" % ti)), tpl)
-        # A24: a type whose every floor a person marked (marks.py) is read from the person's boxes: no vote, no door
+        # A24: a type whose every floor a person marked (facade_tools.py marks) is read from the person's boxes: no vote, no door
         # guessed behind a balcony, no pier split; each box's sill and head above its own floor line
         mine = {k: [i for i in f["items"] if i["floor"] == k and i.get("by") == "person"] for k in t}
         if all(mine.values()):
@@ -3408,12 +3410,23 @@ def doors_on_balconies(f, ops):
     return ops
 
 
+def checked():
+    """Everything a person checked by hand, all buildings (3_facade/input/corrections.json): "corrections" and "reference_answers"."""
+    return json.load(open(CHECKED, encoding="utf-8")) if CHECKED.exists() else {"corrections": {}, "reference_answers": {}}
+
+
 def corrections(ref=None):
-    """A17: facts a person checked on the photo for one building, used by the drawing (3_facade/input/corrections/<ref>.json,
-    each with its source). Diagonal 417: its balcony doors are 0,70 m wide (Alvaro; the centre door's glass on floor 3
-    measures 0,69 m), which the photo is too small to measure door by door (37 px per metre)."""
-    p = INPUT / "corrections" / f"{ref or REF}.json"
-    return json.load(open(p, encoding="utf-8")) if p.exists() else {}
+    """A17: facts a person checked on the photo for one building, used by the drawing (3_facade/input/corrections.json,
+    "corrections" -> <ref>, each with its source). Diagonal 417: its balcony doors are 0,70 m wide (Alvaro; the centre
+    door's glass on floor 3 measures 0,69 m), which the photo is too small to measure door by door (37 px per metre)."""
+    return checked()["corrections"].get(ref or REF, {})
+
+
+def save_corrections(ref, c):
+    """Write one building's corrections back into 3_facade/input/corrections.json (the other buildings are kept as they are)."""
+    allc = checked()
+    allc["corrections"][ref] = c
+    json.dump(allc, open(CHECKED, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
 def door_sizes(f, ops):
@@ -3930,7 +3943,7 @@ def approve():
 
 def export():
     """Every APPROVED facade, for the app. Runs by itself after every drawing and every approval, so the app, its 3D and
-    the plans always use the latest approved drawing; a drawing not approved yet never leaves 3_facade/output."""
+    the plans always use the latest approved drawing; a drawing not approved yet never leaves facade/output."""
     out, ok = {}, approved()
     for p in sorted((FACADES / "approved").glob("*/openings.json")):   # the frozen approved copies only
         o = json.load(open(p, encoding="utf-8"))

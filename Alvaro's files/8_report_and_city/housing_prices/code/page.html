@@ -1,0 +1,578 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Barcelona Housing Price Sources</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&display=swap">
+<style>
+/* Layout: one reading column; each data source is a numbered "cell" like a notebook: question, chart, source line, finding. */
+:root {
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10);
+  --s1: #2a78d6; --s2: #eb6834; --other: #c3c2b7; --hi: #E5FF00; --hi-line: #111211;
+  --good: #006300; --bad: #d03b3b; --warn-bg: #fff4d6; --warn-ink: #6b4a00; --ok-bg: #e5f3e5; --bad-bg: #fbe6e6;
+  --display: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+  --s1: #3987e5; --s2: #d95926; --other: #4a4945; --hi: #E5FF00; --hi-line: #E5FF00;
+  --good: #0ca30c; --bad: #e66767; --warn-bg: #3a2f12; --warn-ink: #f2d38a; --ok-bg: #16301a; --bad-bg: #3a1a1a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+  --s1: #3987e5; --s2: #d95926; --other: #4a4945; --hi: #E5FF00; --hi-line: #E5FF00;
+  --good: #0ca30c; --bad: #e66767; --warn-bg: #3a2f12; --warn-ink: #f2d38a; --ok-bg: #16301a; --bad-bg: #3a1a1a; color-scheme: dark }
+body { background: var(--page); color: var(--ink); font: 15px/1.55 var(--body); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+.wrap > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 4.5vw, 40px); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; max-width: 72ch; }
+.lede { color: var(--ink-2); }
+.eyebrow { font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 14px; }
+.cell { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 18px; display: grid; gap: 12px; }
+.cell > * { min-width: 0; }
+.src { font: 12px/1.5 var(--mono); color: var(--ink-2); }
+.src a, a { color: var(--s1); }
+.find { border-left: 0; background: var(--page); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+.find b { font-weight: 700; }
+.verdict { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.v { border-radius: 10px; padding: 14px; display: grid; gap: 6px; border: 1px solid var(--ring); }
+.v .tag { font: 700 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.v.ok { background: var(--ok-bg); } .v.ok .tag { color: var(--good); }
+.v.part { background: var(--warn-bg); } .v.part .tag { color: var(--warn-ink); }
+.v.no { background: var(--bad-bg); } .v.no .tag { color: var(--bad); }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font: 600 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+td.n, th.n { text-align: right; }
+.pill { display: inline-block; font: 600 11px var(--mono); padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+.pill.ok { background: var(--ok-bg); color: var(--good); } .pill.part { background: var(--warn-bg); color: var(--warn-ink); } .pill.no { background: var(--bad-bg); color: var(--bad); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; color: var(--ink-2); }
+select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); }
+select:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font: 11px var(--body); font-variant-numeric: tabular-nums; }
+.chart .lbl { fill: var(--ink-2); font-size: 12px; }
+.chart .lbl.hi { fill: var(--ink); font-weight: 700; }
+.gl { stroke: var(--grid); stroke-width: 1; } .ax { stroke: var(--axis); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.legend i.hi { background: var(--hi); box-shadow: 0 0 0 1px var(--hi-line); }
+.legend i.ring { width: 9px; height: 9px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 2px var(--s2); }
+.legend i.dot { width: 9px; height: 9px; border-radius: 50%; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--ring);
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); border-radius: 6px; padding: 6px 9px; font-size: 12px; line-height: 1.4; white-space: nowrap; z-index: 5; }
+.tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.tile { background: var(--page); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; }
+.tile .k { font: 600 10.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.tile .val { font: 800 22px var(--display); }
+.tile .sub { font-size: 12px; color: var(--ink-2); }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 76ch; }
+@media (prefers-reduced-motion: no-preference) { .chart path, .chart circle { transition: opacity .15s; } }
+
+:root { --c3: #1baf7a; --c4: #6250d6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c3: #199e70; --c4: #9085e9; } }
+:root[data-theme="dark"] { --c3: #199e70; --c4: #9085e9; }
+.search { position: relative; max-width: 520px; }
+.search input { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); }
+.search input:focus-visible, .seg button:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.results { position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.14); z-index: 6; max-height: 280px; overflow: auto; }
+.results button { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; font: inherit; font-size: 13px; padding: 7px 10px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.results button:hover, .results button:focus-visible { background: var(--grid); outline: none; }
+.results small { color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; margin-left: auto; }
+.seg button { font: inherit; font-size: 13px; padding: 5px 12px; border: 0; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--hi); color: #0b0b0b; font-weight: 700; }
+.where { display: grid; gap: 14px; }
+.where-head { display: flex; gap: 12px; align-items: center; }
+.where-head .grade { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--hi); color: #0b0b0b; font: 800 20px var(--display); box-shadow: 0 0 0 1px var(--hi-line); }
+.strip { display: grid; gap: 2px; }
+.strip .sh { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 13px; }
+.strip .sh .k { font: 600 10.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.strip .src { font-size: 11px; }
+.loading { color: var(--muted); font-size: 13px; }
+</style>
+
+<div class="wrap">
+<header style="display:grid;gap:10px">
+  <div class="eyebrow">NOMAD research · data check · 29 Nov 2026 · version 3</div>
+  <h1>Barcelona Housing Price Sources</h1>
+  <p class="lede">How rents and second-hand sale prices have moved in Barcelona, and where a barri, district or postcode sits against the Barcelona average. Type a NOMAD address to place it. Every chart names the official file it comes from; nothing here is estimated or invented.</p>
+</header>
+
+<section>
+  <h2>Short answer</h2>
+  <div class="verdict">
+    <div class="v ok"><span class="tag">Enough to build</span><b>Rent by barri</b><span>Average rent of new contracts, in euros a month and per m², for all 73 barris and 10 districts, every year 2000 to 2025 and the first half of 2026 (Generalitat, from Incasòl deposits).</span></div>
+    <div class="v ok"><span class="tag">Enough to build</span><b>Second-hand sale price by barri</b><span>Registered sales of used homes, €/m², all 73 barris, 2019 to 2025 (Generalitat, from the property registrars). Earlier years were not found as files.</span></div>
+    <div class="v part"><span class="tag">Partly</span><b>Postcode level</b><span>Only rent, from the Tax Agency (2024, all contracts and new contracts). Sales by postcode exist at the notaries but cannot be downloaded.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Look up an address</h2>
+  <div class="cell">
+    <div class="eyebrow">Cell 1 · Where this home sits against Barcelona</div>
+    <div class="search"><label class="eyebrow" for="q" style="display:block;margin-bottom:6px">Street and number (any NOMAD premises)</label>
+      <input id="q" type="search" autocomplete="off" placeholder="e.g. Gaiarre 84, Verdi, Pere IV" aria-controls="res"><div class="results" id="res" hidden></div></div>
+    <div class="controls"><label for="asel0">Or choose an area</label><select id="asel0" class="asel"></select></div>
+    <div id="where" class="where"><span class="loading">Loading the barri data…</span></div>
+    <p class="src">Each strip shows every area of the same level as a grey dot, the Barcelona figure as an orange line and the chosen area in yellow. Address → barri, district and postcode: Open Data BCN <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/taula-direle" target="_blank" rel="noopener">taula-direle</a> (postal address points, CC BY 4.0), nearest point to each NOMAD premises (median 4.1 m). For 167 of the 6,149 premises this official barri differs from the one in NOMAD's own list, mostly on barri borders; the official one is used.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Rent</h2>
+  <div class="cell">
+    <div class="eyebrow">Cell 2 · How rent of new contracts changed</div>
+    <h3 id="h2t">Average rent of new contracts</h3>
+    <div class="controls"><label for="asel2">Area</label><select id="asel2" class="asel"></select>
+      <div class="seg" role="group" aria-label="Unit"><button type="button" data-u="rent" aria-pressed="true">€ a month</button><button type="button" data-u="rent_m2" aria-pressed="false">€ per m²</button></div></div>
+    <div class="chart" id="cr"></div>
+    <div class="legend" id="lgr"></div>
+    <p class="src">Source: Generalitat de Catalunya, Secretaria d'Habitatge, from rental deposits lodged with INCASÒL: <a href="https://habitatge.gencat.cat/ca/dades/indicadors_estadistiques/estadistiques_de_construccio_i_mercat_immobiliari/mercat_de_lloguer/lloguers-barcelona-per-districtes-i-barris/" target="_blank" rel="noopener">Lloguers Barcelona per districtes i barris</a>, files anual_bcn_lloguer.xlsx, anual_bcn_lloguer_m2.xlsx and trimestral (2026 so far), downloaded 29 Nov 2026. Areas with fewer than six contracts are not published. Barri figures start in 2013 (2014 or 2015 for three barris); districts and the city start in 2000. The same series is charted in the O-HB rent cap reports (figures 12 and 15), here without their projections.</p>
+    <div class="find" id="fr"></div>
+  </div>
+
+  <div class="cell">
+    <div class="eyebrow">Cell 3 · Where a home sits now</div>
+    <h3>Rent by postcode: all contracts vs new contracts, 2024</h3>
+    <div class="controls"><label for="cpsel">Look up a postcode</label><select id="cpsel"></select></div>
+    <div class="tiles" id="cptiles"></div>
+    <div class="chart" id="c3"></div>
+    <div class="legend"><span><i class="dot" style="background:var(--s1)"></i>average rent, all contracts</span><span><i class="dot" style="background:var(--s2)"></i>average rent, new contracts</span></div>
+    <p class="src">Source: Agencia Tributaria, Estadística de viviendas declaradas en el IRPF, tax year 2024: <a href="https://sede.agenciatributaria.gob.es/AEAT/Contenidos_Comunes/La_Agencia_Tributaria/Estadisticas/Publicaciones/sites/irpfvivienda/2024/jrubik57516e9b05dec25fa980640fd51a74f5c6543f9a.html" target="_blank" rel="noopener">detail by postcode</a> and <a href="https://sede.agenciatributaria.gob.es/AEAT/Contenidos_Comunes/La_Agencia_Tributaria/Estadisticas/Publicaciones/sites/irpfvivienda/2024/jrubik582b4eeccd4e39730277d218cc788357e33967da.html" target="_blank" rel="noopener">new contracts comparison</a>. Homes rented as a main residence only. "Reference value" is the Catastro valor de referencia; "gross yield" is the Tax Agency's own figure.</p>
+    <div class="find" id="f3"></div>
+  </div>
+
+</section>
+
+<section>
+  <h2>Sale price</h2>
+  <div class="cell">
+    <div class="eyebrow">Cell 4 · Second-hand homes, registered sales</div>
+    <h3>Average price of second-hand homes sold, €/m² built</h3>
+    <div class="controls"><label for="asel5">Area</label><select id="asel5" class="asel"></select></div>
+    <div class="chart" id="cs"></div>
+    <div class="legend" id="lgs"></div>
+    <p class="src">Source: Generalitat de Catalunya, Secretaria d'Habitatge, from the Col·legi de Registradors: yearly reports <i>Compravendes d'habitatges registrades i el preu de venda</i>, table "habitatge usat a Barcelona per barris i districtes": <span id="salesrc"></span>. Values typed from the PDFs by script and checked for 1 city, 10 districts and 73 barris each year. Price per m² built; "n.d." in the PDF (too few sales) is left out. The O-HB reports use the same registrars' data (figures 10 and 11, city level).</p>
+    <div class="find" id="fs"></div>
+  </div>
+</section>
+
+
+<section>
+  <h2>Checks and history</h2>
+  <p class="lede">Context and cross-checks for the prices above. Check A is for the whole city; Checks B and C follow the area chosen above; Checks D to F are by district only, so choosing a barri highlights its district.</p>
+  <div class="cell">
+    <div class="eyebrow">Check A · Income vs prices since 2000</div>
+    <h3>Household income and housing prices in Barcelona (2000 = 100)</h3>
+    <div class="chart" id="co"></div>
+    <div class="legend" id="lgo"></div>
+    <p class="src">Source: O-HB indicator <a href="https://www.ohb.cat/wp-content/uploads/2024/11/5010_RFDB_Preus-habitatge.xlsx" target="_blank" rel="noopener">5010 RFDB per habitant i preus mitjans de l'habitatge</a> (Dec 2024), from Idescat and INE (gross disposable household income per person), INCASÒL (rent) and the property registrars (sale prices). Same series as figures 1 and 17 of the O-HB rent cap reports. Index, so it shows change only.</p>
+    <div class="find" id="fo"></div>
+  </div>
+  <div class="cell">
+    <div class="eyebrow">Check B · Income by area</div>
+    <h3 id="h7t">Disposable income per person, € a year</h3>
+    <div class="controls"><label for="asel7">Area</label><select id="asel7" class="asel"></select></div>
+    <div class="chart" id="ci"></div>
+    <div class="legend" id="lgi"></div>
+    <p class="src">Source: Ajuntament de Barcelona, Open Data BCN, <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/renda-disponible-llars-bcn" target="_blank" rel="noopener">renda-disponible-llars-bcn</a>, files 2015 to 2023, CC BY 4.0. Per census section in the file; barri, district and city values here are the plain average of sections. Rent change in the tiles: Generalitat, as in Cell 2.</p>
+    <div class="tiles" id="cmp"></div>
+    <div class="find" id="fi"></div>
+  </div>
+  <div class="cell">
+    <div class="eyebrow">Check C · How active the rental market is</div>
+    <h3 id="h4t">New rental contracts per year</h3>
+    <div class="controls"><label for="asel4">Area</label><select id="asel4" class="asel"></select></div>
+    <div class="chart" id="cc"></div>
+    <p class="src">Source: Generalitat de Catalunya, Secretaria d'Habitatge, from INCASÒL deposits: <a href="https://habitatge.gencat.cat/ca/dades/indicadors_estadistiques/estadistiques_de_construccio_i_mercat_immobiliari/mercat_de_lloguer/lloguers-barcelona-per-districtes-i-barris/" target="_blank" rel="noopener">anual_bcn_contractes.xlsx</a>. Only contracts that could be placed on the map are counted by area (the city total includes all). The O-HB rent cap reports chart the same counts (figures 3 to 7).</p>
+    <div class="find" id="fc"></div>
+  </div>
+  <div class="cell">
+    <div class="eyebrow">Check D · Rent index from tax returns</div>
+    <h3>Rent price index by district (2015 = 100)</h3>
+    <div class="controls"><label for="dsel">Highlight district</label><select id="dsel" class="dsel"></select></div>
+    <div class="chart" id="c2"></div>
+    <div class="legend"><span><i class="hi"></i><span id="lg2"></span></span><span><i style="background:var(--s2)"></i>Barcelona (city)</span><span><i style="background:var(--other)"></i>other districts</span></div>
+    <p class="src">Source: INE, Índice de Precios de Vivienda en Alquiler (experimental). Table <a href="https://www.ine.es/jaxiT3/Tabla.htm?t=59061" target="_blank" rel="noopener">59061</a> (districts of provincial capitals) and <a href="https://www.ine.es/jaxiT3/Tabla.htm?t=59060" target="_blank" rel="noopener">59060</a> (municipalities), "Índice. Total", via the INE API, downloaded 28 Nov 2026. INE names districts only by number (01 to 10); we read them as Barcelona's ten districts in their official order.</p>
+    <div class="find" id="f2"></div>
+  </div>
+  <div class="cell">
+    <div class="eyebrow">Check E · Asking prices, 2009 to 2015</div>
+    <h3>Asking price of second-hand homes, €/m², by district</h3>
+    <div class="controls"><label for="dsel4">Highlight district</label><select id="dsel4" class="dsel"></select></div>
+    <div class="chart" id="c4"></div>
+    <div class="legend"><span><i class="hi"></i><span class="lgd"></span></span><span><i style="background:var(--s2)"></i>Barcelona: average of the barris in the file (ours)</span><span><i class="ring"></i>official city figure, 2015</span><span><i style="background:var(--other)"></i>other districts</span></div>
+    <p class="src">Source: Ajuntament de Barcelona, Open Data BCN, <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/habitatges-2na-ma" target="_blank" rel="noopener">habitatges-2na-ma</a> (asking prices from Idealista.com), files 2009 to 2015, CC BY 4.0. Per barri in the file; the district line here is the plain average of its barris (not weighted by number of homes), and the Barcelona line is our plain average of every barri with a value that year. The series is marked "interrupted".</p>
+    <div class="find" id="f4"></div>
+  </div>
+  <div class="cell">
+    <div class="eyebrow">Check F · Official value</div>
+    <h3>Cadastral value of homes, €/m², by district</h3>
+    <div class="controls"><label for="dsel5">Highlight district</label><select id="dsel5" class="dsel"></select></div>
+    <div class="chart" id="c5"></div>
+    <div class="legend"><span><i class="hi"></i><span class="lgd"></span></span><span><i style="background:var(--s2)"></i>Barcelona (city)</span><span><i style="background:var(--other)"></i>other districts</span></div>
+    <p class="src">Source: Ajuntament de Barcelona, Open Data BCN, <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/est-cadastre-habitatges-valor-cadastral" target="_blank" rel="noopener">est-cadastre-habitatges-valor-cadastral</a>, from the Dirección General del Catastro, files 2018 to 2026, CC BY 4.0. District value = total cadastral value ÷ total floor area of its census sections (area worked out as total value ÷ value per m², both in the file).</p>
+    <div class="find" id="f5"></div>
+  </div>
+</section>
+
+<section>
+  <h2>The sources</h2>
+  <div class="cell">
+    <div class="tablewrap"><table>
+      <thead><tr><th>Source</th><th>What it measures</th><th>Smallest area</th><th>Years</th><th>Used in</th><th>Reuse</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://habitatge.gencat.cat/ca/dades/indicadors_estadistiques/estadistiques_de_construccio_i_mercat_immobiliari/mercat_de_lloguer/lloguers-barcelona-per-districtes-i-barris/" target="_blank" rel="noopener">Generalitat · rent by district and barri</a></td><td>Average rent of new contracts (€/month, €/m²), number of contracts, floor area, from INCASÒL deposits</td><td>Barri (73)</td><td>2000 to Jun 2026, yearly and quarterly</td><td>Cells 1, 2; Checks B, C</td><td>Not checked</td></tr>
+        <tr><td><a href="https://habitatge.gencat.cat/ca/dades/publicacions_estadistiques/compravendes-habitatge-preu-venda-hipoteques/" target="_blank" rel="noopener">Generalitat · registered sales</a> (registrars)</td><td>Second-hand and new sale price, €/m² built, number of sales</td><td>Barri (73), in yearly PDFs</td><td>2019 to 2025 found</td><td>Cells 1, 4</td><td>Not checked</td></tr>
+        <tr><td><a href="https://sede.agenciatributaria.gob.es/AEAT/Contenidos_Comunes/La_Agencia_Tributaria/Estadisticas/Publicaciones/sites/irpfvivienda/2024/jrubik57516e9b05dec25fa980640fd51a74f5c6543f9a.html" target="_blank" rel="noopener">Tax Agency · homes declared in IRPF</a></td><td>Rent €/month and €/m², all and new contracts, Catastro reference value, gross yield</td><td>Postcode (40)</td><td>Tax year 2024</td><td>Cells 1, 3</td><td>Not stated (check)</td></tr>
+        <tr><td><a href="https://www.ohb.cat/indicadors/" target="_blank" rel="noopener">O-HB · indicators</a> and <a href="https://www.ohb.cat/projectes/" target="_blank" rel="noopener">reports</a></td><td>Income vs prices since 2000; rent cap follow-up reports (Oct 2024 to Nov 2026)</td><td>City</td><td>2000 to 2026</td><td>Check A, cross-checks</td><td>Not checked</td></tr>
+        <tr><td><a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/renda-disponible-llars-bcn" target="_blank" rel="noopener">Open Data BCN · household income</a></td><td>Disposable income per person</td><td>Census section</td><td>2015 to 2023</td><td>Cell 1, Check B</td><td>CC BY 4.0</td></tr>
+        <tr><td><a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/taula-direle" target="_blank" rel="noopener">Open Data BCN · postal addresses</a></td><td>Every address point with postcode, district and barri</td><td>Address</td><td>Sep 2025</td><td>Cell 1 lookup</td><td>CC BY 4.0</td></tr>
+        <tr><td><a href="https://ine.es/dyngs/IOE/en/operacion.htm?id=1259946001121" target="_blank" rel="noopener">INE · IPVA</a></td><td>Rent price index, 2015 = 100</td><td>District</td><td>2011 to 2024</td><td>Check D</td><td>INE terms (not checked)</td></tr>
+        <tr><td><a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/habitatges-2na-ma" target="_blank" rel="noopener">Open Data BCN · asking prices</a></td><td>Idealista asking price, €/m²</td><td>Barri</td><td>2009 to 2015</td><td>Check E</td><td>CC BY 4.0</td></tr>
+        <tr><td><a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/est-cadastre-habitatges-valor-cadastral" target="_blank" rel="noopener">Open Data BCN · cadastral values</a></td><td>Cadastral value, €/m²</td><td>Census section</td><td>2018 to 2026</td><td>Check F</td><td>CC BY 4.0</td></tr>
+        <tr><td><a href="https://www.penotariado.com/" target="_blank" rel="noopener">Notaries' statistics portal</a></td><td>Real sale prices from deeds</td><td>Postcode, 500 m grid</td><td>Since 2025</td><td><span class="pill part">view only</span></td><td>Bulk use not checked</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section>
+  <h2>Critical analysis</h2>
+  <div class="cell">
+    <h3>What the data can and cannot carry</h3>
+    <ul>
+      <li><b>Rent and sale now both reach barri level.</b> The Generalitat publishes rent by barri as spreadsheets and the registrars' sale prices by barri inside yearly PDFs. Both were the gap in version 2.</li>
+      <li><b>Three rent sources, three meanings.</b> INCASÒL counts new contracts (the price to rent now). The Tax Agency covers all declared contracts, old and new (what people pay). INE is an index (change only). They are never mixed on one axis here.</li>
+      <li><b>Sale history is short.</b> Registrar prices by barri were found only for 2019 to 2025; 2013 to 2018 exist according to O-HB but were not found as files. Small barris have few sales a year, so their price jumps around (the tooltip shows the count).</li>
+      <li><b>Postcodes and barris do not line up.</b> Postcodes cross barri borders, so a home has a barri figure and a postcode figure that describe different areas. The lookup shows both, labelled.</li>
+      <li><b>Averages, not ranges.</b> Rent figures are means. The sale tables give a minimum and maximum per barri, shown in tooltips, but no median.</li>
+      <li><b>Time lags differ.</b> Rent by barri is about one quarter behind; sales one year; Tax Agency two years; income three years.</li>
+      <li><b>Text in reports needs checking.</b> The O-HB November 2026 report gives the right Q2 2026 rent (1,140.9 €, same as these files) but in one sentence calls the March 2024 figure the "current price". We use the files, not the report text.</li>
+      <li><b>Licences.</b> Open Data BCN is CC BY 4.0. The Generalitat, Tax Agency, INE and O-HB terms are not checked yet; this must be done before anything goes on the public site.</li>
+    </ul>
+  </div>
+  <div class="cell">
+    <h3>Is it enough to build the feature?</h3>
+    <ul>
+      <li><b>Yes, for "how prices moved and where you sit".</b> Rent (2000 to 2026) and second-hand sales (2019 to 2025) by barri and district, plus rent by postcode, all from official files.</li>
+      <li><b>Next steps.</b> (1) Ask the Generalitat for 2013 to 2018 registrar tables, or find them in the O-HB yearly reports. (2) Re-download the rent files every quarter. (3) Check the reuse terms. (4) A private geocoder so any address, not only NOMAD premises, can be placed.</li>
+    </ul>
+  </div>
+</section>
+
+<p class="src">Built from files downloaded on 28 and 29 Nov 2026. Processing: plain averages and sums only, written out in each source line. District numbers follow the Ajuntament's codes: <span id="dlist"></span>.</p>
+</div>
+
+<script>
+const D = {"districts": {"1": "Ciutat Vella", "2": "L'Eixample", "3": "Sants-Montjuïc", "4": "Les Corts", "5": "Sarrià-Sant Gervasi", "6": "Gràcia", "7": "Horta-Guinardó", "8": "Nou Barris", "9": "Sant Andreu", "10": "Sant Martí"}, "gencat_q": [{"y": 2019, "q": 1, "rent": 944.43, "n": 12832}, {"y": 2019, "q": 2, "rent": 968.89, "n": 12467}, {"y": 2019, "q": 3, "rent": 1005.79, "n": 12593}, {"y": 2019, "q": 4, "rent": 995.59, "n": 13402}, {"y": 2020, "q": 1, "rent": 980.48, "n": 11435}, {"y": 2020, "q": 2, "rent": 960.06, "n": 5727}, {"y": 2020, "q": 3, "rent": 979.42, "n": 11055}, {"y": 2020, "q": 4, "rent": 939.1, "n": 12199}, {"y": 2021, "q": 1, "rent": 905.39, "n": 14399}, {"y": 2021, "q": 2, "rent": 903.28, "n": 14110}, {"y": 2021, "q": 3, "rent": 932.31, "n": 14398}, {"y": 2021, "q": 4, "rent": 934.21, "n": 14251}, {"y": 2022, "q": 1, "rent": 965.38, "n": 12227}, {"y": 2022, "q": 2, "rent": 996.56, "n": 11443}, {"y": 2022, "q": 3, "rent": 1066.68, "n": 11967}, {"y": 2022, "q": 4, "rent": 1077.48, "n": 12290}, {"y": 2023, "q": 1, "rent": 1087.33, "n": 10890}, {"y": 2023, "q": 2, "rent": 1123.56, "n": 10328}, {"y": 2023, "q": 3, "rent": 1171.28, "n": 8934}, {"y": 2023, "q": 4, "rent": 1178.05, "n": 8531}, {"y": 2024, "q": 1, "rent": 1193.51, "n": 9825}, {"y": 2024, "q": 2, "rent": 1131.8, "n": 7938}, {"y": 2024, "q": 3, "rent": 1133.33, "n": 7484}, {"y": 2024, "q": 4, "rent": 1117.39, "n": 7656}, {"y": 2025, "q": 1, "rent": 1087.23, "n": 7615}, {"y": 2025, "q": 2, "rent": 1135.55, "n": 7411}, {"y": 2025, "q": 3, "rent": 1153.11, "n": 7855}, {"y": 2025, "q": 4, "rent": 1160.99, "n": 7908}, {"y": 2026, "q": 1, "rent": 1137.35, "n": 8156}, {"y": 2026, "q": 2, "rent": 1140.89, "n": 7845}], "gencat_y": [{"y": 2007, "rent": 766.18, "n": 24162}, {"y": 2008, "rent": 813.02, "n": 27414}, {"y": 2009, "rent": 792.89, "n": 32177}, {"y": 2010, "rent": 761.87, "n": 36873}, {"y": 2011, "rent": 752.86, "n": 38156}, {"y": 2012, "rent": 720.13, "n": 41047}, {"y": 2013, "rent": 681.56, "n": 44819}, {"y": 2014, "rent": 688.23, "n": 44411}, {"y": 2015, "rent": 734.94, "n": 40623}, {"y": 2016, "rent": 801.28, "n": 42182}, {"y": 2017, "rent": 877.28, "n": 49953}, {"y": 2018, "rent": 929.57, "n": 53524}, {"y": 2019, "rent": 978.81, "n": 51294}, {"y": 2020, "rent": 964.81, "n": 40416}, {"y": 2021, "rent": 918.84, "n": 57158}, {"y": 2022, "rent": 1026.86, "n": 47927}, {"y": 2023, "rent": 1136.4, "n": 38683}, {"y": 2024, "rent": 1147.22, "n": 32903}, {"y": 2025, "rent": 1134.61, "n": 30789}, {"y": 2026, "rent": 1139.09, "n": 16001, "partial": "Jan-Jun"}], "ine_district": {"1": {"2024": 122.515, "2023": 118.337, "2022": 114.106, "2021": 110.184, "2020": 110.636, "2019": 113.538, "2018": 109.353, "2017": 105.336, "2016": 101.888, "2015": 100.0, "2014": 98.52, "2013": 99.189, "2012": 100.967, "2011": 102.385}, "2": {"2024": 125.529, "2023": 121.271, "2022": 117.282, "2021": 113.635, "2020": 113.708, "2019": 113.883, "2018": 109.485, "2017": 104.706, "2016": 101.84, "2015": 100.0, "2014": 99.242, "2013": 99.088, "2012": 101.231, "2011": 102.395}, "3": {"2024": 125.361, "2023": 121.456, "2022": 118.184, "2021": 115.072, "2020": 114.608, "2019": 113.914, "2018": 109.136, "2017": 104.804, "2016": 102.099, "2015": 100.0, "2014": 99.117, "2013": 99.928, "2012": 102.468, "2011": 103.602}, "4": {"2024": 122.798, "2023": 118.975, "2022": 115.139, "2021": 112.006, "2020": 112.194, "2019": 112.257, "2018": 108.232, "2017": 104.538, "2016": 101.915, "2015": 100.0, "2014": 99.041, "2013": 98.998, "2012": 101.997, "2011": 103.085}, "5": {"2024": 124.172, "2023": 119.813, "2022": 115.886, "2021": 112.264, "2020": 111.995, "2019": 111.466, "2018": 107.915, "2017": 104.407, "2016": 101.783, "2015": 100.0, "2014": 99.177, "2013": 99.406, "2012": 101.041, "2011": 101.562}, "6": {"2024": 124.799, "2023": 120.429, "2022": 116.768, "2021": 113.325, "2020": 112.915, "2019": 112.583, "2018": 108.292, "2017": 104.114, "2016": 101.742, "2015": 100.0, "2014": 98.983, "2013": 99.435, "2012": 101.654, "2011": 102.979}, "7": {"2024": 125.359, "2023": 121.546, "2022": 118.323, "2021": 115.376, "2020": 114.533, "2019": 113.166, "2018": 108.576, "2017": 104.399, "2016": 101.72, "2015": 100.0, "2014": 99.025, "2013": 99.927, "2012": 102.353, "2011": 103.563}, "8": {"2024": 124.492, "2023": 120.925, "2022": 118.313, "2021": 115.999, "2020": 114.558, "2019": 113.133, "2018": 108.203, "2017": 104.162, "2016": 102.13, "2015": 100.0, "2014": 99.554, "2013": 101.281, "2012": 105.162, "2011": 107.718}, "9": {"2024": 123.191, "2023": 119.743, "2022": 116.659, "2021": 113.998, "2020": 112.848, "2019": 111.482, "2018": 107.454, "2017": 103.884, "2016": 101.498, "2015": 100.0, "2014": 99.282, "2013": 100.716, "2012": 103.498, "2011": 105.4}, "10": {"2024": 125.134, "2023": 121.451, "2022": 118.173, "2021": 115.059, "2020": 114.424, "2019": 113.916, "2018": 109.27, "2017": 104.752, "2016": 102.024, "2015": 100.0, "2014": 99.307, "2013": 99.964, "2012": 102.778, "2011": 104.278}}, "ine_city": {"2024": 124.589, "2023": 120.582, "2022": 116.997, "2021": 113.714, "2020": 113.338, "2019": 113.042, "2018": 108.72, "2017": 104.543, "2016": 101.863, "2015": 100.0, "2014": 99.147, "2013": 99.631, "2012": 102.011, "2011": 103.26}, "aeat": [{"cp": "city", "name": "Barcelona (all)", "homes": 146855.0, "rent": 1008.0, "rent_m2": 14.3, "m2": 75.0, "ref_value": 258322.0, "yield": 4.5, "rent_new": 1145.0, "m2_new": 74.0, "ref_value_new": 258891.0}, {"cp": "08001", "name": "Ciutat Vella-El Raval", "homes": 4012.0, "rent": 858.0, "rent_m2": 15.0, "m2": 63.0, "ref_value": 172108.0, "yield": 5.7, "rent_new": 969.0, "m2_new": 63.0, "ref_value_new": 170441.0}, {"cp": "08002", "name": "Barrio Gótico", "homes": 1577.0, "rent": 1063.0, "rent_m2": 14.8, "m2": 79.0, "ref_value": 281196.0, "yield": 4.3, "rent_new": 1216.0, "m2_new": 72.0, "ref_value_new": 254251.0}, {"cp": "08003", "name": "Barceloneta y Sant Pere", "homes": 4367.0, "rent": 921.0, "rent_m2": 18.0, "m2": 57.0, "ref_value": 218612.0, "yield": 4.9, "rent_new": 1031.0, "m2_new": 53.0, "ref_value_new": 201816.0}, {"cp": "08004", "name": "Pueblo Seco", "homes": 4591.0, "rent": 896.0, "rent_m2": 14.7, "m2": 64.0, "ref_value": 202262.0, "yield": 5.1, "rent_new": 1029.0, "m2_new": 64.0, "ref_value_new": 200338.0}, {"cp": "08005", "name": "El Poblenou", "homes": 3596.0, "rent": 1186.0, "rent_m2": 16.4, "m2": 78.0, "ref_value": 315955.0, "yield": 4.3, "rent_new": 1306.0, "m2_new": 83.0, "ref_value_new": 328331.0}, {"cp": "08006", "name": "Sant Gervasi", "homes": 3936.0, "rent": 1217.0, "rent_m2": 15.4, "m2": 87.0, "ref_value": 398177.0, "yield": 3.5, "rent_new": 1329.0, "m2_new": 81.0, "ref_value_new": 371941.0}, {"cp": "08007", "name": "Passeig de Gràcia-Rambla de Catalunya", "homes": 586.0, "rent": 1559.0, "rent_m2": 17.0, "m2": 101.0, "ref_value": 503789.0, "yield": 3.6, "rent_new": 1755.0, "m2_new": 100.0, "ref_value_new": 513153.0}, {"cp": "08008", "name": "Diagonal-Provença", "homes": 753.0, "rent": 1513.0, "rent_m2": 16.2, "m2": 101.0, "ref_value": 488468.0, "yield": 3.5, "rent_new": 1799.0, "m2_new": 101.0, "ref_value_new": 511732.0}, {"cp": "08009", "name": "Dreta de L Eixample", "homes": 1206.0, "rent": 1270.0, "rent_m2": 14.2, "m2": 98.0, "ref_value": 451069.0, "yield": 3.3, "rent_new": 1424.0, "m2_new": 94.0, "ref_value_new": 433934.0}, {"cp": "08010", "name": "Tetuán-Urquinaona", "homes": 793.0, "rent": 1429.0, "rent_m2": 14.6, "m2": 106.0, "ref_value": 497233.0, "yield": 3.3, "rent_new": 1717.0, "m2_new": 108.0, "ref_value_new": 497322.0}, {"cp": "08011", "name": "Urgel-Sant Antoni", "homes": 2435.0, "rent": 1127.0, "rent_m2": 14.6, "m2": 83.0, "ref_value": 331411.0, "yield": 3.9, "rent_new": 1301.0, "m2_new": 76.0, "ref_value_new": 311238.0}, {"cp": "08012", "name": "Vila de Gracia", "homes": 4421.0, "rent": 1029.0, "rent_m2": 15.8, "m2": 73.0, "ref_value": 267606.0, "yield": 4.4, "rent_new": 1176.0, "m2_new": 73.0, "ref_value_new": 268105.0}, {"cp": "08013", "name": "Glories Catalanes", "homes": 5806.0, "rent": 1026.0, "rent_m2": 14.6, "m2": 74.0, "ref_value": 254461.0, "yield": 4.7, "rent_new": 1176.0, "m2_new": 74.0, "ref_value_new": 252742.0}, {"cp": "08014", "name": "Hostafrancs-Sants", "homes": 6779.0, "rent": 937.0, "rent_m2": 14.2, "m2": 72.0, "ref_value": 217147.0, "yield": 5.0, "rent_new": 1049.0, "m2_new": 74.0, "ref_value_new": 209661.0}, {"cp": "08015", "name": "Sant Antoni", "homes": 6003.0, "rent": 1056.0, "rent_m2": 14.6, "m2": 76.0, "ref_value": 281454.0, "yield": 4.3, "rent_new": 1212.0, "m2_new": 75.0, "ref_value_new": 278681.0}, {"cp": "08016", "name": "La Prosperitat-Porta", "homes": 5045.0, "rent": 762.0, "rent_m2": 12.7, "m2": 63.0, "ref_value": 151498.0, "yield": 5.8, "rent_new": 851.0, "m2_new": 63.0, "ref_value_new": 151156.0}, {"cp": "08017", "name": "Vallvidrera-Tibidabo i Les Planes", "homes": 2232.0, "rent": 1750.0, "rent_m2": 16.8, "m2": 112.0, "ref_value": 571746.0, "yield": 3.5, "rent_new": 1902.0, "m2_new": 111.0, "ref_value_new": 558072.0}, {"cp": "08018", "name": "Sant Martí", "homes": 3030.0, "rent": 1044.0, "rent_m2": 14.5, "m2": 75.0, "ref_value": 270688.0, "yield": 4.5, "rent_new": 1172.0, "m2_new": 73.0, "ref_value_new": 263469.0}, {"cp": "08019", "name": "Diagonal Mar i El Front Maritim Del Poblenou", "homes": 2467.0, "rent": 1049.0, "rent_m2": 14.7, "m2": 71.0, "ref_value": 247622.0, "yield": 4.9, "rent_new": 1259.0, "m2_new": 72.0, "ref_value_new": 270305.0}, {"cp": "08020", "name": "La Verneda i La Pau", "homes": 4328.0, "rent": 828.0, "rent_m2": 12.1, "m2": 70.0, "ref_value": 179592.0, "yield": 5.3, "rent_new": 940.0, "m2_new": 69.0, "ref_value_new": 177988.0}, {"cp": "08021", "name": "Muntaner", "homes": 2431.0, "rent": 1651.0, "rent_m2": 16.2, "m2": 108.0, "ref_value": 548540.0, "yield": 3.5, "rent_new": 1893.0, "m2_new": 107.0, "ref_value_new": 554473.0}, {"cp": "08022", "name": "Sant Gervasi-La Bonanova", "homes": 2754.0, "rent": 1340.0, "rent_m2": 15.5, "m2": 95.0, "ref_value": 443278.0, "yield": 3.5, "rent_new": 1504.0, "m2_new": 91.0, "ref_value_new": 428011.0}, {"cp": "08023", "name": "Vallcarca i Los Penitentes", "homes": 3908.0, "rent": 1036.0, "rent_m2": 14.5, "m2": 77.0, "ref_value": 271428.0, "yield": 4.4, "rent_new": 1154.0, "m2_new": 75.0, "ref_value_new": 267493.0}, {"cp": "08024", "name": "Gracia-La Salud", "homes": 5778.0, "rent": 958.0, "rent_m2": 14.2, "m2": 72.0, "ref_value": 234058.0, "yield": 4.7, "rent_new": 1087.0, "m2_new": 70.0, "ref_value_new": 231522.0}, {"cp": "08025", "name": "Sagrada Familia", "homes": 7114.0, "rent": 979.0, "rent_m2": 14.6, "m2": 71.0, "ref_value": 241950.0, "yield": 4.7, "rent_new": 1129.0, "m2_new": 72.0, "ref_value_new": 239588.0}, {"cp": "08026", "name": "El Clot", "homes": 4224.0, "rent": 901.0, "rent_m2": 13.9, "m2": 69.0, "ref_value": 217585.0, "yield": 4.8, "rent_new": 1016.0, "m2_new": 71.0, "ref_value_new": 226022.0}, {"cp": "08027", "name": "La Sagrera", "homes": 5252.0, "rent": 861.0, "rent_m2": 12.8, "m2": 71.0, "ref_value": 194690.0, "yield": 5.1, "rent_new": 977.0, "m2_new": 70.0, "ref_value_new": 195297.0}, {"cp": "08028", "name": "Les Corts", "homes": 7828.0, "rent": 994.0, "rent_m2": 14.4, "m2": 72.0, "ref_value": 243627.0, "yield": 4.7, "rent_new": 1088.0, "m2_new": 73.0, "ref_value_new": 239476.0}, {"cp": "08029", "name": "L Nou Esquerra de L Eixample", "homes": 5580.0, "rent": 1145.0, "rent_m2": 15.3, "m2": 78.0, "ref_value": 317741.0, "yield": 4.2, "rent_new": 1259.0, "m2_new": 77.0, "ref_value_new": 310610.0}, {"cp": "08030", "name": "Sant Andreu-Bon Pastor", "homes": 5072.0, "rent": 840.0, "rent_m2": 12.5, "m2": 72.0, "ref_value": 196628.0, "yield": 4.9, "rent_new": 918.0, "m2_new": 74.0, "ref_value_new": 200242.0}, {"cp": "08031", "name": "Vilapicina i La Torre Llobeta", "homes": 3724.0, "rent": 803.0, "rent_m2": 12.4, "m2": 68.0, "ref_value": 156406.0, "yield": 5.9, "rent_new": 903.0, "m2_new": 69.0, "ref_value_new": 160665.0}, {"cp": "08032", "name": "El Carmelo-El Guinardó", "homes": 5087.0, "rent": 783.0, "rent_m2": 12.4, "m2": 68.0, "ref_value": 164894.0, "yield": 5.5, "rent_new": 869.0, "m2_new": 68.0, "ref_value_new": 163328.0}, {"cp": "08033", "name": "Vallbona-Ciutat Meridiana-Torre Baro-Canyelles", "homes": 1653.0, "rent": 635.0, "rent_m2": 11.0, "m2": 61.0, "ref_value": 101504.0, "yield": 7.3, "rent_new": 739.0, "m2_new": 62.0, "ref_value_new": 99328.0}, {"cp": "08034", "name": "Pedralbes-Sarriá", "homes": 2449.0, "rent": 1634.0, "rent_m2": 17.1, "m2": 99.0, "ref_value": 506233.0, "yield": 3.7, "rent_new": 1744.0, "m2_new": 94.0, "ref_value_new": 476112.0}, {"cp": "08035", "name": "Sant Genís Dels Agudells-Vall D  Hebrón-Horta", "homes": 2581.0, "rent": 869.0, "rent_m2": 12.7, "m2": 71.0, "ref_value": 183579.0, "yield": 5.5, "rent_new": 982.0, "m2_new": 69.0, "ref_value_new": 183189.0}, {"cp": "08036", "name": "L Antiga Esquerra de L Eixample", "homes": 2727.0, "rent": 1196.0, "rent_m2": 15.0, "m2": 84.0, "ref_value": 363906.0, "yield": 3.8, "rent_new": 1371.0, "m2_new": 82.0, "ref_value_new": 360604.0}, {"cp": "08037", "name": "Verdaguer-L Eixample", "homes": 1712.0, "rent": 1225.0, "rent_m2": 14.2, "m2": 91.0, "ref_value": 371957.0, "yield": 3.8, "rent_new": 1419.0, "m2_new": 91.0, "ref_value_new": 373123.0}, {"cp": "08038", "name": "Sants- Montjuic-La Marina de Port", "homes": 1727.0, "rent": 867.0, "rent_m2": 12.0, "m2": 74.0, "ref_value": 174334.0, "yield": 5.7, "rent_new": 996.0, "m2_new": 71.0, "ref_value_new": 169113.0}, {"cp": "08041", "name": "Guinardó i Hospital de Sant Pau", "homes": 3617.0, "rent": 891.0, "rent_m2": 13.3, "m2": 71.0, "ref_value": 214245.0, "yield": 4.8, "rent_new": 1039.0, "m2_new": 72.0, "ref_value_new": 221073.0}, {"cp": "08042", "name": "La Guineueta-Verdún", "homes": 3653.0, "rent": 723.0, "rent_m2": 12.1, "m2": 63.0, "ref_value": 130339.0, "yield": 6.5, "rent_new": 784.0, "m2_new": 63.0, "ref_value_new": 131387.0}], "ask_district": {"1": {"2009": 3734, "2010": 3537, "2011": 3238, "2012": 3093, "2013": 3543, "2014": 3511, "2015": 3720}, "2": {"2009": 4265, "2010": 4014, "2011": 3545, "2012": 3109, "2013": 3328, "2014": 3392, "2015": 3676}, "3": {"2009": 3489, "2010": 3283, "2011": 2854, "2012": 2500, "2013": 2464, "2014": 2446, "2015": 2585}, "4": {"2009": 4981, "2010": 5060, "2011": 4403, "2012": 4053, "2013": 3958, "2014": 4064, "2015": 4181}, "5": {"2009": 5480, "2010": 5147, "2011": 4588, "2012": 3982, "2013": 3991, "2014": 4108, "2015": 4407}, "6": {"2009": 4147, "2010": 4101, "2011": 3408, "2012": 2889, "2013": 3102, "2014": 2869, "2015": 2963}, "7": {"2009": 3450, "2010": 3135, "2011": 2759, "2012": 2391, "2013": 2205, "2014": 2216, "2015": 2263}, "8": {"2009": 2880, "2010": 2830, "2011": 2458, "2012": 2023, "2013": 1720, "2014": 1771, "2015": 1795}, "9": {"2009": 3366, "2010": 3083, "2011": 2667, "2012": 2330, "2013": 2122, "2014": 2079, "2015": 2180}, "10": {"2009": 3769, "2010": 3870, "2011": 3331, "2012": 2926, "2013": 3290, "2014": 3158, "2015": 3256}}, "ask_city": {"2015": 3392.0}, "ask_city_mean": {"2009": 3988, "2010": 3766, "2011": 3276, "2012": 2874, "2013": 3003, "2014": 2840, "2015": 2988}, "ask_city_n": {"2009": 39, "2010": 44, "2011": 50, "2012": 50, "2013": 42, "2014": 59, "2015": 59}, "cad_district": {"1": {"2018": 1010, "2019": 1010, "2020": 1012, "2021": 1013, "2022": 1014, "2023": 1013, "2024": 1015, "2025": 1014, "2026": 1014}, "2": {"2018": 1208, "2019": 1208, "2020": 1208, "2021": 1214, "2022": 1216, "2023": 1217, "2024": 1217, "2025": 1218, "2026": 1217}, "3": {"2018": 845, "2019": 845, "2020": 845, "2021": 847, "2022": 847, "2023": 848, "2024": 848, "2025": 847, "2026": 847}, "4": {"2018": 1311, "2019": 1311, "2020": 1310, "2021": 1310, "2022": 1309, "2023": 1309, "2024": 1309, "2025": 1308, "2026": 1307}, "5": {"2018": 1399, "2019": 1399, "2020": 1400, "2021": 1399, "2022": 1399, "2023": 1399, "2024": 1397, "2025": 1397, "2026": 1396}, "6": {"2018": 1059, "2019": 1059, "2020": 1059, "2021": 1061, "2022": 1062, "2023": 1062, "2024": 1062, "2025": 1063, "2026": 1063}, "7": {"2018": 735, "2019": 735, "2020": 736, "2021": 737, "2022": 737, "2023": 738, "2024": 738, "2025": 738, "2026": 739}, "8": {"2018": 633, "2019": 633, "2020": 634, "2021": 634, "2022": 635, "2023": 635, "2024": 635, "2025": 635, "2026": 635}, "9": {"2018": 791, "2019": 791, "2020": 793, "2021": 795, "2022": 796, "2023": 797, "2024": 797, "2025": 798, "2026": 799}, "10": {"2018": 879, "2019": 879, "2020": 880, "2021": 881, "2022": 883, "2023": 883, "2024": 884, "2025": 884, "2026": 885}}, "cad_city": {"2018": 1018, "2019": 1018, "2020": 1019, "2021": 1021, "2022": 1022, "2023": 1022, "2024": 1022, "2025": 1022, "2026": 1022}, "inc_district": {"1": {"2015": 14567, "2016": 15026, "2017": 15488, "2018": 15753, "2019": 16579, "2020": 14809, "2021": 16210, "2022": 17603, "2023": 19795}, "2": {"2015": 22880, "2016": 23670, "2017": 23960, "2018": 24193, "2019": 25341, "2020": 23444, "2021": 24431, "2022": 25729, "2023": 29571}, "3": {"2015": 18306, "2016": 18664, "2017": 18791, "2018": 19144, "2019": 19903, "2020": 18603, "2021": 20126, "2022": 21046, "2023": 22781}, "4": {"2015": 25773, "2016": 27040, "2017": 27024, "2018": 27386, "2019": 28928, "2020": 26872, "2021": 27011, "2022": 28300, "2023": 33621}, "5": {"2015": 28422, "2016": 30316, "2017": 31497, "2018": 32050, "2019": 34454, "2020": 31117, "2021": 30407, "2022": 32404, "2023": 41984}, "6": {"2015": 22153, "2016": 22862, "2017": 23043, "2018": 23437, "2019": 24550, "2020": 22985, "2021": 24135, "2022": 25234, "2023": 28609}, "7": {"2015": 18871, "2016": 19282, "2017": 19318, "2018": 19588, "2019": 20400, "2020": 19208, "2021": 20515, "2022": 21209, "2023": 23161}, "8": {"2015": 15699, "2016": 15919, "2017": 15880, "2018": 16149, "2019": 16821, "2020": 15831, "2021": 17184, "2022": 17734, "2023": 18909}, "9": {"2015": 18949, "2016": 19326, "2017": 19312, "2018": 19636, "2019": 20360, "2020": 19192, "2021": 20706, "2022": 21291, "2023": 22810}, "10": {"2015": 19225, "2016": 19624, "2017": 19644, "2018": 19886, "2019": 20714, "2020": 19446, "2021": 20903, "2022": 21834, "2023": 23884}}, "inc_city": {"2015": 20461, "2016": 21111, "2017": 21319, "2018": 21633, "2019": 22683, "2020": 21076, "2021": 22144, "2022": 23187, "2023": 26319}};
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const fmt = (v, d = 0) => v == null ? "n/a" : v.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const DIST = Object.fromEntries(Object.entries(D.districts).map(([k, v]) => [+k, v]));
+let sel = 2;
+
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function tip(box) { let t = box.querySelector(".tip"); if (!t) { t = document.createElement("div"); t.className = "tip"; t.hidden = true; box.appendChild(t); } return t; }
+function niceTicks(lo, hi, n) { const span = hi - lo, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0)); const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || mag * 10;
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6)); return out; }
+
+/* Line chart: series = [{key, label, pts:[[x,y]], role:'hi'|'ref'|'other'}] */
+function lineChart(box, series, opt) {
+  box.innerHTML = "";
+  const W = 900, H = opt.h || 300, m = { l: 52, r: 120, t: 12, b: 28 };
+  const xs = series.flatMap(s => s.pts.map(p => p[0])), ys = series.flatMap(s => s.pts.map(p => p[1]));
+  const x0 = Math.min(...xs), x1 = Math.max(...xs, opt.xmax || -Infinity);
+  (opt.dots2 || []).forEach(d => ys.push(d.y));
+  let y0 = opt.y0 != null ? opt.y0 : Math.min(...ys), y1 = Math.max(...ys);
+  const yt = niceTicks(y0, y1, 5); y0 = Math.min(y0, yt[0]); y1 = Math.max(y1, yt[yt.length - 1]);
+  const X = v => m.l + (v - x0) / (x1 - x0 || 1) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0 || 1) * (H - m.t - m.b);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opt.aria }, box);
+  yt.forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: "gl" }, svg); const t = el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, svg); t.textContent = opt.yfmt ? opt.yfmt(v) : fmt(v); });
+  const xticks = opt.xticks || [...new Set(xs)].sort((a, b) => a - b);
+  xticks.forEach(v => { const t = el("text", { x: X(v), y: H - 8, "text-anchor": "middle" }, svg); t.textContent = opt.xfmt ? opt.xfmt(v) : v; });
+  el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "ax" }, svg);
+  const order = [...series.filter(s => s.role === "other"), ...series.filter(s => s.role === "cat"), ...series.filter(s => s.role === "ref"), ...series.filter(s => s.role === "dist"), ...series.filter(s => s.role === "hi")];
+  const col = { hi: "var(--hi)", ref: "var(--s2)", other: "var(--other)", dist: "var(--s1)" };
+  const labels = [];
+  order.forEach(s => {
+    const d = s.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("");
+    if (s.role === "hi") el("path", { d, fill: "none", stroke: "var(--hi-line)", "stroke-width": 4.5, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    el("path", { d, fill: "none", stroke: s.color || col[s.role], "stroke-width": s.role === "other" ? 1 : 2.5, "stroke-opacity": s.role === "other" ? .7 : 1, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    const last = s.pts[s.pts.length - 1];
+    if (s.role !== "other") { el("circle", { cx: X(last[0]), cy: Y(last[1]), r: 4.5, fill: s.color || col[s.role], stroke: s.role === "hi" ? "var(--hi-line)" : "var(--surface)", "stroke-width": s.role === "hi" ? 1.5 : 2 }, svg); labels.push({ y: Y(last[1]), text: s.label, role: s.role, x: X(last[0]) }); }
+  });
+  labels.sort((a, b) => a.y - b.y); for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
+  labels.forEach(l => { const t = el("text", { x: Math.max(l.x, X(x1)) + 10, y: l.y + 4, class: "lbl" + (l.role === "hi" ? " hi" : "") }, svg); t.textContent = l.text; });
+  (opt.dots2 || []).forEach(d => { el("circle", { cx: X(d.x), cy: Y(d.y), r: 5, fill: d.fill, stroke: d.stroke, "stroke-width": 2 }, svg); });
+  (opt.dots || []).forEach(p => { el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 5, fill: "var(--surface)", stroke: "var(--s2)", "stroke-width": 2 }, svg); const t = el("text", { x: X(p[0]) - 9, y: Y(p[1]) + 4, "text-anchor": "end", class: "lbl" }, svg); t.textContent = p[2]; });
+  // hover: crosshair + values for highlighted/reference series, plus the nearest "other"
+  const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--axis)", "stroke-width": 1, opacity: 0 }, svg);
+  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+  const tp = tip(box), xsU = [...new Set([...xs, ...(opt.dots2 || []).map(d => d.x)])].sort((a, b) => a - b);
+  hit.addEventListener("mousemove", ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W;
+    const xv = xsU.reduce((a, b) => Math.abs(X(b) - px) < Math.abs(X(a) - px) ? b : a);
+    cross.setAttribute("x1", X(xv)); cross.setAttribute("x2", X(xv)); cross.setAttribute("opacity", 1);
+    const rows = order.slice().reverse().filter(s => s.role !== "other" || opt.tipAll).map(s => { const p = s.pts.find(q => q[0] === xv); return p ? `<div><b>${s.label}</b>: ${opt.vfmt ? opt.vfmt(p[1]) : fmt(p[1])}</div>` : ""; }).join("");
+    const d2 = (opt.dots2 || []).filter(d => d.x === xv).map(d => `<div>${d.fill === "var(--hi)" ? "selected" : "Barcelona"}, 2026 H1: ${opt.vfmt ? opt.vfmt(d.y) : fmt(d.y)}</div>`).join("");
+    tp.innerHTML = `<div style="color:var(--muted)">${opt.xfmt ? opt.xfmt(xv) : xv}</div>` + rows + d2 + (opt.extraTip ? opt.extraTip(xv) : ""); tp.hidden = false;
+    const bx = box.getBoundingClientRect(); let lx = ev.clientX - bx.left + 12; if (lx > bx.width - 180) lx -= 200; tp.style.left = lx + "px"; tp.style.top = (ev.clientY - bx.top - 10) + "px";
+  });
+  hit.addEventListener("mouseleave", () => { tp.hidden = true; cross.setAttribute("opacity", 0); });
+}
+
+function districtSeries(obj, cityObj, cityLabel) {
+  const s = Object.entries(obj).map(([d, v]) => ({ key: +d, label: DIST[+d], role: +d === sel ? "hi" : "other", pts: Object.entries(v).map(([y, val]) => [+y, val]).sort((a, b) => a[0] - b[0]) }));
+  if (cityObj) s.push({ key: "city", label: cityLabel || "Barcelona", role: "ref", pts: Object.entries(cityObj).map(([y, val]) => [+y, val]).sort((a, b) => a[0] - b[0]) });
+  return s;
+}
+const pct = (a, b) => (b / a - 1) * 100;
+function f(id, html) { $(id).innerHTML = html; }
+
+/* Cell 2 */
+function cell2() {
+  lineChart($("#c2"), districtSeries(D.ine_district, D.ine_city, "Barcelona"), { aria: "Rent price index by district, 2015 = 100", vfmt: v => fmt(v, 1), tipAll: false, h: 300 });
+  $("#lg2").textContent = DIST[sel];
+  const d = D.ine_district[sel], c = D.ine_city;
+  const rank = Object.entries(D.ine_district).map(([k, v]) => [+k, v[2024]]).sort((a, b) => b[1] - a[1]);
+  f("#f2", `<b>Finding.</b> From 2015 to 2024 rents rose <b>${fmt(d[2024] - 100, 1)} %</b> in ${DIST[sel]} and ${fmt(c[2024] - 100, 1)} % in the whole city. Fastest: ${DIST[rank[0][0]]} (+${fmt(rank[0][1] - 100, 1)} %); slowest: ${DIST[rank[rank.length - 1][0]]} (+${fmt(rank[rank.length - 1][1] - 100, 1)} %). The index shows change only: a district can rise fastest while still being cheap.`);
+}
+
+/* Cell 3 */
+function cell3() {
+  const rows = D.aeat.filter(r => r.cp !== "city").sort((a, b) => b.rent - a.rent), city = D.aeat.find(r => r.cp === "city");
+  const box = $("#c3"); box.innerHTML = "";
+  const W = 900, rowH = 17, m = { l: 300, r: 60, t: 22, b: 8 }, H = m.t + rows.length * rowH + m.b;
+  const xmax = Math.ceil(Math.max(...rows.map(r => Math.max(r.rent, r.rent_new || 0))) / 250) * 250;
+  const X = v => m.l + v / xmax * (W - m.l - m.r);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Average monthly rent per postcode, all contracts and new contracts, 2024" }, box);
+  for (let v = 0; v <= xmax; v += 250) { el("line", { x1: X(v), x2: X(v), y1: m.t - 6, y2: H - m.b, class: "gl" }, svg); const t = el("text", { x: X(v), y: 12, "text-anchor": "middle" }, svg); t.textContent = fmt(v) + " €"; }
+  el("line", { x1: X(city.rent), x2: X(city.rent), y1: m.t - 6, y2: H - m.b, stroke: "var(--s1)", "stroke-dasharray": "3 3", "stroke-width": 1 }, svg);
+  const tp = tip(box);
+  rows.forEach((r, i) => {
+    const y = m.t + i * rowH + rowH / 2, on = r.cp === $("#cpsel").value;
+    const lab = el("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", class: "lbl" + (on ? " hi" : "") }, svg);
+    lab.textContent = `${r.cp} ${r.name.length > 34 ? r.name.slice(0, 33) + "…" : r.name}`;
+    if (r.rent_new) el("line", { x1: X(r.rent), x2: X(r.rent_new), y1: y, y2: y, stroke: "var(--axis)", "stroke-width": 2 }, svg);
+    el("circle", { cx: X(r.rent), cy: y, r: on ? 5.5 : 4, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+    if (r.rent_new) el("circle", { cx: X(r.rent_new), cy: y, r: on ? 5.5 : 4, fill: "var(--s2)", stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+    const hit = el("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: on ? "var(--hi)" : "transparent", "fill-opacity": on ? .45 : 0 }, svg);
+    svg.insertBefore(hit, svg.firstChild.nextSibling);
+    hit.addEventListener("mousemove", ev => { tp.innerHTML = `<b>${r.cp} ${r.name}</b><div>All contracts: ${fmt(r.rent)} € a month (${fmt(r.rent_m2, 1)} €/m²)</div><div>New contracts: ${fmt(r.rent_new)} €</div><div>${fmt(r.homes)} rented homes</div>`; tp.hidden = false;
+      const bx = box.getBoundingClientRect(); let lx = ev.clientX - bx.left + 12; if (lx > bx.width - 260) lx -= 280; tp.style.left = lx + "px"; tp.style.top = (ev.clientY - bx.top + 8) + "px"; });
+    hit.addEventListener("mouseleave", () => tp.hidden = true);
+    hit.addEventListener("click", () => { $("#cpsel").value = r.cp; cpUpdate(); });
+  });
+  const tx = el("text", { x: X(city.rent) + 4, y: H - 2, class: "lbl" }, svg); tx.textContent = `city ${fmt(city.rent)} €`;
+}
+function cpUpdate() {
+  const r = D.aeat.find(x => x.cp === $("#cpsel").value), city = D.aeat.find(x => x.cp === "city");
+  const all = D.aeat.filter(x => x.cp !== "city").sort((a, b) => b.rent_m2 - a.rent_m2), rank = all.findIndex(x => x.cp === r.cp) + 1;
+  const prem = r.rent_new ? pct(r.rent, r.rent_new) : null;
+  $("#cptiles").innerHTML = [
+    ["Average rent", fmt(r.rent) + " €", `a month · city ${fmt(city.rent)} €`],
+    ["New contracts", fmt(r.rent_new) + " €", prem != null ? `${prem >= 0 ? "+" : ""}${fmt(prem, 0)} % vs all contracts` : ""],
+    ["Rent per m²", fmt(r.rent_m2, 1) + " €", `#${rank} of ${all.length} postcodes · city ${fmt(city.rent_m2, 1)} €`],
+    ["Reference value", fmt(r.ref_value / 1000, 0) + " k€", `Catastro, average home of ${fmt(r.m2)} m²`],
+    ["Gross yield", fmt(r.yield, 1) + " %", `city ${fmt(city.yield, 1)} %`]
+  ].map(t => `<div class="tile"><span class="k">${t[0]}</span><span class="val">${t[1]}</span><span class="sub">${t[2]}</span></div>`).join("");
+  cell3();
+  const gap = all.map(x => [x, pct(x.rent, x.rent_new)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
+  f("#f3", `<b>Finding.</b> In every one of the ${all.length} postcodes, new contracts cost more than the average of all contracts (city: ${fmt(city.rent)} € vs ${fmt(city.rent_new)} €, +${fmt(pct(city.rent, city.rent_new), 0)} %). The gap is widest in ${gap[0][0].cp} ${gap[0][0].name} (+${fmt(gap[0][1], 0)} %). Rent per m² runs from ${fmt(all[all.length - 1].rent_m2, 1)} € (${all[all.length - 1].cp}) to ${fmt(all[0].rent_m2, 1)} € (${all[0].cp}). This is the closest open data to "where your home sits" and "market rent now".`);
+}
+
+/* Cells 4-6 */
+function cell4() {
+  lineChart($("#c4"), districtSeries(D.ask_district, D.ask_city_mean, "Barcelona (avg)"), { aria: "Asking price per m2 by district, 2009 to 2015, with the Barcelona average", yfmt: v => fmt(v) + " €", vfmt: v => fmt(v) + " €/m²", h: 260, dots: [[2015, D.ask_city[2015], "official " + fmt(D.ask_city[2015])]] });
+  const d = D.ask_district[sel], cm = D.ask_city_mean, cn = D.ask_city_n;
+  f("#f4", `<b>Finding.</b> Asking prices fell everywhere after 2009 (${DIST[sel]}: ${fmt(d[2009])} → ${fmt(Math.min(...Object.values(d)))} €/m² at the lowest). Barcelona as the average of the barris in the file went from ${fmt(cm[2009])} to ${fmt(cm[2015])} €/m², but only ${cn[2009]} to ${cn[2015]} of the 73 barris have a value each year, so part of that change is which barris are listed. The official 2015 city figure, ${fmt(D.ask_city[2015])} €/m², is higher than the barri average, probably because it is weighted by homes. Nothing after 2015 is in the open file, so this cannot show today's market price.`);
+}
+function cell5() {
+  lineChart($("#c5"), districtSeries(D.cad_district, D.cad_city), { aria: "Cadastral value per m2 by district, 2018 to 2026", yfmt: v => fmt(v) + " €", vfmt: v => fmt(v) + " €/m²", y0: 0, h: 260 });
+  const d = D.cad_district[sel];
+  f("#f5", `<b>Finding.</b> The lines are flat: ${DIST[sel]} ${fmt(d[2018])} → ${fmt(d[2026])} €/m², city ${fmt(D.cad_city[2018])} → ${fmt(D.cad_city[2026])} €/m² over 2018 to 2026, while new-contract rents rose 22 % from 2018 to 2025 (Barcelona, Cell 2). Cadastral value only ranks districts (highest ${DIST[+Object.entries(D.cad_district).sort((a, b) => b[1][2026] - a[1][2026])[0][0]]}); it is not a market or fair price.`);
+}
+
+document.querySelectorAll(".lgd").forEach(e => e.textContent = "");
+function drawDistricts() { $("#lg2").textContent = DIST[sel]; document.querySelectorAll(".lgd").forEach(e => e.textContent = DIST[sel]); cell2(); cell4(); cell5(); }
+const pickers = document.querySelectorAll(".dsel");
+pickers.forEach(s => { s.innerHTML = Object.entries(DIST).map(([k, v]) => `<option value="${k}">${k}. ${v}</option>`).join(""); s.value = sel;
+  s.addEventListener("change", e => { sel = +e.target.value; pickers.forEach(o => { o.value = sel; }); if (V) { CUR = { addr: null, cp: null }; setArea("d" + sel); } else drawDistricts(); }); });
+$("#cpsel").innerHTML = D.aeat.filter(r => r.cp !== "city").sort((a, b) => a.cp.localeCompare(b.cp)).map(r => `<option value="${r.cp}">${r.cp} ${r.name}</option>`).join("");
+$("#cpsel").value = "08001"; $("#cpsel").addEventListener("change", cpUpdate);
+$("#dlist").textContent = Object.entries(DIST).map(([k, v]) => k + " " + v).join(", ");
+drawDistricts(); cpUpdate();
+
+/* ---------- version 3: areas (city, districts, barris), lookup, new cells ---------- */
+let V = null, LK = null, area = null, rentUnit = "rent";
+const lvlOf = k => k === "0" ? "city" : k[0] === "d" ? "district" : "barri";
+const distOf = k => lvlOf(k) === "barri" ? V.areas[k].parent : lvlOf(k) === "district" ? k : null;
+const nm = k => V.areas[k].name;
+const sameLevel = k => Object.keys(V.areas).filter(x => lvlOf(x) === lvlOf(k));
+function ser(k, field, role, label) { const o = V.areas[k][field] || {}; return { key: k, label: label || nm(k), role, pts: Object.entries(o).filter(([, v]) => v != null).map(([y, v]) => [+y, v]).sort((a, b) => a[0] - b[0]) }; }
+function areaSeries(field) {
+  const s = sameLevel(area).filter(x => x !== area).map(x => ser(x, field, "other"));
+  if (lvlOf(area) === "barri") s.push(ser(distOf(area), field, "dist"));
+  s.push(ser("0", field, "ref", "Barcelona")); s.push(ser(area, field, "hi"));
+  return s.filter(x => x.pts.length);
+}
+function legendFor(id, others) {
+  $(id).innerHTML = `<span><i class="hi"></i>${nm(area)}</span>` + (lvlOf(area) === "barri" ? `<span><i style="background:var(--s1)"></i>${nm(distOf(area))} (district)</span>` : "") +
+    `<span><i style="background:var(--s2)"></i>Barcelona</span><span><i style="background:var(--other)"></i>${others || (lvlOf(area) === "barri" ? "other barris" : "other districts")}</span>`;
+}
+const last = (o, y) => o && o[y] != null ? o[y] : null;
+const sign = v => (v >= 0 ? "+" : "") + fmt(v, 0) + " %";
+function rankOf(field, y, k) { const arr = sameLevel(k).map(x => [x, last(V.areas[x][field], y)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]); return [arr.findIndex(x => x[0] === k) + 1, arr.length]; }
+
+/* Cell 1: where it sits — one strip per measure */
+function strip(title, items, selKey, cityV, vf, note) {
+  const vals = items.map(i => i.v).filter(v => v != null); if (!vals.length) return "";
+  const lo = Math.min(...vals, cityV), hi = Math.max(...vals, cityV), W = 900, H = 46, m = { l: 8, r: 8 };
+  const X = v => m.l + (v - lo) / (hi - lo || 1) * (W - m.l - m.r);
+  const sel = items.find(i => i.k === selKey), diff = sel && sel.v != null ? pct(cityV, sel.v) : null;
+  const rk = sel && sel.v != null ? items.filter(i => i.v != null).sort((a, b) => b.v - a.v).findIndex(i => i.k === selKey) + 1 : null;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}"><line x1="${m.l}" x2="${W - m.r}" y1="24" y2="24" class="gl"/>`;
+  items.forEach(i => { if (i.v == null || i.k === selKey) return; svg += `<circle cx="${X(i.v).toFixed(1)}" cy="24" r="4" fill="var(--other)" stroke="var(--surface)" stroke-width="1"><title>${i.label}: ${vf(i.v)}</title></circle>`; });
+  svg += `<line x1="${X(cityV)}" x2="${X(cityV)}" y1="10" y2="38" stroke="var(--s2)" stroke-width="2.5"><title>Barcelona: ${vf(cityV)}</title></line>`;
+  svg += `<text x="${X(lo)}" y="44" text-anchor="start">${vf(lo)}</text><text x="${X(hi)}" y="44" text-anchor="end">${vf(hi)}</text>`;
+  if (sel && sel.v != null) svg += `<circle cx="${X(sel.v)}" cy="24" r="7.5" fill="var(--hi)" stroke="var(--hi-line)" stroke-width="1.5"><title>${sel.label}: ${vf(sel.v)}</title></circle>`;
+  svg += `</svg>`;
+  const head = sel && sel.v != null ? `<b>${vf(sel.v)}</b> · ${diff >= 0 ? "+" : ""}${fmt(diff, 0)} % vs Barcelona (${vf(cityV)}) · #${rk} of ${vals.length}` : `no figure for this area · Barcelona ${vf(cityV)}`;
+  return `<div class="strip"><div class="sh"><span class="k">${title}</span><span>${head}</span></div><div class="chart">${svg}</div>${note ? `<div class="src">${note}</div>` : ""}</div>`;
+}
+function whereItSits() {
+  const L = lvlOf(area) === "city" ? "district" : lvlOf(area), units = Object.keys(V.areas).filter(x => lvlOf(x) === L), A = V.areas;
+  const it = f => units.map(k => ({ k, label: nm(k), v: f(A[k]) }));
+  const e0 = v => fmt(v) + " €", e1 = v => fmt(v, 1) + " €", ek = v => fmt(v) + " €";
+  const lvlName = L === "barri" ? "barris" : "districts";
+  let h = `<div class="where-head"><span class="grade">${L === "barri" ? "B" : "D"}</span><div><div style="font:800 20px var(--display)">${nm(area)}</div><div class="src" style="font-family:var(--body);font-size:13px">${L === "barri" ? `barri in ${nm(distOf(area))}` : "district"}${CUR.addr ? ` · ${CUR.addr}` : ""}${CUR.cp ? ` · postcode ${CUR.cp}` : ""}</div></div></div>`;
+  h += strip(`Rent of new contracts, € a month, 2025 · ${lvlName}`, it(a => last(a.rent, 2025)), area, A["0"].rent[2025], e0, "Generalitat, INCASÒL deposits");
+  h += strip(`Rent of new contracts, € per m², 2025 · ${lvlName}`, it(a => last(a.rent_m2, 2025)), area, A["0"].rent_m2[2025], e1, "Generalitat, INCASÒL deposits");
+  h += strip(`Second-hand sale, € per m² built, 2025 · ${lvlName}`, it(a => last(a.sale, 2025)), area, A["0"].sale[2025], e0, "Generalitat, property registrars");
+  const cps = D.aeat.filter(r => r.cp !== "city"), cityA = D.aeat.find(r => r.cp === "city");
+  if (CUR.cp && cps.some(r => r.cp === CUR.cp)) h += strip(`Rent, all contracts, € per m², 2024 · postcodes`, cps.map(r => ({ k: r.cp, label: r.cp + " " + r.name, v: r.rent_m2 })), CUR.cp, cityA.rent_m2, e1, `Tax Agency (IRPF) · postcode ${CUR.cp}: what people pay on all contracts, old and new`);
+  h += strip(`Disposable income per person, 2023 · ${lvlName}`, it(a => last(a.income, 2023)), area, A["0"].income[2023], ek, "Open Data BCN");
+  $("#where").innerHTML = h;
+}
+
+/* Cell 2: rent over time */
+function cellRent() {
+  const m2 = rentUnit === "rent_m2", a = V.areas[area], c = V.areas["0"];
+  const h1 = m2 ? a.m2_26 : a.rent26, ch1 = m2 ? c.m2_26 : c.rent26;
+  const dots = []; if (ch1) dots.push({ x: 2026, y: ch1, fill: "var(--surface)", stroke: "var(--s2)" }); if (h1 && area !== "0") dots.push({ x: 2026, y: h1, fill: "var(--hi)", stroke: "var(--hi-line)" });
+  lineChart($("#cr"), areaSeries(rentUnit), { aria: `Rent of new contracts, ${m2 ? "euros per m2" : "euros a month"}, ${nm(area)} and Barcelona, 2000 to 2026`, h: 300,
+    yfmt: v => fmt(v) + " €", vfmt: v => m2 ? fmt(v, 2) + " €/m²" : fmt(v) + " € a month", xticks: [2000, 2005, 2010, 2015, 2020, 2026], xfmt: v => v === 2026 ? "2026 H1" : v, dots2: dots, xmax: 2026 });
+  legendFor("#lgr"); $("#h2t").textContent = `Average rent of new contracts, ${m2 ? "€ per m² a month" : "€ a month"}`;
+  const f = rentUnit, v25 = last(a[f], 2025), c25 = c[f][2025], v15 = last(a[f], 2015), c15 = c[f][2015], v23 = last(a[f], 2023), c23 = c[f][2023];
+  const [rk, n] = rankOf(f, 2025, area), u = m2 ? (v => fmt(v, 1) + " €/m²") : (v => fmt(v) + " €");
+  $("#fr").innerHTML = area === "0" ? `<b>Finding.</b> Barcelona: ${u(c15)} in 2015, ${u(c25)} in 2025 (${sign(pct(c15, c25))}); first half of 2026 ${u(ch1)}. From 2023 to 2025, the two years around the rent cap of March 2024, ${sign(pct(c23, c25))}.` :
+    `<b>Finding.</b> ${nm(area)}: ${u(v25)} in 2025, ${sign(pct(c25, v25))} vs Barcelona (${u(c25)}), #${rk} of ${n} ${lvlOf(area) === "barri" ? "barris" : "districts"}. Since 2015: ${v15 ? sign(pct(v15, v25)) : "n/a"} here, ${sign(pct(c15, c25))} in Barcelona. 2023 → 2025, around the rent cap: ${v23 ? sign(pct(v23, v25)) : "n/a"} here, ${sign(pct(c23, c25))} city.${h1 ? ` First half of 2026: ${u(h1)}.` : ""}`;
+}
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { rentUnit = b.dataset.u; document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); cellRent(); }));
+
+/* Cell 4: contracts per year (bars) */
+function cellContracts() {
+  const box = $("#cc"); box.innerHTML = ""; const a = V.areas[area].contracts, c = V.areas["0"].contracts;
+  const ys = Object.keys(a).map(Number).sort((p, q) => p - q), W = 900, H = 240, m = { l: 52, r: 16, t: 12, b: 28 };
+  const mx = Math.max(...ys.map(y => a[y])), yt = niceTicks(0, mx, 4), top = yt[yt.length - 1];
+  const bw = (W - m.l - m.r) / ys.length, X = i => m.l + i * bw, Y = v => H - m.b - v / top * (H - m.t - m.b);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `New rental contracts per year, ${nm(area)}` }, box), tp = tip(box);
+  yt.forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: "gl" }, svg); const t = el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, svg); t.textContent = fmt(v); });
+  ys.forEach((y, i) => {
+    const h = H - m.b - Y(a[y]), r = el("rect", { x: X(i) + 1, y: Y(a[y]), width: Math.max(1, bw - 2), height: h, rx: 2, fill: "var(--hi)", stroke: "var(--hi-line)", "stroke-width": .8 }, svg);
+    if (y % 5 === 0 || y === ys[ys.length - 1]) { const t = el("text", { x: X(i) + bw / 2, y: H - 8, "text-anchor": "middle" }, svg); t.textContent = y; }
+    const hit = el("rect", { x: X(i), y: m.t, width: bw, height: H - m.t - m.b, fill: "transparent" }, svg);
+    hit.addEventListener("mousemove", ev => { tp.innerHTML = `<b>${y}</b><div>${nm(area)}: ${fmt(a[y])} contracts</div>${area !== "0" ? `<div>${fmt(a[y] / c[y] * 100, 1)} % of Barcelona's ${fmt(c[y])}</div>` : ""}`; tp.hidden = false;
+      const bx = box.getBoundingClientRect(); let lx = ev.clientX - bx.left + 12; if (lx > bx.width - 220) lx -= 240; tp.style.left = lx + "px"; tp.style.top = (ev.clientY - bx.top - 10) + "px"; });
+    hit.addEventListener("mouseleave", () => tp.hidden = true);
+  });
+  el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "ax" }, svg);
+  $("#h4t").textContent = `New rental contracts per year, ${nm(area)}`;
+  const pk = ys.reduce((p, q) => a[q] > a[p] ? q : p), v25 = a[2025], v23 = a[2023];
+  $("#fc").innerHTML = `<b>Finding.</b> ${nm(area)}: ${fmt(v25)} new contracts in 2025, ${v23 ? sign(pct(v23, v25)) : "n/a"} vs 2023; the peak was ${fmt(a[pk])} in ${pk}. Barcelona: ${fmt(c[2025])} in 2025, ${sign(pct(c[2023], c[2025]))} vs 2023. Fewer new contracts can mean fewer moves or homes leaving long-term rent; this count alone cannot tell which.`;
+}
+
+/* Cell 5: second-hand sale price */
+function cellSale() {
+  const s = areaSeries("sale"), a = V.areas[area], c = V.areas["0"];
+  lineChart($("#cs"), s, { aria: `Second-hand sale price per m2, ${nm(area)} and Barcelona, 2019 to 2025`, h: 300, yfmt: v => fmt(v) + " €", vfmt: v => fmt(v) + " €/m²",
+    extraTip: y => { const n = last(a.sale_n, y), r = last(a.sale_rng, y); return (n != null ? `<div>${fmt(n)} sales in ${nm(area)}</div>` : "") + (r && r[0] != null ? `<div>range ${fmt(r[0])} to ${fmt(r[1])} €/m²</div>` : ""); } });
+  legendFor("#lgs");
+  const v19 = last(a.sale, 2019), v25 = last(a.sale, 2025), [rk, n] = rankOf("sale", 2025, area), sn = last(a.sale_n, 2025);
+  $("#fs").innerHTML = area === "0" ? `<b>Finding.</b> Barcelona: ${fmt(c.sale[2019])} €/m² in 2019, ${fmt(c.sale[2025])} in 2025 (${sign(pct(c.sale[2019], c.sale[2025]))}), from ${fmt(c.sale_n[2025])} registered sales in 2025.` :
+    `<b>Finding.</b> ${nm(area)}: ${v25 ? fmt(v25) + " €/m²" : "n/a"} in 2025 from ${sn != null ? fmt(sn) : "n/a"} sales, ${v25 ? sign(pct(c.sale[2025], v25)) : "n/a"} vs Barcelona (${fmt(c.sale[2025])}), #${rk} of ${n}. Since 2019: ${v19 && v25 ? sign(pct(v19, v25)) : "n/a"} here, ${sign(pct(c.sale[2019], c.sale[2025]))} in Barcelona.${sn != null && sn < 50 ? " Fewer than 50 sales: read the year-to-year changes with care." : ""}`;
+}
+
+/* Cell 6: income vs prices (O-HB) */
+function cellOHB() {
+  const o = V.ohb, mk = (k, label, color) => ({ key: k, label, role: "cat", color, pts: o.filter(r => r[k] != null).map(r => [r.y, r[k]]) });
+  const s = [mk("income", "Income per person", "var(--s1)"), mk("rent", "Rent", "var(--s2)"), mk("sale2", "Second-hand sale", "var(--c3)"), mk("new", "New-build sale", "var(--c4)")];
+  lineChart($("#co"), s, { aria: "Household income and housing prices in Barcelona, index 2000 = 100", h: 300, vfmt: v => fmt(v, 0), xticks: [2000, 2004, 2008, 2012, 2016, 2020, 2023] });
+  $("#lgo").innerHTML = s.map(x => `<span><i style="background:${x.color}"></i>${x.label}</span>`).join("");
+  const L = o[o.length - 1], early = o.filter(r => r.y <= 2010), pk = early.reduce((p, q) => q.sale2 > p.sale2 ? q : p), lo = o.filter(r => r.y > pk.y && r.y <= 2016).reduce((p, q) => q.sale2 < p.sale2 ? q : p);
+  $("#fo").innerHTML = `<b>Finding.</b> By ${L.y}, income per person in Barcelona stood at ${fmt(L.income, 0)} (2000 = 100), rent at ${fmt(L.rent, 0)}, second-hand sale prices at ${fmt(L.sale2, 0)} and new-build at ${fmt(L.new, 0)}. Rent stayed above income in every year since 2000. Second-hand prices peaked in ${pk.y} (${fmt(pk.sale2, 0)}), fell to ${fmt(lo.sale2, 0)} by ${lo.y}, and by ${L.y} were above their old peak.`;
+}
+
+/* Cell 7: income by area */
+function cellIncome() {
+  lineChart($("#ci"), areaSeries("income"), { aria: `Disposable income per person, ${nm(area)} and Barcelona, 2015 to 2023`, h: 260, y0: 0, yfmt: v => fmt(v) + " €", vfmt: v => fmt(v) + " €" });
+  legendFor("#lgi"); $("#h7t").textContent = `Disposable income per person, € a year, ${nm(area)}`;
+  const a = V.areas[area], c = V.areas["0"], ia = pct(a.income[2015], a.income[2023]), ra = pct(a.rent[2015], a.rent[2023]), ic = pct(c.income[2015], c.income[2023]), rc = pct(c.rent[2015], c.rent[2023]);
+  $("#cmp").innerHTML = [["Income 2015 → 2023", sign(ia), nm(area)], ["Rent 2015 → 2023", sign(ra), nm(area) + ", new contracts"], ["City income", sign(ic), "Barcelona"], ["City rent", sign(rc), "Barcelona, new contracts"]]
+    .map(t => `<div class="tile"><span class="k">${t[0]}</span><span class="val">${t[1]}</span><span class="sub">${t[2]}</span></div>`).join("");
+  const share = a.rent[2023] * 12 / a.income[2023] * 100;
+  $("#fi").innerHTML = `<b>Finding.</b> ${nm(area)}: income per person ${sign(ia)} and rent of new contracts ${sign(ra)} between 2015 and 2023 (Barcelona: ${sign(ic)} and ${sign(rc)}). A year of average new rent here (${fmt(a.rent[2023] * 12)} €) equals ${fmt(share, 0)} % of one person's yearly disposable income here (${fmt(a.income[2023])} €). Income is per person, not per household, so the burden is lower for homes with more than one earner. Both are area averages, not a given household.`;
+}
+
+/* lookup */
+let CUR = { addr: null, cp: null };
+const q = $("#q"), res = $("#res");
+q.addEventListener("input", () => { const s = norm(q.value).trim(); if (s.length < 2 || !LK) { res.hidden = true; return; }
+  const parts = s.split(/\s+/), hits = LK.filter(r => parts.every(p => r.key.includes(p))).slice(0, 12);
+  res.innerHTML = hits.length ? hits.map(r => `<button type="button" data-i="${r.i}">${r.addr}<small>${nm(r.b)} · ${r.cp}</small></button>`).join("") : `<div style="padding:8px 10px;font-size:13px;color:var(--muted)">No NOMAD premises match. The app would geocode any address; here only the 6,149 premises are loaded.</div>`;
+  res.hidden = false; });
+res.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; pickAddr(LK[+b.dataset.i]); q.value = LK[+b.dataset.i].addr; res.hidden = true; });
+document.addEventListener("click", e => { if (!e.target.closest(".search")) res.hidden = true; });
+function pickAddr(r) {
+  CUR = { addr: r.addr, cp: r.cp };
+  if ([...$("#cpsel").options].some(o => o.value === r.cp)) { $("#cpsel").value = r.cp; cpUpdate(); }
+  setArea(r.b);
+}
+function norm(s) { return String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toUpperCase(); }
+
+function setArea(k) {
+  area = k; const d = distOf(k); sel = d ? +d.slice(1) : sel;
+  document.querySelectorAll(".asel").forEach(s => { s.value = k; }); document.querySelectorAll(".dsel").forEach(s => { s.value = sel; });
+  whereItSits(); cellRent(); cellContracts(); cellSale(); cellIncome(); drawDistricts();
+}
+function areaOptions() {
+  const A = V.areas, ds = Object.keys(A).filter(k => lvlOf(k) === "district").sort((a, b) => +a.slice(1) - +b.slice(1));
+  let h = `<option value="0">Barcelona (whole city)</option><optgroup label="Districts">` + ds.map(d => `<option value="${d}">${d.slice(1)}. ${nm(d)}</option>`).join("") + `</optgroup>`;
+  ds.forEach(d => { const bs = Object.keys(A).filter(k => lvlOf(k) === "barri" && A[k].parent === d).sort((a, b) => +a.slice(1) - +b.slice(1)); h += `<optgroup label="Barris of ${nm(d)}">` + bs.map(b => `<option value="${b}">${b.slice(1)}. ${nm(b)}</option>`).join("") + `</optgroup>`; });
+  return h;
+}
+
+Promise.all(["v3.json", "lookup.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); }))).then(([v, lk]) => {
+  V = v; LK = lk.map((r, i) => ({ i, addr: r[0], d: r[1], b: r[2], cp: r[3], key: norm(r[0]) }));
+  $("#salesrc").textContent = Object.entries(V.sale_src).map(([y, s]) => `${y}: ${s.file} p. ${s.pages.join(", ")}`).join("; ");
+  document.querySelectorAll(".asel").forEach(s => { s.innerHTML = areaOptions(); s.addEventListener("change", e => { CUR = { addr: null, cp: null }; setArea(e.target.value); }); });
+  cellOHB();
+  const start = LK.find(r => r.addr === "GAIARRE 84") || LK[0]; q.value = start.addr; pickAddr(start);
+}).catch(e => { $("#where").innerHTML = `<p>The data did not load (${e.message}). Reload the page.</p>`; });
+
+</script>
+
+</body></html>

@@ -1,0 +1,194 @@
+<!doctype html><html data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: one wide stage-by-stage diagram (collect → use) in six coloured lanes, then a key of every labelled item.
+   Tokens follow the NOMAD website: grey paper, ink, neon for the one thing that goes public. */
+:root {
+  --paper: #D3D5D0; --sheet: #ECEDE8; --band: #C9CBC6; --ink: #111211; --muted: #5F615D; --line: #9EA09B;
+  --neon: #E5FF00; --neon-ink: #111211;
+  --lA: #3F8F5A; --lB: #2C5D8F; --lC: #6B7A2E; --lD: #B57A1E; --lE: #C4473A; --lF: #7D5BA6;
+  --display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #121312; --sheet: #1C1D1B; --band: #171816; --ink: #ECEDE8; --muted: #A9ABA5; --line: #3A3C38;
+  --lA: #6CBB85; --lB: #79A6D6; --lC: #B5C46A; --lD: #DDA548; --lE: #E2766B; --lF: #B89BE0; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #121312; --sheet: #1C1D1B; --band: #171816; --ink: #ECEDE8; --muted: #A9ABA5; --line: #3A3C38;
+  --lA: #6CBB85; --lB: #79A6D6; --lC: #B5C46A; --lD: #DDA548; --lE: #E2766B; --lF: #B89BE0; color-scheme: dark }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px; max-width: 1640px; margin: 0 auto; display: grid; gap: 22px; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 10px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.02em; margin: 0;
+  text-wrap: balance; }
+h1 mark { background: var(--neon); color: var(--neon-ink); padding: 0 .18em; }
+.lede { max-width: 72ch; margin: 0; line-height: 1.55; color: var(--ink); }
+.lede code, td code { font-family: var(--mono); font-size: .9em; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 0; margin: 4px 0 0; list-style: none; font-size: 12.5px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.legend i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.legend .k { width: 22px; height: 13px; border-radius: 3px; border: 1.4px solid var(--ink); background: var(--sheet); }
+.legend .k.local { border-style: dashed; background: transparent; }
+.legend .k.func { border-color: var(--muted); border-radius: 2px; }
+.legend .k.neon { background: var(--neon); }
+.diagram { overflow-x: auto; border-radius: 14px; background: var(--paper); }
+.diagram svg { display: block; width: 100%; min-width: 1180px; height: auto; }
+/* svg classes */
+.band { fill: var(--band); opacity: .55; }
+.stage { stroke: none; }
+.s0 { fill: #2C5D8F; } .s1 { fill: #5F615D; } .s2 { fill: #3F8F5A; } .s3 { fill: #4A4F55; }
+.s4 { fill: #B57A1E; } .s5 { fill: #111211; } .s6 { fill: #C4473A; } .s7 { fill: #7D5BA6; }
+.stage-t { font: 800 15px var(--display); fill: #fff; letter-spacing: .06em; text-transform: uppercase; }
+.stage-s { font: 500 10px var(--mono); fill: #fff; opacity: .8; }
+.lanehead { fill: var(--sheet); stroke-width: 1.4; }
+.lane-t { font: 700 12.5px var(--display); fill: var(--ink); }
+.lanebox { fill: none; stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
+.group { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+.webbox { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.web-t { font: 700 13px var(--mono); fill: var(--ink); }
+.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+.web-s { font: 400 11px var(--body); fill: var(--muted); }
+.rail { fill: var(--sheet); fill-opacity: .55; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 5 3; }
+.rail-t { font: 700 12px var(--display); fill: var(--ink); }
+.rail-s { font: 400 10.5px var(--body); fill: var(--muted); }
+.edge { fill: none; stroke-width: 1.6; }
+.edge.lane { stroke-width: 1.3; }
+.node .box { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.2; }
+.n-source .box { stroke: var(--lc); stroke-width: 1.6; }
+.n-local .box { fill: none; stroke: var(--lc); stroke-dasharray: 5 3; stroke-width: 1.4; }
+.n-git .box { stroke: var(--lc); stroke-width: 1.6; }
+.n-func .box { fill: color-mix(in srgb, var(--lc) 13%, var(--sheet)); stroke: var(--lc); stroke-width: 1.1; }
+.n-files .box { fill: var(--sheet); stroke: var(--lc); stroke-width: 1.4; }
+.n-serve .box { stroke: var(--ink); stroke-width: 1.6; }
+.n-publish .box { fill: var(--neon); stroke: #111211; stroke-width: 1.6; }
+.n-publish text { fill: #111211 !important; }
+.n-use .box { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.2; }
+.n-check .box { fill: var(--sheet); stroke: var(--line); stroke-width: 1; }
+.cyl ellipse, .cyl path { fill: none; stroke: var(--lc); stroke-width: 1.4; }
+.tag { opacity: 1; }
+.tag-t { font: 700 9.5px var(--mono); fill: var(--paper); }
+.n-publish .tag-t { fill: var(--neon) !important; }
+.n-publish .tag { fill: #111211 !important; }
+.t-display { font: 700 13.5px var(--display); fill: var(--ink); }
+.t-func { font: 700 11.5px var(--mono); fill: var(--ink); }
+.t-store { font: 700 11.5px var(--mono); fill: var(--ink); }
+.t-folder { font: 400 10px var(--mono); fill: var(--muted); }
+.t-body { font: 400 11px var(--body); fill: var(--ink); }
+.t-small { font: 400 10.3px var(--body); fill: var(--ink); }
+.t-check { font: 700 11px var(--mono); fill: var(--ink); }
+.t-where { font: 500 9px var(--mono); fill: var(--muted); letter-spacing: .03em; }
+.chip { fill: none; stroke: var(--muted); stroke-width: 1; }
+.chip-t { font: 500 9.5px var(--mono); fill: var(--muted); }
+.f-file { font: 700 11.5px var(--mono); fill: var(--ink); }
+.f-desc { font: 400 10.3px var(--body); fill: var(--muted); }
+/* key table */
+h2 { font-family: var(--display); font-size: 22px; margin: 8px 0 0; }
+.keywrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13px; background: var(--sheet); border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 8px 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+td code { color: var(--muted); font-size: 11.5px; word-break: break-all; }
+.kh th { background: var(--band); font-family: var(--display); font-size: 14px; letter-spacing: .02em; }
+.kh th span { font: 400 12px var(--mono); color: var(--muted); margin-left: 8px; }
+.kid { font: 700 12px var(--mono); white-space: nowrap; }
+td:last-child { color: var(--muted); font-size: 12px; white-space: nowrap; }
+footer { font-size: 12.5px; color: var(--muted); line-height: 1.6; max-width: 90ch; }
+footer code { font-family: var(--mono); }
+
+html, body { margin: 0; background: var(--paper); }
+.poster { width: 1500px; padding: 40px 36px 36px; display: grid; gap: 14px; }
+.poster header { margin-bottom: 8px; }
+.lede { max-width: 100ch; }
+.step { display: grid; grid-template-columns: 64px 1fr; background: var(--sheet); border: 1.4px solid var(--line);
+  border-radius: 12px; overflow: hidden; }
+.step.last { border-style: dashed; background: transparent; }
+.tab { color: #fff; display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 10px; }
+.tab .n { font: 800 20px var(--display); }
+.tab .t { writing-mode: vertical-rl; transform: rotate(180deg); font: 800 15px var(--display); letter-spacing: .06em;
+  text-transform: uppercase; }
+.tab .s { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 10px var(--mono); opacity: .85; }
+pre { margin: 0; padding: 16px 22px 16px 24px; font: 400 13.5px/1.62 var(--mono); color: var(--ink); white-space: pre; }
+.kw { font-weight: 800; }
+.op { font-weight: 800; }
+.str { color: #2C5D8F; }
+.com { color: var(--muted); }
+.sub { font: 700 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.id { color: #fff; font-weight: 700; border-radius: 3px; }
+.id.neon { background: var(--neon); color: var(--neon-ink); box-shadow: 0 0 0 1px var(--neon); }
+.credit { font: 400 12px var(--mono); color: var(--muted); }
+</style></head><body><div class="poster"><header>
+<h1>How <mark>MiraTuZona</mark> works · Pseudocode</h1>
+<p class="lede">The pipeline diagram written as pseudocode: steps in order, not runnable code. Every coloured id is a box in
+the diagram and a row in its key; <code>←</code> means "is made from", <code>#</code> starts a note.</p>
+<ul class="legend"><li><i style="background:var(--lA)"></i>A · People &amp; income</li><li><i style="background:var(--lB)"></i>B · Safety</li><li><i style="background:var(--lC)"></i>C · Housing &amp; buildings</li><li><i style="background:var(--lD)"></i>D · Environment</li><li><i style="background:var(--lE)"></i>E · Services &amp; life</li><li><i style="background:var(--lF)"></i>F · Users, agents &amp; AI</li></ul></header>
+<section class="step"><div class="tab" style="background:#2C5D8F">
+<span class="n">1</span><span class="t">Collect</span></div>
+<pre><span class="sub">sources they cite</span>
+people   = fetch(<span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">S1</span> <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">S2</span> <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">S3</span>)        <span class="com"># INE: Censo 2024 · Atlas de renta · sección boundaries</span>
+crime    = fetch(<span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">S4</span> <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">S5</span>)           <span class="com"># Ministerio del Interior · city police (BCN, Madrid)</span>
+housing  = fetch(<span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">S6</span> <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">S7</span> <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">S8</span>)        <span class="com"># Transportes prices · Catastro · tourist dwellings</span>
+env      = fetch(<span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">S9</span> … <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">S13</span>)        <span class="com"># flood · noise · ERA5 climate · PM2.5 · land cover</span>
+services = fetch(<span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">S14</span> … <span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">S17</span>)       <span class="com"># OSM + hospitals · schools · Google Maps · Ookla</span>
+user     = you(<span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">S18</span>)               <span class="com"># address, quiz, saved places, Google account</span>
+agents   = estate_agents(<span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">S19</span>)     <span class="com"># claim a barrio, write reviews</span>
+llm      = claude_api(<span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">S20</span>)        <span class="com"># writes text, does not make the numbers</span></pre></section><section class="step"><div class="tab" style="background:#5F615D">
+<span class="n">2</span><span class="t">Build</span></div>
+<pre><span class="sub">offline · inferred</span>
+<span class="com"># their build code is not public: these steps are read from the data fields</span>
+<b class="kw">for</b> seccion <b class="kw">in</b> INE.secciones:
+    row = join_all(seccion.cusec)                         <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">F1</span>   <span class="com"># ~200 fields</span>
+    row.safety   = score_0_10(crime per 1,000)            <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">F3</span>   <span class="com"># city or district level</span>
+    row.price    = calibrate(appraised value)             <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">F4</span>   <span class="com"># "~4 % median error"</span>
+    row.env      = average(flood, noise, pm25, climate, green)   <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">F6</span>
+    row.services = nearest_and_counts(health, schools, internet) <span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">F7</span>
+    row.night    = venues_hours_ratings()                 <span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">F8</span>
+comparativas = percentiles(rows, by=[España, provincia, municipio])   <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">F2</span>
+tiles        = buildings_to_pmtiles(Catastro)             <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">F5</span></pre></section><section class="step"><div class="tab" style="background:#3F8F5A">
+<span class="n">3</span><span class="t">Publish</span></div>
+<pre><span class="sub">Cloudflare R2</span>
+<span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">W1</span> provincias/&lt;prov&gt;.topojson, comparativas.json, cusec_labels.json   <span class="op">←</span> <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">F1</span> <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">F2</span>
+<span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">W2</span> crimen_tendencia.json                                  <span class="op">←</span> <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">F3</span>
+<span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">W3</span> catastro_edificios.pmtiles                             <span class="op">←</span> <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">F5</span>
+<span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">W4</span> provincias/index.json + MITECO flood tiles (live)      <span class="op">←</span> <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">F6</span>
+<span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">W5</span> salud/ · educacion/ · ocio_nocturno/ *.geojson         <span class="op">←</span> <span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">F7</span> <span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">F8</span></pre></section><section class="step"><div class="tab" style="background:#4A4F55">
+<span class="n">4</span><span class="t">Browser</span></div>
+<pre><span class="sub">js/ in your browser</span>
+<b class="kw">def</b> report(address):                                      <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">X2</span> search.js
+    point   = geocode(address)                            <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">X1</span> geocoder.js   <span class="com"># Photon, Nominatim fallback</span>
+    seccion = polygon_containing(<span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">W1</span>[province], point)
+    data    = seccion.fields
+    compare(data, <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">W1</span>.comparativas)                        <span class="com"># vs municipio · provincia · España</span>
+    data.green_walk = overlap(<span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">W5</span>, 3 / 5 / 10 min)         <span class="com"># turf.js</span>
+    draw_map(point, <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">W3</span>, <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">W4</span>, <span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">W5</span>)                           <span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">X3</span> map.js   <span class="com"># MapLibre + CARTO</span>
+    text = <b class="kw">POST</b> /api/report-analysis(data, profile)       <span class="id neon">Y2</span>
+    <b class="kw">return</b> 15 panels + map + text
+match = quiz_weights · zone_scores                        <span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">X4</span> compatibility.js</pre></section><section class="step"><div class="tab" style="background:#B57A1E">
+<span class="n">5</span><span class="t">Server</span></div>
+<pre><span class="sub">miratuzona.com/api</span>
+<span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">Y1</span> /api/messages                  <span class="com"># user ↔ agent chat → leads</span>
+<span class="id neon">Y2</span> /api/report-analysis           <span class="com"># data + profile → Claude <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">S20</span> → AI text · 90 s limit</span>
+<span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">Y3</span> /api/generate-pdf              <span class="com"># PDF, share link, saved addresses</span>
+<span class="id" style="background:var(--lD);box-shadow:0 0 0 1px var(--lD)">Y4</span> /api/expert-reviews            <span class="com"># agent reviews per sección</span>
+<span class="id neon">Y5</span> /api/compatibility-summary     <span class="com"># quiz + scores → Claude <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">S20</span> → summary · free uses counted</span>
+<span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">Y6</span> /api/auth · stripe · events    <span class="com"># Google sign-in, checkout, analytics after consent</span>
+<span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">D1</span> database <span class="op">←</span> <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">Y6</span>                  <span class="com"># users, plans, saved places, reviews, messages · not visible</span></pre></section><section class="step"><div class="tab" style="background:#111211">
+<span class="n">6</span><span class="t">Use</span></div>
+<pre><span class="sub">what people see</span>
+report()        <span class="op">←</span> <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">X2</span> <span class="id neon">Y2</span>           <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U1</span>   <span class="com"># address → 15 panels, map, AI analysis</span>
+descubrir()     <span class="op">←</span> <span class="id" style="background:var(--lE);box-shadow:0 0 0 1px var(--lE)">X4</span> <span class="id neon">Y5</span>           <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U2</span>   <span class="com"># quiz → zones that fit you</span>
+rankings()                        <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U3</span>   <span class="com"># static pages · search traffic</span>
+municipio()                       <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U4</span>   <span class="com"># static pages · search traffic</span>
+pdf_report()    <span class="op">←</span> <span class="id" style="background:var(--lC);box-shadow:0 0 0 1px var(--lC)">Y3</span>              <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U5</span>   <span class="com"># 1 free · 10 a month with Plus</span>
+plus()          <span class="op">←</span> <span class="id" style="background:var(--lF);box-shadow:0 0 0 1px var(--lF)">D1</span>              <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U6</span>   <span class="com"># 9 €/month · unlimited assistant</span>
+partners()      <span class="op">←</span> <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">Y1</span>              <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">U7</span>   <span class="com"># agents claim barrios, get leads</span></pre></section><section class="step last"><div class="tab" style="background:var(--muted)">
+<span class="n"></span><span class="t">Caveats</span></div>
+<pre><span class="sub">what we noticed · 22 Nov 2026</span>
+<b class="kw">warn</b> <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C1</span>  crime is city or district level, shown as <b class="kw">if</b> local
+<b class="kw">warn</b> <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C2</span>  prices per city <b class="kw">and</b> estimated; the FAQ says <span class="str">"no estimates"</span>
+<b class="kw">warn</b> <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C3</span>  odd numbers: BCN robos 0,1 per 1,000 · report shows <span class="str">"17.60159%"</span>
+<b class="kw">warn</b> <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C4</span>  Ookla is non-commercial, Google has strict terms; the site sells a plan
+<b class="kw">warn</b> <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C5</span>  Claude writes text from fixed numbers; no model makes the scores
+<b class="kw">warn</b> <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C6</span>  your address <b class="kw">and</b> profile go to their server <b class="kw">and</b> to Claude
+<b class="kw">warn</b> <span class="id" style="background:var(--ink);box-shadow:0 0 0 1px var(--ink)">C7</span>  <span class="str">"150,000 people a month"</span>, 23,428 reports: not checkable</pre></section>
+<div class="credit">MiraTuZona (miratuzona.com) · read from the public site on 22 Nov 2026 · made for NOMAD, IAAC MaAI 2026-27</div></div></body></html>

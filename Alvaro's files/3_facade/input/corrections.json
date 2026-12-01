@@ -1,0 +1,574 @@
+{
+ "about": "Facts a person checked by hand, per building (cadastral reference). 'corrections': read by facade.py when it draws (written by hand or by facade_tools.py marks). 'reference_answers': what a person marked on the facade, used by facade_tools.py score.",
+ "corrections": {
+  "0006311DF3800E": {
+   "ref": "0006311DF3800E",
+   "address": "Pl Sortidor 4",
+   "level": {
+    "value": "hold",
+    "source": "Alvaro, 28 Nov 2026 (notebook A28): \"restore them for now\": its floor lines were misplaced on the levelled photo (upper floors 2,44 m); the photo is kept as straightened before A28 until this is fixed"
+   }
+  },
+  "2936521DF3823F": {
+   "ref": "2936521DF3823F",
+   "address": "Cl Pujades 123",
+   "one_edge": {
+    "value": {
+     "side": "left",
+     "near_px": 1562,
+     "exact": true
+    },
+    "source": "Alvaro, 28 Nov 2026 (notebook A29): his boxes, left edge and mirror line on the levelled Pujades 123; \"on the right it should be the same\" (marks lined up with straight.jpg: 1758 features, 0.3 px off)"
+   },
+   "mirror_px": {
+    "value": 1946,
+    "source": "Alvaro, 28 Nov 2026 (notebook A29): his boxes, left edge and mirror line on the levelled Pujades 123; \"on the right it should be the same\" (marks lined up with straight.jpg: 1758 features, 0.3 px off); the facade's mirror line, column in straight.jpg"
+   },
+   "openings_px": {
+    "value": [
+     {
+      "kind": "window",
+      "box": [
+       1912,
+       624,
+       1975,
+       692
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       1717,
+       625,
+       1822,
+       814
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       1720,
+       882,
+       1821,
+       1074
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       1927,
+       884,
+       1980,
+       951
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       1681,
+       731,
+       1865,
+       836
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       1675,
+       1001,
+       1877,
+       1096
+      ]
+     },
+     {
+      "kind": "ground floor access",
+      "box": [
+       1665,
+       1155,
+       1862,
+       1338
+      ]
+     },
+     {
+      "kind": "ground floor access",
+      "box": [
+       1916,
+       1154,
+       1984,
+       1334
+      ]
+     }
+    ],
+    "source": "Alvaro, 28 Nov 2026 (notebook A29): his boxes, left edge and mirror line on the levelled Pujades 123; \"on the right it should be the same\" (marks lined up with straight.jpg: 1758 features, 0.3 px off); boxes [x0, y0, x1, y1] in straight.jpg"
+   }
+  },
+  "9331703DF2893A": {
+   "ref": "9331703DF2893A",
+   "address": "Av Diagonal 417",
+   "edges_px": {
+    "value": [
+     766,
+     1090
+    ],
+    "source": "Alvaro, 22 Nov 2026 (notebook A19): Diagonal 417 is the classical, symmetric front only; the narrow modern strip on its right (one column of small windows at their own levels) is part of Diagonal 419. Left edge: where 415's white pilaster meets 417's stone on the ground floor (the roofline is behind a tree); right edge: where the classical front meets the strip. The Catastro agrees: its 3,4 m projecting bay is centred on the whole 12,66 m front"
+   },
+   "balcony_door_width_m": {
+    "value": 1.1,
+    "source": "Alvaro, 22 Nov 2026 (notebooks A18, A20): his mark on floor 1's left balcony door, 1,10 m in the photo's own proportions (A20: on a squeezed photo the elements keep the photo's proportions and only their spacing follows the Catastro width), for the doors of every floor"
+   },
+   "level": {
+    "value": "hold",
+    "source": "Alvaro, 28 Nov 2026 (notebook A28): \"restore them for now\": floor 1's big centre window was split in two on the levelled photo; the photo is kept as straightened before A28 until this is fixed"
+   }
+  },
+  "9331706DF2893A": {
+   "ref": "9331706DF2893A",
+   "address": "Av Diagonal 411",
+   "floor_types": {
+    "value": "each_own",
+    "source": "Alvaro, 22 Nov 2026 (notebook A22): every upper floor of Diagonal 411 is its own type (1: long balustrade with green-shuttered doors; 2: arched tribuna gallery; 3: small windows; 4-5: iron balconies; 6: attic gallery; 7: crown)"
+   },
+   "edges_px": {
+    "value": [
+     1987,
+     2274
+    ],
+    "source": "Alvaro, 26 Nov 2026 (notebook A24): his boxes on the step-3 picture of Diagonal 411 (marks lined up with straight.jpg: 920 features, 0.4 px off)"
+   },
+   "floor_lines_px": {
+    "value": [
+     1348,
+     1245,
+     1140,
+     1058,
+     954,
+     856,
+     756,
+     669
+    ],
+    "source": "Alvaro, 26 Nov 2026 (notebook A24): his boxes on the step-3 picture of Diagonal 411 (marks lined up with straight.jpg: 920 features, 0.4 px off); rows in straight.jpg, lowest first"
+   },
+   "openings_px": {
+    "value": [
+     {
+      "kind": "window",
+      "box": [
+       2099,
+       696,
+       2157,
+       748
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2186,
+       697,
+       2227,
+       749
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2026,
+       700,
+       2065,
+       755
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2093,
+       784,
+       2149,
+       853
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2025,
+       794,
+       2061,
+       849
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2186,
+       796,
+       2229,
+       849
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2101,
+       887,
+       2159,
+       952
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2028,
+       890,
+       2067,
+       945
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2186,
+       890,
+       2228,
+       953
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2104,
+       988,
+       2151,
+       1047
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2029,
+       991,
+       2067,
+       1051
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2182,
+       991,
+       2230,
+       1057
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2090,
+       1077,
+       2173,
+       1140
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2027,
+       1080,
+       2072,
+       1137
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2190,
+       1083,
+       2232,
+       1130
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2010,
+       1157,
+       2245,
+       1246
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2192,
+       1277,
+       2234,
+       1343
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2030,
+       1280,
+       2069,
+       1347
+      ]
+     },
+     {
+      "kind": "window",
+      "box": [
+       2102,
+       1279,
+       2161,
+       1346
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       2178,
+       716,
+       2234,
+       756
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       2098,
+       720,
+       2164,
+       755
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       2014,
+       722,
+       2073,
+       747
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       2007,
+       813,
+       2245,
+       843
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       2012,
+       906,
+       2085,
+       951
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       2183,
+       912,
+       2245,
+       948
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       2098,
+       912,
+       2162,
+       946
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       2088,
+       1003,
+       2167,
+       1053
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       2010,
+       1007,
+       2073,
+       1047
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       2183,
+       1013,
+       2240,
+       1051
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       2005,
+       1115,
+       2252,
+       1135
+      ]
+     },
+     {
+      "kind": "balcony",
+      "box": [
+       2004,
+       1317,
+       2254,
+       1344
+      ]
+     }
+    ],
+    "source": "Alvaro, 26 Nov 2026 (notebook A24): his boxes on the step-3 picture of Diagonal 411 (marks lined up with straight.jpg: 920 features, 0.4 px off); boxes [x0, y0, x1, y1] in straight.jpg"
+   },
+   "ground_floor": {
+    "value": {
+     "ground floor access": 2
+    },
+    "source": "Alvaro, 28 Nov 2026 (notebook A24): \"there is a window on the ground floor on the left that doesn't exist, there are only two ground floor accesses\""
+   },
+   "level": {
+    "value": "hold",
+    "source": "Alvaro, 28 Nov 2026 (notebook A28): \"restore them for now\": its arches' top went back to 4,04 m (3,43 m measured before) on the levelled photo; the photo is kept as straightened before A28 until this is fixed"
+   }
+  }
+ },
+ "reference_answers": {
+  "1282436DF3818C": {
+   "ref": "1282436DF3818C",
+   "address": "Font De Canyelles 78, Verdun (Nou Barris)",
+   "app": "NOMAD app premises, zone 13b; Catastro reference 1282436DF3818C",
+   "by": "Alvaro",
+   "date": "2026-11-12",
+   "source": "Drawn by Alvaro over the A02 check picture (Catastro photo, private use only; the drawing itself is not kept in git, only what it says).",
+   "floors_above_ground": 4,
+   "upper_floors": 3,
+   "roofline": "horizontal, at the top of the parapet above the cornice band",
+   "street": "slopes down to the right, seen from the street: the street line is not parallel to the roofline",
+   "floor_lines": "horizontal, parallel to the roofline",
+   "columns": 6,
+   "axis": "between columns 3 and 4 (symmetrical openings on the upper floors)",
+   "upper": {
+    "1": [
+     "window",
+     "balcony door",
+     "window",
+     "window",
+     "balcony door",
+     "window"
+    ],
+    "2": [
+     "window",
+     "balcony door",
+     "window",
+     "window",
+     "balcony door",
+     "window"
+    ],
+    "3": [
+     "window",
+     "balcony door",
+     "window",
+     "window",
+     "balcony door",
+     "window"
+    ]
+   },
+   "balconies": {
+    "1": [
+     2,
+     5
+    ],
+    "2": [
+     2,
+     5
+    ],
+    "3": [
+     2,
+     5
+    ]
+   },
+   "ground": [
+    "ground floor access",
+    "ground floor access",
+    "ground floor access",
+    "ground floor access",
+    "ground floor access"
+   ],
+   "rules_from_this_drawing": [
+    "the roofline and every floor line are horizontal",
+    "the street may slope: the ground floor is then taller at the low end",
+    "a balcony's window is a door that comes down to its floor line",
+    "shopfronts go down to the street line",
+    "the door is its own element on the ground floor"
+   ],
+   "corrections_2": {
+    "date": "2026-11-12",
+    "by": "Alvaro",
+    "from": "his second drawing over the A04 result",
+    "rules": [
+     "do not draw the 'hidden by a tree' boxes in the result",
+     "ground floor: shopfront, shopfront, door, shopfront, shopfront; the door is in the middle, on the mirror axis",
+     "use the mirror axis only for parts that are not seen (trees, outside the photo); detect everything that is seen",
+     "floors 1, 2 and 3 are placed right; floor 0 (the street) is measured where the mirror axis meets the street",
+     "from the mirror axis to each side: window, balcony + balcony door, window",
+     "all windows the same size; all balcony doors the same size",
+     "check the street slope: it looks too steep (the purple line was only a reference)"
+    ]
+   },
+   "door_on_axis": true,
+   "corrections_3": {
+    "date": "2026-11-12",
+    "by": "Alvaro",
+    "from": "his third drawing, on the straightened photo of the A05 comparison",
+    "rules": [
+     "the building's limits are where the height or the facade colour changes (red lines)",
+     "the mirror axis is used, not drawn",
+     "windows evenly spaced; windows and window+balcony share the same head",
+     "window sills about 0,90 m above each floor line",
+     "draw the vegetation boxes again"
+    ],
+    "measured_in_A05_frame_m": {
+     "left_limit": 1.68,
+     "right_limit": 15.72,
+     "axis": 8.95,
+     "columns_seen": [
+      3.6,
+      5.78,
+      7.84
+     ],
+     "columns_mirrored": [
+      10.06,
+      12.12,
+      14.3
+     ],
+     "window_width": [
+      1.09,
+      1.25
+     ],
+     "window_balcony_width": 1.43
+    },
+    "how_measured": "Alvaro's marks on the photo panel (825 px wide) x 1.76 = px in facade_photo_m.jpg (1452 px = 18,0 m at 80,6 px/m, the LiDAR scale)"
+   },
+   "facade_width_m": 14.04,
+   "ground_before_A08": [
+    "shopfront",
+    "shopfront",
+    "door",
+    "shopfront",
+    "shopfront"
+   ]
+  }
+ }
+}

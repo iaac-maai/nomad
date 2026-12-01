@@ -1,5 +1,7 @@
 .env
-.venv/
+.venv*/
+.claude/settings.local.json
+.claude/launch.json
 __pycache__/
 *.pyc
 notebook_data/
@@ -21,12 +23,23 @@ Bars's files/app/rulebook/parts/
 # Bhavini's law PDFs: downloaded locally, never committed (same rule as above)
 Bhavini's files/4_laws_and_rules/output/rulebook/parts/
 
-.venv-gpu/
-# Alvaro's files: inputs (Catastro photos are PRIVATE USE ONLY, LiDAR, Catastro buildings) and results stay on this PC
-Alvaro's files/3_facade/input/catastro/
-Alvaro's files/3_facade/input/lidar/
+# Alvaro's files, one folder per test inside the team's step folders (input/ code/ output/, see the team guide). Every input/ and the shared input are
+# downloads (some licensed: Catastro photos are PRIVATE USE ONLY): they stay on this PC, except the facts a person checked.
+# Outputs stay local too (facade: made from Catastro photos; green space and prices: large, rebuilt by their script),
+# except the pipeline diagrams, which are our own drawings. The lab book's figures and page are made from Catastro data.
+Alvaro's files/0_shared_input/
+Alvaro's files/*/input/*
+Alvaro's files/*/*/input/
+!Alvaro's files/3_facade/input/corrections.json
 Alvaro's files/3_facade/output/
+Alvaro's files/8_report_and_city/green_space_access/output/
+Alvaro's files/8_report_and_city/housing_prices/output/
+Alvaro's files/docs/pipeline_diagrams/output/*_raw.png
+Alvaro's files/docs/pipeline_diagrams/output/chk_*
+Alvaro's files/lab_book/figures/
+Alvaro's files/lab_book/site/
 __pycache__/
 
-# Alvaro's SAM 2 test (A25): pictures made from the Catastro photo stay on this PC
-Alvaro's files/4_segmentation/output/
+# An AI review of the repo from 3 Nov, out of date (CLAUDE.md: do not commit)
+docs/REPOSITORY_ANALYSIS.md
+outputs/repository_file_inventory.md

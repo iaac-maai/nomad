@@ -1,0 +1,381 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Barcelona Green Space Access</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&display=swap">
+<style>
+/* Layout: one reading column of notebook cells: notice, lookup, the city picture, then the checks and the verdict. */
+:root {
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10);
+  --park: #b7dcc0; --park-line: #5f9a6d; --wood: #d6e6c4; --wood-line: #8fae6e; --beach: #f1dfae; --beach-line: #c9a54a; --small: #2f7a45;
+  --s1: #2a78d6; --s2: #eb6834; --hi: #E5FF00; --hi-line: #111211;
+  --gA: #184f95; --gB: #3987e5; --gC: #86b6ef; --gD: #a8a69f; --onA: #ffffff; --onB: #ffffff; --onC: #0b0b0b; --onD: #0b0b0b;
+  --good: #006300; --bad: #d03b3b; --warn-bg: #fff4d6; --warn-ink: #6b4a00; --ok-bg: #e5f3e5; --bad-bg: #fbe6e6;
+  --display: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+  --park: #23452c; --park-line: #4f8a5c; --wood: #2b3a22; --wood-line: #5f7a46; --beach: #4a3f22; --beach-line: #a08640; --small: #6cbf80;
+  --s1: #3987e5; --s2: #d95926; --hi: #E5FF00; --hi-line: #E5FF00;
+  --gA: #9ec5f4; --gB: #5598e7; --gC: #256abf; --gD: #5a5955; --onA: #0b0b0b; --onB: #0b0b0b; --onC: #ffffff; --onD: #ffffff;
+  --good: #0ca30c; --bad: #e66767; --warn-bg: #3a2f12; --warn-ink: #f2d38a; --ok-bg: #16301a; --bad-bg: #3a1a1a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+  --park: #23452c; --park-line: #4f8a5c; --wood: #2b3a22; --wood-line: #5f7a46; --beach: #4a3f22; --beach-line: #a08640; --small: #6cbf80;
+  --s1: #3987e5; --s2: #d95926; --hi: #E5FF00; --hi-line: #E5FF00;
+  --gA: #9ec5f4; --gB: #5598e7; --gC: #256abf; --gD: #5a5955; --onA: #0b0b0b; --onB: #0b0b0b; --onC: #ffffff; --onD: #ffffff;
+  --good: #0ca30c; --bad: #e66767; --warn-bg: #3a2f12; --warn-ink: #f2d38a; --ok-bg: #16301a; --bad-bg: #3a1a1a; color-scheme: dark }
+body { background: var(--page); color: var(--ink); font: 15px/1.55 var(--body); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+.wrap > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 4.5vw, 40px); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; } h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; max-width: 72ch; } .lede { color: var(--ink-2); }
+.eyebrow { font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 14px; }
+.cell { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 18px; display: grid; gap: 12px; }
+.cell > * { min-width: 0; }
+.src { font: 12px/1.5 var(--mono); color: var(--ink-2); } a { color: var(--s1); }
+.find { background: var(--page); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+.notice { background: var(--warn-bg); color: var(--ink); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; font-size: 14px; }
+.notice b:first-child { color: var(--warn-ink); font: 700 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.rough { display: inline-block; font: 700 10.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--warn-ink); background: var(--warn-bg); border-radius: 99px; padding: 1px 7px; vertical-align: 1px; }
+.verdict { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.v { border-radius: 10px; padding: 14px; display: grid; gap: 6px; border: 1px solid var(--ring); align-content: start; }
+.v .tag { font: 700 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.v.ok { background: var(--ok-bg); } .v.ok .tag { color: var(--good); }
+.v.part { background: var(--warn-bg); } .v.part .tag { color: var(--warn-ink); }
+.v.no { background: var(--bad-bg); } .v.no .tag { color: var(--bad); }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font: 600 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+td.n, th.n { text-align: right; }
+.pill { display: inline-block; font: 600 11px var(--mono); padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+.pill.ok { background: var(--ok-bg); color: var(--good); } .pill.part { background: var(--warn-bg); color: var(--warn-ink); } .pill.no { background: var(--bad-bg); color: var(--bad); }
+.grade { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; font: 800 14px var(--display); flex: none; }
+.gA { background: var(--gA); color: var(--onA); } .gB { background: var(--gB); color: var(--onB); } .gC { background: var(--gC); color: var(--onC); } .gD { background: var(--gD); color: var(--onD); } .gQ { background: transparent; color: var(--ink-2); border: 1.5px dashed var(--axis); }
+.scale { display: grid; gap: 8px; }
+.scale div { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; font-size: 14px; }
+.search { position: relative; max-width: 520px; }
+.search input { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); }
+.search input:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.results { position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.14); z-index: 6; max-height: 280px; overflow: auto; }
+.results button { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; font: inherit; font-size: 13px; padding: 7px 10px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.results button:hover, .results button:focus-visible { background: var(--grid); outline: none; }
+.results small { color: var(--muted); }
+.home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.homeleft { display: grid; grid-template-rows: auto auto 1fr; gap: 12px; min-width: 0; }
+#hometiles { display: grid; gap: 12px; align-content: start; }
+.tiles4 { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+.homeleft .bars { align-content: end; background: var(--page); border-radius: 8px; padding: 10px 12px; }
+.homeleft .bars .row { grid-template-columns: 82px 1fr 92px; }
+#minimap svg { height: 100%; aspect-ratio: 1; object-fit: contain; }
+@media (max-width: 760px) { .home { grid-template-columns: 1fr; } }
+.tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.tile { background: var(--page); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; align-content: start; }
+.tile .k { font: 600 10.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.tile .val { font: 800 22px var(--display); display: flex; align-items: center; gap: 8px; }
+.tile .sub { font-size: 12px; color: var(--ink-2); }
+.bars { display: grid; gap: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.bars .row { display: grid; grid-template-columns: 110px 1fr 110px; gap: 8px; align-items: center; }
+.bars .track { height: 10px; background: var(--grid); border-radius: 3px; overflow: hidden; }
+.bars .fill { height: 100%; border-radius: 0 3px 3px 0; }
+.bars .lab { color: var(--ink-2); } .bars .num { text-align: right; }
+.mapbox { position: relative; }
+.mapbox svg { display: block; width: 100%; height: auto; background: var(--page); border-radius: 8px; }
+.mapbox text { fill: var(--ink-2); font: 11px var(--body); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); align-items: center; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--ring); box-shadow: 0 4px 14px rgba(0,0,0,.12); border-radius: 6px; padding: 6px 9px; font-size: 12px; line-height: 1.4; white-space: nowrap; z-index: 5; }
+.stack { display: grid; gap: 7px; font-size: 13px; }
+.stack .row { display: grid; grid-template-columns: 170px 1fr 48px; gap: 10px; align-items: center; }
+.stack .bar { display: flex; gap: 2px; height: 16px; }
+.stack .bar span { height: 100%; } .stack .bar span:first-child { border-radius: 4px 0 0 4px; } .stack .bar span:last-child { border-radius: 0 4px 4px 0; }
+.stack .n { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 76ch; }
+.loading { color: var(--muted); font-size: 13px; }
+</style>
+
+<div class="wrap">
+<header style="display:grid;gap:10px">
+  <div class="eyebrow">NOMAD research · data check · 1 Dec 2026 · version 3</div>
+  <h1>Barcelona Green Space Access</h1>
+  <p class="lede">How much public green space can someone reach from a given home, on foot and by bike, and how does that compare with accepted health standards? Worked out for every postal address in Barcelona (<span id="naddr">171,799</span>) and for the 6,149 empty ground-floor premises in NOMAD, along real streets, from Ajuntament de Barcelona open data and OpenStreetMap. Each figure names its source; the speeds and thresholds we chose are marked as ours.</p>
+</header>
+
+<div class="notice" role="note"><b>About the data's age</b><span>The Ajuntament's green-space layers used here date from <b>2019</b>. Parks and gardens opened since then come only from OpenStreetMap (downloaded 28 Nov 2026), which is current but mapped by volunteers. Trees are from 2026. The app should show this notice next to every result.</span></div>
+
+<section>
+  <h2>Short answer</h2>
+  <div class="verdict">
+    <div class="v ok"><span class="tag">Enough to start</span><b>Walking access</b><span>Walking times along 468,000 street nodes to 1,848 green spaces, including Collserola, the beaches and named gardens. Our times match the Ajuntament's own walking bands for 79 % of premises and are within one band for 99.8 %.</span></div>
+    <div class="v part"><span class="tag">One average speed</span><b>Biking</b><span>Routed on real streets at one average speed, 15 km/h including stops, respecting one-way rules, with footways and pedestrian streets at walking pace. Slopes are not modelled: the elevation model we had measured rooftops and trees, not the ground.</span></div>
+    <div class="v no"><span class="tag">Still missing</span><b>Quality and sizes of small squares</b><span>The 358 small public squares and gardens from the Ajuntament's list are points with no area, so they are counted but add no hectares. Shade, benches and play areas are not measured.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>The grade</h2>
+  <div class="cell">
+    <div class="scale">
+      <div><span class="grade gA">A</span><span><b>Very accessible.</b> A public green space of at least 0.5 ha, a beach or Collserola within 300 m in a straight line. This is the WHO Europe recommendation and the "300" of the 3-30-300 rule.</span></div>
+      <div><span class="grade gB">B</span><span><b>Accessible.</b> Not A, but within a 10-minute walk along streets at 4 km/h (the European Commission measures access as a 10-minute walk).</span></div>
+      <div><span class="grade gC">C</span><span><b>Limited.</b> A 10 to 15-minute walk.</span></div>
+      <div><span class="grade gD">D</span><span><b>Not accessible on foot.</b> More than a 15-minute walk.</span></div>
+      <div><span class="grade gQ">?</span><span><b>Not covered.</b> No street route from the address to any green space. Each address is linked to the nearest street that connects to the rest of the network, so this should be rare.</span></div>
+    </div>
+    <p class="src">Standards: WHO Regional Office for Europe, <i>Urban green spaces and health</i> (2016), indicator in <a href="https://pubmed.ncbi.nlm.nih.gov/26573907/" target="_blank" rel="noopener">Annerstedt van den Bosch et al. 2016</a> (300 m, at least 0.5 ha); <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9415244" target="_blank" rel="noopener">Konijnendijk 2023</a>, the 3-30-300 rule; European Commission DG REGIO, <a href="https://ec.europa.eu/regional_policy/en/information/publications/working-papers/2018/a-walk-to-the-park-assessing-access-to-green-areas-in-europe-s-cities" target="_blank" rel="noopener">A walk to the park</a> (2018), 10-minute walk along streets. Combining them into A to D, and counting beaches and Collserola, are our choices.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Look up an address</h2>
+  <div class="cell">
+    <div class="eyebrow">Cell 1 · What a person would see after typing their address</div>
+    <div class="search"><label class="eyebrow" for="q" style="display:block;margin-bottom:6px">Street and number (any Barcelona address)</label>
+      <input id="q" type="search" autocomplete="off" placeholder="e.g. Gaiarre 84, Diagonal 413, Verdi 12" aria-controls="res"><div class="results" id="res" hidden></div></div>
+    <div class="home"><div class="homeleft"><div id="hometiles"><span class="loading">Loading every Barcelona address and 1,848 green spaces…</span></div><div class="bars" id="reach"></div></div><div class="mapbox" id="minimap"></div></div>
+    <p class="src">Green spaces: Open Data BCN <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/espais-verds-publics" target="_blank" rel="noopener">espais-verds-publics</a> (2019, 190 spaces ≥ 0.5 ha) plus OpenStreetMap parks, named public gardens, woods, beaches and the Collserola Natural Park boundary (© OpenStreetMap contributors, ODbL); small squares from the Ajuntament's <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/culturailleure-parcsjardins" target="_blank" rel="noopener">parks and gardens list</a> and <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/np-jardins-interiors-illa" target="_blank" rel="noopener">block-interior gardens</a>. Streets: OpenStreetMap. Times are along streets from the address to the nearest point within 25 m of a green space's edge. Addresses: Open Data BCN <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/adreces-postals-elementals" target="_blank" rel="noopener">adreces postals elementals</a> (Nov 2024) and <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carrerer" target="_blank" rel="noopener">carrerer</a> (street names), CC BY 4.0.</p>
+  </div>
+</section>
+
+<section>
+  <h2>How the times are made</h2>
+  <div class="cell">
+    <p class="src">Ours: walking at 4 km/h (adults) and 2 km/h (children and older people), the speeds of the Ajuntament's own isochrones. Biking at one average speed, 15 km/h including stops, on every street; footways and pedestrian streets at 5 km/h (walking the bike), steps excluded, one-way streets respected unless open to bikes both ways. Bike lanes: Open Data BCN <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carril-bici" target="_blank" rel="noopener">carril-bici</a> (Nov 2026) and OpenStreetMap cycleways cover <span id="lanes"></span> of the bike network; they mark the route but do not change speed.</p>
+    <div class="find"><b>Why one speed.</b> The only free elevation model we had (Copernicus GLO-30) measures surfaces, so rooftops and trees added false slopes in dense blocks. Until a bare-ground model is used, every bike time assumes flat streets; real times vary by rider, e-bike, hills and traffic lights.</div>
+  </div>
+</section>
+
+<section>
+  <h2>The whole city</h2>
+  <div class="cell">
+    <div class="eyebrow">Cell 2 · Map</div>
+    <h3>Every NOMAD premises by grade, with green spaces by kind</h3>
+    <div class="mapbox" id="citymap"></div>
+    <div class="legend" id="maplegend"></div>
+    <div class="find" id="f2"></div>
+  </div>
+  <div class="cell">
+    <div class="eyebrow">Cell 3 · What adding Collserola, beaches and small spaces changed</div>
+    <h3>Grades with the Ajuntament's 2019 parks only, and with everything</h3>
+    <div class="stack" id="before"></div>
+    <div class="legend" id="beforelegend"></div>
+    <div class="find" id="f3"></div>
+  </div>
+  <div class="cell">
+    <div class="eyebrow">Cell 4 · By district</div>
+    <h3>Share of premises in each grade</h3>
+    <div class="stack" id="stack"></div>
+    <div class="find" id="f4"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Checks on the data</h2>
+  <div class="cell">
+    <div class="eyebrow">Cell 5 · Our street model vs the Ajuntament's</div>
+    <h3>Same 190 parks, same 4 km/h: do our walking bands match the official ones?</h3>
+    <div class="tablewrap"><table id="t6"></table></div>
+    <div class="find" id="f6"></div>
+  </div>
+  <div class="cell">
+    <div class="eyebrow">Cell 6 · Who walks slower</div>
+    <h3>Adults (4 km/h) vs children and older people (2 km/h)</h3>
+    <div class="stack" id="vul"></div>
+    <div class="find" id="f7"></div>
+  </div>
+</section>
+
+<section>
+  <h2>The sources</h2>
+  <div class="cell"><div class="tablewrap"><table>
+    <thead><tr><th>Source</th><th>What it gives</th><th>Year</th><th>Used here</th><th>Reuse</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/espais-verds-publics" target="_blank" rel="noopener">Open Data BCN · espais-verds-publics</a></td><td>190 public green spaces ≥ 0.5 ha, outlines</td><td>2019</td><td><span class="pill ok">yes</span></td><td>CC BY 4.0</td></tr>
+      <tr><td><a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/proximitat-espais-verds" target="_blank" rel="noopener">Open Data BCN · proximitat-espais-verds</a></td><td>Official walking bands to those spaces, 4 and 2 km/h</td><td>2019</td><td><span class="pill ok">check</span></td><td>CC BY 4.0</td></tr>
+      <tr><td><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> via Overpass</td><td>Streets and paths (128,134 ways); parks, gardens, woods, beaches, Collserola</td><td>28 Nov 2026</td><td><span class="pill ok">yes</span></td><td>ODbL: credit, share-alike for derived data</td></tr>
+      <tr><td><a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/culturailleure-parcsjardins" target="_blank" rel="noopener">Open Data BCN · parks and gardens</a>, <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/np-jardins-interiors-illa" target="_blank" rel="noopener">block-interior gardens</a></td><td>358 small public green spaces as points, with opening hours</td><td>Weekly</td><td><span class="pill ok">yes</span></td><td>CC BY 4.0</td></tr>
+      <tr><td><a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carril-bici" target="_blank" rel="noopener">Open Data BCN · carril-bici</a></td><td>Bike lanes</td><td>Nov 2026</td><td><span class="pill ok">yes</span></td><td>CC BY 4.0</td></tr>
+      <tr><td><a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/adreces-postals-elementals" target="_blank" rel="noopener">Open Data BCN · adreces postals elementals</a>, <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carrerer" target="_blank" rel="noopener">carrerer</a></td><td>Every postal address with coordinates; street names</td><td>Nov 2024 · Dec 2026</td><td><span class="pill ok">yes</span></td><td>CC BY 4.0</td></tr>
+      <tr><td><a href="https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model" target="_blank" rel="noopener">Copernicus DEM GLO-30</a></td><td>Elevation, 30 m (a surface model)</td><td>2011-2015 data</td><td><span class="pill no">dropped</span></td><td>Free with credit</td></tr>
+      <tr><td><a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/arbrat-viari" target="_blank" rel="noopener">Open Data BCN · trees</a></td><td>223,053 municipal trees</td><td>2026</td><td><span class="pill ok">yes</span></td><td>CC BY 4.0</td></tr>
+      <tr><td>ICGC terrain model (Institut Cartogràfic i Geològic de Catalunya)</td><td>Bare-ground elevation, no rooftops</td><td>Not checked</td><td><span class="pill part">for slopes later</span></td><td>Not checked</td></tr>
+    </tbody></table></div></div>
+</section>
+
+<section>
+  <h2>Critical analysis</h2>
+  <div class="cell">
+    <h3>What changed, and what the data still cannot carry</h3>
+    <ul>
+      <li><b>Collserola, beaches and small spaces are in.</b> <span id="ca1"></span></li>
+      <li><b>Walking is now our own street model, checked against the city's.</b> It agrees on the band for 79 % of premises and is within one band for 99.8 %. Where it differs it is mostly faster (OpenStreetMap has more footpaths, and we count any point within 25 m of a park edge as an entrance, while real gates are fewer).</li>
+      <li><b>OpenStreetMap is volunteer data.</b> We kept gardens only when named or marked public, which drops 3,543 unnamed gardens (many are private or planters) and may drop a few real ones. Collserola is tagged "access=no" in OpenStreetMap although it is open 24/7; we treat it as public.</li>
+      <li><b>Biking uses one average speed.</b> Real streets and one-way rules are in; hills, traffic lights, rider variety and e-bikes are not. Slopes were dropped because the surface elevation model added false slopes from rooftops and trees; the ICGC bare-ground model could bring them back.</li>
+      <li><b>Hectares count whole spaces.</b> A park reached at its corner counts all of it, and overlapping OpenStreetMap shapes can double count. The figure shows choice, not usable area.</li>
+      <li><b>Small squares have no size.</b> They are counted within a 5-minute walk but add no hectares, and the list has no outlines to route to their edges.</li>
+      <li><b>Quality is not measured.</b> A 0.5 ha paved square and a wooded park score the same; shade, benches, play areas and noise are not in these files.</li>
+      <li><b>Licences.</b> OpenStreetMap is ODbL: credit is required, and a database derived from it that is shared publicly must also be shared under ODbL. Open Data BCN (green spaces, trees, addresses, streets) is CC BY 4.0: credit the Ajuntament de Barcelona.</li>
+    </ul>
+  </div>
+  <div class="cell">
+    <h3>Is it enough to build the feature?</h3>
+    <ul>
+      <li><b>Yes, for the walking grade, nearest green space and walking reach.</b> Precompute the street network once; looking up an address is then one snap to the nearest street and a table read.</li>
+      <li><b>Yes, for biking at one average speed.</b> Say on the page that hills are not counted; add slopes only from a bare-ground model (ICGC).</li>
+      <li><b>Show the 2019 notice</b> next to every result until the Ajuntament publishes newer layers, and credit OpenStreetMap and Copernicus on the page.</li>
+      <li><b>Next steps.</b> (1) Move this lookup into the NOMAD app, so any typed address gets these figures. (2) ICGC terrain model if slopes come back. (3) Outlines for the small squares (OpenStreetMap leisure=pitch/place, or ask the Ajuntament). (4) Real park gates from OpenStreetMap entrance nodes.</li>
+    </ul>
+  </div>
+</section>
+<p class="src">Built from files downloaded on 28 Nov 2026 (addresses and streets: 1 Dec 2026). Geometry in EPSG:25831 (metres); routing with Dijkstra's shortest paths on the OpenStreetMap network; no external routing service used.</p>
+</div>
+
+<script>
+const $ = s => document.querySelector(s); const NS = "http://www.w3.org/2000/svg";
+const fmt = (v, d = 0) => v == null ? "n/a" : (+v).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const GR = { A: "Very accessible", B: "Accessible", C: "Limited", D: "Not accessible on foot", "?": "Not covered" };
+const GV = { A: "var(--gA)", B: "var(--gB)", C: "var(--gC)", D: "var(--gD)", "?": "var(--grid)" };
+const KIND = { park: "park", garden: "garden", beach: "beach", forest: "wood", collserola: "Collserola Natural Park" };
+const mins = m => m == null ? "n/a" : m < 1 ? "under 1 min" : fmt(m, 0) + " min";
+function el(t, a, p) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+const norm = s => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toUpperCase();
+let M, S, rows, CM = null;
+
+let AI = null; const CH = {};
+function rowObj(r) {                                               // one address row -> the object show() reads
+  const c = AI.c, [sh, of] = AI.streets[r[c.street]], [barri, dist] = AI.barris[r[c.barri]] || ["", ""], [gn, gha, gk] = AI.greens[r[c.green]];
+  return { si: r[c.street], x: r[c.x], y: r[c.y], addr: sh + " " + r[c.num], official: of + ", " + r[c.num], barri, dist, g: r[c.grade], d: r[c.d_green_m], gn, gha, gk,
+    wm: r[c.walk_min], bm: r[c.bike_min], wh: r[c.walk_ha_5_10_15], bh: r[c.bike_ha_5_10_15], wn: r[c.walk_n_5_10_15], bn: r[c.bike_n_5_10_15], sq: r[c.small_green_5min],
+    sn: AI.sn[r[c.street]], num: String(r[c.num]) };
+}
+function chunk(k) {                                                // the addresses of a group of streets, fetched once
+  if (!CH[k]) CH[k] = fetch(`addr/a${String(k).padStart(2, "0")}.json`).then(x => x.json()).then(j => j.rows.map(rowObj));
+  return CH[k];
+}
+Promise.all(["points.json", "parks.json", "summary.json", "addr/index.json"].map(u => fetch(u).then(r => r.json()))).then(([p, m, s, a]) => {
+  M = m; S = s; const c = Object.fromEntries(p.cols.map((k, i) => [k, i]));
+  rows = p.rows.map(r => ({ x: r[c.x], y: r[c.y], addr: r[c.address], barri: r[c.barri], dist: r[c.district], g: r[c.grade], d: r[c.d_green_m], gn: r[c.green], gha: r[c.green_ha], gk: r[c.green_kind],
+    wm: r[c.walk_min], sm: r[c.walk_slow_min], bm: r[c.bike_min], wh: r[c.walk_ha_5_10_15], bh: r[c.bike_ha_5_10_15], wn: r[c.walk_n_5_10_15], bn: r[c.bike_n_5_10_15],
+    cw: r[c.collserola_walk_min], cb: r[c.collserola_bike_min], sq: r[c.small_green_5min], ob: r[c.official_band], t30: r[c.trees_30m], key: norm(r[c.address]) }));
+  AI = a; AI.c = Object.fromEntries(a.cols.map((k, i) => [k, i])); AI.sn = a.streets.map(([sh]) => norm(sh)); AI.so = a.streets.map(([, of]) => norm(of));
+  $("#naddr").textContent = fmt(a.n);
+  M.spaces.forEach(sp => { const all = sp.r.flat(); sp.box = [Math.min(...all.map(q => q[0])), Math.min(...all.map(q => q[1])), Math.max(...all.map(q => q[0])), Math.max(...all.map(q => q[1]))]; });
+  $("#lanes").textContent = fmt(S.bike_lane_share_of_network * 100, 0) + " %";
+  cityMap(); before(); stack(); checks(); critical();
+  findAddr("Gaiarre 84").then(h => h[0] && show(h[0]));
+}).catch(e => { $("#hometiles").innerHTML = `<p>The data did not load (${e.message}). Reload the page.</p>`; });
+
+function drawMap(box, bb, opts) {
+  box.innerHTML = ""; const W = 900, H = Math.round(W * (bb[3] - bb[1]) / (bb[2] - bb[0]));
+  const X = x => (x - bb[0]) / (bb[2] - bb[0]) * W, Y = y => H - (y - bb[1]) / (bb[3] - bb[1]) * H;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opts.aria }, box); const g = el("g", {}, svg);
+  const fill = { park: ["--park", "--park-line"], garden: ["--park", "--park-line"], forest: ["--wood", "--wood-line"], collserola: ["--wood", "--wood-line"], beach: ["--beach", "--beach-line"] };
+  ["collserola", "forest", "beach", "park", "garden"].forEach(k => M.spaces.filter(sp => sp.k === k).forEach(sp => {
+    if (sp.box[2] < bb[0] || sp.box[0] > bb[2] || sp.box[3] < bb[1] || sp.box[1] > bb[3]) return;
+    const d = sp.r.map(r => "M" + r.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join("L") + "Z").join("");
+    const pa = el("path", { d, fill: `var(${fill[k][0]})`, stroke: `var(${fill[k][1]})`, "stroke-width": opts.small ? 1 : .5, "fill-rule": "evenodd" }, g);
+    pa.dataset.tip = `<b>${sp.n}</b><div>${KIND[sp.k]} · ${fmt(sp.ha, sp.ha < 10 ? 2 : 0)} ha · ${sp.s}</div>`; }));
+  M.small.forEach(([n, x, y]) => { if (x < bb[0] || x > bb[2] || y < bb[1] || y > bb[3]) return; const c = el("rect", { x: X(x) - 2.5, y: Y(y) - 2.5, width: 5, height: 5, fill: "var(--small)", transform: `rotate(45 ${X(x)} ${Y(y)})` }, g); c.dataset.tip = `<b>${n}</b><div>small public green space (Ajuntament list, no area)</div>`; });
+  return { svg, X, Y, W, H };
+}
+function tipOn(box, svg) {
+  let t = box.querySelector(".tip"); if (!t) { t = document.createElement("div"); t.className = "tip"; t.hidden = true; box.appendChild(t); }
+  svg.addEventListener("mousemove", ev => { const s = ev.target.dataset && ev.target.dataset.tip; if (!s) { t.hidden = true; return; }
+    t.innerHTML = s; t.hidden = false; const b = box.getBoundingClientRect(); let lx = ev.clientX - b.left + 12; if (lx > b.width - 240) lx -= 260; t.style.left = lx + "px"; t.style.top = (ev.clientY - b.top + 10) + "px"; });
+  svg.addEventListener("mouseleave", () => t.hidden = true);
+}
+const legendKinds = `<span><i style="background:var(--park);border:1px solid var(--park-line)"></i>park or garden</span><span><i style="background:var(--wood);border:1px solid var(--wood-line)"></i>wood, Collserola</span><span><i style="background:var(--beach);border:1px solid var(--beach-line)"></i>beach</span><span><i style="background:var(--small);transform:rotate(45deg) scale(.6)"></i>small square (point)</span>`;
+
+function cityMap() {
+  const xs = rows.map(r => r.x), ys = rows.map(r => r.y), pad = 500;
+  const bb = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
+  const { svg, X, Y } = drawMap($("#citymap"), bb, { aria: "Map of NOMAD premises coloured by green space access grade, with green spaces" }); CM = { svg, X, Y };
+  const g = el("g", {}, svg);
+  ["?", "D", "C", "B", "A"].forEach(k => rows.filter(r => r.g === k).forEach(r => { const c = el("circle", { cx: X(r.x).toFixed(1), cy: Y(r.y).toFixed(1), r: 2.6, fill: GV[k], stroke: "var(--surface)", "stroke-width": .6 }, g);
+    c.dataset.tip = `<b>${r.addr}</b><div>${r.barri}</div><div>Grade ${r.g}: ${GR[r.g]}</div>`; }));
+  tipOn($("#citymap"), svg);
+  const n = S.n; $("#maplegend").innerHTML = ["A", "B", "C", "D", "?"].map(k => `<span><i style="background:${GV[k]}"></i>${k} ${GR[k]} · ${fmt(S.grades[k] || 0)} (${fmt((S.grades[k] || 0) / n * 100, 0)} %)</span>`).join("") + legendKinds + `<span><i style="background:var(--hi);box-shadow:0 0 0 1px var(--hi-line);border-radius:50%"></i>selected address (Cell 1)</span>`;
+  const dD = Object.entries(S.by_district).map(([d, c]) => [d, c.D || 0]).sort((a, b) => b[1] - a[1]);
+  $("#f2").innerHTML = `<b>Finding.</b> ${fmt(S.grades.A / n * 100, 0)} % of premises meet the WHO / 3-30-300 distance (grade A) and ${fmt((S.grades.D || 0) / n * 100, 0)} % are more than a 15-minute walk from any public green space, most of them in ${dD[0][0]} (${dD[0][1]}) and ${dD[1][0]} (${dD[1][1]}).`;
+}
+function stackRow(name, c, order, total) { return `<div class="row"><span>${name}</span><div class="bar" role="img" aria-label="${name}: ${order.map(k => `${k} ${fmt((c[k] || 0) / total * 100, 0)} %`).join(", ")}">${order.filter(k => c[k]).map(k => `<span title="${k} ${GR[k]}: ${fmt(c[k])} (${fmt(c[k] / total * 100, 0)} %)" style="width:${c[k] / total * 100}%;background:${GV[k]}"></span>`).join("")}</div><span class="n">${fmt(total)}</span></div>`; }
+function before() {
+  const order = ["A", "B", "C", "D", "?"];
+  $("#before").innerHTML = stackRow("2019 parks only (v1)", S.old_grades, order, S.n) + stackRow("All green spaces (v2)", S.grades, order, S.n);
+  $("#beforelegend").innerHTML = order.map(k => `<span><i style="background:${GV[k]}"></i>${k} ${GR[k]}</span>`).join("");
+  const up = Object.entries(S.moves).filter(([k]) => "ABCD?".indexOf(k[2]) < "ABCD?".indexOf(k[0])).reduce((s, [, v]) => s + v, 0);
+  const down = Object.entries(S.moves).filter(([k]) => "ABCD?".indexOf(k[2]) > "ABCD?".indexOf(k[0])).reduce((s, [, v]) => s + v, 0);
+  $("#f3").innerHTML = `<b>Finding.</b> ${fmt(up)} premises move up a grade and ${fmt(down)} move down. Grade D falls from ${fmt(S.old_grades.D)} to ${fmt(S.grades.D)}. The moves down come from walking along real streets instead of the 2019 bands. Version 1 also used the official bands for B to D; version 2 uses our street times for all spaces.`;
+}
+function stack() {
+  const order = ["A", "B", "C", "D", "?"], st = Object.entries(S.by_district).map(([d, c]) => { const t = order.reduce((s, k) => s + (c[k] || 0), 0); return { d, c, t, a: (c.A || 0) / t }; }).sort((a, b) => b.a - a.a);
+  $("#stack").innerHTML = st.map(r => stackRow(r.d, r.c, order, r.t)).join("");
+  $("#f4").innerHTML = `<b>Finding.</b> ${st[0].d} has the most premises in grade A (${fmt(st[0].a * 100, 0)} %), ${st[st.length - 1].d} the fewest (${fmt(st[st.length - 1].a * 100, 0)} %). This is NOMAD's empty shops, not all homes or people.`;
+}
+function checks() {
+  const C = S.confusion, lab = { 5: "up to 5 min", 10: "5 to 10", 15: "10 to 15", 0: "over 15" }, ks = ["5", "10", "15", "0"];
+  $("#t6").innerHTML = `<thead><tr><th>Official band ↓ / ours →</th>${ks.map(k => `<th class="n">${lab[k]}</th>`).join("")}</tr></thead><tbody>` +
+    ks.map(a => `<tr><td>${lab[a]}</td>${ks.map(b => `<td class="n" style="${a === b ? "font-weight:700" : ""}">${fmt(C[a + ">" + b] || 0)}</td>`).join("")}</tr>`).join("") + `</tbody>`;
+  $("#f6").innerHTML = `<b>Finding.</b> On the diagonal, ${fmt(S.agree_official_same_band * 100, 0)} % of premises get the same band in both; ${fmt(S.agree_within_one_band * 100, 0)} % are within one band. Most differences are one step faster in our model: OpenStreetMap includes more footpaths, and we treat any point within 25 m of a park edge as a way in.`;
+  const order = [["5", "var(--gA)"], ["10", "var(--gB)"], ["15", "var(--gC)"], ["0", "var(--gD)"]];
+  const cnt = key => { const o = { 5: 0, 10: 0, 15: 0, 0: 0 }; rows.forEach(r => { const m = r[key]; o[m == null ? 0 : m <= 5 ? 5 : m <= 10 ? 10 : m <= 15 ? 15 : 0]++; }); return o; };
+  const a = cnt("wm"), v = cnt("sm"), n = rows.length;
+  const bar = (name, o) => `<div class="row"><span>${name}</span><div class="bar">${order.filter(([k]) => o[k]).map(([k, c]) => `<span title="${lab[k]}: ${fmt(o[k])}" style="width:${o[k] / n * 100}%;background:${c}"></span>`).join("")}</div><span class="n">${fmt(o[0] / n * 100, 0)} %</span></div>`;
+  $("#vul").innerHTML = bar("Adults, 4 km/h", a) + bar("Children, older people, 2 km/h", v) + `<div class="legend">${order.map(([k, c]) => `<span><i style="background:${c}"></i>${lab[k]}${k === "0" ? "" : k === "5" ? "" : " min"}</span>`).join("")}<span style="color:var(--muted)">% = over 15 min</span></div>`;
+  $("#f7").innerHTML = `<b>Finding.</b> At walking pace for children and older people, ${fmt(S.slow_over15 * 100, 0)} % of premises are more than 15 minutes from a public green space, against ${fmt(S.walk_over15 * 100, 0)} % for adults. The app should ask who is walking.`;
+}
+function critical() {
+  const sp = S.spaces;
+  $("#ca1").textContent = `The set grows from 190 to ${fmt(Object.values(sp).reduce((a, b) => a + b, 0))} spaces (${fmt(sp.park)} parks, ${fmt(sp.garden)} named public gardens, ${fmt(sp.forest)} woods, ${fmt(sp.beach)} beaches and Collserola), plus ${fmt(S.small_points)} small squares as points. ${fmt(S.small5_zero * 100, 0)} % of premises have none of those small squares within a 5-minute walk.`;
+}
+
+/* Cell 1 */
+const q = $("#q"), res = $("#res");
+async function findAddr(text) {                                   // street words + an optional number, as in the NOMAD app
+  const t = norm(text).replace(/[,.]/g, " ").trim(); if (t.length < 2 || !AI) return [];
+  const parts = t.split(/\s+/), num = parts.find(p => /^\d+[A-Z]?$/.test(p)), street = parts.filter(p => p !== num).join(" ");
+  if (street.length < 2) return [];
+  const cand = AI.sn.map((n, i) => i).filter(i => AI.sn[i].includes(street) || AI.so[i].includes(street))
+    .sort((a, b) => (AI.sn[a].startsWith(street) ? 0 : 1) - (AI.sn[b].startsWith(street) ? 0 : 1) || AI.sn[a].length - AI.sn[b].length).slice(0, 8);
+  const want = new Set(cand), files = [...new Set(cand.map(i => AI.streets[i][2]).filter(k => k >= 0))];
+  let m = (await Promise.all(files.map(chunk))).flat().filter(r => want.has(r.si));
+  if (num) m = m.filter(r => r.num === num || r.num.startsWith(num));
+  return m.sort((a, b) => (a.sn.startsWith(street) ? 0 : 1) - (b.sn.startsWith(street) ? 0 : 1) || (num ? (a.num === num ? 0 : 1) - (b.num === num ? 0 : 1) : 0) || a.sn.localeCompare(b.sn) || parseInt(a.num) - parseInt(b.num)).slice(0, 12);
+}
+let HITS = [], qtok = 0;
+q.addEventListener("input", async () => { const tok = ++qtok; if (norm(q.value).trim().length < 2) { res.hidden = true; return; }
+  const hits = await findAddr(q.value); if (tok !== qtok) return; HITS = hits;   // a later keystroke wins
+  res.innerHTML = hits.length ? hits.map((r, i) => `<button type="button" data-i="${i}">${r.addr}<small>${r.barri ? r.barri + " · " : ""}${r.g}</small></button>`).join("") : `<div style="padding:8px 10px;font-size:13px;color:var(--muted)">No Barcelona address matches. Try the street name and number, e.g. "Verdi 12".</div>`;
+  res.hidden = false; });
+q.addEventListener("keydown", async e => { if (e.key === "Enter") { const h = await findAddr(q.value); if (h[0]) { show(h[0]); q.value = h[0].addr; res.hidden = true; } } if (e.key === "Escape") res.hidden = true; });
+res.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const r = HITS[+b.dataset.i]; show(r); q.value = r.addr; res.hidden = true; });
+document.addEventListener("click", e => { if (!e.target.closest(".search")) res.hidden = true; });
+function show(r) {
+  $("#hometiles").innerHTML = `<div style="display:flex;gap:12px;align-items:center"><span class="grade g${r.g === "?" ? "Q" : r.g}" style="width:44px;height:44px;font-size:24px;border-radius:10px">${r.g}</span><div><div style="font:800 20px var(--display)">${GR[r.g]}</div><div class="src" style="font-family:var(--body);font-size:13px">${r.official || r.addr}${[r.barri, r.dist].filter(Boolean).length ? " · " + [r.barri, r.dist].filter(Boolean).join(", ") : ""}</div></div></div>
+  <div class="tiles4">
+    <div class="tile"><span class="k">Nearest green ≥ 0.5 ha</span><span class="val">${fmt(r.d)} m</span><span class="sub">${r.gn} (${KIND[r.gk]}, ${fmt(r.gha, r.gha < 10 ? 2 : 0)} ha) · straight line</span></div>
+    <div class="tile"><span class="k">Walk</span><span class="val">${mins(r.wm)}</span><span class="sub">to the nearest green ≥ 0.5 ha, along streets, 4 km/h</span></div>
+    <div class="tile"><span class="k">Bike</span><span class="val">${mins(r.bm)}</span><span class="sub">to the nearest green ≥ 0.5 ha, along streets, 15 km/h</span></div>
+    <div class="tile"><span class="k">Small squares</span><span class="val">${fmt(r.sq)}</span><span class="sub">within a 5-min walk (straight line)</span></div>
+  </div>`;
+  const mx = Math.max(...r.bh, ...r.wh, 1), L = [["Walk 5 min", r.wh[0], r.wn[0], "var(--gB)"], ["Walk 10 min", r.wh[1], r.wn[1], "var(--gB)"], ["Walk 15 min", r.wh[2], r.wn[2], "var(--gB)"], ["Bike 5 min", r.bh[0], r.bn[0], "var(--gA)"], ["Bike 10 min", r.bh[1], r.bn[1], "var(--gA)"], ["Bike 15 min", r.bh[2], r.bn[2], "var(--gA)"]];
+  $("#reach").innerHTML = `<div class="eyebrow">Green space reachable from this address along streets</div>` + L.map(l => `<div class="row"><span class="lab">${l[0]}</span><div class="track"><div class="fill" style="width:${l[1] / mx * 100}%;background:${l[3]}"></div></div><span class="num">${fmt(l[1], 1)} ha · ${l[2]}</span></div>`).join("") + `<div class="src">hectares · number of spaces (parks, gardens, beaches)</div>`;
+  const R = 1200, bb = [r.x - R, r.y - R, r.x + R, r.y + R]; const { svg, X, Y, W } = drawMap($("#minimap"), bb, { aria: "Map around the address with green spaces", small: true });
+  [[333, "5 min"], [667, "10 min"], [1000, "15 min"]].forEach(([m, t]) => { el("circle", { cx: X(r.x), cy: Y(r.y), r: m / (2 * R) * W, fill: "none", stroke: "var(--ink-2)", "stroke-dasharray": "4 4", "stroke-width": 1 }, svg); const tx = el("text", { x: X(r.x) + 4, y: Y(r.y) - m / (2 * R) * W - 4 }, svg); tx.textContent = t + " walk, straight line"; });
+  el("circle", { cx: X(r.x), cy: Y(r.y), r: 8, fill: "var(--hi)", stroke: "var(--hi-line)", "stroke-width": 2 }, svg);
+  if (CM) { const old = CM.svg.querySelector("#here"); if (old) old.remove(); const h = el("g", { id: "here" }, CM.svg);
+    el("circle", { cx: CM.X(r.x), cy: CM.Y(r.y), r: 9, fill: "var(--hi)", stroke: "var(--hi-line)", "stroke-width": 2 }, h).dataset.tip = `<b>${r.addr}</b><div>selected address · grade ${r.g}</div>`; }
+  tipOn($("#minimap"), svg);
+}
+</script>
+
+</body></html>

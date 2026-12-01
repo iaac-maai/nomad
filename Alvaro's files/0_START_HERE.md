@@ -1,49 +1,45 @@
 # Alvaro's files — start here
 
-What I work on: **the facade** (step 3). It turns a Catastro facade photo into a measured elevation: floors, windows,
-balcony doors, balconies, ground floor accesses and their sizes. I carry on from Bhavini's facade method (her lab book
-E47–E48), and my experiments are A01 onwards in my notebook (the Alvaro Nomad Notebook).
+Alvaro's tests for NOMAD, one folder per test, inside the team's step folders (`Bhavini's files/docs/TEAM_FOLDER_GUIDE.md`:
+the same step numbers and names for everyone, so the folders can be merged at the end). **Every test folder has the same
+three boxes:**
 
-The folders follow the team layout (`Bhavini's files/docs/TEAM_FOLDER_GUIDE.md`): each step has `input/`, `code/`
-and `output/`, and each script finds its folders from its own place, so it runs from the repo root.
+- **input** — what goes in (downloads; kept on this computer, not on GitHub)
+- **code** — the Python that does the work, and the page when the test is published as an artifact
+- **output** — what comes out (kept on this computer, except the pipeline diagrams)
 
-| Folder | What is in it |
-|---|---|
-| `3_facade/code/` | `facade.py` (straighten, read, measure, draw, export), `inputs.py` (Catastro photo, building outline, LiDAR heights), `score.py` (compares the drawing with the reference answers), `overlay.py` (the drawing over the photo), `run_batch.py` and `screen.py` (many buildings at once), `parse_test.py` (the facade-parsing model test, A03) |
-| `3_facade/input/labels/` | The reference answers I checked by hand, one per building (in git) |
-| `3_facade/input/catastro/` | Catastro INSPIRE buildings (`buildings.json.gz`) and the raw zip: not in git |
-| `3_facade/input/lidar/` | ICGC LiDAR height grids per building: not in git |
-| `3_facade/output/` | One folder per building (`<ref>/`: straightened photo, `facade.json`, `openings.json`, `elevation.png`, check pictures), `facades.json` (approved facades only), `score.json`; `history/` (earlier results kept for comparisons), `runs/` (batch runs), `sheets/` (sheets with photos): not in git |
-| `private/catastro_facade_photos/` | The Catastro facade photos: **private use only**, never on GitHub, the site or a commit |
-| `lab_book/` | The Alvaro Nomad Notebook: `experiments.json`, `figures/`, the page in `site/`, and its scripts in `code/` |
-| `docs/` | `NOMAD_ANALYSIS.md` (the whole repo, step by step), `NOMAD_FUNCTIONS.md` (every function), `facade_training_plan.md` |
-| `tools/` | `requirements_gpu.txt` (the GPU environment; transformers must stay 4.x) |
+Each test has its own `README.md`: what it does, its structure, how to run it, results, sources and licences, limits.
 
-The four test buildings, each tied to the NOMAD app and Catastro by its cadastral reference:
+## The map: what is where
 
-| Reference | Address | Notes |
+| Folder | What it does | Published |
 |---|---|---|
-| `9331705DF2893A` | Av. Diagonal 413 | The first one (Bhavini's E47) |
-| `0006311DF3800E` | Pl. Sortidor 4 | |
-| `1282436DF3818C` | Font de Canyelles 78 | Has reference answers: 11 of 12 right |
-| `2733307DF3823D` | Àvila 91 | |
+| `app/` | Alvaro's copy of the NOMAD app: the interface work (reads Bhavini's app data read-only; Alvaro's own data in `app/data/`) | PR #25 |
+| `0_shared_input/` | Data that several tests use, kept **once**: Barcelona's postal addresses and street names (Open Data BCN) | — |
+| `3_facade/` | Catastro facade photo → straightened, measured, labelled elevation (windows, doors, balconies, floors) | handover, 30 Nov 2026 |
+| `8_report_and_city/green_space_access/` | For every Barcelona address: nearest green space, walk and bike times, green space reachable | artifact *Barcelona Green Space Access* |
+| `8_report_and_city/housing_prices/` | Rent and sale prices by city, district and barri, from official sources only | artifact *Barcelona Housing Price Sources* |
+| `docs/pipeline_diagrams/` | The NOMAD and MiraTuZona pipelines as diagrams, Miro boards and pseudocode posters | pages on this computer |
+| `lab_book/` | The Alvaro Nomad Notebook: `experiments.json` and `lab_book.py` (figures and page: local) | — |
+| `docs/` | `NOTES.md`: training plan, the whole team repo, every function (18 Nov 2026) | — |
+| `private/` | Catastro facade photos and raw marks: **never shared** | never |
 
-Not on GitHub (too big, private or made from the photos): `3_facade/input/catastro/`, `3_facade/input/lidar/`,
-`3_facade/output/` and `private/`. Run `inputs.py <ref>` on your own computer to get them again: Catastro (photo,
-private use only; buildings) and ICGC LiDAR (CC BY 4.0). The GPU environment `.venv-gpu` is not in git either.
+**The rule:** each file lives in one place. If two tests need it, it goes in `0_shared_input/`. A new step of a test
+is a new command in that test's script, not a new script. A new test goes in the team step it belongs to (for example
+`8_report_and_city/<test>/`), with the same three boxes and a README.
 
-How to run my work (from the repo root, in this order):
+## How to run things
 
-```
-.venv-gpu/Scripts/python -m pip install -r "Alvaro's files/tools/requirements_gpu.txt"
-.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/inputs.py" <ref>
-.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref>
-.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref> draw
-.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/score.py"
-.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/overlay.py" <ref>
-.venv-gpu/Scripts/python "Alvaro's files/lab_book/code/make_figures.py"
-.venv-gpu/Scripts/python "Alvaro's files/lab_book/code/build_notebook.py"
-```
+Every command runs **from the repo root**; each script prints its commands when run with none.
 
-`facade.py` writes `3_facade/output/facades.json` only. What the website may show from a facade is still a team
-decision, so nothing goes into `app/data/` yet.
+| I want to… | Do this |
+|---|---|
+| Open my app | `python -m http.server 8000` at the repo root, then http://localhost:8000/Alvaro's%20files/app/ |
+| Read a facade | `.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref>` (see `3_facade/README.md`) |
+| Rebuild the green space data | `python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py" baseline`, then `network`, then `site` |
+| Rebuild the price data | `python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" sales`, then `data`, then `site` |
+| Redraw the pipeline diagrams | `python "Alvaro's files/docs/pipeline_diagrams/code/diagrams.py"` |
+| Build the notebook | `.venv-gpu/Scripts/python "Alvaro's files/lab_book/lab_book.py" figures`, then `notebook` |
+
+The inputs of a test are not on GitHub (size and licences). Each README lists every file it needs and where it comes
+from. Before every commit: `git status` lists only the files you meant to change.
