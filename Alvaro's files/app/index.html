@@ -1176,6 +1176,40 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 body:has(.app[data-stage="map3d"]) .stg-ctl .st-sub { display: flex }
 .stg-ctl .st-sub .chip { background: transparent; backdrop-filter: none }
 @media (max-width: 900px) { .stg-ctl { margin: 0; flex-wrap: wrap } }
+
+/* ===== 'Your homes' view (Alvaro's video, 1 Dec 2026): 3D in the centre, room mix and key figures on its right, the options
+   under the 3D, the checks below; the right panel's layouts box hides here (no repeats); back to the map from step 2 ===== */
+.sv-homes .detail.ws.hv { display: grid; grid-template-columns: minmax(0, 1fr) clamp(270px, 24vw, 360px); grid-template-areas: "view side" "opts side" "tabs tabs"; gap: 12px; align-items: stretch }
+.hv > .viewer { grid-area: view; padding: 10px } .hv > #dkey { grid-area: side } .hv > .hv-opts { grid-area: opts } .hv > .ws-right { grid-area: tabs }
+.sv-homes .hv .viewer .stage { aspect-ratio: auto; height: clamp(300px, 52vh, 600px); min-height: 0 }
+.hv > #dkey { contain: size; overflow-y: auto; display: flex; flex-direction: column; gap: 12px }
+.hv .hv-mix { position: sticky; top: -16px; z-index: 1; background: var(--sheet); padding-bottom: 8px; border-bottom: 1px solid var(--line) }
+.hv .hv-mix .ring { grid-template-columns: 84px 1fr } .hv .hv-mix .ring svg { width: 84px; height: 84px }
+.hv-opts .vlist { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px }
+.hv-opts .vlist button { flex: 1 1 0; min-width: 150px; border-radius: 10px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink) }
+.hv-opts .vlist button[aria-pressed="true"] { background: var(--neon); color: #111211; border-color: var(--neon) }
+.hv-opts .vlist button[aria-pressed="true"] small { color: #3a3b36 }
+.sv-homes .hv .ws-right { position: static; display: block; min-height: 0; height: auto }
+.sv-homes .hv .wsbox { position: static; display: flex; flex-direction: column; gap: 8px }
+.sv-homes .hv .wspane { overflow: visible; padding: 14px }
+.sv-homes .hv .wspane .cards { display: block }
+.sv-homes .hv .wspane .cards > .fig { margin-bottom: 10px }
+.sv-homes .hv .wspane .cards > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; align-items: start; padding: 0; margin: 0 }
+.sv-homes .hv .wspane .cards > ul > li { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper) }
+.sv-homes .hv #dgal { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px }
+.sv-homes .hv #dcmp table { width: 100%; font-size: 14px }
+body:has(.app[data-stage="homes"]) #rplay { display: none !important }
+.lp .back-map { display: none; width: 100%; justify-content: center; margin: 0 0 12px; background: transparent !important; color: var(--neon) !important; border: 1px solid var(--neon) !important }
+body:has(.app[data-stage="homes"]) .lp .back-map { display: inline-flex }
+.sv-homes { container-type: inline-size; container-name: homes }
+@container homes (max-width: 860px) {
+  .sv-homes .detail.ws.hv { grid-template-columns: minmax(0, 1fr); grid-template-areas: "view" "opts" "side" "tabs" }
+  .sv-homes .hv .viewer .stage { height: clamp(260px, 44vh, 520px) }
+  .hv > #dkey { contain: none; overflow: visible; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start }
+  .hv .hv-mix { position: static; border-bottom: 0 }
+  .hv > #dkey > div:first-child { grid-column: 1 / -1 }
+}
+@container homes (max-width: 560px) { .hv > #dkey { grid-template-columns: minmax(0, 1fr) } }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1250,6 +1284,7 @@ body:has(.app[data-stage="map3d"]) .stg-ctl .st-sub { display: flex }
     <section class="acc" id="design" data-view="app" data-go="homes">
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="design-b"><span class="an">2</span><span class="at"><b>Your homes</b><small>Floor plans that fit, checked rule by rule</small></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="design-b" hidden>
+        <button type="button" class="go back-map" id="backmap" onclick="setStage('map2d')">← Back to the map</button>
         <p class="forshop">For <b id="forname">the shop of step 1</b> <button type="button" class="chip" data-open="check">change</button></p>
         <ol class="wiz" id="wiz">
           <li class="wstep" id="w1" hidden><h3><span class="wn">a</span> Your shop</h3>
@@ -1379,11 +1414,12 @@ body:has(.app[data-stage="map3d"]) .stg-ctl .st-sub { display: flex }
 
     <div class="sv sv-homes" id="homes">
       <div class="homes-empty" id="homesempty"><p class="fig"><b>FIG.4</b>&nbsp; your homes</p><h3>No layouts yet</h3><p class="hint2">Open step 2, <b>Your homes</b>, and press <b>Make the layouts</b>. The plans, the 3D model and every rule check appear here.</p><button type="button" class="go" data-open="design">Go to step 2</button></div>
-      <div class="detail ws" id="ddetail" hidden>
-        <aside class="ws-left panel" id="dkey" aria-label="Key figures of the selected layout"></aside>
+      <div class="detail ws hv" id="ddetail" hidden>
         <div class="viewer panel"><div class="fig" id="dviewfig"><b>FIG.4</b>&nbsp; 3D</div>
           <div class="stage" id="dstage"><canvas id="dthree" role="img" aria-label="3D model of the selected layout. The plans and rule cards give the same information as text."></canvas><span class="hint">drag to turn · scroll to zoom</span></div>
           <div class="bar2"><span>Show:</span><button class="chip" id="dv-walls" aria-pressed="true">walls, doors, windows</button><button class="chip" id="dv-zone" aria-pressed="false">zoning (room blocks)</button></div></div>
+        <aside class="ws-left panel" id="dkey" aria-label="The selected layout: room mix and key figures"></aside>
+        <div class="hv-opts" id="dopts" role="group" aria-label="Pick a layout"></div>
         <aside class="ws-right" aria-label="Details of the selected layout"><div class="wsbox">
           <div class="tabs wstabs" role="tablist" aria-label="Details of the selected layout"><button type="button" role="tab" id="wt-0" aria-controls="wp-0" aria-selected="true" tabindex="0">Checks</button><button type="button" role="tab" id="wt-1" aria-controls="wp-1" aria-selected="false" tabindex="-1">Other plans</button><button type="button" role="tab" id="wt-2" aria-controls="wp-2" aria-selected="false" tabindex="-1">Compare</button></div>
           <div class="wspane panel"><div role="tabpanel" id="wp-0" aria-labelledby="wt-0"><div class="cards" id="dcards"></div></div><div role="tabpanel" id="wp-1" aria-labelledby="wt-1" hidden><div id="dgal" class="gal"></div></div><div role="tabpanel" id="wp-2" aria-labelledby="wt-2" hidden><div id="dcmp"></div></div><div hidden><div id="dlaws" class="bk-marks"></div></div></div>
@@ -2829,11 +2865,11 @@ function drawWorkspace() {
   const src = opts[dSel], f = layoutFigures(src, R), asked = R.before.asked;
   const prem = R.shopDrawn.prem;
   $("#dkey").innerHTML = `<div><h4>Selected</h4><div style="margin-top:6px"><span class="pill ${f.verdict}">${f.verdict}</span> <b>${esc(src.label)}</b></div>${src.plan && src.plan.way ? `<p class="hint2" style="margin:6px 0 0">How it is reached: ${esc(src.plan.way)}</p>` : ""}</div>
-    <div><h4>Key figures</h4>${keyTables(src, f, R, asked, prem)}</div>
-    <div><h4>Room mix</h4><div class="ring" style="margin-top:6px">${ringSvg(f.by)}<ul>${f.by.map(([l, v, c]) => `<li><i style="background:${c}"></i><span>${esc(cap1(l))}</span><b>${Math.round(v)} m²</b></li>`).join("")}</ul></div></div>
-    <div><h4>Options</h4><div class="vlist" style="margin-top:6px">${opts.map((o, k) => { const g = layoutFigures(o, R);
-      return `<button type="button" data-k="${k}" aria-pressed="${k === dSel}"><b>${esc(o.label)}</b><span class="pill ${g.verdict}">${g.verdict}</span><small>${g.homes} home${g.homes === 1 ? "" : "s"} · ${fmt(Math.round(g.used))} m² used · ${g.passing}/${g.units} flats pass</small></button>`; }).join("")}</div></div>`;
-  $("#dkey").querySelector(".vlist").onclick = e => { const b = e.target.closest("button"); if (b) { dSel = +b.dataset.k; drawDesign(); } };
+    <div class="hv-mix"><h4>Room mix</h4><div class="ring" style="margin-top:6px">${ringSvg(f.by)}<ul>${f.by.map(([l, v, c]) => `<li><i style="background:${c}"></i><span>${esc(cap1(l))}</span><b>${Math.round(v)} m²</b></li>`).join("")}</ul></div></div>
+    <div class="hv-key"><h4>Key figures</h4>${keyTables(src, f, R, asked, prem)}</div>`;
+  $("#dopts").innerHTML = `<div class="vlist">${opts.map((o, k) => { const g = layoutFigures(o, R);
+      return `<button type="button" data-k="${k}" aria-pressed="${k === dSel}"><b>${esc(o.label)}</b><span class="pill ${g.verdict}">${g.verdict}</span><small>${g.homes} home${g.homes === 1 ? "" : "s"} · ${fmt(Math.round(g.used))} m² used · ${g.passing}/${g.units} flats pass</small></button>`; }).join("")}</div>`;
+  $("#dopts").onclick = e => { const b = e.target.closest("button"); if (b) { dSel = +b.dataset.k; drawDesign(); } };
   // compare drawer: every option side by side, the best in each row marked
   const F = opts.map(o => layoutFigures(o, R)), rows = [["homes", g => g.homes, 1], ["flats passing", g => g.passing, 1], ["m² used", g => Math.round(g.used), 1],
     ["share of shop used", g => Math.round(100 * g.used / (g.shop || 1)), 1, " %"]];

@@ -81,6 +81,7 @@ IAAC asks us to declare every AI tool we use. Add one row each time.
 | 2026-12-01 | Alvaro | Claude | Alvaro's app, step 5: use and height can be picked at any time; picking one opens the 3D city | Checked in the browser: height from the 2D map opens the 3D city coloured by height; back on 2D the colours return to the last 2D choice; no console errors |
 | 2026-12-01 | Alvaro | Claude | Alvaro's app: the map's counts box is always one line, centred, growing to both sides; labels wrap inside each count; scrolls sideways only if it still does not fit | Checked in the browser: 3, 5 and 10 counts in one row, equal gaps both sides |
 | 2026-12-01 | Alvaro | Claude | Alvaro's app: 'For owners / For the city' removed from the header (already in the left panel); the map tabs and camera buttons moved into the header, so the map is clear | Checked in the browser: tabs switch views from the header, camera buttons show only in 3D, hidden in Research; no console errors |
+| 2026-12-01 | Alvaro | Claude | Alvaro's app, 'Your homes' view: 3D in the centre; selected layout, room mix (always in view) and key figures on its right; plan options in one row under the 3D; Checks / Other plans / Compare below with the rule cards in a grid; adapts when the centre is narrow; the right panel's layouts box hides here (no repeats); 'Back to the map' at the top of step 2 | Checked in the browser: layouts made for two shops, options switch the plan, room mix in view, rule cards in 3 columns; no console errors; no function lost |
 
 ## Sources, tools and licences
 
