@@ -18,6 +18,7 @@ MINE = TOPIC.parents[1]                                        # Alvaro's files/
 REPO = MINE.parent
 IN, OUTD = TOPIC / "input", TOPIC / "output"
 ADDRESSES = MINE / "0_shared_input" / "addresses" / "adreces_postals_elementals.csv"
+DISTRICTS = MINE / "0_shared_input" / "districts" / "BarcelonaCiutat_Districtes.csv"   # Open Data BCN, unitats administratives (CC BY 4.0)
 APPDATA = REPO / "Bhavini's files" / "app" / "data"            # the NOMAD app reads its data from here
 PREMISES = APPDATA / "premises.json"
 WAREHOUSES = APPDATA / "warehouses.json"
@@ -383,8 +384,8 @@ def v1():
 # ======================================================================================================================
 # APP: the data the NOMAD app's "Housing prices" step reads, written straight into the app's data folder. Every area
 # (city, 10 districts, 73 barris), the Tax Agency's rent by postcode, and each place the app can find (premises in
-# premises.json order, warehouses by ref) -> its district, barri and postcode from the nearest postal address.
-# Optional argument: another app/data folder. Out: <app/data>/prices.json
+# premises.json order, warehouses by ref) -> its district, barri and postcode from the nearest postal address; and the
+# ten districts' outlines. Optional argument: another app/data folder. Out: <app/data>/prices.json, districts.json
 def app(target=None):
     dst = Path(target) if target else APPDATA
     v = json.loads((OUTD / "v3.json").read_text(encoding="utf-8"))
@@ -413,6 +414,25 @@ def app(target=None):
            "warehouses": {r[wx["ref"]]: near(r[wx["x"]], r[wx["y"]]) for r in wh["rows"]}}
     (dst / "prices.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("app ->", dst / "prices.json", (dst / "prices.json").stat().st_size // 1024, "KB")
+    # the ten districts' outlines, for the yellow outline on the map (vertices kept where they move the line by 4 m or more)
+    def simplify(pts, tol=4.0):
+        if len(pts) < 3: return pts
+        a, b = np.array(pts[0]), np.array(pts[-1]); ab = b - a; L = np.hypot(*ab) or 1.0
+        d = [abs(ab[0] * (p[1] - a[1]) - ab[1] * (p[0] - a[0])) / L for p in pts[1:-1]]
+        k = int(np.argmax(d)) + 1
+        return simplify(pts[:k + 1], tol)[:-1] + simplify(pts[k:], tol) if d[k - 1] > tol else [pts[0], pts[-1]]
+    csv.field_size_limit(10 ** 9); dist = {}
+    for r in csv.DictReader(open(DISTRICTS, encoding="utf-8-sig")):
+        rings = []
+        for ring in re.findall(r"\(([\d. ,]+)\)", r["geometria_etrs89"]):
+            pts = [[float(v) for v in p.split()] for p in ring.split(",")]
+            half = len(pts) // 2                                   # closed ring: simplify both halves so the end points stay
+            q = simplify(pts[:half + 1]) + simplify(pts[half:])[1:]
+            rings.append([[round(x), round(y)] for x, y in q])
+        dist[str(int(r["Codi_Districte"]))] = {"name": r["nom_districte"], "rings": rings}
+    (dst / "districts.json").write_text(json.dumps({"source": "Ajuntament de Barcelona, Open Data BCN: unitats administratives (districts), CC BY 4.0",
+                                                    "districts": dist}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("app ->", dst / "districts.json", (dst / "districts.json").stat().st_size // 1024, "KB")
 
 
 if __name__ == "__main__":

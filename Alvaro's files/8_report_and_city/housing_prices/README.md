@@ -40,7 +40,8 @@ python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" app     
 ```
 
 `app` writes `Bhavini's files/app/data/prices.json` (every area, rent by postcode, and the barri, district and postcode
-of every empty shop, warehouse and office), which the NOMAD app's step 7 "Housing prices" reads.
+of every empty shop, warehouse and office) and `districts.json` (the ten district outlines from
+`../../0_shared_input/districts/`, Open Data BCN, CC BY 4.0), which the NOMAD app's steps 6 and 7 read.
 
 ## Results
 
