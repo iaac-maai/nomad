@@ -1085,6 +1085,60 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp .cby .cbynote { margin: 4px 0 0; font-size: 12px }
 .lp .cby .whtick { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line) }
 .lp .cby label.off { opacity: .4; cursor: not-allowed }
+
+/* ===== The city, steps 6 and 7 (Alvaro's sixth video): green spaces and housing prices, results on the right ===== */
+.rp[data-mode] .rp-sec:not(.rp-city) { display: none }
+.lp .cs-k { display: block; margin: 12px 0 6px }
+.lp .cs-sel { width: 100%; box-sizing: border-box; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 14px var(--body) }
+.lp .cs-hint { margin: 10px 0 0; font-size: 12.5px }
+.cs-box { display: grid; gap: 10px; font-size: 13px }
+.cs-box .gl { stroke: #2c2e2b; stroke-width: 1 }
+.cs-box svg { display: block; width: 100%; height: auto; overflow: visible }
+.cs-box svg text { fill: var(--muted); font: 10.5px var(--body) }
+.cs-box svg text.hi { fill: var(--ink); font-weight: 700 }
+.cs-box svg text.cs-mt { fill: #b9bbb5; font-size: 10px }
+.cs-empty { margin: 0; padding: 12px; border-radius: 10px; background: var(--paper); border: 1px dashed var(--line); color: var(--slate) }
+.cs-head { display: flex; gap: 12px; align-items: center }
+.cs-head b { display: block; font: 700 17px/1.2 var(--display); color: var(--ink) }
+.cs-head small { display: block; margin-top: 2px; font-size: 12px; color: var(--slate) }
+.cs-grade { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; font: 800 20px var(--display); color: #111211 }
+.cs-grade.cs-area { background: var(--neon); font-size: 13px }
+.cs-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px }
+.cs-tile { display: grid; align-content: start; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line) }
+.cs-tile .k { font: 700 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.cs-tile .v { font: 800 20px/1.15 var(--display); color: var(--ink) }
+.cs-tile .s { font-size: 11.5px; line-height: 1.35; color: var(--slate) }
+.cs-h { margin: 8px 0 0; font: 700 13.5px var(--display); color: var(--ink) }
+.cs-h small { font: 400 11.5px var(--body); color: var(--muted) }
+.cs-bars { display: grid; gap: 5px }
+.cs-bar { display: grid; grid-template-columns: 74px minmax(0, 1fr) 92px; gap: 8px; align-items: center; font-size: 12px; color: var(--slate) }
+.cs-bar i { height: 9px; border-radius: 4px; background: #262825; overflow: hidden }
+.cs-bar b { display: block; height: 100%; border-radius: 4px } .cs-bar b.w { background: #8fd19e } .cs-bar b.b { background: var(--neon) }
+.cs-bar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink) }
+.cs-note { margin: 0; font-size: 11.5px; color: var(--muted) } .cs-note a { color: var(--neon) }
+.cs-map { border-radius: 10px; overflow: hidden; background: #151614; border: 1px solid var(--line) }
+.cs-stack { display: grid; gap: 5px }
+.cs-srow { display: grid; grid-template-columns: 118px minmax(0, 1fr) 46px; gap: 8px; align-items: center; font-size: 12px; color: var(--slate) }
+.cs-srow.on span { color: var(--neon); font-weight: 700 }
+.cs-srow i { display: flex; gap: 1px; height: 12px; border-radius: 4px; overflow: hidden }
+.cs-srow i b { display: block; height: 100% }
+.cs-srow em { font-style: normal; text-align: right; color: var(--ink) }
+.cs-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--slate) }
+.cs-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px }
+.cs-strip { display: grid; gap: 2px }
+.cs-strip .sh { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: 12px; color: var(--slate) }
+.cs-strip .sh .k { font: 700 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.cs-strip .sh b { color: var(--ink) }
+.cs-seg { display: inline-flex; justify-self: start; border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.cs-seg button { all: unset; cursor: pointer; padding: 4px 10px; font-size: 12px; color: var(--slate) }
+.cs-seg button[aria-pressed="true"] { background: var(--neon); color: #111211; font-weight: 700 }
+.cs-seg button:focus-visible { outline: 2px solid var(--neon) }
+.cs-chart { position: relative }
+.cs-tip { position: absolute; z-index: 5; pointer-events: none; padding: 6px 9px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0,0,0,.4); font-size: 12px; line-height: 1.4; white-space: nowrap; color: var(--ink) }
+.cs-tip .m { color: var(--muted) }
+.cs-find { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--paper); font-size: 12.5px; color: var(--slate) } .cs-find b { color: var(--ink) }
+.cs-more summary { cursor: pointer; font: 600 12px var(--mono); color: var(--muted) } .cs-more[open] summary { margin-bottom: 8px }
+#sources .src-g th { padding-top: 16px; text-align: left; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--neon) }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1233,8 +1287,36 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
       </div>
     </section>
 
+    <section class="acc" id="green" data-view="app">
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="green-b"><span class="an">6</span><span class="at"><b>Green spaces</b><small>Parks near a place, on foot and by bike</small></span><span class="pm" aria-hidden="true"></span></button>
+      <div class="acc-b" id="green-b" hidden>
+        <p class="forshop">For <b class="cs-name">no place chosen yet</b></p>
+        <div class="search">
+          <label for="gq">Look up another place</label>
+          <input id="gq" type="search" autocomplete="off" spellcheck="false" placeholder="Street and number" aria-autocomplete="list" aria-controls="gsugg">
+          <ul class="sugg" id="gsugg" role="listbox" hidden></ul>
+        </div>
+        <p class="hint2 cs-hint">The map shows every park, wood and beach; the dots are the empty shops, coloured by how close green space is. Click one, or see the results on the right.</p>
+      </div>
+    </section>
+
+    <section class="acc" id="prices" data-view="app">
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="prices-b"><span class="an">7</span><span class="at"><b>Housing prices</b><small>Rent and sale prices where a place sits</small></span><span class="pm" aria-hidden="true"></span></button>
+      <div class="acc-b" id="prices-b" hidden>
+        <p class="forshop">For <b class="cs-name">no place chosen yet</b></p>
+        <div class="search">
+          <label for="prq">Look up another place</label>
+          <input id="prq" type="search" autocomplete="off" spellcheck="false" placeholder="Street and number" aria-autocomplete="list" aria-controls="prsugg">
+          <ul class="sugg" id="prsugg" role="listbox" hidden></ul>
+        </div>
+        <label class="lp-k cs-k" for="parea">Or choose an area</label>
+        <select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select>
+        <p class="hint2 cs-hint">Where the place sits against Barcelona, how rent and sale prices moved, and rent by postcode. Results on the right.</p>
+      </div>
+    </section>
+
     <p class="lp-group">The laws</p>
-    <a class="acc acc-link" href="#rules"><span class="acc-h" aria-hidden="false"><span class="an">6</span><span class="at"><b>Every law NOMAD uses</b><small>Opens the law book in Research</small></span><span class="go-i" aria-hidden="true">↗</span></span></a>
+    <a class="acc acc-link" href="#rules"><span class="acc-h" aria-hidden="false"><span class="an">8</span><span class="at"><b>Every law NOMAD uses</b><small>Opens the law book in Research</small></span><span class="go-i" aria-hidden="true">↗</span></span></a>
     <p class="lp-foot">NOMAD is a research prototype: a first check, not a licence. <a href="#sources">Sources and licences</a></p>
   </aside>
 
@@ -1280,7 +1362,9 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
   <div class="rsz rsz-r" role="separator" aria-orientation="vertical" aria-label="Drag to resize the results panel" tabindex="0"></div>
   <aside class="rp" id="rp" aria-label="Results" hidden>
     <div class="rp-h"><div class="rpwhere" id="rpwhere" aria-live="polite"><span class="fig"><b>RESULTS</b>&nbsp; your building</span></div><button type="button" class="chip rp-x" id="rpclose" aria-label="Close the building panel">×</button></div>
-    <div class="rp-b"><section class="rp-sec"><h3 class="rp-t">The building <small>3D and Catastro plan</small></h3><div id="bldgcol"></div></section>
+    <div class="rp-b"><section class="rp-sec rp-city" id="rpgreen" hidden><h3 class="rp-t">Green spaces <small>from this place</small></h3><div id="rpgreen-b" class="cs-box"></div></section>
+      <section class="rp-sec rp-city" id="rpprices" hidden><h3 class="rp-t">Housing prices <small>where this place sits</small></h3><div id="rpprices-b" class="cs-box"></div></section>
+      <section class="rp-sec"><h3 class="rp-t">The building <small>3D and Catastro plan</small></h3><div id="bldgcol"></div></section>
       <section class="rp-sec" id="rplay" hidden><h3 class="rp-t">Your layouts <small>click one to see it</small></h3>
       <div id="dsimple" class="simpleans" aria-live="polite"></div>
       <div id="dres"><p class="hint2" data-t="res_hint">The shop as it is and its layouts appear here.</p></div>
@@ -1397,6 +1481,16 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
   <div class="src-table"><table>
     <thead><tr><th>What</th><th>Source</th><th>Licence</th></tr></thead>
     <tbody>
+      <tr class="src-g"><th colspan="3">Step 6 · Green spaces</th></tr>
+      <tr><td>Public green spaces, walking bands, small gardens, trees, bike lanes</td><td>Ajuntament de Barcelona, Open Data BCN: <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/espais-verds-publics" target="_blank" rel="noopener">espais verds públics</a> and <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/proximitat-espais-verds" target="_blank" rel="noopener">proximitat</a> (2019), <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/culturailleure-parcsjardins" target="_blank" rel="noopener">parks and gardens</a>, <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/np-jardins-interiors-illa" target="_blank" rel="noopener">block-interior gardens</a>, <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/arbrat-viari" target="_blank" rel="noopener">trees</a> (2026), <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carril-bici" target="_blank" rel="noopener">bike lanes</a> (Nov 2026)</td><td>CC BY 4.0</td></tr>
+      <tr><td>Streets and paths; parks, gardens, woods, beaches, Collserola</td><td><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, via Overpass, 28 Nov 2026</td><td>ODbL</td></tr>
+      <tr><td>The grade (A to D)</td><td>WHO Europe, <i>Urban green spaces and health</i> (2016): 0.5 ha within 300 m; Konijnendijk 2023, the 3-30-300 rule; European Commission, <i>A walk to the park</i> (2018): a 10-minute walk. Combining them, and walking at 4 km/h and biking at 15 km/h along streets, are NOMAD's choices</td><td>cited</td></tr>
+      <tr class="src-g"><th colspan="3">Step 7 · Housing prices</th></tr>
+      <tr><td>Rent of new contracts by district and barri, 2000 to 2026</td><td>Generalitat de Catalunya, Secretaria d'Habitatge, from INCASÒL deposits: <a href="https://habitatge.gencat.cat/ca/dades/indicadors_estadistiques/estadistiques_de_construccio_i_mercat_immobiliari/mercat_de_lloguer/lloguers-barcelona-per-districtes-i-barris/" target="_blank" rel="noopener">Lloguers Barcelona per districtes i barris</a></td><td>not checked yet</td></tr>
+      <tr><td>Second-hand sale prices by barri, 2019 to 2025</td><td>Generalitat de Catalunya, from the property registrars: <a href="https://habitatge.gencat.cat/ca/dades/publicacions_estadistiques/compravendes-habitatge-preu-venda-hipoteques/" target="_blank" rel="noopener">Compravendes d'habitatges registrades</a></td><td>not checked yet</td></tr>
+      <tr><td>Rent by postcode, 2024</td><td>Agencia Tributaria, <a href="https://sede.agenciatributaria.gob.es/AEAT/Contenidos_Comunes/La_Agencia_Tributaria/Estadisticas/Publicaciones/sites/irpfvivienda/2024/jrubik57516e9b05dec25fa980640fd51a74f5c6543f9a.html" target="_blank" rel="noopener">Estadística de viviendas declaradas en el IRPF</a></td><td>not stated</td></tr>
+      <tr><td>Household income; postal addresses (place → barri, district, postcode)</td><td>Ajuntament de Barcelona, Open Data BCN: <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/renda-disponible-llars-bcn" target="_blank" rel="noopener">renda disponible</a> (2015 to 2023), <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/taula-direle" target="_blank" rel="noopener">adreces postals</a></td><td>CC BY 4.0</td></tr>
+      <tr class="src-g"><th colspan="3">The rest of NOMAD</th></tr>
       <tr><td>Empty ground-floor premises, 2024</td><td><a href="https://opendata-ajuntament.barcelona.cat/data/dataset/cens-locals-planta-baixa-act-economica" target="_blank" rel="noopener">Cens de locals en planta baixa 2024</a>, Ajuntament de Barcelona, Open Data BCN (CC BY 4.0)</td><td>CC BY 4.0</td></tr>
       <tr><td>District names on premises</td><td>District labels carried by the Ajuntament's 2024 ground-floor premises census; no district-boundary polygon layer is loaded by Bhavini's site</td><td>Open Data BCN, CC BY 4.0 (census labels; boundaries not included)</td></tr>
       <tr><td>Buildings (footprints, floors, units)</td><td>Catastro (Dirección General del Catastro) via hypercadaster_ES</td><td>EUPL-1.2 (hypercadaster_ES); Catastro data: reuse with attribution</td></tr>
@@ -1598,6 +1692,7 @@ function showOther(r) {                                         // a building cl
 
 function rpWhere(r) {                                          // top of the results panel: the address and its district
   const box = $("#rpwhere"); if (!box || !r) return;
+  if (window.CS_refresh) setTimeout(window.CS_refresh, 0);       // steps 6 and 7 follow the chosen place
   const addr = r.street ? `${r.street} ${r.num || ""}`.trim() : "Catastro " + (r.ref || "");
   const dist = r.district || (r.x != null ? nearDistrict(r.x, r.y) : "");
   box.innerHTML = `<b class="rpw-a">${esc(addr)}</b><span class="rpw-d">${[r.barri, dist].filter(Boolean).map(esc).join(" · ") || "Barcelona"}</span>${r.housing ? `<span class="pill ${r.housing}">${WORD[r.housing]}</span>` : ""}`;
@@ -1796,7 +1891,8 @@ const ANS = [["candidate", "--m-yes", "candidate: homes fit, daylight not dark"]
 const ansLayers = Object.fromEntries(ANS.map(([k]) => [k, true]));
 const typoLayers = {}; let lastMM = "zone";
 const typoKey = r => { const t = TYPO_OF(r.key); return String(t < 0 ? 10 : t); };
-const LAY = () => mapMode === "zone" ? layers : mapMode === "typo" ? typoLayers : ansLayers;
+const greenLayers = {};
+const LAY = () => mapMode === "zone" ? layers : mapMode === "typo" ? typoLayers : mapMode === "green" ? greenLayers : ansLayers;
 /* whole buildings (src/zoning/warehouses.py): warehouses, commercial and office buildings with no homes */
 let WH = null, whLayers = { YES: true, CHECK: true, NO: false }, whKinds = { warehouse: true, commercial: true, office: true }, whUnused = true;
 const WHKIND = { warehouse: "warehouse (nau)", commercial: "commercial building", office: "office building" };
@@ -1808,7 +1904,7 @@ async function loadWH() {
   return WH;
 }
 function mapPts() { return mapMode === "wh" ? (WH || []) : mapMode === "plan" ? policySel : P; }
-function dotKey(r) { return mapMode === "ans" ? (r.ans || "not modelled") : mapMode === "typo" ? typoKey(r) : r.housing; }
+function dotKey(r) { return mapMode === "ans" ? (r.ans || "not modelled") : mapMode === "typo" ? typoKey(r) : mapMode === "green" ? (r._g ? r._g[0] : "?") : r.housing; }
 function dotOn(r) {
   if (mapMode === "plan") return true;
   if (mapMode === "wh") return whLayers[r.housing] && whKinds[r.kind] && (!whUnused || r.status !== "active business");
@@ -1846,6 +1942,13 @@ function drawLegend() {                                         // the box at th
   const lg = $("#legend");
   const tile = (attrs, on, col, n, label) => `<button type="button" class="lgt" ${attrs} aria-pressed="${on}"><b class="num" style="color:${col}">${n}</b><span><i style="background:${col}"></i>${label}</span></button>`;
   const ZC = k => `var(--m-${k === "YES" ? "yes" : k === "CHECK" ? "check" : "no"})`;
+  if (mapMode === "green") {                                     // step 6: empty shops by green-space grade
+    const n = {}; P.forEach(r => { const k = r._g ? r._g[0] : "?"; n[k] = (n[k] || 0) + 1; });
+    const GL = { A: "very accessible: park within 300 m", B: "accessible: within a 10-min walk", C: "limited: 10 to 15 min", D: "more than a 15-min walk" };
+    const GCOL = { A: "#8fd19e", B: "#4fa36a", C: "#d9a441", D: "#c4473a" };
+    lg.innerHTML = `<div class="lgts">${["A", "B", "C", "D"].filter(k => n[k]).map(k => tile(`data-k="${k}"`, greenLayers[k] !== false, GCOL[k], fmt(n[k]), `${k} · ${GL[k]}`)).join("")}</div>`;
+    return;
+  }
   if (mapMode === "plan") { lg.innerHTML = `<span class="hint2 lgnote">${fmt(policySel.length)} places chosen for ${fmt(policySel.reduce((a, x) => a + x.homes, 0))} homes (For the city)</span>`; return; }
   if (mapMode === "wh") {
     const n = k => (WH || []).filter(r => r.housing === k && whKinds[r.kind] && (!whUnused || r.status !== "active business")).length;
@@ -1932,8 +2035,9 @@ function drawMap() {
     for (const ring of B[k] || []) ring.forEach(([x, y], i) => { const [px, py] = proj(x, y, W, H); i ? g.lineTo(px, py) : g.moveTo(px, py); });
     g.fillStyle = css(col); g.fill("evenodd");
   }
+  if (mapMode === "green" && window.CS_parks) window.CS_parks(g, (x, y) => proj(x, y, W, H));   // step 6: parks, woods, beaches
   const r0 = Math.max(1.4, Math.min(W, H) / 520) * Math.min(3, Math.pow((view.s0 || view.s) / view.s, 0.4));
-  const groups = mapMode === "typo" ? TYPO.map(([, c], i) => [String(i), c]) : mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
+  const groups = mapMode === "green" ? [["?", "#5a5955"], ["D", "#c4473a"], ["C", "#d9a441"], ["B", "#4fa36a"], ["A", "#8fd19e"]] : mapMode === "typo" ? TYPO.map(([, c], i) => [String(i), c]) : mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
   for (const [k, col] of groups) {
     if (mapMode !== "wh" && mapMode !== "plan" && LAY()[k] === false) continue;
     g.fillStyle = col.startsWith("--") ? css(col) : col;
@@ -3932,11 +4036,279 @@ async function makeReport() {
   try { await dl.save({ filename: "NOMAD report " + R.shopDrawn.source.split(" (")[0].replace(/[^\w\- ]/g, "") + ".pdf", data: doc.output("blob") }); $("#dactmsg").textContent = T("rep_ok"); }
   catch (e) { $("#dactmsg").textContent = e && e.code === "declined" ? "" : T("rep_no"); }
 }
+/* ---------- The city, steps 6 and 7 (1 Dec 2026): green spaces and housing prices around a place. Data from Alvaro's
+   tests (Alvaro's files/8_report_and_city: green_access.py app -> data/green.json + green_parks.json; prices.py app ->
+   data/prices.json). The step on the left, the results in the right panel; sources in Research. ---------- */
+(() => {
+  const NSV = "http://www.w3.org/2000/svg";
+  let G = null, GP = null, PR = null, OPEN = null, prevMode = null, area = null, manual = false, rentUnit = "rent", cur = { addr: null, cp: null };
+  const nf = (v, d = 0) => v == null || Number.isNaN(+v) ? "n/a" : (+v).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const mins = m => m == null ? "n/a" : m < 1 ? "under 1 min" : nf(m) + " min";
+  const GR = { A: "Very accessible", B: "Accessible", C: "Limited", D: "Not accessible on foot", "?": "Not covered" };
+  const GC = { A: "#8fd19e", B: "#4fa36a", C: "#d9a441", D: "#c4473a", "?": "#5a5955" };
+  const GDEF = { A: "a park of 0.5 ha or more, a beach or Collserola within 300 m (WHO Europe)", B: "within a 10-minute walk along streets",
+    C: "a 10 to 15-minute walk", D: "more than a 15-minute walk", "?": "no street route found" };
+  const KIND = { park: "park", garden: "garden", beach: "beach", forest: "wood", collserola: "Collserola" };
+  const loading = t => `<p class="hint2">Loading ${t}…</p>`;
+
+  /* ---------------- data, loaded the first time a step opens */
+  const loadG = () => G ? Promise.resolve() : Promise.all(["data/green.json", "data/green_parks.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+    .then(([g, p]) => { G = g; GP = p; GP.spaces.forEach(sp => { const a = sp.r.flat(); sp.box = [Math.min(...a.map(q => q[0])), Math.min(...a.map(q => q[1])), Math.max(...a.map(q => q[0])), Math.max(...a.map(q => q[1]))]; });
+      P.forEach((r, i) => { r._g = G.premises[i]; }); });
+  const loadP = () => PR ? Promise.resolve() : fetch("data/prices.json").then(r => { if (!r.ok) throw new Error("prices.json"); return r.json(); }).then(j => { PR = j; fillAreas(); });
+
+  /* ---------------- the chosen place */
+  const placeName = r => !r ? "no place chosen yet" : r.street ? `${r.street} ${r.num || ""}`.trim() : "Catastro " + (r.ref || "");
+  const isShop = r => r && !r.other && P.indexOf(r) >= 0;
+  function gRow(r) { if (!r || r.other || !G) return null; const i = P.indexOf(r); return i >= 0 ? G.premises[i] : (r.ref && G.warehouses[r.ref]) || null; }
+  function pRow(r) { if (!r || r.other || !PR) return null; const i = P.indexOf(r); return i >= 0 ? PR.premises[i] : (r.ref && PR.warehouses[r.ref]) || null; }
+
+  /* ---------------- search: the app's own places (empty shops, then warehouses and offices) */
+  function findPlace(text) {
+    const t = norm(text); if (t.length < 2) return [];
+    const parts = t.split(" "), num = parts.find(p => /^\d+[A-Z]?$/.test(p)), street = parts.filter(p => p !== num).join(" ");
+    const pool = P.concat(WH || []);
+    let m = pool.filter(r => r.street && (!street || norm(r.street).includes(street)));
+    if (num) m = m.filter(r => String(r.num || "").startsWith(num));
+    return m.sort((a, b) => (norm(a.street).startsWith(street) ? 0 : 1) - (norm(b.street).startsWith(street) ? 0 : 1) || norm(a.street).localeCompare(norm(b.street)) || parseInt(a.num) - parseInt(b.num)).slice(0, 8);
+  }
+  function wireSearch(qid, uid) {
+    const q = $("#" + qid), ul = $("#" + uid); if (!q) return; let hits = [];
+    q.addEventListener("focus", () => { if (typeof loadWH === "function") loadWH().catch(() => {}); }, { once: true });
+    q.addEventListener("input", () => { hits = findPlace(q.value);
+      ul.innerHTML = hits.map((r, i) => `<li role="option"><button type="button" data-i="${i}"><span>${esc(placeName(r))}</span><small>${esc(r.barri || "")}${r.kind ? " · " + esc(WHKIND[r.kind] || r.kind) : ""}</small></button></li>`).join("");
+      ul.hidden = !hits.length; });
+    q.addEventListener("keydown", e => { if (e.key === "Enter" && hits[0]) { pick(hits[0]); ul.hidden = true; } if (e.key === "Escape") ul.hidden = true; });
+    ul.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; pick(hits[+b.dataset.i]); ul.hidden = true; q.value = ""; });
+    document.addEventListener("click", e => { if (!e.target.closest("#" + qid) && !e.target.closest("#" + uid)) ul.hidden = true; });
+  }
+  function pick(r) { if (!r) return; manual = false; if (P.indexOf(r) >= 0) show(r); else showWh(r); }
+
+  /* ---------------- step open / close: the right panel and the map follow */
+  window.CS_step = id => {
+    const was = OPEN; OPEN = id === "green" || id === "prices" ? id : null;
+    const rp = $("#rp"); if (rp) { if (OPEN) rp.dataset.mode = OPEN; else delete rp.dataset.mode; }
+    $("#rpgreen").hidden = OPEN !== "green"; $("#rpprices").hidden = OPEN !== "prices";
+    if (OPEN === "green") {
+      rpOpen(true); $("#rpgreen-b").innerHTML = loading("the green spaces");
+      loadG().then(() => { if (mapMode !== "green") prevMode = mapMode; mapMode = "green"; drawLegend(); drawMap(); render(); })
+        .catch(e => { $("#rpgreen-b").innerHTML = `<p class="hint2">The green-space data did not load (${esc(e.message)}).</p>`; });
+    } else if (was === "green" && mapMode === "green") { mapMode = prevMode || "zone"; drawLegend(); drawMap(); }
+    if (OPEN === "prices") {
+      rpOpen(true); $("#rpprices-b").innerHTML = loading("the price data");
+      loadP().then(render).catch(e => { $("#rpprices-b").innerHTML = `<p class="hint2">The price data did not load (${esc(e.message)}).</p>`; });
+    }
+  };
+  window.CS_refresh = () => { manual = false; document.querySelectorAll(".cs-name").forEach(b => b.textContent = placeName(sel)); if (OPEN) render(); };
+  function render() { document.querySelectorAll(".cs-name").forEach(b => b.textContent = placeName(sel)); if (OPEN === "green" && G) renderGreen(); if (OPEN === "prices" && PR) renderPrices(); }
+
+  /* ---------------- the map layer: parks, woods and beaches (drawn under the dots) */
+  window.CS_parks = (g, pr) => {
+    if (!GP) return;
+    const FILL = { park: "#2f5e3a", garden: "#2f5e3a", forest: "#26381f", collserola: "#26381f", beach: "#5a4c26" };
+    for (const k of ["collserola", "forest", "beach", "park", "garden"]) {
+      g.beginPath();
+      GP.spaces.forEach(sp => { if (sp.k !== k) return; sp.r.forEach(ring => ring.forEach(([x, y], i) => { const [px, py] = pr(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); })); });
+      g.fillStyle = FILL[k]; g.fill("evenodd");
+    }
+  };
+
+  /* ================================================================ STEP 6: green spaces */
+  function miniMap(r) {
+    const R = 1200, W = 400, X = x => (x - r.x + R) / (2 * R) * W, Y = y => W - (y - r.y + R) / (2 * R) * W;
+    const FILL = { park: "#2f5e3a", garden: "#2f5e3a", forest: "#26381f", collserola: "#26381f", beach: "#5a4c26" };
+    let svg = `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="Green spaces within 1.2 km of ${esc(placeName(r))}">`;
+    GP.spaces.forEach(sp => { const b = sp.box; if (b[2] < r.x - R || b[0] > r.x + R || b[3] < r.y - R || b[1] > r.y + R) return;
+      const d = sp.r.map(ring => "M" + ring.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join("L") + "Z").join("");
+      svg += `<path d="${d}" fill="${FILL[sp.k] || FILL.park}" stroke="#4f8a5c" stroke-width=".6" fill-rule="evenodd"><title>${esc(sp.n)} · ${KIND[sp.k] || sp.k} · ${nf(sp.ha, sp.ha < 10 ? 2 : 0)} ha</title></path>`; });
+    GP.small.forEach(([n, x, y]) => { if (Math.abs(x - r.x) > R || Math.abs(y - r.y) > R) return; svg += `<rect x="${X(x) - 2.5}" y="${Y(y) - 2.5}" width="5" height="5" fill="#6cbf80" transform="rotate(45 ${X(x)} ${Y(y)})"><title>${esc(n)} (small square)</title></rect>`; });
+    [[333, "5"], [667, "10"], [1000, "15"]].forEach(([m, t]) => { const rr = m / (2 * R) * W; svg += `<circle cx="${W / 2}" cy="${W / 2}" r="${rr}" fill="none" stroke="#8a8c86" stroke-dasharray="4 4"/><text x="${W / 2 + 4}" y="${W / 2 - rr - 4}" class="cs-mt">${t} min walk</text>`; });
+    return svg + `<circle cx="${W / 2}" cy="${W / 2}" r="7" fill="var(--neon)" stroke="#111211" stroke-width="2"/></svg>`;
+  }
+  function renderGreen() {
+    const r = sel, g = gRow(r); let h = "";
+    if (!r) h += `<p class="cs-empty">Choose a place: type an address on the left, or click a dot on the map.</p>`;
+    else if (!g) h += `<p class="cs-empty">NOMAD measures green-space access for its empty shops, warehouses and offices. <b>${esc(placeName(r))}</b> is not one of them: pick another place.</p>`;
+    else {
+      const [gr, d, gi, wm, bm, wh, bh, wn, bn, sq] = g, [gn, gha, gk] = G.greens[gi];
+      h += `<div class="cs-head"><span class="cs-grade" style="background:${GC[gr]}">${gr}</span><div><b>${GR[gr]}</b><small>${GDEF[gr]}</small></div></div>
+        <div class="cs-tiles">
+          <div class="cs-tile"><span class="k">Nearest green ≥ 0.5 ha</span><span class="v">${nf(d)} m</span><span class="s">${esc(gn)} (${KIND[gk] || gk}, ${nf(gha, gha < 10 ? 2 : 0)} ha), straight line</span></div>
+          <div class="cs-tile"><span class="k">Walk</span><span class="v">${mins(wm)}</span><span class="s">along streets, 4 km/h</span></div>
+          <div class="cs-tile"><span class="k">Bike</span><span class="v">${mins(bm)}</span><span class="s">along streets, 15 km/h</span></div>
+          <div class="cs-tile"><span class="k">Small squares</span><span class="v">${nf(sq)}</span><span class="s">within a 5-minute walk</span></div>
+        </div>
+        <h4 class="cs-h">Green space you can reach</h4>`;
+      const mx = Math.max(...wh, ...bh, 1), L = [["Walk 5 min", wh[0], wn[0], "w"], ["Walk 10 min", wh[1], wn[1], "w"], ["Walk 15 min", wh[2], wn[2], "w"], ["Bike 5 min", bh[0], bn[0], "b"], ["Bike 10 min", bh[1], bn[1], "b"], ["Bike 15 min", bh[2], bn[2], "b"]];
+      h += `<div class="cs-bars">${L.map(l => `<div class="cs-bar"><span>${l[0]}</span><i><b class="${l[3]}" style="width:${(l[1] / mx * 100).toFixed(1)}%"></b></i><em>${nf(l[1], 1)} ha · ${l[2]}</em></div>`).join("")}</div>
+        <p class="cs-note">hectares · number of parks, gardens and beaches</p>
+        <h4 class="cs-h">Around this place <small>1.2 km each way</small></h4><div class="cs-map">${miniMap(r)}</div>`;
+    }
+    // the city: every district's empty shops by grade
+    const order = ["A", "B", "C", "D", "?"], rows = Object.entries(G.by_district).map(([dn, c]) => { const t = order.reduce((s, k) => s + (c[k] || 0), 0); return { dn, c, t, a: (c.A || 0) / t }; }).sort((a, b) => b.a - a.a);
+    h += `<h4 class="cs-h">The city: empty shops by grade, per district</h4>
+      <div class="cs-stack">${rows.map(x => `<div class="cs-srow${r && r.district === x.dn ? " on" : ""}"><span>${esc(x.dn)}</span><i>${order.filter(k => x.c[k]).map(k => `<b style="width:${(x.c[k] / x.t * 100).toFixed(1)}%;background:${GC[k]}" title="${k} ${GR[k]}: ${x.c[k]} (${nf(x.c[k] / x.t * 100)} %)"></b>`).join("")}</i><em>${nf(x.a * 100)} % A</em></div>`).join("")}</div>
+      <div class="cs-legend">${["A", "B", "C", "D"].map(k => `<span><i style="background:${GC[k]}"></i>${k} ${GR[k].toLowerCase()}</span>`).join("")}</div>
+      <p class="cs-note">${rows[0].dn} has the most empty shops in grade A (${nf(rows[0].a * 100)} %), ${rows[rows.length - 1].dn} the fewest (${nf(rows[rows.length - 1].a * 100)} %). Sources and method: <a href="#sources">Research</a>.</p>`;
+    $("#rpgreen-b").innerHTML = h;
+  }
+
+  /* ================================================================ STEP 7: housing prices */
+  const lvlOf = k => k === "0" ? "city" : k[0] === "d" ? "district" : "barri";
+  const distOf = k => lvlOf(k) === "barri" ? PR.areas[k].parent : lvlOf(k) === "district" ? k : null;
+  const nm = k => PR.areas[k].name;
+  const sameLevel = k => Object.keys(PR.areas).filter(x => lvlOf(x) === lvlOf(k));
+  const pct = (a, b) => (b / a - 1) * 100;
+  const last = (o, y) => o && o[y] != null ? o[y] : null;
+  const sign = v => (v >= 0 ? "+" : "") + nf(v, 0) + " %";
+  function rankOf(field, y, k) { const arr = sameLevel(k).map(x => [x, last(PR.areas[x][field], y)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]); return [arr.findIndex(x => x[0] === k) + 1, arr.length]; }
+  function ser(k, field, role, label) { const o = PR.areas[k][field] || {}; return { key: k, label: label || nm(k), role, pts: Object.entries(o).filter(([, v]) => v != null).map(([y, v]) => [+y, v]).sort((a, b) => a[0] - b[0]) }; }
+  function areaSeries(field) {
+    const s = sameLevel(area).filter(x => x !== area).map(x => ser(x, field, "other"));
+    if (lvlOf(area) === "barri") s.push(ser(distOf(area), field, "dist"));
+    s.push(ser("0", field, "ref", "Barcelona")); if (area !== "0") s.push(ser(area, field, "hi"));
+    return s.filter(x => x.pts.length);
+  }
+  function fillAreas() {
+    const A = PR.areas, ds = Object.keys(A).filter(k => lvlOf(k) === "district").sort((a, b) => +a.slice(1) - +b.slice(1));
+    let h = `<option value="0">Barcelona (whole city)</option><optgroup label="Districts">` + ds.map(d => `<option value="${d}">${esc(nm(d))}</option>`).join("") + `</optgroup>`;
+    ds.forEach(d => { const bs = Object.keys(A).filter(k => lvlOf(k) === "barri" && A[k].parent === d).sort((a, b) => nm(a).localeCompare(nm(b))); h += `<optgroup label="Barris of ${esc(nm(d))}">` + bs.map(b => `<option value="${b}">${esc(nm(b))}</option>`).join("") + `</optgroup>`; });
+    $("#parea").innerHTML = h;
+  }
+  function el(tag, attrs, parent) { const e = document.createElementNS(NSV, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function tip(box) { let t = box.querySelector(".cs-tip"); if (!t) { t = document.createElement("div"); t.className = "cs-tip"; t.hidden = true; box.appendChild(t); } return t; }
+  function niceTicks(lo, hi, n) { const span = hi - lo || 1, mag = 10 ** Math.floor(Math.log10(span / n)); const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || mag * 10;
+    const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6)); return out; }
+  /* line chart, sized for the narrow results panel: series = [{label, pts:[[x,y]], role:'hi'|'ref'|'dist'|'other'}] */
+  function lineChart(box, series, opt) {
+    box.innerHTML = "";
+    const W = 400, H = opt.h || 230, m = { l: 44, r: 8, t: 10, b: 24 };
+    const xs = series.flatMap(s => s.pts.map(p => p[0])), ys = series.flatMap(s => s.pts.map(p => p[1]));
+    (opt.dots2 || []).forEach(d => ys.push(d.y));
+    const x0 = Math.min(...xs), x1 = Math.max(...xs, opt.xmax || -Infinity);
+    let y0 = opt.y0 != null ? opt.y0 : Math.min(...ys), y1 = Math.max(...ys);
+    const yt = niceTicks(y0, y1, 4); y0 = Math.min(y0, yt[0]); y1 = Math.max(y1, yt[yt.length - 1]);
+    const X = v => m.l + (v - x0) / (x1 - x0 || 1) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0 || 1) * (H - m.t - m.b);
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opt.aria }, box);
+    yt.forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: "gl" }, svg); el("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, svg).textContent = opt.yfmt ? opt.yfmt(v) : nf(v); });
+    (opt.xticks || [...new Set(xs)].sort((a, b) => a - b)).forEach(v => { el("text", { x: X(v), y: H - 6, "text-anchor": "middle" }, svg).textContent = opt.xfmt ? opt.xfmt(v) : v; });
+    const order = [...series.filter(s => s.role === "other"), ...series.filter(s => s.role === "ref"), ...series.filter(s => s.role === "dist"), ...series.filter(s => s.role === "hi")];
+    const col = { hi: "var(--neon)", ref: "#eb6834", other: "#4a4c48", dist: "#5598e7" };
+    order.forEach(s => {
+      const d = s.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("");
+      el("path", { d, fill: "none", stroke: col[s.role], "stroke-width": s.role === "other" ? 1 : s.role === "hi" ? 3 : 2, "stroke-opacity": s.role === "other" ? .8 : 1, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      if (s.role !== "other") { const p = s.pts[s.pts.length - 1]; el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3.5, fill: col[s.role] }, svg); }
+    });
+    (opt.dots2 || []).forEach(d => el("circle", { cx: X(d.x), cy: Y(d.y), r: 4, fill: d.fill, stroke: d.stroke, "stroke-width": 1.5 }, svg));
+    const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "#6a6c68", "stroke-width": 1, opacity: 0 }, svg);
+    const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+    const tp = tip(box), xsU = [...new Set([...xs, ...(opt.dots2 || []).map(d => d.x)])].sort((a, b) => a - b);
+    hit.addEventListener("mousemove", ev => {
+      const rc = svg.getBoundingClientRect(), px = (ev.clientX - rc.left) / rc.width * W, xv = xsU.reduce((a, b) => Math.abs(X(b) - px) < Math.abs(X(a) - px) ? b : a);
+      cross.setAttribute("x1", X(xv)); cross.setAttribute("x2", X(xv)); cross.setAttribute("opacity", 1);
+      const rows = order.slice().reverse().filter(s => s.role !== "other").map(s => { const p = s.pts.find(q => q[0] === xv); return p ? `<div><b>${esc(s.label)}</b>: ${opt.vfmt ? opt.vfmt(p[1]) : nf(p[1])}</div>` : ""; }).join("");
+      const d2 = (opt.dots2 || []).filter(d => d.x === xv).map(d => `<div>${d.fill === "var(--neon)" ? esc(nm(area)) : "Barcelona"}, first half: ${opt.vfmt ? opt.vfmt(d.y) : nf(d.y)}</div>`).join("");
+      tp.innerHTML = `<div class="m">${opt.xfmt ? opt.xfmt(xv) : xv}</div>` + rows + d2 + (opt.extraTip ? opt.extraTip(xv) : ""); tp.hidden = false;
+      const bx = box.getBoundingClientRect(); let lx = ev.clientX - bx.left + 12; if (lx > bx.width - 170) lx -= 190; tp.style.left = lx + "px"; tp.style.top = (ev.clientY - bx.top - 10) + "px";
+    });
+    hit.addEventListener("mouseleave", () => { tp.hidden = true; cross.setAttribute("opacity", 0); });
+  }
+  const legendFor = () => `<div class="cs-legend">${area !== "0" ? `<span><i style="background:var(--neon)"></i>${esc(nm(area))}</span>` : ""}${lvlOf(area) === "barri" ? `<span><i style="background:#5598e7"></i>${esc(nm(distOf(area)))}</span>` : ""}<span><i style="background:#eb6834"></i>Barcelona</span><span><i style="background:#4a4c48"></i>${lvlOf(area) === "barri" ? "other barris" : "other districts"}</span></div>`;
+  /* where it sits: one strip per measure */
+  function strip(title, items, selKey, cityV, vf) {
+    const vals = items.map(i => i.v).filter(v => v != null); if (!vals.length || cityV == null) return "";
+    const lo = Math.min(...vals, cityV), hi = Math.max(...vals, cityV), W = 400, H = 40, X = v => 8 + (v - lo) / (hi - lo || 1) * (W - 16);
+    const s = items.find(i => i.k === selKey), has = s && s.v != null, diff = has ? pct(cityV, s.v) : null;
+    const rk = has ? items.filter(i => i.v != null).sort((a, b) => b.v - a.v).findIndex(i => i.k === selKey) + 1 : null;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}"><line x1="8" x2="${W - 8}" y1="20" y2="20" class="gl"/>`;
+    items.forEach(i => { if (i.v == null || i.k === selKey) return; svg += `<circle cx="${X(i.v).toFixed(1)}" cy="20" r="3.5" fill="#4a4c48"><title>${esc(i.label)}: ${vf(i.v)}</title></circle>`; });
+    svg += `<line x1="${X(cityV)}" x2="${X(cityV)}" y1="8" y2="32" stroke="#eb6834" stroke-width="2.5"><title>Barcelona: ${vf(cityV)}</title></line>`;
+    svg += `<text x="8" y="39">${vf(lo)}</text><text x="${W - 8}" y="39" text-anchor="end">${vf(hi)}</text>`;
+    if (has) svg += `<circle cx="${X(s.v)}" cy="20" r="6.5" fill="var(--neon)" stroke="#111211" stroke-width="1.5"><title>${esc(s.label)}: ${vf(s.v)}</title></circle>`;
+    const headTxt = has ? `<b>${vf(s.v)}</b> · ${diff >= 0 ? "+" : ""}${nf(diff)} % vs Barcelona · #${rk} of ${vals.length}` : `no figure here · Barcelona ${vf(cityV)}`;
+    return `<div class="cs-strip"><div class="sh"><span class="k">${title}</span><span>${headTxt}</span></div>${svg}</svg></div>`;
+  }
+  function renderPrices() {
+    const A = PR.areas, r = sel, lk = pRow(r);
+    if (!manual) { if (lk) { area = lk[1] in A ? lk[1] : lk[0]; cur = { addr: placeName(r), cp: lk[2] }; } else { area = area || "0"; cur = { addr: null, cp: null }; } }
+    $("#parea").value = area;
+    const L = lvlOf(area) === "city" ? "district" : lvlOf(area), units = Object.keys(A).filter(x => lvlOf(x) === L), lv = L === "barri" ? "barris" : "districts";
+    const it = f => units.map(k => ({ k, label: nm(k), v: f(A[k]) })), e0 = v => nf(v) + " €", e1 = v => nf(v, 1) + " €";
+    let h = r && !lk && !manual ? `<p class="cs-empty">No price figures for <b>${esc(placeName(r))}</b>: showing Barcelona. Choose an area on the left.</p>` : "";
+    h += `<div class="cs-head"><span class="cs-grade cs-area">${area === "0" ? "BCN" : L === "barri" ? "B" : "D"}</span><div><b>${esc(nm(area))}</b><small>${area === "0" ? "the whole city" : L === "barri" ? "barri in " + esc(nm(distOf(area))) : "district"}${cur.addr && !manual ? " · " + esc(cur.addr) : ""}${cur.cp && !manual ? " · postcode " + cur.cp : ""}</small></div></div>`;
+    // cell 1: where it sits
+    h += `<h4 class="cs-h">Where it sits against Barcelona <small>each dot is a ${L === "barri" ? "barri" : "district"}</small></h4>`;
+    h += strip(`Rent of new contracts, € a month, 2025`, it(a => last(a.rent, 2025)), area, A["0"].rent[2025], e0);
+    h += strip(`Rent, € per m², 2025`, it(a => last(a.rent_m2, 2025)), area, A["0"].rent_m2[2025], e1);
+    h += strip(`Second-hand sale, € per m², 2025`, it(a => last(a.sale, 2025)), area, A["0"].sale[2025], e0);
+    h += strip(`Income per person, € a year, 2023`, it(a => last(a.income, 2023)), area, A["0"].income[2023], e0);
+    h += `<div class="cs-legend"><span><i style="background:var(--neon)"></i>${esc(nm(area))}</span><span><i style="background:#eb6834"></i>Barcelona</span><span><i style="background:#4a4c48"></i>other ${lv}</span></div>`;
+    // cell 2: rent over time
+    h += `<h4 class="cs-h">How rent changed <small>new contracts</small></h4>
+      <div class="cs-seg" role="group" aria-label="Unit"><button type="button" data-u="rent" aria-pressed="${rentUnit === "rent"}">€ a month</button><button type="button" data-u="rent_m2" aria-pressed="${rentUnit === "rent_m2"}">€ per m²</button></div>
+      <div class="cs-chart" id="csrent"></div>${legendFor()}<p class="cs-find" id="csrentf"></p>`;
+    // cell 3: rent by postcode
+    const cps = PR.aeat.filter(x => x.cp !== "city"), city = PR.aeat.find(x => x.cp === "city"), cp = cps.find(x => x.cp === cur.cp);
+    h += `<h4 class="cs-h">Rent by postcode <small>Tax Agency, 2024</small></h4>`;
+    if (cp && !manual) {
+      const rank = cps.slice().sort((a, b) => b.rent_m2 - a.rent_m2).findIndex(x => x.cp === cp.cp) + 1;
+      h += `<div class="cs-tiles">
+        <div class="cs-tile"><span class="k">All contracts</span><span class="v">${nf(cp.rent)} €</span><span class="s">a month · Barcelona ${nf(city.rent)} €</span></div>
+        <div class="cs-tile"><span class="k">New contracts</span><span class="v">${cp.rent_new ? nf(cp.rent_new) + " €" : "n/a"}</span><span class="s">a month${cp.rent_new ? " · " + sign(pct(cp.rent, cp.rent_new)) + " vs all" : ""}</span></div>
+        <div class="cs-tile"><span class="k">Per m²</span><span class="v">${nf(cp.rent_m2, 1)} €</span><span class="s">#${rank} of ${cps.length} postcodes</span></div>
+        <div class="cs-tile"><span class="k">Rented homes</span><span class="v">${nf(cp.homes)}</span><span class="s">${esc(cp.cp)} ${esc(cp.name)}</span></div></div>`;
+    } else h += `<p class="cs-note">Pick a place to see its postcode. The list below has all ${cps.length}.</p>`;
+    h += `<details class="cs-more"><summary>All postcodes, all vs new contracts</summary><div class="cs-chart" id="cscp"></div></details>`;
+    // cell 4: second-hand sale price
+    h += `<h4 class="cs-h">Second-hand sale price <small>€ per m² built, registered sales</small></h4><div class="cs-chart" id="cssale"></div>${legendFor()}<p class="cs-find" id="cssalef"></p>
+      <p class="cs-note">Sources and method: <a href="#sources">Research</a>.</p>`;
+    $("#rpprices-b").innerHTML = h;
+    $("#rpprices-b").querySelectorAll(".cs-seg button").forEach(b => b.addEventListener("click", () => { rentUnit = b.dataset.u; renderPrices(); }));
+    drawRent(); drawSale(); drawPostcodes(cps, city, cp && !manual ? cp.cp : null);
+  }
+  function drawRent() {
+    const m2 = rentUnit === "rent_m2", a = PR.areas[area], c = PR.areas["0"], h1 = m2 ? a.m2_26 : a.rent26, ch1 = m2 ? c.m2_26 : c.rent26;
+    const dots = []; if (ch1) dots.push({ x: 2026, y: ch1, fill: "#111211", stroke: "#eb6834" }); if (h1 && area !== "0") dots.push({ x: 2026, y: h1, fill: "var(--neon)", stroke: "#111211" });
+    lineChart($("#csrent"), areaSeries(rentUnit), { aria: `Rent of new contracts, ${nm(area)} and Barcelona`, yfmt: v => nf(v) + (m2 ? "" : " €"), vfmt: v => m2 ? nf(v, 2) + " €/m²" : nf(v) + " €",
+      xticks: [2000, 2010, 2020, 2026], xfmt: v => v === 2026 ? "2026 H1" : v, dots2: dots, xmax: 2026 });
+    const f = rentUnit, v25 = last(a[f], 2025), c25 = c[f][2025], v15 = last(a[f], 2015), c15 = c[f][2015], [rk, n] = rankOf(f, 2025, area), u = m2 ? (v => nf(v, 1) + " €/m²") : (v => nf(v) + " €");
+    $("#csrentf").innerHTML = area === "0" ? `Barcelona: ${u(c15)} in 2015, <b>${u(c25)}</b> in 2025 (${sign(pct(c15, c25))}).` :
+      `${esc(nm(area))}: <b>${u(v25)}</b> in 2025, ${sign(pct(c25, v25))} vs Barcelona, #${rk} of ${n}. Since 2015: ${v15 ? sign(pct(v15, v25)) : "n/a"} here, ${sign(pct(c15, c25))} in the city.`;
+  }
+  function drawSale() {
+    const a = PR.areas[area], c = PR.areas["0"];
+    lineChart($("#cssale"), areaSeries("sale"), { aria: `Second-hand sale price per m2, ${nm(area)} and Barcelona`, yfmt: v => nf(v), vfmt: v => nf(v) + " €/m²",
+      extraTip: y => { const n = last(a.sale_n, y); return n != null ? `<div>${nf(n)} sales here</div>` : ""; } });
+    const v19 = last(a.sale, 2019), v25 = last(a.sale, 2025), [rk, n] = rankOf("sale", 2025, area), sn = last(a.sale_n, 2025);
+    $("#cssalef").innerHTML = area === "0" ? `Barcelona: ${nf(c.sale[2019])} €/m² in 2019, <b>${nf(c.sale[2025])}</b> in 2025 (${sign(pct(c.sale[2019], c.sale[2025]))}).` :
+      `${esc(nm(area))}: <b>${v25 ? nf(v25) + " €/m²" : "n/a"}</b> in 2025 from ${sn != null ? nf(sn) : "n/a"} sales, ${v25 ? sign(pct(c.sale[2025], v25)) : "n/a"} vs Barcelona, #${rk} of ${n}. Since 2019: ${v19 && v25 ? sign(pct(v19, v25)) : "n/a"} here, ${sign(pct(c.sale[2019], c.sale[2025]))} in the city.${sn != null && sn < 50 ? " Fewer than 50 sales: read the changes with care." : ""}`;
+  }
+  function drawPostcodes(cps, city, on) {
+    const box = $("#cscp"); if (!box) return;
+    const rows = cps.slice().sort((a, b) => b.rent - a.rent), W = 400, rowH = 15, m = { l: 150, r: 10, t: 18, b: 6 }, H = m.t + rows.length * rowH + m.b;
+    const xmax = Math.ceil(Math.max(...rows.map(r => Math.max(r.rent, r.rent_new || 0))) / 500) * 500, X = v => m.l + v / xmax * (W - m.l - m.r);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average monthly rent per postcode, 2024">`;
+    for (let v = 0; v <= xmax; v += 500) svg += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t - 4}" y2="${H - m.b}" class="gl"/><text x="${X(v)}" y="11" text-anchor="middle">${nf(v)} €</text>`;
+    svg += `<line x1="${X(city.rent)}" x2="${X(city.rent)}" y1="${m.t - 4}" y2="${H - m.b}" stroke="#5598e7" stroke-dasharray="3 3"/>`;
+    rows.forEach((r, i) => { const y = m.t + i * rowH + rowH / 2, hi = r.cp === on;
+      if (hi) svg += `<rect x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" fill="var(--neon)" fill-opacity=".25"/>`;
+      svg += `<text x="${m.l - 6}" y="${y + 3.5}" text-anchor="end" class="${hi ? "hi" : ""}">${r.cp} ${esc(r.name.length > 20 ? r.name.slice(0, 19) + "…" : r.name)}</text>`;
+      if (r.rent_new) svg += `<line x1="${X(r.rent)}" x2="${X(r.rent_new)}" y1="${y}" y2="${y}" stroke="#4a4c48" stroke-width="2"/>`;
+      svg += `<circle cx="${X(r.rent)}" cy="${y}" r="3.5" fill="#5598e7"><title>${r.cp} ${esc(r.name)}: all contracts ${nf(r.rent)} €</title></circle>`;
+      if (r.rent_new) svg += `<circle cx="${X(r.rent_new)}" cy="${y}" r="3.5" fill="#eb6834"><title>${r.cp}: new contracts ${nf(r.rent_new)} €</title></circle>`; });
+    box.innerHTML = svg + `</svg><div class="cs-legend"><span><i style="background:#5598e7"></i>all contracts</span><span><i style="background:#eb6834"></i>new contracts</span><span><i style="background:#5598e7;opacity:.5"></i>dashed: Barcelona ${nf(city.rent)} €</span></div>`;
+  }
+
+  /* ---------------- wiring */
+  wireSearch("gq", "gsugg"); wireSearch("prq", "prsugg");
+  $("#parea").addEventListener("change", e => { manual = true; area = e.target.value; cur = { addr: null, cp: null }; if (OPEN === "prices") renderPrices(); });
+})();
+
 /* ---------- the map-first app (30 Nov 2026): a first screen with two starts, the steps on the left (one open at a time),
    the stage in the middle (2D map, 3D city, your homes, the law book), the building on the right ---------- */
 const SHELL = { ready: false, who: "owner" };
-const STEP_STAGE = { check: "map", saved: "map", design: "map", policy: "map", city: "map" };
-const WHO_OF = { check: "owner", design: "owner", saved: "owner", policy: "city", city: "city" };
+const STEP_STAGE = { check: "map", saved: "map", design: "map", policy: "map", city: "map", green: "map", prices: "map" };
+const WHO_OF = { check: "owner", design: "owner", saved: "owner", policy: "city", city: "city", green: "city", prices: "city" };
 const stageNow = () => ($("#app") || { dataset: {} }).dataset.stage;
 function setStage(st) {
   const app = $("#app"); if (!app) return;
@@ -3965,6 +4337,7 @@ function openStep(id, opt = {}) {
   if (document.body.dataset.view !== "app") setView("app");
   landing(false);
   document.querySelectorAll(".lp .acc").forEach(a => setAcc(a, a === acc));
+  if (window.CS_step) window.CS_step(id);                        // steps 6 and 7 take over the right panel and the map
   if (opt.stage !== false) {
     const s = STEP_STAGE[id];
     if (s === "map" && ["homes", "book"].includes(stageNow())) setStage("map2d");
