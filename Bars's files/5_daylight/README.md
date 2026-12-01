@@ -62,6 +62,10 @@ buildings tall. Both height rules are assumptions to be replaced by **ICGC LiDAR
 - Spearman rank correlation, VSC vs Radiance mean daylight factor: ρ = 0.22 (n = 80, p = 0.05); ρ = 0.52 for
   variants with one lit facade (n = 61, p < 0.001); ρ = 0.10 with two (n = 19), whose second window does not see
   the street. VSC is about the sky at the window, not the depth of the room, so a moderate correlation is expected.
+- For the 61 one-facade variants, controlling for window-to-wall ratio and depth: partial Spearman ρ = 0.82
+  (p < 0.001); linear model mean_df ~ VSC + wwr + depth, standardized coefficients VSC +0.38, wwr +0.56,
+  depth −0.54 (R² = 0.78). VSC screens sky access; interior daylight also depends on window size and depth, which
+  Radiance checks on the shortlist.
 - The 5 Radiance-simulated real shops joined by address: only 2 are in the 2024 census (Aragó 477, Casanova 167),
   too few for a correlation.
 

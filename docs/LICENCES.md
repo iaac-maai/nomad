@@ -20,6 +20,7 @@ attribution is shown · not allowed = must not be published (nothing is).
 | **Spanish copyright act, art. 13 (RDL 1/1996)** | laws, regulations, their drafts, court rulings and the acts and opinions of public bodies are not subject to copyright | — | — |
 | **Ajuntament de Barcelona** documents | it must allow reuse (Llei 37/2007, Llei 18/2015), as a rule under CC BY, but "per conèixer els usos permesos de cada document s'ha de consultar la metadada 'Condicions d'ús'" | authorship | ajuntament.barcelona.cat/sedac/ca/serveis/reutilitzacio-de-la-documentacio |
 | **climate.onebuilding.org** (TMYx) | no licence stated; the site's footer says "All Rights Reserved" | the citation the site asks for: Lawrie, L. K., Crawley, D. B. (2022), Development of Global Typical Meteorological Years (TMYx) | climate.onebuilding.org |
+| **ICGC Territorial LiDAR v3.1** (2021–2023 flight; LAZ point clouds, 1 km tiles), used by `Bars's files/5_daylight/code/lidar_grid.py` for building heights (VSC v2) | **CC BY 4.0**: any use, incl. commercial and derived works | "Institut Cartogràfic i Geològic de Catalunya (ICGC), LiDAR Territorial v3r1 2021-2023, CC BY 4.0", accessed 1 Dec 2026. The LAZ files and the 1 m grids stay on our computers (git-ignored); only derived heights and VSC results are published | icgc.cat/en/Geoinformation-and-Maps/Data-and-products/Elevations/Territorial-elevations/Territorial-LiDAR · creativecommons.org/licenses/by/4.0 |
 | MIT · Apache-2.0 · SIL OFL 1.1 | any use, keep the notice | the licence notice | — |
 
 ## The 267 published files

@@ -474,6 +474,27 @@ def validate():
         if len(sub) >= 3:
             rho, p = spearmanr([r["vsc_engine_block"] for r in sub], [float(r["mean_df"]) for r in sub])
             print("    lit_facades = %s: rho = %.3f, p = %.2g, n = %d" % (lit, rho, p, len(sub)))
+    # one lit facade: does VSC still rank daylight once window size and room depth are accounted for?
+    from scipy.stats import rankdata, t as student_t
+    one = [(r, v) for r, v in zip(var, V) if r["lit_facades"] == "1"]
+    X = {"vsc": np.array([r["vsc_engine_block"] for r, _ in one], float),
+         "wwr": np.array([float(v["wwr"]) for _, v in one]), "depth": np.array([float(v["depth_m"]) for _, v in one])}
+    y = np.array([float(r["mean_df"]) for r, _ in one])
+    n1, k = len(y), 2
+    R = {name: rankdata(a) for name, a in X.items()}
+    C = np.column_stack([np.ones(n1), R["wwr"], R["depth"]])
+    res = lambda a: a - C @ np.linalg.lstsq(C, a, rcond=None)[0]
+    pr = float(np.corrcoef(res(R["vsc"]), res(rankdata(y)))[0, 1])
+    tt = pr * math.sqrt((n1 - 2 - k) / (1 - pr ** 2))
+    pp = 2 * student_t.sf(abs(tt), n1 - 2 - k)
+    print("(b) one lit facade: partial Spearman VSC vs mean_df, controlling for wwr and depth: rho = %.3f, p = %.2g, n = %d"
+          % (pr, pp, n1))
+    Z = lambda a: (a - a.mean()) / a.std()
+    A = np.column_stack([np.ones(n1), Z(X["vsc"]), Z(X["wwr"]), Z(X["depth"])])
+    beta, *_ = np.linalg.lstsq(A, Z(y), rcond=None)
+    r2 = 1 - ((Z(y) - A @ beta) ** 2).sum() / (Z(y) ** 2).sum()
+    print("    linear model mean_df ~ VSC + wwr + depth, standardized betas: VSC %+.2f, wwr %+.2f, depth %+.2f (R2 = %.2f, n = %d)"
+          % (beta[1], beta[2], beta[3], r2, n1))
     shops = [r for r in rows if r["set"] == "real shop"]
     for r in shops:
         print("    real shop %-20s city VSC %-12s Radiance-setup VSC %5.1f  mean_df %s"
