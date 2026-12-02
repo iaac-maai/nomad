@@ -76,6 +76,8 @@ appears anywhere (`compile_rulebook.py`).
 | OCR (Tesseract) | Apache-2.0 | OK |
 | Trees (Open Data BCN) | CC BY 4.0 | OK |
 | Districts (Open Data BCN) | CC BY 4.0 | OK |
+| Barris (Open Data BCN, Unitats administratives: BarcelonaCiutat_Barris.csv), used by `Bars's files/9_energy` to place ICAEN certificates | CC BY 4.0; "Ajuntament de Barcelona" | OK (the file stays local; only counts and per-shop statistics are published) |
+| Energy of comparable homes, ENERGY v1 (`Bars's files/9_energy/output/energy.json`): ICAEN certificates + the building's age band from the Catastro CAT file (record 13) + shop areas from the CAT file | Generalitat open licence (ICAEN, with the last-update date); Catastro download licence (transformed: only the age band and the HE0 scope label per shop, never a year of construction or an area; totals rounded to 100 m²) | OK |
 | three.js, PDF.js, jsPDF, fonts | MIT, Apache-2.0, MIT, SIL OFL 1.1 | OK |
 
 ## Sources pinned for Bars's energy and funding cards (not in the law book)
