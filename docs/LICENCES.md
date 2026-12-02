@@ -21,6 +21,7 @@ attribution is shown · not allowed = must not be published (nothing is).
 | **Ajuntament de Barcelona** documents | it must allow reuse (Llei 37/2007, Llei 18/2015), as a rule under CC BY, but "per conèixer els usos permesos de cada document s'ha de consultar la metadada 'Condicions d'ús'" | authorship | ajuntament.barcelona.cat/sedac/ca/serveis/reutilitzacio-de-la-documentacio |
 | **climate.onebuilding.org** (TMYx) | no licence stated; the site's footer says "All Rights Reserved" | the citation the site asks for: Lawrie, L. K., Crawley, D. B. (2022), Development of Global Typical Meteorological Years (TMYx) | climate.onebuilding.org |
 | **ICGC Territorial LiDAR v3.1** (2021–2023 flight; LAZ point clouds, 1 km tiles), used by `Bars's files/5_daylight/code/lidar_grid.py` for building heights (VSC v2) | **CC BY 4.0**: any use, incl. commercial and derived works | "Institut Cartogràfic i Geològic de Catalunya (ICGC), LiDAR Territorial v3r1 2021-2023, CC BY 4.0", accessed 1 Dec 2026. The LAZ files and the 1 m grids stay on our computers (git-ignored); only derived heights and VSC results are published | icgc.cat/en/Geoinformation-and-Maps/Data-and-products/Elevations/Territorial-elevations/Territorial-LiDAR · creativecommons.org/licenses/by/4.0 |
+| **BOPB legal notice** (Butlletí Oficial de la Província de Barcelona, Diputació de Barcelona), for the two Consorci de l'Habitatge de Barcelona 2026 calls | the web notice gives no open licence: copying, distributing or modifying its content is prohibited "llevat que es compti amb autorització expressa i per escrit de la Diputació de Barcelona". The calls themselves are acts of a public body (art. 13: not subject to copyright). The web edition is not the authentic one: authenticity is checked by the CVE code | none stated; we cite "BOPB, <date>, CVE <code>" and link the official PDF | bop.diba.cat/avis-legal (read 2 Dec 2026) |
 | MIT · Apache-2.0 · SIL OFL 1.1 | any use, keep the notice | the licence notice | — |
 
 ## The 267 published files
@@ -75,6 +76,13 @@ appears anywhere (`compile_rulebook.py`).
 | Trees (Open Data BCN) | CC BY 4.0 | OK |
 | Districts (Open Data BCN) | CC BY 4.0 | OK |
 | three.js, PDF.js, jsPDF, fonts | MIT, Apache-2.0, MIT, SIL OFL 1.1 | OK |
+
+## Sources pinned for Bars's energy and funding cards (not in the law book)
+
+| Source | Where | How NOMAD uses it | Status |
+| --- | --- | --- | --- |
+| Consorci de l'Habitatge de Barcelona, NextGenerationEU rehabilitation call, consolidated after the amendment | BOPB 23-3-2026, CVE 202610053289, bop.diba.cat/anuncio/ver-pdf/3911166 | pinned by sha256 in `Bars's files/4_laws_and_rules/input/rulebook/sources.lock.json`; the PDF stays on our computers (git-ignored); `FUNDING.md` and the funding cards quote short sentences with the CVE | OK: an official act (art. 13), linked and quoted, not reproduced; the PDF is never published |
+| Consorci de l'Habitatge de Barcelona, interior rehabilitation for the rental pool (BDNS 880145) | BOPB 12-2-2026, CVE 202610026614, bop.diba.cat/anuncio/descargar-pdf/3894737 | as above | OK: as above |
 
 ## How the four open items were closed (10 Nov 2026)
 
