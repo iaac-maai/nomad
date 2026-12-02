@@ -1280,6 +1280,15 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
 #rpcmp .cmp td.vd { font-size: 8.5px; padding: 3px 1px; letter-spacing: 0; overflow: hidden; text-overflow: clip; text-align: center }
 #rp .rp-sec.sel { border-color: var(--neon) }
 #rpcmp .cmp td.vd.YES { color: var(--yes) !important } #rpcmp .cmp td.vd.NO { color: var(--no) !important }
+
+/* ===== video 2 Dec 16:57: green spaces and housing prices always in the right panel; an icon on each box's title ===== */
+.rp-sec > .rp-t .rp-ic { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 8px; border-radius: 50%; border: 1.5px solid var(--line) }
+.rp-sec > .rp-t .rp-ic svg { width: 15px; height: 15px; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+.rp-sec.sel > .rp-t .rp-ic { border-color: var(--neon) }
+.rp-sec > .rp-t { white-space: nowrap }
+.rp-sec > .rp-t small { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-left: 8px }
+#rpprices .cs-k { display: block; margin: 0 0 6px; font: 700 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+#rpprices .cs-sel { width: 100%; box-sizing: border-box; height: 36px; margin: 0 0 12px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 13px var(--body) }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1431,6 +1440,7 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
           <label><input type="radio" name="cmode" value="zone" checked>What the zone allows</label>
           <label><input type="radio" name="cmode" value="typology">NOMAD typology (PGM zone)</label>
           <label><input type="radio" name="cmode" value="nomad">NOMAD answer for empty shops</label>
+          <label class="only2d"><input type="radio" name="cmode" value="green">Green space access (2D map)</label>
           <label class="only3d"><input type="radio" name="cmode" value="use">use (Catastro)</label>
           <label class="only3d"><input type="radio" name="cmode" value="height">height</label>
           <div class="ckey" id="ckey"></div>
@@ -1441,34 +1451,8 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
       </div>
     </section>
 
-    <section class="acc" id="green" data-view="app">
-      <button type="button" class="acc-h" aria-expanded="false" aria-controls="green-b"><span class="an">6</span><span class="at"><b>Green spaces</b><small>Parks near a place, on foot and by bike</small></span><span class="pm" aria-hidden="true"></span></button>
-      <div class="acc-b" id="green-b" hidden>
-        <p class="forshop">For <b class="cs-name">no place chosen yet</b></p>
-        <div class="search">
-          <label for="gq">Look up another place</label>
-          <input id="gq" type="search" autocomplete="off" spellcheck="false" placeholder="Street and number" aria-autocomplete="list" aria-controls="gsugg">
-          <ul class="sugg" id="gsugg" role="listbox" hidden></ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="acc" id="prices" data-view="app">
-      <button type="button" class="acc-h" aria-expanded="false" aria-controls="prices-b"><span class="an">7</span><span class="at"><b>Housing prices</b><small>Rent and sale prices where a place sits</small></span><span class="pm" aria-hidden="true"></span></button>
-      <div class="acc-b" id="prices-b" hidden>
-        <p class="forshop">For <b class="cs-name">no place chosen yet</b></p>
-        <div class="search">
-          <label for="prq">Look up another place</label>
-          <input id="prq" type="search" autocomplete="off" spellcheck="false" placeholder="Street and number" aria-autocomplete="list" aria-controls="prsugg">
-          <ul class="sugg" id="prsugg" role="listbox" hidden></ul>
-        </div>
-        <label class="lp-k cs-k" for="parea">Or choose an area</label>
-        <select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select>
-      </div>
-    </section>
-
     <p class="lp-group">The laws</p>
-    <a class="acc acc-link" href="#rules"><span class="acc-h" aria-hidden="false"><span class="an">8</span><span class="at"><b>Every law NOMAD uses</b><small>Opens the law book in Research</small></span><span class="go-i" aria-hidden="true">↗</span></span></a>
+    <a class="acc acc-link" href="#rules"><span class="acc-h" aria-hidden="false"><span class="an">6</span><span class="at"><b>Every law NOMAD uses</b><small>Opens the law book in Research</small></span><span class="go-i" aria-hidden="true">↗</span></span></a>
     <p class="lp-foot">NOMAD is a research prototype: a first check, not a licence. <a href="#sources">Sources and licences</a></p>
   </aside>
 
@@ -1512,14 +1496,14 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
     <div class="rp-b"><section class="rp-sec rp-sel" id="rpsel"><h3 class="rp-t">Selected layout <small>room mix and key figures</small></h3><aside class="ws-left" id="dkey" aria-label="The selected layout: room mix and key figures"></aside></section>
       <section class="rp-sec rp-sel" id="rpcmp"><h3 class="rp-t">Compare the options <small>side by side</small></h3><div id="dcmp"></div></section>
       <section class="rp-sec rp-sel" id="rpopts"><h3 class="rp-t">Layout options <small>pick one to see it</small></h3><div class="hv-opts" id="dopts" role="group" aria-label="Pick a layout"></div></section>
-      <section class="rp-sec" id="rpbldg"><h3 class="rp-t">The building <small>3D and Catastro plan</small></h3><div id="bldgcol"></div></section>
-      <section class="rp-sec" id="rplay" hidden><h3 class="rp-t">Your layouts <small>click one to see it</small></h3>
+      <section class="rp-sec" id="rpbldg"><h3 class="rp-t"><span class="rp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V6l7-3 7 3v14M9 20v-4h6v4M9 9h1M14 9h1M9 13h1M14 13h1"/></svg></span>The building <small>3D and Catastro plan</small></h3><div id="bldgcol"></div></section>
+      <section class="rp-sec" id="rplay" hidden><h3 class="rp-t"><span class="rp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 11h9M13 4v16M13 15h7"/></svg></span>Your layouts <small>click one to see it</small></h3>
       <div id="dsimple" class="simpleans" aria-live="polite"></div>
       <div id="dres"><p class="hint2" data-t="res_hint">The shop as it is and its layouts appear here.</p></div>
       <div class="reqrow" id="dacts" hidden><button type="button" class="chip" id="dsave" data-t="save">Save this shop</button><button type="button" class="chip" id="dpdf" data-t="report">Download the report (PDF)</button><button type="button" class="chip" data-st-go="homes">See it in full ↗</button><span id="dactmsg" class="hint2" aria-live="polite"></span></div>
       <div id="dvalue" class="value"></div></section>
-      <section class="rp-sec rp-city" id="rpgreen" hidden><h3 class="rp-t">Green spaces <small>from this place</small></h3><div id="rpgreen-b" class="cs-box"></div></section>
-      <section class="rp-sec rp-city" id="rpprices" hidden><h3 class="rp-t">Housing prices <small>where this place sits</small></h3><div id="rpprices-b" class="cs-box"></div></section></div>
+      <section class="rp-sec rp-city" id="rpgreen"><h3 class="rp-t"><span class="rp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21v-6M12 15c-4 0-6-3-6-6a6 6 0 0 1 12 0c0 3-2 6-6 6z"/></svg></span>Green spaces <small>from this place</small></h3><div id="rpgreen-b" class="cs-box"></div></section>
+      <section class="rp-sec rp-city" id="rpprices"><h3 class="rp-t"><span class="rp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8.5 8.5-9 9z"/><circle cx="8" cy="8" r="1.4"/></svg></span>Housing prices <small>where this place sits</small></h3><label class="cs-k" for="parea">Area</label><select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select><div id="rpprices-b" class="cs-box"></div></section></div>
   </aside>
 </div>
 
@@ -2085,6 +2069,11 @@ function dotOn(r) {
 function setColourBy(v) {                                       // step 5: one choice colours the 2D dots and the 3D buildings
   cityMode = v;
   if ((v === "use" || v === "height") && stageNow() !== "map3d") setStage("map3d");   // only the 3D city has use and height
+  if (v === "green") {                                          // only the 2D map shows it: shops by grade, with the parks
+    if (stageNow() !== "map2d") setStage("map2d");
+    lastMM = "green"; drawKey();
+    return (window.CS_green ? window.CS_green() : Promise.resolve()).then(() => { if (!($("#whtick") && $("#whtick").checked)) mapMode = "green"; drawLegend(); drawMap(); });
+  }
   const m2 = v === "zone" ? "zone" : v === "nomad" ? "ans" : v === "typology" ? "typo" : null;
   if (m2) lastMM = m2;
   if (!($("#whtick") && $("#whtick").checked)) mapMode = lastMM;
@@ -2093,8 +2082,11 @@ function setColourBy(v) {                                       // step 5: one c
 function syncColourBy(st) {                                     // use and height colour only the 3D city: picking them opens it
   const in3d = st === "map3d";
   if ($("#cbynote")) $("#cbynote").hidden = in3d;
+  if (in3d && cityMode === "green") {                             // the 3D city has no green colours: back to the zone
+    const i = $('#cby input[name="cmode"][value="zone"]'); if (i) i.checked = true; return setColourBy("zone");
+  }
   if (!in3d && (cityMode === "use" || cityMode === "height")) {      // leaving 3D on use or height: back to the last 2D choice
-    const v = { zone: "zone", typo: "typology", ans: "nomad" }[lastMM] || "zone", i = $(`#cby input[name="cmode"][value="${v}"]`);
+    const v = { zone: "zone", typo: "typology", ans: "nomad", green: "green" }[lastMM] || "zone", i = $(`#cby input[name="cmode"][value="${v}"]`);
     if (i) i.checked = true; setColourBy(v);
   }
 }
@@ -3440,7 +3432,8 @@ function drawKey() {
   const Z = ZONEC();
   const items = cityMode === "zone" ? [...["YES", "CHECK", "NO"].map(k => [WORD[k].toLowerCase(), Z[k]]), ["no empty shop", Z[""]]]
     : cityMode === "use" ? USES.map(([, l, c]) => [l, c]) : cityMode === "nomad" ? ANSKEY.map(([k, l]) => [l, NOMADC[k]])
-    : cityMode === "height" ? [["1 floor", "#DED6C4"], ["8 floors", "#8B97A3"], ["15+ floors", "#345682"]] : TYPO;
+    : cityMode === "height" ? [["1 floor", "#DED6C4"], ["8 floors", "#8B97A3"], ["15+ floors", "#345682"]]
+    : cityMode === "green" ? [["A: park within 300 m", "#9ec5f4"], ["B: under 10 min walk", "#5598e7"], ["C: 10–15 min", "#256abf"], ["D: over 15 min", "#5a5955"]] : TYPO;
   $("#ckey").innerHTML = items.map(([l, c]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join("")
     + (cityMode === "typology" ? `<div class="hint2">zones outside the census shops are estimated from the base map</div>` : "");
 }
@@ -4233,7 +4226,7 @@ async function makeReport() {
    data/prices.json). The step on the left, the results in the right panel; sources in Research. ---------- */
 (() => {
   const NSV = "http://www.w3.org/2000/svg";
-  let G = null, GP = null, PR = null, OPEN = null, prevMode = null, area = null, manual = false, rentUnit = "rent", cur = { addr: null, cp: null };
+  let G = null, GP = null, PR = null, area = null, manual = false, rentUnit = "rent", cur = { addr: null, cp: null };
   const nf = (v, d = 0) => v == null || Number.isNaN(+v) ? "n/a" : (+v).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
   const mins = m => m == null ? "n/a" : m < 1 ? "under 1 min" : nf(m) + " min";
   const GR = { A: "Very accessible", B: "Accessible", C: "Limited", D: "Not accessible on foot", "?": "Not covered" };
@@ -4258,18 +4251,12 @@ async function makeReport() {
   const inRingD = (x, y, r) => { let a = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; };
   const districtOf = r => !DIST || !r || r.x == null ? null : Object.values(DIST).find(d => d.rings.some(ring => inRingD(r.x, r.y, ring))) || null;
   window.CS_outline = (g, pr) => {
-    if (!OPEN || !sel) return; const d = districtOf(sel); if (!d) return;
+    if (!sel || !DIST) return; const d = districtOf(sel); if (!d) return;
     const k = g.canvas.width / (g.canvas.clientWidth || g.canvas.width);
     g.beginPath(); d.rings.forEach(ring => ring.forEach(([x, y], i) => { const [px, py] = pr(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); }));
     g.closePath(); g.fillStyle = "rgba(229,255,0,0.07)"; g.fill("evenodd");
     g.lineJoin = "round"; g.strokeStyle = "#111211"; g.lineWidth = 5 * k; g.stroke(); g.strokeStyle = "#E5FF00"; g.lineWidth = 2.5 * k; g.stroke();
   };
-  function fitDistrict() {                                         // the 2D map frames the chosen place's whole district
-    const d = districtOf(sel), cv = $("#map"); if (!d || !cv || !view || !cv.clientWidth) return;
-    const pts = d.rings.flat(), x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
-    const W = cv.clientWidth, H = cv.clientHeight || W, k = Math.min(W / (x1 - x0), H / (y1 - y0)) / 1.12;
-    view.cx = (x0 + x1) / 2; view.cy = (y0 + y1) / 2; view.s = Math.max(W, H) / k; drawMap();
-  }
 
   /* ---------------- the chosen place */
   const placeName = r => !r ? "no place chosen yet" : r.street ? `${r.street} ${r.num || ""}`.trim() : "Catastro " + (r.ref || "");
@@ -4277,49 +4264,21 @@ async function makeReport() {
   function gRow(r) { if (!r || r.other || !G) return null; const i = P.indexOf(r); return i >= 0 ? G.premises[i] : (r.ref && G.warehouses[r.ref]) || null; }
   function pRow(r) { if (!r || r.other || !PR) return null; const i = P.indexOf(r); return i >= 0 ? PR.premises[i] : (r.ref && PR.warehouses[r.ref]) || null; }
 
-  /* ---------------- search: the app's own places (empty shops, then warehouses and offices) */
-  function findPlace(text) {
-    const t = norm(text); if (t.length < 2) return [];
-    const parts = t.split(" "), num = parts.find(p => /^\d+[A-Z]?$/.test(p)), street = parts.filter(p => p !== num).join(" ");
-    const pool = P.concat(WH || []);
-    let m = pool.filter(r => r.street && (!street || norm(r.street).includes(street)));
-    if (num) m = m.filter(r => String(r.num || "").startsWith(num));
-    return m.sort((a, b) => (norm(a.street).startsWith(street) ? 0 : 1) - (norm(b.street).startsWith(street) ? 0 : 1) || norm(a.street).localeCompare(norm(b.street)) || parseInt(a.num) - parseInt(b.num)).slice(0, 8);
-  }
-  function wireSearch(qid, uid) {
-    const q = $("#" + qid), ul = $("#" + uid); if (!q) return; let hits = [];
-    q.addEventListener("focus", () => { if (typeof loadWH === "function") loadWH().catch(() => {}); }, { once: true });
-    q.addEventListener("input", () => { hits = findPlace(q.value);
-      ul.innerHTML = hits.map((r, i) => `<li role="option"><button type="button" data-i="${i}"><span>${esc(placeName(r))}</span><small>${esc(r.barri || "")}${r.kind ? " · " + esc(WHKIND[r.kind] || r.kind) : ""}</small></button></li>`).join("");
-      ul.hidden = !hits.length; });
-    q.addEventListener("keydown", e => { if (e.key === "Enter" && hits[0]) { pick(hits[0]); ul.hidden = true; } if (e.key === "Escape") ul.hidden = true; });
-    ul.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; pick(hits[+b.dataset.i]); ul.hidden = true; q.value = ""; });
-    document.addEventListener("click", e => { if (!e.target.closest("#" + qid) && !e.target.closest("#" + uid)) ul.hidden = true; });
-  }
-  function pick(r) { if (!r) return; manual = false; if (P.indexOf(r) >= 0) show(r); else showWh(r); }
-
-  /* ---------------- step open / close: the right panel and the map follow */
-  window.CS_step = id => {
-    const was = OPEN; OPEN = id === "green" || id === "prices" ? id : null;
-    if (OPEN) {                                                    // the step's box: on top, open; the other boxes stay as they are
-      const sec = $(OPEN === "green" ? "#rpgreen" : "#rpprices"), rb = $("#rp .rp-b");
-      sec.hidden = false; boxMin(sec, false);
-      const go = () => rb.scrollTo({ top: Math.max(0, sec.getBoundingClientRect().top - rb.getBoundingClientRect().top + rb.scrollTop - 8) });
-      requestAnimationFrame(go); setTimeout(go, 400); setTimeout(go, 1500);   // again once the box has its content
-    }
-    if (OPEN === "green") {
-      rpOpen(true); $("#rpgreen-b").innerHTML = loading("the green spaces");
-      Promise.all([loadG(), loadD()]).then(() => { if (mapMode !== "green") prevMode = mapMode; mapMode = "green"; drawLegend(); fitDistrict(); drawMap(); render(); })
-        .catch(e => { $("#rpgreen-b").innerHTML = `<p class="hint2">The green-space data did not load (${esc(e.message)}).</p>`; });
-    } else if (was === "green" && mapMode === "green") { mapMode = prevMode || "zone"; drawLegend(); drawMap(); }
-    if (!OPEN && (was === "green" || was === "prices")) drawMap();   // the outline goes with the step
-    if (OPEN === "prices") {
-      rpOpen(true); $("#rpprices-b").innerHTML = loading("the price data");
-      Promise.all([loadP(), loadD()]).then(() => { fitDistrict(); drawMap(); render(); }).catch(e => { $("#rpprices-b").innerHTML = `<p class="hint2">The price data did not load (${esc(e.message)}).</p>`; });
-    }
+  /* ---------------- every chosen place updates the green-space and price boxes (always in the right panel) */
+  let ready = null;
+  const loadAll = () => ready || (ready = Promise.all([loadG(), loadP(), loadD()]).catch(e => { ready = null; throw e; }));
+  window.CS_refresh = () => {
+    manual = false;
+    ["#rpbldg", "#rpgreen", "#rpprices"].forEach(id => { const b = $(id); if (b && b.hidden) { b.hidden = false; boxMin(b, false); } });   // a new place brings the boxes back
+    if (!G) $("#rpgreen-b").innerHTML = loading("the green spaces");
+    if (!PR) $("#rpprices-b").innerHTML = loading("the price data");
+    loadAll().then(() => { render(); drawMap(); })
+      .catch(e => { $("#rpgreen-b").innerHTML = $("#rpprices-b").innerHTML = `<p class="hint2">The data did not load (${esc(e.message)}).</p>`; });
   };
-  window.CS_refresh = () => { manual = false; if (OPEN) requestAnimationFrame(fitDistrict); const b = $("#rpbldg"); if (b && b.hidden) { b.hidden = false; boxMin(b, false); } render(); };   // a new place brings the building back
-  function render() { document.querySelectorAll(".cs-name").forEach(b => b.textContent = placeName(sel)); if (G && !$("#rpgreen").hidden) renderGreen(); if (PR && !$("#rpprices").hidden) renderPrices(); }
+  window.CS_green = () => Promise.all([loadG(), loadD()]);      // 'Colour by: green space access' needs the grades and the parks
+  function render() { if (G) renderGreen(); if (PR) renderPrices(); }
+  $("#rpgreen-b").innerHTML = $("#rpprices-b").innerHTML = `<p class="cs-empty">Type an address in step 1, or click a dot on the map.</p>`;
+  $("#parea").addEventListener("focus", () => { loadAll().then(() => { if (!sel) { manual = true; renderPrices(); } }).catch(() => {}); }, { once: true });   // the area list, before any address
 
   /* ---------------- the right panel's boxes: each one minimises (−) or closes (×), like the steps on the left */
   function boxMin(sec, min) {
@@ -4328,7 +4287,7 @@ async function makeReport() {
   }
   document.querySelectorAll("#rp .rp-sec").forEach(sec => {
     const h = sec.querySelector(".rp-t"); if (!h) return;
-    sec.dataset.name = h.firstChild.textContent.trim();
+    sec.dataset.name = ([...h.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()) || h).textContent.trim();
     const body = document.createElement("div"); body.className = "rp-body";
     while (h.nextSibling) body.appendChild(h.nextSibling);
     sec.appendChild(body);
@@ -4379,7 +4338,7 @@ async function makeReport() {
   }
   function renderGreen() {
     const r = sel, g = gRow(r); let h = "";
-    if (!r) h += `<p class="cs-empty">Choose a place: type an address on the left, or click a dot on the map.</p>`;
+    if (!r) h += `<p class="cs-empty">Type an address in step 1, or click a dot on the map.</p>`;
     else if (!g) h += `<p class="cs-empty">NOMAD measures green-space access for its empty shops, warehouses and offices. <b>${esc(placeName(r))}</b> is not one of them: pick another place.</p>`;
     else {
       const [gr, d, gi, wm, bm, wh, bh, wn, bn, sq] = g, [gn, gha, gk] = G.greens[gi];
@@ -4485,7 +4444,7 @@ async function makeReport() {
     $("#parea").value = area;
     const L = lvlOf(area) === "city" ? "district" : lvlOf(area), units = Object.keys(A).filter(x => lvlOf(x) === L), lv = L === "barri" ? "barris" : "districts";
     const it = f => units.map(k => ({ k, label: nm(k), v: f(A[k]) })), e0 = v => nf(v) + " €", e1 = v => nf(v, 1) + " €";
-    let h = r && !lk && !manual ? `<p class="cs-empty">No price figures for <b>${esc(placeName(r))}</b>: showing Barcelona. Choose an area on the left.</p>` : "";
+    let h = r && !lk && !manual ? `<p class="cs-empty">No price figures for <b>${esc(placeName(r))}</b>: showing Barcelona. Choose an area above.</p>` : "";
     h += `<div class="cs-head"><span class="cs-grade cs-area">${area === "0" ? "BCN" : L === "barri" ? "B" : "D"}</span><div><b>${esc(nm(area))}</b><small>${area === "0" ? "the whole city" : L === "barri" ? "barri in " + esc(nm(distOf(area))) : "district"}${cur.addr && !manual ? " · " + esc(cur.addr) : ""}${cur.cp && !manual ? " · postcode " + cur.cp : ""}</small></div></div>`;
     // cell 1: where it sits
     h += `<h4 class="cs-h">Where it sits against Barcelona <small>each dot is a ${L === "barri" ? "barri" : "district"}</small></h4>`;
@@ -4576,14 +4535,13 @@ async function makeReport() {
   })();
 
   /* ---------------- wiring */
-  wireSearch("gq", "gsugg"); wireSearch("prq", "prsugg");
-  $("#parea").addEventListener("change", e => { manual = true; area = e.target.value; cur = { addr: null, cp: null }; if (OPEN === "prices") renderPrices(); });
+  $("#parea").addEventListener("change", e => { manual = true; area = e.target.value; cur = { addr: null, cp: null }; if (PR) renderPrices(); });
 })();
 
 /* ---------- the map-first app (30 Nov 2026): a first screen with two starts, the steps on the left (one open at a time),
    the stage in the middle (2D map, 3D city, your homes, the law book), the building on the right ---------- */
 const SHELL = { ready: false, who: "owner" };
-const STEP_STAGE = { drawings: "homes", check: "map", saved: "map", design: "map", policy: "map", city: "map", green: "map", prices: "map" };
+const STEP_STAGE = { drawings: "homes", check: "map", saved: "map", design: "map", policy: "map", city: "map" };
 const WHO_OF = { check: "owner", design: "owner", saved: "owner", policy: "city", city: "city", green: "city", prices: "city" };
 const stageNow = () => ($("#app") || { dataset: {} }).dataset.stage;
 function setStage(st) {
@@ -4616,7 +4574,6 @@ function openStep(id, opt = {}) {
   if (document.body.dataset.view !== "app") setView("app");
   landing(false);
   document.querySelectorAll(".lp .acc").forEach(a => setAcc(a, a === acc));
-  if (window.CS_step) window.CS_step(id);                        // steps 6 and 7 take over the right panel and the map
   if (opt.stage !== false) {
     const s = STEP_STAGE[id];
     if (s === "map" && ["homes", "book"].includes(stageNow()) && !(id === "design" && stageNow() === "homes")) setStage("map2d");   // 'Your homes' opens in place while you are in it
