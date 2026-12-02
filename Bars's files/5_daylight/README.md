@@ -101,8 +101,9 @@ dense areas. Ciutat Vella stays mostly poor (441 of 636 in v2). By district and 
 | Washington 2 (Sant Martí) | 28,0 → 14,4 | single-storey hall | 4 m | 12,7 m |
 | Mallorca 150 (Eixample) | 34,1 → 21,1 | the Mercat del Ninot block, 5,519 m², "1 floor" | 4 m | 17,6 m |
 
-- **To check by eye: Mallorca 150.** The street wall opposite reads 17,6 m, but the market's roof is only 10,6 m
-  (median). The wall may be a taller front, or its 2 m inner strip may catch something taller.
+- **Checked: Mallorca 150 — 5 floors, LiDAR correct.** The street wall opposite reads 17,6 m, while the market's
+  roof is only 10,6 m (median). Checked by eye on Street View (Bars, 2 Dec 2026): the building across the street has
+  5 floors, consistent with the 17,6 m LiDAR cornice.
 
 **Climate zone:** from the LiDAR ground, **3 shops are above 250 m** and so in zone D2, all in Sarrià-Sant Gervasi:
 Queralt 6 (346,6 m), Queralt 2 (343,1 m), Ctra Sarrià a Vallvidrera 254 (341,5 m). All other shops are C2.
