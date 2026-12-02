@@ -16,10 +16,11 @@ One certificate per dwelling: the latest by entry date (a dwelling is certified 
 A certificate rates the dwelling as it is; HE0 is checked on a project. The comparison is a reference, not a check.
   shops   ENERGY v1 -> output/energy.json: for each of the 6,149 empty shops (key shop_idx, as in
           5_daylight/output/daylight_vsc_v2.csv), the non-renewable primary energy of comparable homes. Comparable =
-          the first of these with >= 20 certificates (latest per dwelling): a) same building (14-character cadastral
-          reference), b) same barri + same age band, c) same district + same age band, d) city + same age band.
-          Out: p25 / median / p75, share of class A-B and E-G, the level and n; the HE0 scope from the shop's CAT
-          area and a label against the limit (65 kWh/m2·year in zone C, 70 in D2); city and district totals.
+          the first of these with enough certificates (latest per dwelling): a) same building (14-character
+          cadastral reference, >= 5), b) same barri + same age band, c) same district + same age band, d) city +
+          same age band (>= 20 each). Out: p25 / median / p75, share of class A-B and E-G, the level and n; the HE0
+          scope from the shop's CAT area and a label against the limit (65 kWh/m2·year in zone C, 70 in D2); the
+          reduction needed to meet it ((q - limit) / q at p25, median, p75) and its band; city and district totals.
           Needs the CAT file (--cat, local only; its areas are used in memory and never written per shop).
 No model is trained.  Standard library only.  Run from the repo root:
   python "Bars's files/9_energy/code/icaen.py" fetch
@@ -247,7 +248,8 @@ ENERGY = STEP / "output" / "energy.json"
 FUNNEL = ROOT / "Bhavini's files" / "app" / "data" / "premises.json"
 FUNNEL_REF = "origin/bars/funnel-vsc"    # her funnel with VSC v2 (PR #29), read from git until that PR is merged
 CENSUS = ROOT / "nomad" / "02_Code" / "data" / "barcelona" / "census" / "2024_CensComercial_BCN.csv"
-MIN_N = 20
+MIN_N = 20                     # certificates needed at the barri, district and city levels
+MIN_N_BUILDING = 5             # v1.1: the same building needs only 5 (its own homes are the closest match)
 LEVELS = ("building", "barri", "district", "city")
 RATIOS = (0.75, 0.90)          # useful / built area, our assumption (as energy_cards.py small), not law
 D2_LIMIT = 70.0                # Cep,nren,lim, change of use to private residential, zone D (Tabla 3.1.a-HE0)
@@ -259,8 +261,9 @@ def norm_barri(name):
     return re.sub(r"[^a-z0-9]", "", s)
 
 
-def match(groups, shop, min_n=MIN_N):
-    """(level, certificates): the first level with >= min_n certificates; the age-band levels need the building year."""
+def match(groups, shop, min_n=MIN_N, min_building=MIN_N_BUILDING):
+    """(level, certificates): the first level with enough certificates (>= min_building for the same building, >= min_n
+    for the others); the age-band levels need the building year."""
     b = shop.get("band")
     tries = [("building", groups["building"].get(shop.get("ref14")))]
     if b:
@@ -268,7 +271,7 @@ def match(groups, shop, min_n=MIN_N):
                   ("district", groups["district"].get((shop.get("district"), b))),
                   ("city", groups["city"].get(b))]
     for level, certs in tries:
-        if certs and len(certs) >= min_n:
+        if certs and len(certs) >= (min_building if level == "building" else min_n):
             return level, certs
     return "none", []
 
@@ -300,6 +303,20 @@ def he0_label(scope, median, limit):
     if median <= limit:
         return "likely meets"
     return "needs deep retrofit" if median > 2 * limit else "needs improvement"
+
+
+def reduction(scope, q, limit):
+    """Reduction needed to meet the HE0 limit, % of today's energy: (q - limit) / q; 0 if already at or below; None
+    without an HE0 limit (useful area <= 50 m2) or without comparables."""
+    if scope == "outside" or q is None:
+        return None
+    return round(max(0.0, (q - limit) / q * 100), 1) if q > 0 else 0.0
+
+
+def reduction_band(r):
+    if r is None:
+        return None
+    return "< 30 %" if r < 30 else "30-60 %" if r <= 60 else "> 60 %"
 
 
 def building_years(years, cons):
@@ -407,7 +424,8 @@ def shops(cat, census=CENSUS):
     years = cat_years(cat)
     areas = energy_cards.cat_areas(cat, census)                 # {ref|x|y: (ground_lo, total_hi, method)}, memory only
     cols = ["key", "district", "barri", "ref", "age_band", "year_source", "bearing", "vsc_class", "funnel", "he0_scope",
-            "limit", "level", "n", "p25", "p50", "p75", "share_ab", "share_efg", "label"]
+            "limit", "level", "n", "p25", "p50", "p75", "share_ab", "share_efg", "label",
+            "cut_p25", "cut_p50", "cut_p75", "cut_band"]
     out, tot = {}, defaultdict(list)
     for r, a in zip(vsc, ans):
         k14 = ref14(r["ref"])
@@ -419,24 +437,28 @@ def shops(cat, census=CENSUS):
         scope = he0_scope(lo, hi)
         limit = D2_LIMIT if r["climate_zone"] == "D2" else HE0_LIMIT
         label = he0_label(scope, st.get("p50"), limit)
+        cuts = [reduction(scope, st.get(q), limit) for q in ("p25", "p50", "p75")]
+        band = reduction_band(cuts[1])
         out[r["shop_idx"]] = [r["key"], r["district"], r["barri"], r["ref"], shop["band"],
                               "CAT record 13" if year else None, _num(r["bearing_best"]), r["status"], a, scope, limit,
                               level, len(certs), st.get("p25"), st.get("p50"), st.get("p75"), st.get("share_ab"),
-                              st.get("share_efg"), label]
+                              st.get("share_efg"), label] + cuts + [band]
         if r.get("duplicate_of"):
             continue                                            # 77 exact copies: counted once in the totals
         for grp in ("all", f"district:{r['district']}") + (("candidates", f"candidates:{r['district']}") if a == "candidate" else ()):
-            tot[grp].append((st, lo, label, scope, level))
+            tot[grp].append((st, lo, label, scope, level, band))
     summary = {}
     for grp, items in sorted(tot.items()):
-        with_area = [(s, lo) for s, lo, _, _, _ in items if s and lo]
+        with_area = [(s, lo) for s, lo, _, _, _, _ in items if s and lo]
         summary[grp] = {"premises": len(items),
-                        "labels": dict(sorted(Counter(lb for _, _, lb, _, _ in items).items())),
-                        "he0_scope": dict(sorted(Counter(sc for _, _, _, sc, _ in items).items())),
-                        "levels": dict(sorted(Counter(lv for _, _, _, _, lv in items).items())),
+                        "labels": dict(sorted(Counter(lb for _, _, lb, _, _, _ in items).items())),
+                        "he0_scope": dict(sorted(Counter(sc for _, _, _, sc, _, _ in items).items())),
+                        "levels": dict(sorted(Counter(lv for _, _, _, _, lv, _ in items).items())),
+                        "cut_bands": {b: sum(1 for *_, bd in items if bd == b) for b in ("< 30 %", "30-60 %", "> 60 %")}
+                                     | {"no HE0 limit or no comparables": sum(1 for *_, bd in items if bd is None)},
                         "energy_today": _range(with_area)}
     meta = json.load(open(META, encoding="utf-8"))
-    res = {"about": "ENERGY v1: for each empty shop, the non-renewable primary energy of comparable existing homes (ICAEN "
+    res = {"about": "ENERGY v1.1: for each empty shop, the non-renewable primary energy of comparable existing homes (ICAEN "
                     "certificates), against the HE0 limit for a change of use. An estimate from neighbouring certificates, "
                     "not a certificate of this shop. Built by Bars's files/9_energy/code/icaen.py shops.",
            "sources": {"icaen": f"Generalitat de Catalunya. Departament de Territori, Habitatge i Transició Ecològica. "
@@ -446,11 +468,14 @@ def shops(cat, census=CENSUS):
                                                  "record 14 areas via annex4_grup.py), accessed 11 Nov 2026; only the age band "
                                                  "and counts are published",
                        "funnel": ans_src, "vsc": str(SHOPS.relative_to(ROOT))},
-           "rule": {"min_certificates": MIN_N, "levels": list(LEVELS), "limit_C": HE0_LIMIT, "limit_D2": D2_LIMIT,
+           "rule": {"min_certificates": MIN_N, "min_certificates_same_building": MIN_N_BUILDING, "levels": list(LEVELS), "limit_C": HE0_LIMIT, "limit_D2": D2_LIMIT,
                     "likely meets": "median <= limit", "needs improvement": "limit < median <= 2 x limit",
                     "needs deep retrofit": "median > 2 x limit",
                     "he0_scope": "outside if the CAT built area (largest candidate, basement included) <= 50 m2; applies "
                                  "if ground-floor built x 0.75 > 50 m2; else uncertain; unknown without a CAT area",
+                    "reduction": "cut_pXX = (pXX - limit) / pXX in % of today's energy, 0 if already at or below, "
+                                 "null without an HE0 limit or without comparables; cut_band from the median: "
+                                 "< 30 %, 30-60 %, > 60 %",
                     "useful_over_built": list(RATIOS), "units": "kWh/m2·year, non-renewable primary energy"},
            "summary": summary, "cols": cols, "shops": out}
     json.dump(res, open(ENERGY, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
