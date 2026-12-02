@@ -1,0 +1,238 @@
+{
+ "about": "Bhavini's funnel before and after VSC v2 replaced the XGBoost daylight step. Built by apply_vsc_to_funnel.py.",
+ "keep_shop_cut": 4.0,
+ "before": {
+  "answers": {
+   "not allowed": 306,
+   "not liveable": 1007,
+   "keep it a shop": 545,
+   "not modelled": 3332,
+   "candidate": 959
+  },
+  "of which dark (XGBoost)": 212,
+  "by_district": {
+   "Ciutat Vella": {
+    "not allowed": 67,
+    "not liveable": 149,
+    "keep it a shop": 3,
+    "not modelled": 309,
+    "candidate": 108
+   },
+   "Eixample": {
+    "not allowed": 46,
+    "not liveable": 126,
+    "keep it a shop": 9,
+    "not modelled": 797,
+    "candidate": 246
+   },
+   "Gràcia": {
+    "not allowed": 18,
+    "not liveable": 124,
+    "keep it a shop": 25,
+    "not modelled": 301,
+    "candidate": 99
+   },
+   "Horta-Guinardó": {
+    "not allowed": 15,
+    "not liveable": 57,
+    "keep it a shop": 78,
+    "not modelled": 244,
+    "candidate": 91
+   },
+   "Les Corts": {
+    "not allowed": 12,
+    "not liveable": 38,
+    "keep it a shop": 52,
+    "not modelled": 179,
+    "candidate": 20
+   },
+   "Nou Barris": {
+    "not allowed": 15,
+    "not liveable": 64,
+    "keep it a shop": 41,
+    "not modelled": 246,
+    "candidate": 82
+   },
+   "Sant Andreu": {
+    "not allowed": 34,
+    "not liveable": 99,
+    "keep it a shop": 56,
+    "not modelled": 218,
+    "candidate": 68
+   },
+   "Sant Martí": {
+    "not allowed": 65,
+    "not liveable": 72,
+    "keep it a shop": 141,
+    "not modelled": 390,
+    "candidate": 62
+   },
+   "Sants-Montjuïc": {
+    "not allowed": 22,
+    "not liveable": 183,
+    "keep it a shop": 66,
+    "not modelled": 281,
+    "candidate": 112
+   },
+   "Sarrià-Sant Gervasi": {
+    "not allowed": 12,
+    "not liveable": 95,
+    "keep it a shop": 74,
+    "not modelled": 367,
+    "candidate": 71
+   }
+  }
+ },
+ "after": {
+  "answers": {
+   "not allowed": 306,
+   "not liveable": 795,
+   "keep it a shop": 559,
+   "not modelled": 3332,
+   "candidate": 1157
+  },
+  "of which dark (XGBoost)": 0,
+  "by_district": {
+   "Ciutat Vella": {
+    "not allowed": 67,
+    "not liveable": 126,
+    "keep it a shop": 3,
+    "not modelled": 309,
+    "candidate": 131
+   },
+   "Eixample": {
+    "not allowed": 46,
+    "not liveable": 119,
+    "keep it a shop": 9,
+    "not modelled": 797,
+    "candidate": 253
+   },
+   "Gràcia": {
+    "not allowed": 18,
+    "not liveable": 81,
+    "keep it a shop": 26,
+    "not modelled": 301,
+    "candidate": 141
+   },
+   "Horta-Guinardó": {
+    "not allowed": 15,
+    "not liveable": 44,
+    "keep it a shop": 80,
+    "not modelled": 244,
+    "candidate": 102
+   },
+   "Les Corts": {
+    "not allowed": 12,
+    "not liveable": 29,
+    "keep it a shop": 52,
+    "not modelled": 179,
+    "candidate": 29
+   },
+   "Nou Barris": {
+    "not allowed": 15,
+    "not liveable": 46,
+    "keep it a shop": 43,
+    "not modelled": 246,
+    "candidate": 98
+   },
+   "Sant Andreu": {
+    "not allowed": 34,
+    "not liveable": 82,
+    "keep it a shop": 56,
+    "not modelled": 218,
+    "candidate": 85
+   },
+   "Sant Martí": {
+    "not allowed": 65,
+    "not liveable": 58,
+    "keep it a shop": 142,
+    "not modelled": 390,
+    "candidate": 75
+   },
+   "Sants-Montjuïc": {
+    "not allowed": 22,
+    "not liveable": 150,
+    "keep it a shop": 70,
+    "not modelled": 281,
+    "candidate": 141
+   },
+   "Sarrià-Sant Gervasi": {
+    "not allowed": 12,
+    "not liveable": 60,
+    "keep it a shop": 78,
+    "not modelled": 367,
+    "candidate": 102
+   }
+  }
+ },
+ "moved": {
+  "not liveable -> keep it a shop": 14,
+  "not liveable -> candidate": 198
+ },
+ "candidates_by_daylight": {
+  "borderline (VSC 15–27 %)": 408,
+  "daylight risk (VSC < 15 %), check with Radiance": 581,
+  "good (VSC ≥ 27 %)": 147,
+  "daylight not checked": 21
+ },
+ "candidates_by_district_and_daylight": {
+  "Ciutat Vella": {
+   "daylight risk (VSC < 15 %), check with Radiance": 98,
+   "good (VSC ≥ 27 %)": 13,
+   "borderline (VSC 15–27 %)": 20
+  },
+  "Eixample": {
+   "daylight risk (VSC < 15 %), check with Radiance": 91,
+   "borderline (VSC 15–27 %)": 116,
+   "good (VSC ≥ 27 %)": 40,
+   "daylight not checked": 6
+  },
+  "Gràcia": {
+   "daylight risk (VSC < 15 %), check with Radiance": 101,
+   "borderline (VSC 15–27 %)": 29,
+   "good (VSC ≥ 27 %)": 8,
+   "daylight not checked": 3
+  },
+  "Horta-Guinardó": {
+   "daylight risk (VSC < 15 %), check with Radiance": 39,
+   "borderline (VSC 15–27 %)": 40,
+   "good (VSC ≥ 27 %)": 20,
+   "daylight not checked": 3
+  },
+  "Les Corts": {
+   "borderline (VSC 15–27 %)": 12,
+   "daylight risk (VSC < 15 %), check with Radiance": 12,
+   "daylight not checked": 1,
+   "good (VSC ≥ 27 %)": 4
+  },
+  "Nou Barris": {
+   "borderline (VSC 15–27 %)": 43,
+   "daylight risk (VSC < 15 %), check with Radiance": 38,
+   "daylight not checked": 3,
+   "good (VSC ≥ 27 %)": 14
+  },
+  "Sant Andreu": {
+   "good (VSC ≥ 27 %)": 16,
+   "borderline (VSC 15–27 %)": 47,
+   "daylight risk (VSC < 15 %), check with Radiance": 22
+  },
+  "Sant Martí": {
+   "borderline (VSC 15–27 %)": 36,
+   "daylight not checked": 3,
+   "good (VSC ≥ 27 %)": 10,
+   "daylight risk (VSC < 15 %), check with Radiance": 26
+  },
+  "Sants-Montjuïc": {
+   "daylight risk (VSC < 15 %), check with Radiance": 83,
+   "borderline (VSC 15–27 %)": 43,
+   "good (VSC ≥ 27 %)": 14,
+   "daylight not checked": 1
+  },
+  "Sarrià-Sant Gervasi": {
+   "daylight risk (VSC < 15 %), check with Radiance": 71,
+   "good (VSC ≥ 27 %)": 8,
+   "borderline (VSC 15–27 %)": 22,
+   "daylight not checked": 1
+  }
+ }
+}

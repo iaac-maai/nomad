@@ -1046,7 +1046,7 @@ header.bar .wrap { grid-template-columns: auto auto minmax(0, 1fr) auto }
       <tr><td>Real plan scans</td><td>CubiCasa5K, test split only (<a href="https://zenodo.org/records/2613548" target="_blank" rel="noopener">Zenodo</a>)</td><td>CC BY-NC-SA 4.0 · non-commercial use only</td></tr>
       <tr><td>Plan reader model</td><td>floorplan-to-3d (Yytsi), trained on CubiCasa5K</td><td>MIT</td></tr>
       <tr><td>3D export</td><td>IfcOpenShell; trimesh</td><td>LGPL-3.0; MIT</td></tr>
-      <tr><td>Daylight (Exp 4)</td><td>Ladybug Tools + Radiance, XGBoost; team experiment (folder exp1_daylight)</td><td>AGPL-3.0 (Ladybug), Apache-2.0</td></tr>
+      <tr><td>Daylight (VSC v2)</td><td>Sky seen at each shop's street facade (VSC, BRE method), building heights from ICGC LiDAR; Bars's files/5_daylight. Validated with Ladybug Tools + Radiance. Exp 4's XGBoost model is no longer used</td><td>own results; ICGC LiDAR CC BY 4.0; AGPL-3.0 (Ladybug, as a tool)</td></tr>
       <tr><td>Daylight method</td><td>EN 17037 (daylight in buildings): target and minimum daylight factor for Barcelona</td><td>European standard, method cited</td></tr>
       <tr><td>Weather file</td><td>Barcelona TMYx (ESP_CT_Barcelona.081800_TMYx.epw), <a href="https://climate.onebuilding.org" target="_blank" rel="noopener">climate.onebuilding.org</a></td><td>to check</td></tr>
       <tr><td>Rule cards (Exp 3)</td><td>open-notebook (vector search) and Gemini 3.5 Flash Lite (drafting)</td><td>MIT (open-notebook); Gemini: Google API terms</td></tr>
@@ -1094,23 +1094,26 @@ Promise.all(["data/nomad.json", "data/premises.json", "data/basemap.json"].map(u
   .then(([d, p, b, dl]) => { D = d; P = p.rows.map(r => Object.fromEntries(p.cols.map((c, i) => [c, r[i]]))); B = b; DL = dl; attachDaylight(); rescoreAnswers(); start(); })
   .catch(e => { $("#answer").innerHTML = `<p>The data did not load (${esc(e.message)}). Reload the page.</p>`; });
 
-/* ---------- daylight, Exp 4 (the daylight model, folder exp1_daylight): data/daylight.json, built by 02_Code/src/app/daylight_site.py
-   from exp1_daylight/shops_bcn_pred.csv and daylight_thresholds.json. Replaces the old per-shop df / lit of premises.json. ---------- */
-const DLC = { L: ["livable", "YES"], C: ["needs a change", "CHECK"], N: ["not livable", "NO"] };
+/* ---------- daylight (Bars's step): data/daylight.json, VSC v2, built by Bars's files/5_daylight/code/apply_vsc_to_funnel.py
+   from Bars's files/5_daylight/output/daylight_vsc_v2.csv. The XGBoost model of Exp 4 is no longer used: lit_m and share
+   are empty, so the layouts use the assumed lit depth. Classes G good, B borderline, P daylight risk, U not checked. ---------- */
+const DLC = { G: ["good (VSC ≥ 27 %)", "YES"], B: ["borderline (VSC 15–27 %)", "CHECK"],
+  P: ["daylight risk (VSC < 15 %), check with Radiance", "CHECK"], U: ["daylight not checked", ""] };
 const dec = (x, k = 2) => Number(x).toFixed(k).replace(".", ",");
 function attachDaylight() {
   P.forEach(r => {
-    r.df = null; r.lit = null; r.dl = null;                     // the old model's numbers are out of date
-    const list = DL && DL.shops[`${(r.ref || "").slice(0, 14)}|${r.street} ${r.num}`];
+    r.df = null; r.lit = null; r.dl = null;                     // the XGBoost numbers are no longer used
+    const k = `${(r.ref || "").slice(0, 14)}|${r.street} ${r.num}`, list = DL && (DL.shops[k] || (DL.shops_more || {})[k]);
     if (!list) return;
     let best = list[0];
     if (list.length > 1) { const [la, lo] = utmToLatLng(r.x, r.y); best = list.reduce((a, q) => ((q[0] - lo) ** 2 + (q[1] - la) ** 2 < (a[0] - lo) ** 2 + (a[1] - la) ** 2 ? q : a)); }
-    r.dl = { lit: best[2], share: best[3], cls: best[4], check: best[5] };
-    r.lit = best[2];                                            // the layouts use the new lit depth
+    const c = DL.cols, at = k => best[c.indexOf(k)];
+    r.dl = { cls: at("class"), check: at("check"), vsc: at("vsc"), sun: at("sun_h") };
   });
 }
-/* the map's answer (src/check/avoid.py, same order of reasons) for every shop with a match in daylight.json:
-   dark now means the new "not livable" class. Shops without a match keep premises.json's answer. */
+/* the map's answer (avoid.py, same order of reasons), daylight step only, as apply_vsc_to_funnel.py: daylight never removes a
+   shop. A shop that the old XGBoost "dark" rule removed goes on to "keep it a shop" or "candidate"; a candidate's text
+   ends with its VSC label. Every other answer is premises.json's. */
 function quantile(xs, q) { const s = xs.slice().sort((a, b) => a - b), p = (s.length - 1) * q, i = Math.floor(p); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (p - i); }
 function rescoreAnswers() {
   if (!DL) return;
@@ -1118,30 +1121,28 @@ function rescoreAnswers() {
   P.forEach(r => {
     if (!r.dl) return;
     r.ans0 = r.ans;
-    const d = r.dl, h = r.homes, day = `daylight: ${DLC[d.cls][0]}, ${dec(d.lit, 1)} m daylit`;
+    const h = r.homes, day = `daylight: ${DLC[r.dl.cls][0]}`;
     if (r.housing === "NO") return;                              // not allowed: unchanged
-    if (r.ans === "not liveable" && /^no home that passes/.test(r.awhy || "")) return;   // the rules, not daylight: unchanged
-    if (d.cls === "N") { r.ans = "not liveable"; r.awhy = `dark: the daylit zone is only ${dec(d.lit, 1)} m deep, under ${dec(DL.classes.room_min_m, 1)} m`; }
-    else if (r.shops <= cut) { r.ans = "keep it a shop"; r.awhy = `only ${r.shops} shops within 100 m (lowest 10 % of the city)`; }
-    else if (h != null) { r.ans = "candidate"; r.awhy = `${h} home${h === 1 ? "" : "s"} fit; ${day}`; }
-    else { r.ans = "not modelled"; r.awhy = `zone and street allow it; no clean outline yet (shared ground floor or no street façade); ${day}`; }
+    if (r.ans === "not liveable" && /^dark:/.test(r.awhy || "")) {
+      if (r.shops <= cut) { r.ans = "keep it a shop"; r.awhy = `only ${r.shops} shops within 100 m (lowest 10 % of the city)`; }
+      else if (h > 0) { r.ans = "candidate"; r.awhy = `${h} home${h === 1 ? "" : "s"} fit; ${day}`; }
+    } else if (r.ans === "candidate") r.awhy = (r.awhy || "").replace(/; daylight(:.*| [\d.]+ %)$/, "") + `; ${day}`;
   });
 }
 function dlThreshold() {
-  const t = DL.thresholds;
-  return `${t.method} target for Barcelona: daylight factor ${dec(t.D_target_pct)} % (minimum ${dec(t.D_minimum_pct)} %), from the ${esc(t.weather)} weather file`;
+  return `VSC = the share of the overcast sky seen at the shop's street facade (BRE method); good ≥ 27 %, borderline 15–27 %, risk < 15 % (BRE guidance, not law)`;
 }
 function dlClasses() {
-  const c = DL.classes;
-  return `livable = a ${c.home_min_m2} m² home fits in the daylit zone (Decret 141 minimum dwelling); needs a change = daylit zone at least ${dec(c.room_min_m, 1)} m deep; not livable = less`;
+  return `a risk is a label, never a reason to drop a shop: check it with a Radiance simulation of the room`;
 }
 function dlNote() {
-  const v = DL.validation;
-  return `the daylight model (Exp 4): ${DL.simulations} Radiance simulations + ${esc(DL.model)}; lit depth checked on ${v.shops} real shops against Radiance, mean error ${dec(v.lit_depth_mae_m)} m. Floor height and windows assumed.`;
+  return `Building heights from ICGC LiDAR (cornice seen from the street); validated against ${DL.simulations} Radiance variants. A screening of the sky at the window, not of the room's depth or window size. Replaces the XGBoost model of Exp 4.`;
 }
 function dlHtml(d) {                                             // one shop's daylight, in words
-  return `<span class="pill ${DLC[d.cls][1]}">${DLC[d.cls][0]}</span> ${dec(d.lit, 1)} m of floor in from the window reach the target (${Math.round(100 * d.share)} % of the floor) · model estimate (XGBoost); will be replaced by a sky-view (VSC) check`
-    + (d.check ? ` · <b>check the street width by hand</b>` : "");
+  return `<span class="pill ${DLC[d.cls][1]}">${DLC[d.cls][0]}</span>`
+    + (d.vsc != null ? ` VSC ${dec(d.vsc, 1)} % at the street facade` : " no street facade found for this shop")
+    + (d.sun != null ? ` · ${d.sun} h of winter sun (21 Sep–21 Mar)` : "") + " · VSC v2 screening"
+    + (d.check ? ` · <b>check by hand: the address is far from the facade or near the city border</b>` : "");
 }
 
 function start() {
@@ -1418,7 +1419,7 @@ function initSearch() {
 /* map: Barcelona's zones (merged, 3 m) and every premises as a dot */
 let sel = null, view = null, layers = { YES: true, CHECK: true, NO: true }, mapMode = "zone";
 // NOMAD's answer for each empty shop (src/check/avoid.py): the first reason that applies
-const ANS = [["candidate", "--m-yes", "candidate: homes fit, daylight not dark"], ["not liveable", "--m-no", "avoid: not liveable"],
+const ANS = [["candidate", "--m-yes", "candidate: homes fit (daylight is a label, never a removal)"], ["not liveable", "--m-no", "avoid: not liveable"],
   ["keep it a shop", "--m-blue", "avoid: keep it a shop"], ["not allowed", "--m-slate", "avoid: zone does not allow it"], ["not modelled", "--m-line", "not modelled yet"]];
 const ansLayers = Object.fromEntries(ANS.map(([k]) => [k, true]));
 /* whole buildings (src/zoning/warehouses.py): warehouses, commercial and office buildings with no homes */
@@ -1541,7 +1542,7 @@ function drawSteps() {
     ["Read the building", `A plan drawing becomes an outline and a street façade; the Catastro gives the building.`, "Exp 1", "#exp1", "#check"],
     ["Check zoning", `${Math.round(100 * z.housing.YES / z.empty_premises)} % of empty shops stand in a zone that admits housing.`, "Exp 2", "#exp2", "#check"],
     ["Extract the rules", `${fmt(e.rules.pieces)} pieces of ${e.rules.norms} norms in one rulebook; ${D.rules.length} rule cards.`, "Exp 3", "#exp3", "#rules"],
-    ["Predict daylight", "An AI model trained on Radiance simulations predicts daylight in seconds.", "Exp 4", "#exp4", "#check"],
+    ["Screen daylight", "The sky seen at every shop's street facade (VSC), from LiDAR building heights. A daylight risk is checked with Radiance, never dropped.", "Exp 4", "#exp4", "#check"],
     ["Check the shop", `Every rule with its article: ${v.YES} YES, ${v.PARTLY} PARTLY, ${v.NO} NO over ${n} shops.`, "Exp 5", "#exp5", "#design"],
     ["Fit the homes", `One layout per circulation strategy, each checked again; ${fmt(st.homes_most.new)} legal homes when as many as fit.`, "Exp 5", "#exp5", "#design"],
     ["Report", "Plans, 3D, verdict and articles on one sheet; IFC and glTF for BIM and the web.", "Exp 5", "#exp5", "#saved"]];
@@ -1693,10 +1694,10 @@ function drawExps() {
       chart: bars([["before the fixes", 75, C("--muted")], ["after", pct(e.golden.answer_accuracy), C("--yes")]], 100, " %"),
       l: "The golden set found real bugs: shop conversions need 2,40 m (Annex 4 Grups B, C and D), not 2,50 m, and 8 shops had been thrown out for it." },
     { id: "exp4", tag: "EXP 4 · STEP 5 · TEAM", h: "Can AI predict daylight without a simulation?",
-      p: DL ? `${DL.simulations} shop variants simulated in Radiance (Ladybug/Honeybee); ${DL.model} learns the daylight and how many metres of floor reach the ${DL.thresholds.method} target for Barcelona (daylight factor ${dec(DL.thresholds.D_target_pct)} %, minimum ${dec(DL.thresholds.D_minimum_pct)} %, from the TMYx weather file). Then all ${fmt(DL.counts.shops)} empty shops of the 2024 census, in ${DL.counts.districts} districts, predicted in seconds: ${fmt(DL.counts.livable)} livable, ${fmt(DL.counts.needs_change)} need a change, ${fmt(DL.counts.not_livable)} not livable (${dlClasses()}). Lit depth checked on ${DL.validation.shops} real shops against Radiance: mean error ${dec(DL.validation.lit_depth_mae_m)} m. Floor height and windows assumed.`
+      p: DL ? `Exp 4 simulated shop variants in Radiance (Ladybug/Honeybee) and trained XGBoost to predict their daylight (R² 0.80 on unseen variants). It is no longer used: after the jury, daylight is screened without machine learning. NOMAD now measures the sky seen at every shop's street facade (VSC v2): of ${fmt(DL.counts.shops)} empty premises in ${DL.counts.districts} districts, ${fmt(DL.counts.good)} good, ${fmt(DL.counts.borderline)} borderline, ${fmt(DL.counts.risk)} daylight risk (check with Radiance), ${fmt(DL.counts.not_checked)} not checked (no street facade found). ${dlThreshold()}; ${dlClasses()}. ${dlNote()}`
          : "the daylight results did not load.",
       chart: `<div class="fig">R² of the first 50 simulations (mean daylight factor)</div>` + bars([["XGBoost", 0.80, C("--blue")], ["rule of thumb", 0.65, C("--muted")]], 1, " R²"),
-      l: "The model starts from the rule of thumb and corrects it with the number of lit façades and the window size." },
+      l: "The model was replaced by a geometric screening of every shop; Radiance stays for the shops at risk." },
     { id: "exp5", tag: "EXP 5 · STEPS 6-8", h: "Can NOMAD check a shop, fit legal homes and build them in 3D?",
       p: `${n} shops asking for two one-bedroom flats and one two-bedroom flat: ${v.YES} YES, ${v.PARTLY} PARTLY, ${v.NO} NO. Layouts as circulation strategies: ${fmt(st.homes_as_asked.new)} homes as asked and ${fmt(st.homes_most.new)} at most (the old patio layouts: ${fmt(st.homes_most.old)}, but ${fmt(st.old_most_patio_only_flats)} of those flats were lit only by a patio, which is not their façade). Every layout is built in Rhino and exported as IFC.`,
       chart: bars([["as asked", st.homes_as_asked.new, C("--muted")], ["most homes", st.homes_most.new, C("--terra")], ["old, patios", st.homes_most.old, C("--slate")]], st.homes_most.old * 1.15),
@@ -2238,7 +2239,7 @@ function keyTables(src, f, R, asked, prem) {
   const c = R.shopDrawn && R.shopDrawn.outline ? (R.reach = R.reach || reachArea(R.shopDrawn)) : 0;
   if (c && !(R.shopDrawn.floors > 1)) site.push(["Floor the law can reach", `${fmt(Math.round(c))} m²`, "Floor within 9 m of a street facade: a flat lit from one facade cannot go deeper (Decret 141/2012 Annex 1 3.6.2)."], ["Reachable floor used", `${Math.min(100, Math.round(100 * f.used / c))} %`]);
   site.push(["Façade with light", `${R.shop.facade_m} m`]);
-  if (prem && prem.dl) site.push(["Daylight", cap1(DLC[prem.dl.cls][0])], [`Target DF ${dec(DL.thresholds.D_target_pct)} % reaches`, `${dec(prem.dl.lit, 1)} m`]);
+  if (prem && prem.dl) site.push(["Daylight", cap1(DLC[prem.dl.cls][0])], ["VSC at the street facade", prem.dl.vsc != null ? `${dec(prem.dl.vsc, 1)} %` : "not checked"]);
   return `<table class="kt"><tbody>${ktGroup("Homes", homes.map(ktRow))}${scores.length ? ktGroup("Scores", scores.map(ktRow)) : ""}${ktGroup("Floor", floor, ["m²", "Share"])}${ktGroup("Site", site.map(ktRow))}</tbody></table>`;
 }
 function drawWorkspace() {
@@ -2505,8 +2506,8 @@ const TYPO = [["old town (12)", "#B9785C"], ["Eixample type (13a)", "#D2A957"], 
   ["industrial", "#8E8A84"], ["facility or system", "#B4A6CF"], ["other", "#C9C5BC"]];
 const USES = [["1", "residential", "#DED3BD"], ["4_2", "retail", "#E2A35A"], ["4_1", "office", "#7FA4CC"], ["3", "industrial", "#97928A"],
   ["4_3", "public services", "#A98FCB"], ["", "other", "#C9C5BC"]];
-const NOMADC = { YES: "#3F8F5A", PARTLY: "#C98A2B", CHECK: "#C98A2B", NO: "#C4473A", ZONE: "#7E9CB0", NOZONE: "#4A4F55", "": "#CBC7BF" };   // NOZONE = the 2D map's --m-slate
-const ANSKEY = [["YES", "livable"], ["PARTLY", "needs a change"], ["NO", "not livable"], ["ZONE", "zone only"], ["NOZONE", "zone does not allow homes"], ["", "no empty shop"]];
+const NOMADC = { YES: "#3F8F5A", PARTLY: "#C98A2B", RISK: "#C98A2B", CHECK: "#C98A2B", NO: "#C4473A", ZONE: "#7E9CB0", NOZONE: "#4A4F55", "": "#CBC7BF" };   // NOZONE = the 2D map's --m-slate
+const ANSKEY = [["YES", "livable: daylight good"], ["PARTLY", "daylight borderline"], ["RISK", "daylight risk: check with Radiance"], ["ZONE", "zone only"], ["NOZONE", "zone does not allow homes"], ["", "no empty shop"]];
 const GROUND = { road_main: ["main roads", "#8F969D"], road: ["streets", "#ABB0B5"], path: ["civic and pedestrian paths", "#D6C9B2"],
   park: ["parks and gardens", "#7DB463"], forest: ["forest", "#4E8C4A"], rail: ["railway", "#7E746D"], water: ["port and water", "#6FA6CF"],
   facility: ["facility ground", "#D9CCBD"] };
@@ -2571,15 +2572,15 @@ function buildingTypo(ref, x, y) {
   if (t === undefined) { t = Z.byRef.get(ref); if (t === undefined) { const p = Z.at(x, y); t = p ? p.typ : 10; } Z.ref.set(ref, t); }
   return t;
 }
-/* NOMAD's answer per building (cadastral ref, first 14 characters): the daylight class of its empty shops (the daylight model,
-   r.dl.cls), L = livable, C = needs a change, N = not livable; a zone that takes no housing is "zone does not allow homes"
+/* NOMAD's answer per building (cadastral ref, first 14 characters): the daylight class of its empty shops (VSC v2, r.dl.cls):
+   G good = YES, B borderline = PARTLY, P daylight risk = RISK (amber, like PARTLY; never red), U not checked = zone only; a zone that takes no housing is "zone does not allow homes"
    whatever the daylight. A shop without a daylight match falls back to the zone answer of city.index.shops: NO is "zone
    does not allow homes", YES or CHECK is "zone only". With several shops the best answer wins. */
 let CITYANS = null;
 function answerIndex() {
   if (CITYANS) return CITYANS;
-  const rank = { NOZONE: -1, NO: 0, ZONE: 1, PARTLY: 2, YES: 3 }, m = new Map(), put = (ref, a) => { const o = m.get(ref); if (o === undefined || rank[a] > rank[o]) m.set(ref, a); };
-  P.forEach(r => { if (r.ref && r.dl) put(r.ref.slice(0, 14), r.housing === "NO" ? "NOZONE" : { L: "YES", C: "PARTLY", N: "NO" }[r.dl.cls] || "ZONE"); });
+  const rank = { NOZONE: -1, NO: 0, ZONE: 1, RISK: 2, PARTLY: 3, YES: 4 }, m = new Map(), put = (ref, a) => { const o = m.get(ref); if (o === undefined || rank[a] > rank[o]) m.set(ref, a); };
+  P.forEach(r => { if (r.ref && r.dl) put(r.ref.slice(0, 14), r.housing === "NO" ? "NOZONE" : { G: "YES", B: "PARTLY", P: "RISK", U: "ZONE" }[r.dl.cls] || "ZONE"); });
   const lit = new Set(m.keys());
   ((city && city.index && city.index.shops) || []).forEach(s => {
     const ref = s[5]; if (!ref || lit.has(ref)) return;
@@ -2662,7 +2663,7 @@ function initCity() {
     const wx = hit.point.x + city.cx, wy = -hit.point.z + city.cy;
     $("#cityhud").innerHTML = `<b>Catastro ${esc(ref)}</b><div class="meta">${esc((TYPO[typ] || TYPO[10])[0])} · ${esc(String(use).replace(/^[\d_]+/, "").replace(/_/g, " "))} · ${floors} floors${dwell ? " · " + dwell + " dwellings" : ""}</div>
       ${shops.length ? shops.slice(0, 3).map(p => `<div>${esc(p.street)} ${esc(p.num)}: empty, zone <span class="pill ${p.housing}">${WORD[p.housing]}</span></div>`).join("") : `<div class="hint2">No empty shop in the 2024 census.</div>`}
-      ${st ? `<div>NOMAD: <span class="pill ${/ZONE/.test(st) ? "" : st}">${ANSKEY.find(([k]) => k === st)[1]}</span></div>` : ""}
+      ${st ? `<div>NOMAD: <span class="pill ${/ZONE/.test(st) ? "" : st === "RISK" ? "PARTLY" : st}">${ANSKEY.find(([k]) => k === st)[1]}</span></div>` : ""}
       <div id="hudwh"></div>`;
     const tok = ++cityPick, jump = () => setTimeout(() => { if (tok === cityPick) $("#hero3").scrollIntoView({ behavior: "smooth", block: "start" }); }, 900);   // see the yellow first; the answer is in Find your shop
     const far = p => Math.hypot(p.x - wx, p.y - wy), shop = shops.slice().sort((a, c) => far(a) - far(c))[0];
