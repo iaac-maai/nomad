@@ -176,8 +176,9 @@ class Lidar:
         return out
 
     def ground_at(self, x, y):
-        """Local ground (m a.s.l.): median of the ground cells within 3 m, else 10 m, else 25 m; NaN if none."""
-        for r in (3, 10, 25):
+        """Local ground (m a.s.l.): median of the ground cells within 3 m, else 10, 25, 50, 100 m (narrow lanes have
+        few ground points); NaN if none."""
+        for r in (3, 10, 25, 50, 100):
             gx, gy = np.meshgrid(np.arange(-r, r + 1) + x, np.arange(-r, r + 1) + y)
             v = self.sample(gx, gy, 1)
             v = v[np.isfinite(v)]
@@ -216,6 +217,8 @@ def edge_heights(city, lidar, chunk=200_000):
     p75 = np.full(n_parts, np.nan)
     gpart = np.full(n_parts, np.nan)
     for k, g in enumerate(city.geoms):
+        if g.is_empty:                                       # an invalid footprint emptied by buffer(0): walls only
+            continue
         x0, y0, x1, y1 = g.bounds
         gx, gy = np.meshgrid(np.arange(np.floor(x0), np.ceil(x1) + 1) + 0.5, np.arange(np.floor(y0), np.ceil(y1) + 1) + 0.5)
         inside = shapely.contains_xy(g, gx, gy)
@@ -451,11 +454,15 @@ def screen(runs=None, city=None):
                         if f["point"] not in zcache:
                             zcache[f["point"]] = m["lidar"].ground_at(*f["point"])
                         z = zcache[f["point"]] + Z_REF
+                        if not np.isfinite(z):                         # no LiDAR ground within 100 m: no result here
+                            hcache[k] = None
+                            continue
                         a = horizon(city, f["point"], f["bearing"], own_ref=ref, z=z, heights=m["heights"])
                     else:
                         a = horizon(city, f["point"], f["bearing"], own_ref=ref, ground=m["ground"])
                     hcache[k] = (vsc(a), *sun_hours(a, f["bearing"], sun))
-                res.append((hcache[k][0], f["bearing"], hcache[k][1], hcache[k][2]))
+                if hcache[k] is not None:
+                    res.append((hcache[k][0], f["bearing"], hcache[k][1], hcache[k][2]))
             if not res:
                 out[g].append(dict(base, status="no valid facade", n_facades=0))
                 continue
@@ -586,7 +593,7 @@ def run_v2():
                    "down": sum(1 for r in R if r["status_v1"] in rank and r["status"] in rank and rank[r["status"]] < rank[r["status_v1"]]),
                    "up": sum(1 for r in R if r["status_v1"] in rank and r["status"] in rank and rank[r["status"]] > rank[r["status_v1"]]),
                    "D2": sum(r["climate_zone"] == "D2" for r in R)}
-    both = [r for r in rows if r["vsc_best"] != "" and r.get("vsc_best") is not None and r["vsc_v1"] != ""]
+    both = [r for r in rows if r.get("vsc_best", "") != "" and r.get("vsc_v1", "") != ""]
     dv = np.array([float(r["vsc_best"]) - float(r["vsc_v1"]) for r in both])
 
     # the 5 biggest changes: the first building straight out from the best facade, floors vs LiDAR
@@ -628,7 +635,7 @@ def run_v2():
                 continue
             n = np.array([d[1], -d[0]]) / Ln
             mid = (a + b) / 2
-            if (city.part_ref[city.parts_at(mid - 3 * n)] == ref_i).any():   # make n point outwards
+            if (city.part_ref[city.parts_at(mid + 3 * n)] == ref_i).any():   # make n point outwards
                 n = -n
             out_pt = mid + 3 * n
             if city.parts_at(out_pt).size:                                    # another building: not a street wall
