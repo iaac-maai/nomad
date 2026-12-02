@@ -114,3 +114,4 @@ The same list as the website's Sources table (9 Nov 2026). No row is left "to ch
 
 Removed on 9 Nov 2026 with the features that used them: ResPlan, IfcOpenShell/trimesh and Pyodide (parked layout
 engine, see PARKED.md), the metropolitan-area data (Results section), idealista18 prices, Catastro Visor 3D units.
+| 2026-12-02 | Bars | Claude Code (Claude Opus 5.5) | VSC v2 in Bhavini's funnel (daylight step only, agreed with her): apply_vsc_to_funnel.py and tests; her premises.json, daylight.json and the daylight code of her site | XGBoost dark rule dropped (212 shops: 198 candidate, 14 keep it a shop); poor = "daylight risk" label, never a removal; site checked in headless Edge |

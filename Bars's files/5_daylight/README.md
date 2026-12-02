@@ -132,3 +132,64 @@ python -m pytest "Bars's files/5_daylight/code/test_vsc_city.py" -q
 ```
 Environment: conda env `cadaster` (numpy, shapely, pandas, pvlib, scipy, matplotlib; laspy + lazrs for LiDAR).
 The weather file `data/ESP_CT_Barcelona.081800_TMYx/` is not in git; only derived sun hours are published.
+
+## VSC v2 in Bhavini's funnel (Dec 2026)
+
+Agreed with Bhavini: daylight is Bars's part of her funnel (`Bhavini's files/1_find_the_shops/code/avoid.py`).
+`code/apply_vsc_to_funnel.py` (tests in `code/test_apply_vsc_to_funnel.py`) joins her `app/data/premises.json` to
+`output/daylight_vsc_v2.csv` by ref + x,y (all 6,072 distinct keys match) and rewrites her `premises.json` and
+`daylight.json` in the same format. Only the daylight step changes:
+- the XGBoost "dark" rule (mean daylight factor < 1 %, 212 shops) is no longer used. Those shops go on through her
+  next steps in her order: **198 → candidate**, **14 → keep it a shop** (≤ 4 shops within 100 m, her 10 % cut);
+- every shop gets a VSC label: good (≥ 27 %), borderline (15–27 %), "daylight risk (VSC < 15 %), check with
+  Radiance", or "daylight not checked" (no facade data). **Poor is a label, never a removal**;
+- every other answer and text is unchanged; in a candidate's text only "daylight x.x %" (XGBoost) becomes the VSC
+  label. Her XGBoost columns `df` and `lit` are empty, so the layouts use the assumed lit depth.
+
+**Counts** (`output/funnel_vsc.json`). Her file before → after:
+
+| | not allowed | not liveable | keep it a shop | not modelled | candidate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| premises.json before | 306 | 1,007 (795 no home fits + 212 dark) | 545 | 3,332 | 959 |
+| **after (file and site)** | **306** | **795** | **559** | **3,332** | **1,157** |
+| her site before, in the browser | 306 | 2,691 | 462 | 2,048 | 642 |
+
+Her site did not show the file's answers: its browser rescore re-ran the funnel with the Exp 4 classes of the old
+`daylight.json` and made every "not livable" shop "not liveable" (2,691). It now replays only the step above, so the
+site and the file agree.
+
+| District | not allowed | not liveable | keep it a shop | not modelled | candidate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ciutat Vella | 67 | 149 → 126 | 3 | 309 | 108 → 131 |
+| Eixample | 46 | 126 → 119 | 9 | 797 | 246 → 253 |
+| Gràcia | 18 | 124 → 81 | 25 → 26 | 301 | 99 → 141 |
+| Horta-Guinardó | 15 | 57 → 44 | 78 → 80 | 244 | 91 → 102 |
+| Les Corts | 12 | 38 → 29 | 52 | 179 | 20 → 29 |
+| Nou Barris | 15 | 64 → 46 | 41 → 43 | 246 | 82 → 98 |
+| Sant Andreu | 34 | 99 → 82 | 56 | 218 | 68 → 85 |
+| Sant Martí | 65 | 72 → 58 | 141 → 142 | 390 | 62 → 75 |
+| Sants-Montjuïc | 22 | 183 → 150 | 66 → 70 | 281 | 112 → 141 |
+| Sarrià-Sant Gervasi | 12 | 95 → 60 | 74 → 78 | 367 | 71 → 102 |
+
+**Daylight among the 1,157 candidates:**
+
+| District | candidates | good | borderline | daylight risk | not checked |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ciutat Vella | 131 | 13 | 20 | 98 | 0 |
+| Eixample | 253 | 40 | 116 | 91 | 6 |
+| Gràcia | 141 | 8 | 29 | 101 | 3 |
+| Horta-Guinardó | 102 | 20 | 40 | 39 | 3 |
+| Les Corts | 29 | 4 | 12 | 12 | 1 |
+| Nou Barris | 98 | 14 | 43 | 38 | 3 |
+| Sant Andreu | 85 | 16 | 47 | 22 | 0 |
+| Sant Martí | 75 | 10 | 36 | 26 | 3 |
+| Sants-Montjuïc | 141 | 14 | 43 | 83 | 1 |
+| Sarrià-Sant Gervasi | 102 | 8 | 22 | 71 | 1 |
+| **All** | **1,157** | **147** | **408** | **581** | **21** |
+
+Half the candidates (581) carry a daylight risk: they are the Radiance shortlist.
+
+```
+python "Bars's files/5_daylight/code/apply_vsc_to_funnel.py"     # conda env cadaster (pyproj); stops if already applied
+python -m pytest "Bars's files/5_daylight/code/test_apply_vsc_to_funnel.py" -q
+```
