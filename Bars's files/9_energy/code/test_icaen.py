@@ -72,3 +72,70 @@ def test_summary_on_a_small_table():
     assert b["n"] == 3 and b["meets_he0"] == round(1 / 3, 3)
     assert s["by_district"]["A"]["n"] == 3 and s["by_district"]["outside"]["n"] == 1
     assert s["he0"]["meets"] == 0.5
+
+
+# ---------- energy v1: comparable homes for each shop ----------
+
+def cert(ep, cls="E"):
+    return {"ep": ep, "cls": cls}
+
+
+def groups(building=0, barri=0, district=0, city=0):
+    return {"building": {"1111111DF1111A": [cert(100)] * building},
+            "barri": {("elpoblesec", "1900-1939"): [cert(110)] * barri},
+            "district": {("Sants-Montjuïc", "1900-1939"): [cert(120)] * district},
+            "city": {"1900-1939": [cert(130)] * city}}
+
+
+SHOP = {"ref14": "1111111DF1111A", "barri": "el Poble Sec", "district": "Sants-Montjuïc", "band": "1900-1939"}
+
+
+def test_barri_names_are_normalised():
+    assert icaen.norm_barri("el Poble Sec") == icaen.norm_barri("el Poble-sec") == "elpoblesec"
+    assert icaen.norm_barri("Sants - Badal") == "santsbadal"
+
+
+def test_match_takes_the_first_level_with_20_certificates():
+    assert icaen.match(groups(20, 20, 20, 20), SHOP)[0] == "building"
+    assert icaen.match(groups(19, 20, 20, 20), SHOP)[0] == "barri"
+    assert icaen.match(groups(19, 19, 20, 20), SHOP)[0] == "district"
+    assert icaen.match(groups(0, 0, 19, 20), SHOP)[0] == "city"
+    level, certs = icaen.match(groups(0, 25, 30, 40), SHOP)
+    assert level == "barri" and len(certs) == 25 and certs[0]["ep"] == 110
+
+
+def test_match_without_enough_certificates_or_without_a_building_year():
+    assert icaen.match(groups(5, 5, 5, 5), SHOP) == ("none", [])
+    no_year = dict(SHOP, band=None)
+    assert icaen.match(groups(20, 20, 20, 20), no_year)[0] == "building"   # the building level needs no year
+    assert icaen.match(groups(3, 20, 20, 20), no_year) == ("none", [])
+
+
+def test_shop_stats():
+    s = icaen.shop_stats([cert(50, "A"), cert(60, "B"), cert(100, "D"), cert(200, "E"), cert(300, "G")])
+    assert s["p50"] == 100 and s["p25"] == 60 and s["p75"] == 200
+    assert s["share_ab"] == 0.4 and s["share_efg"] == 0.4
+
+
+def test_he0_scope_from_the_cat_built_areas():
+    assert icaen.he0_scope(40, 48) == "outside"          # even the largest candidate, basement included, is <= 50 m2
+    assert icaen.he0_scope(80, 90) == "applies"          # 80 x 0.75 = 60 m2 useful > 50
+    assert icaen.he0_scope(60, 70) == "uncertain"        # 60 x 0.75 = 45 <= 50 < 60 x 0.90 = 54
+    assert icaen.he0_scope(None, None) == "unknown"
+
+
+def test_he0_label():
+    assert icaen.he0_label("applies", 60, 65) == "likely meets"
+    assert icaen.he0_label("applies", 65, 65) == "likely meets"
+    assert icaen.he0_label("uncertain", 130, 65) == "needs improvement"
+    assert icaen.he0_label("unknown", 131, 65) == "needs deep retrofit"
+    assert icaen.he0_label("applies", 140, 70) == "needs improvement"   # D2: limit 70, deep retrofit only above 140
+    assert icaen.he0_label("outside", 300, 65) == "no HE0 limit (useful area <= 50 m2)"
+    assert icaen.he0_label("applies", None, 65) == "no comparables"
+
+
+def test_building_year_is_the_year_of_the_unit_with_most_housing():
+    years = {("1111111DF1111A", "0001"): 1953, ("1111111DF1111A", "0002"): 1990}
+    cons = [("1111111DF1111A", "0001", "V", 100), ("1111111DF1111A", "0002", "V", 400), ("1111111DF1111A", "0001", "C", 900)]
+    assert icaen.building_years(years, cons) == {"1111111DF1111A": 1990}
+    assert icaen.building_years({("2222222DF2222B", "0001"): 1900}, [("2222222DF2222B", "0001", "C", 50)]) == {"2222222DF2222B": 1900}

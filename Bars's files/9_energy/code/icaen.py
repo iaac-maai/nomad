@@ -14,9 +14,18 @@ with the date of the last update (docs/LICENCES.md).
           Cep,nren,lim = 65 (CTE DB-HE, Tabla 3.1.a-HE0; card CTE-HE0-change-of-use-01 in 4_laws_and_rules).
 One certificate per dwelling: the latest by entry date (a dwelling is certified again when it is sold or let).
 A certificate rates the dwelling as it is; HE0 is checked on a project. The comparison is a reference, not a check.
+  shops   ENERGY v1 -> output/energy.json: for each of the 6,149 empty shops (key shop_idx, as in
+          5_daylight/output/daylight_vsc_v2.csv), the non-renewable primary energy of comparable homes. Comparable =
+          the first of these with >= 20 certificates (latest per dwelling): a) same building (14-character cadastral
+          reference), b) same barri + same age band, c) same district + same age band, d) city + same age band.
+          Out: p25 / median / p75, share of class A-B and E-G, the level and n; the HE0 scope from the shop's CAT
+          area and a label against the limit (65 kWh/m2·year in zone C, 70 in D2); city and district totals.
+          Needs the CAT file (--cat, local only; its areas are used in memory and never written per shop).
 No model is trained.  Standard library only.  Run from the repo root:
   python "Bars's files/9_energy/code/icaen.py" fetch
   python "Bars's files/9_energy/code/icaen.py" report
+  python "Bars's files/9_energy/code/icaen.py" barris          # Open Data BCN barri boundaries (CC BY 4.0), once
+  python "Bars's files/9_energy/code/icaen.py" shops --cat <08900U_....CAT.gz>
 """
 import csv
 import glob
@@ -26,7 +35,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 BARS = Path(__file__).resolve().parents[2]
@@ -76,7 +85,18 @@ def _inside(x, y, ring):
 def district_of(x, y, districts):
     """Even-odd rule over all rings of a district (outer rings, islands and holes alike)."""
     for d in districts:
-        if sum(_inside(x, y, r) for r in d["rings"]) % 2:
+        bb = d.get("_bb")
+        if bb is None:
+            xs = [p[0] for r in d["rings"] for p in r]
+            ys = [p[1] for r in d["rings"] for p in r]
+            bb = d["_bb"] = (min(xs), max(xs), min(ys), max(ys))
+        if not (bb[0] <= x <= bb[1] and bb[2] <= y <= bb[3]):
+            continue
+        inside = False
+        for r in d["rings"]:
+            if _inside(x, y, r):
+                inside = not inside
+        if inside:
             return d["name"]
     return None
 
@@ -218,5 +238,234 @@ def report():
     print(json.dumps({k: out[k] for k in ("certificates", "dwellings", "valid_energy", "join", "he0")}, ensure_ascii=False, indent=1))
 
 
+# ---------- ENERGY v1: comparable homes for each empty shop ----------
+ROOT = BARS.parent
+BARRIS = STEP / "input" / "barris" / "BarcelonaCiutat_Barris.csv"
+BARRIS_URL = ("https://opendata-ajuntament.barcelona.cat/resources/bcn/EstadisticaUnitatsAdministratives/"
+              "BarcelonaCiutat_Barris.csv")
+ENERGY = STEP / "output" / "energy.json"
+FUNNEL = ROOT / "Bhavini's files" / "app" / "data" / "premises.json"
+FUNNEL_REF = "origin/bars/funnel-vsc"    # her funnel with VSC v2 (PR #29), read from git until that PR is merged
+CENSUS = ROOT / "nomad" / "02_Code" / "data" / "barcelona" / "census" / "2024_CensComercial_BCN.csv"
+MIN_N = 20
+LEVELS = ("building", "barri", "district", "city")
+RATIOS = (0.75, 0.90)          # useful / built area, our assumption (as energy_cards.py small), not law
+D2_LIMIT = 70.0                # Cep,nren,lim, change of use to private residential, zone D (Tabla 3.1.a-HE0)
+
+
+def norm_barri(name):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]", "", s)
+
+
+def match(groups, shop, min_n=MIN_N):
+    """(level, certificates): the first level with >= min_n certificates; the age-band levels need the building year."""
+    b = shop.get("band")
+    tries = [("building", groups["building"].get(shop.get("ref14")))]
+    if b:
+        tries += [("barri", groups["barri"].get((norm_barri(shop.get("barri")), b))),
+                  ("district", groups["district"].get((shop.get("district"), b))),
+                  ("city", groups["city"].get(b))]
+    for level, certs in tries:
+        if certs and len(certs) >= min_n:
+            return level, certs
+    return "none", []
+
+
+def shop_stats(certs):
+    ep = [c["ep"] for c in certs]
+    q = quantiles(ep, (0.25, 0.50, 0.75))
+    n = len(certs)
+    return {**q, "share_ab": round(sum(c["cls"] in ("A", "B") for c in certs) / n, 3),
+            "share_efg": round(sum(c["cls"] in ("E", "F", "G") for c in certs) / n, 3)}
+
+
+def he0_scope(ground_lo, total_hi, ratios=RATIOS):
+    """HE 0 applies to a change of use only above 50 m2 of useful area (card CTE-HE0-change-of-use-01). From the CAT
+    built areas: outside = even the largest candidate, basement included, is <= 50 m2 built (useful < built);
+    applies = ground-floor built x 0.75 > 50; uncertain = in between; unknown = no CAT area."""
+    if ground_lo is None:
+        return "unknown"
+    if total_hi is not None and total_hi <= 50:
+        return "outside"
+    return "applies" if ground_lo * min(ratios) > 50 else "uncertain"
+
+
+def he0_label(scope, median, limit):
+    if scope == "outside":
+        return "no HE0 limit (useful area <= 50 m2)"
+    if median is None:
+        return "no comparables"
+    if median <= limit:
+        return "likely meets"
+    return "needs deep retrofit" if median > 2 * limit else "needs improvement"
+
+
+def building_years(years, cons):
+    """Building year per parcel: the record-13 year of the construction unit with the most housing (record-14 use V)
+    area, else of the unit with the most area."""
+    area = defaultdict(lambda: [0.0, 0.0])                  # (parcel, unit) -> [housing m2, all m2]
+    for parcel, uc, use, m2 in cons:
+        a = area[(parcel, uc)]
+        a[0] += m2 if use.upper().startswith("V") else 0
+        a[1] += m2
+    best = {}
+    for (parcel, uc), (h, a) in area.items():
+        if (parcel, uc) in years and (parcel not in best or (h, a) > best[parcel][0]):
+            best[parcel] = ((h, a), years[(parcel, uc)])
+    return {p: y for p, (_, y) in best.items()}
+
+
+def cat_years(cat):
+    """Record 13 (unidad constructiva): parcel (31,14), unit (45,4), year of construction (296,4).
+    Record 14 (construction): parcel (31,14), unit (55,4), use (71,3), area (84,7). Kept in memory only."""
+    import gzip
+    years, cons = {}, []
+    op = gzip.open if str(cat).lower().endswith(".gz") else open
+    with op(cat, "rt", encoding="latin-1", newline="") as fh:
+        for line in fh:
+            t = line[:2]
+            if t == "13":
+                y = line[295:299]
+                if y.isdigit() and 1700 <= int(y) <= 2026:
+                    years[(line[30:44], line[44:48])] = int(y)
+            elif t == "14" and line[83:90].strip().isdigit():
+                cons.append((line[30:44], line[54:58], line[70:73].strip(), float(line[83:90])))
+    return building_years(years, cons)
+
+
+def barris_fetch():
+    BARRIS.parent.mkdir(parents=True, exist_ok=True)
+    BARRIS.write_bytes(_get(BARRIS_URL))
+
+
+def load_barris():
+    csv.field_size_limit(10 ** 9)
+    return [{"name": norm_barri(r["nom_barri"]), "district": r["nom_districte"],
+             "rings": [[[float(a) for a in pt.split()] for pt in ring.split(",")]
+                       for ring in re.findall(r"\(([^()]+)\)", r["geometria_etrs89"])]}
+            for r in csv.DictReader(open(BARRIS, encoding="utf-8-sig"))]
+
+
+def funnel_answers():
+    """Bhavini's funnel answer per premises row (same order as shop_idx), after VSC v2 (PR #29)."""
+    import subprocess
+    p = json.load(open(FUNNEL, encoding="utf-8"))
+    src = str(FUNNEL.relative_to(ROOT))
+    if "daylight" not in p["cols"]:
+        out = subprocess.run(["git", "show", f"{FUNNEL_REF}:Bhavini's files/app/data/premises.json"], cwd=ROOT,
+                             capture_output=True, check=True).stdout
+        p, src = json.loads(out.decode("utf-8")), f"{FUNNEL_REF} (PR #29, not merged yet)"
+    i = p["cols"].index("ans")
+    return [r[i] for r in p["rows"]], src
+
+
+def certificate_groups(rows, districts, barris):
+    g = {"building": defaultdict(list), "barri": defaultdict(list), "district": defaultdict(list), "city": defaultdict(list)}
+    for r in latest_per_dwelling(rows):
+        ep = _num(r.get("energia_prim_ria_no_renovable"))
+        if ep is None or not 0 < ep < 5000:
+            continue
+        c = {"ep": ep, "cls": r.get("qualificaci_de_consum_d") or "?"}
+        k = ref14(r.get("referencia_cadastral"))
+        if k:
+            g["building"][k].append(c)
+        band = age_band(r.get("any_construccio"))
+        if not band:
+            continue
+        x, y = _num(r.get("utm_x")), _num(r.get("utm_y"))
+        g["city"][band].append(c)
+        if x and y:
+            d = district_of(x, y, districts)
+            b = district_of(x, y, barris)
+            if d:
+                g["district"][(d, band)].append(c)
+            if b:
+                g["barri"][(b, band)].append(c)
+    return g
+
+
+def _range(items, ratios=RATIOS):
+    """Total MWh/year as a range: sum of p25 x useful_lo and p75 x useful_hi, useful = built x ratios."""
+    lo = sum(s["p25"] * a * min(ratios) for s, a in items) / 1000
+    hi = sum(s["p75"] * a * max(ratios) for s, a in items) / 1000
+    return {"shops": len(items), "built_m2": round(sum(a for _, a in items), -2),
+            "MWh_per_year": [round(lo, -1), round(hi, -1)]}
+
+
+def shops(cat, census=CENSUS):
+    sys.path.insert(0, str(BARS / "4_laws_and_rules" / "code"))
+    import energy_cards
+    vsc = list(csv.DictReader(open(SHOPS, encoding="utf-8")))
+    ans, ans_src = funnel_answers()
+    assert len(ans) == len(vsc), "the funnel and VSC v2 must have the same 6,149 rows"
+    districts = json.load(open(DISTRICTS, encoding="utf-8"))["districts"]
+    barris = load_barris()
+    g = certificate_groups(list(csv.DictReader(open(RAW, encoding="utf-8"))), districts,
+                           [{"name": b["name"], "rings": b["rings"]} for b in barris])
+    years = cat_years(cat)
+    areas = energy_cards.cat_areas(cat, census)                 # {ref|x|y: (ground_lo, total_hi, method)}, memory only
+    cols = ["key", "district", "barri", "ref", "age_band", "year_source", "bearing", "vsc_class", "funnel", "he0_scope",
+            "limit", "level", "n", "p25", "p50", "p75", "share_ab", "share_efg", "label"]
+    out, tot = {}, defaultdict(list)
+    for r, a in zip(vsc, ans):
+        k14 = ref14(r["ref"])
+        year = years.get(k14) if k14 else None
+        shop = {"ref14": k14, "barri": r["barri"], "district": r["district"], "band": age_band(year) if year else None}
+        level, certs = match(g, shop)
+        st = shop_stats(certs) if certs else {}
+        lo, hi, _ = areas.get(r["key"], (None, None, None))
+        scope = he0_scope(lo, hi)
+        limit = D2_LIMIT if r["climate_zone"] == "D2" else HE0_LIMIT
+        label = he0_label(scope, st.get("p50"), limit)
+        out[r["shop_idx"]] = [r["key"], r["district"], r["barri"], r["ref"], shop["band"],
+                              "CAT record 13" if year else None, _num(r["bearing_best"]), r["status"], a, scope, limit,
+                              level, len(certs), st.get("p25"), st.get("p50"), st.get("p75"), st.get("share_ab"),
+                              st.get("share_efg"), label]
+        if r.get("duplicate_of"):
+            continue                                            # 77 exact copies: counted once in the totals
+        for grp in ("all", f"district:{r['district']}") + (("candidates", f"candidates:{r['district']}") if a == "candidate" else ()):
+            tot[grp].append((st, lo, label, scope, level))
+    summary = {}
+    for grp, items in sorted(tot.items()):
+        with_area = [(s, lo) for s, lo, _, _, _ in items if s and lo]
+        summary[grp] = {"premises": len(items),
+                        "labels": dict(sorted(Counter(lb for _, _, lb, _, _ in items).items())),
+                        "he0_scope": dict(sorted(Counter(sc for _, _, _, sc, _ in items).items())),
+                        "levels": dict(sorted(Counter(lv for _, _, _, _, lv in items).items())),
+                        "energy_today": _range(with_area)}
+    meta = json.load(open(META, encoding="utf-8"))
+    res = {"about": "ENERGY v1: for each empty shop, the non-renewable primary energy of comparable existing homes (ICAEN "
+                    "certificates), against the HE0 limit for a change of use. An estimate from neighbouring certificates, "
+                    "not a certificate of this shop. Built by Bars's files/9_energy/code/icaen.py shops.",
+           "sources": {"icaen": f"Generalitat de Catalunya. Departament de Territori, Habitatge i Transició Ecològica. "
+                                f"Institut Català d'Energia (ICAEN), {DATASET}, last update {meta['rows_updated']}",
+                       "barris": "Ajuntament de Barcelona, Open Data BCN: Unitats administratives (BarcelonaCiutat_Barris.csv), CC BY 4.0",
+                       "building_year_and_area": "Dirección General del Catastro, CAT file of 14 Aug 2026 (record 13 year, "
+                                                 "record 14 areas via annex4_grup.py), accessed 11 Nov 2026; only the age band "
+                                                 "and counts are published",
+                       "funnel": ans_src, "vsc": str(SHOPS.relative_to(ROOT))},
+           "rule": {"min_certificates": MIN_N, "levels": list(LEVELS), "limit_C": HE0_LIMIT, "limit_D2": D2_LIMIT,
+                    "likely meets": "median <= limit", "needs improvement": "limit < median <= 2 x limit",
+                    "needs deep retrofit": "median > 2 x limit",
+                    "he0_scope": "outside if the CAT built area (largest candidate, basement included) <= 50 m2; applies "
+                                 "if ground-floor built x 0.75 > 50 m2; else uncertain; unknown without a CAT area",
+                    "useful_over_built": list(RATIOS), "units": "kWh/m2·year, non-renewable primary energy"},
+           "summary": summary, "cols": cols, "shops": out}
+    json.dump(res, open(ENERGY, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(json.dumps({k: summary[k] for k in ("all", "candidates")}, ensure_ascii=False, indent=1))
+
+
 if __name__ == "__main__":
-    {"fetch": fetch, "report": report}[sys.argv[1] if len(sys.argv) > 1 else "report"]()
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "report"
+    if cmd == "shops":
+        import argparse
+        ap = argparse.ArgumentParser()
+        ap.add_argument("cmd")
+        ap.add_argument("--cat", required=True, help="the Barcelona urban CAT file (local, never committed)")
+        ap.add_argument("--census", default=str(CENSUS), help="Open Data BCN census 2024 CSV (local)")
+        a = ap.parse_args()
+        shops(a.cat, a.census)
+    else:
+        {"fetch": fetch, "report": report, "barris": barris_fetch}[cmd]()

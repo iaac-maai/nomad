@@ -46,5 +46,5 @@ outputs/repository_file_inventory.md
 
 # Bars: ICGC LiDAR 1 m grids for the VSC screening (rebuilt by 5_daylight/code/lidar_grid.py)
 Bars's files/5_daylight/input/lidar/
-Bars's files/9_energy/input/icaen/
+Bars's files/9_energy/input/
 Bars's files/5_daylight/output/*.png
