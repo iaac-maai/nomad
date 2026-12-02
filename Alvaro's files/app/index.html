@@ -1778,7 +1778,7 @@ function drawTally() {
 function show(r) {
   if (!r) return;
   if (r.other) return showOther(r);
-  sel = r; rpWhere(r); mapFocus(r); drawMap(); cityMark((r.ref || "").slice(0, 14)); cityFocus(r.x, r.y, r);
+  sel = r; rpWhere(r); if (!keepView) mapFocus(r); drawMap(); cityMark((r.ref || "").slice(0, 14)); cityFocus(r.x, r.y, r);
   const others = P.filter(x => x !== r && x.ref && x.ref === r.ref).length;
   $("#answer").innerHTML = `
     <div><div class="addr">${esc(r.street)} ${esc(r.num)}</div><div class="meta">${esc(r.barri)} · ${esc(r.district)} · empty, ${esc(r.offer)}${r.ref ? " · ref. " + esc(r.ref) : ""}</div></div>
@@ -1855,7 +1855,7 @@ function rpWhere(r) {                                          // top of the res
 }
 
 function showWh(r) {                                           // a whole building: what NOMAD knows, and "design homes in it"
-  sel = r; rpWhere(r); mapFocus(r); drawMap(); cityMark(String(r.ref || "").slice(0, 14)); cityFocus(r.x, r.y, r);
+  sel = r; rpWhere(r); if (!keepView) mapFocus(r); drawMap(); cityMark(String(r.ref || "").slice(0, 14)); cityFocus(r.x, r.y, r);
   const where = r.street ? `${esc(r.street)} ${esc(r.num)}` : "Catastro " + esc(r.ref);
   $("#answer").innerHTML = `
     <div><div class="addr">${where}</div><div class="meta">${esc(WHKIND[r.kind])}${r.barri ? " · " + esc(r.barri) : ""}${r.district ? " · " + esc(r.district) : ""} · ref. ${esc(r.ref)}</div></div>
@@ -2040,6 +2040,8 @@ function initSearch() {
 }
 
 /* map: Barcelona's zones (merged, 3 m) and every premises as a dot */
+let keepView = false;                                            // true while a click on the map (2D or 3D) picks a place: the view stays
+const stayOn = f => { keepView = true; try { f(); } finally { keepView = false; } };
 let sel = null, view = null, layers = { YES: true, CHECK: true, NO: true }, mapMode = "zone";
 // NOMAD's answer for each empty shop (src/check/avoid.py): the first reason that applies
 const ANS = [["candidate", "--m-yes", "candidate: homes fit, daylight not dark"], ["not liveable", "--m-no", "avoid: not liveable"],
@@ -2177,7 +2179,7 @@ function initMap() {
     const [fx, fy] = at(e), [w, h] = box(), mx = fx * w, my = fy * h;
     let best = null, bd = 1e9;
     mapPts().forEach(r => { if (!dotOn(r)) return; const [px, py] = proj(r.x, r.y, w, h); const d = (px - mx) ** 2 + (py - my) ** 2; if (d < bd) { bd = d; best = r; } });
-    if (best && Math.sqrt(bd) < 16) { if (mapMode === "plan") { best.kind === "shop" ? show(best.src) : showWh(best.src); } else if (mapMode === "wh") showWh(best); else { show(best); $("#q").value = best.street + " " + best.num; } }
+    if (best && Math.sqrt(bd) < 16) stayOn(() => { if (mapMode === "plan") { best.kind === "shop" ? show(best.src) : showWh(best.src); } else if (mapMode === "wh") showWh(best); else { show(best); $("#q").value = best.street + " " + best.num; } });
   });
   $("#zin").addEventListener("click", () => zoom(0.6));
   $("#zout").addEventListener("click", () => zoom(1.6));
@@ -3396,13 +3398,13 @@ function initCity() {
       <div id="hudwh"></div>`;
     const tok = ++cityPick, jump = () => setTimeout(() => { if (tok === cityPick) openStep("check", { stage: false }); }, 300);   // see the yellow first; the answer is in Find your shop
     const far = p => Math.hypot(p.x - wx, p.y - wy), shop = shops.slice().sort((a, c) => far(a) - far(c))[0];
-    if (shop) { $("#q").value = shop.street + " " + shop.num; show(shop); jump(); return; }
+    if (shop) { $("#q").value = shop.street + " " + shop.num; stayOn(() => show(shop)); jump(); return; }
     loadWH().then(() => {
       if (tok !== cityPick) return;                                     // another building was clicked meanwhile
       const wh = WH.find(r => String(r.ref).slice(0, 14) === ref);
-      if (wh) { $("#hudwh").innerHTML = `<div>${esc(WHKIND[wh.kind])}: zone ${zoneLabel(wh)}</div>`; $("#q").value = wh.street ? wh.street + " " + wh.num : wh.ref; showWh(wh); jump(); return; }
+      if (wh) { $("#hudwh").innerHTML = `<div>${esc(WHKIND[wh.kind])}: zone ${zoneLabel(wh)}</div>`; $("#q").value = wh.street ? wh.street + " " + wh.num : wh.ref; stayOn(() => showWh(wh)); jump(); return; }
       $("#q").value = ref;
-      show({ other: true, ref, x: wx, y: wy, typology: (TYPO[typ] || TYPO[10])[0], use: String(use).replace(/^[\d_]+/, "").replace(/_/g, " "), floors, dwell }); jump();
+      stayOn(() => show({ other: true, ref, x: wx, y: wy, typology: (TYPO[typ] || TYPO[10])[0], use: String(use).replace(/^[\d_]+/, "").replace(/_/g, " "), floors, dwell })); jump();
     }).catch(e => console.error("loadWH", e));
   });
 }
@@ -3509,8 +3511,7 @@ function loadNear() {
 function cityFocus(x, y, prem) {                                 // frame a building picked anywhere else (2D map, search, examples)
   if (!city || x == null || y == null) return;
   if (city.pick3d && Date.now() - city.pick3d < 4000) return;   // picked in the 3D itself: keep the user's view
-  const [wx, wz] = city.W(x, y);
-  city.ctl.target.set(wx, 0, wz); city.cam.position.set(wx - 90, 110, wz + 120); city.ctl.update();
+  if (!keepView) { const [wx, wz] = city.W(x, y); city.ctl.target.set(wx, 0, wz); city.cam.position.set(wx - 90, 110, wz + 120); city.ctl.update(); }
   if (prem) $("#cityhud").innerHTML = `<b>${esc(prem.street || "Catastro " + (prem.ref || ""))} ${esc(prem.num || "")}</b><div class="meta">${esc(prem.barri || "")}</div>${prem.housing ? `<div>${zoneLabel(prem)} · ${esc(prem.zone || "")}</div>` : ""}`;
   loadNear();                                                    // its tile loads; cityMark runs again when it arrives
 }
@@ -4254,8 +4255,8 @@ async function makeReport() {
     if (!sel || !DIST) return; const d = districtOf(sel); if (!d) return;
     const k = g.canvas.width / (g.canvas.clientWidth || g.canvas.width);
     g.beginPath(); d.rings.forEach(ring => ring.forEach(([x, y], i) => { const [px, py] = pr(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); }));
-    g.closePath(); g.fillStyle = "rgba(229,255,0,0.07)"; g.fill("evenodd");
-    g.lineJoin = "round"; g.strokeStyle = "#111211"; g.lineWidth = 5 * k; g.stroke(); g.strokeStyle = "#E5FF00"; g.lineWidth = 2.5 * k; g.stroke();
+    g.closePath(); g.save(); g.lineJoin = "round"; g.setLineDash([6 * k, 4 * k]);       // a thin dashed line, no fill: the dots stay readable
+    g.strokeStyle = "#E5FF00"; g.lineWidth = 1 * k; g.stroke(); g.restore();
   };
 
   /* ---------------- the chosen place */
