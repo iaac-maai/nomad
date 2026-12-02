@@ -10,8 +10,11 @@ Agreed with Bhavini: daylight is Bars's part of her funnel, so only the daylight
   - every other step, answer and text stays as she has it; in a candidate's text only the old "daylight x.x %"
     (XGBoost) is replaced by the VSC label. Her XGBoost columns df and lit are emptied.
 Join: her row's ref + x + y = the VSC key "ref|x|y" (all 6,072 distinct keys match; exact duplicate rows share one).
-daylight.json keeps her format (about ... counts, cols, shops "ref14|STREET NUM" -> [[lon, lat, ...]]): lit_m and
-share (XGBoost) are null; class is G / B / P / U; vsc and sun_h are added at the end of cols.
+daylight.json keeps her format (about ... counts, cols, shops "ref14|STREET NUM" -> [[lon, lat, ...]]): class is
+G / B / P / U; vsc and sun_h are added at the end of cols. lit_m keeps the LEGACY XGBoost lit depth of her file on main
+before this change (commit cf65ce4), nearest entry of the same address, so her offline scripts (7_floor_plans
+eval_space.py, 8_report_and_city city_runs.py) still run; to be replaced by a Radiance liveable depth. The funnel and the
+site do not use it. Addresses that never had one (62) go in "shops_more" (lit_m null), never a made-up number.
 Out: Bhavini's files/app/data/premises.json and daylight.json (rewritten), 5_daylight/output/funnel_vsc.json (counts
 before and after, by district).  Needs pyproj (conda env cadaster).  Run from the repo root:
   python "Bars's files/5_daylight/code/apply_vsc_to_funnel.py"
@@ -19,6 +22,7 @@ before and after, by district).  Needs pyproj (conda env cadaster).  Run from th
 import csv
 import json
 import re
+import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -28,6 +32,7 @@ APP = ROOT / "Bhavini's files" / "app" / "data"
 VSC_CSV = BARS / "5_daylight" / "output" / "daylight_vsc_v2.csv"
 VSC_JSON = BARS / "5_daylight" / "output" / "daylight_vsc_v2.json"
 SUMMARY = BARS / "5_daylight" / "output" / "funnel_vsc.json"
+LEGACY = "cf65ce4"           # main before VSC v2 entered her funnel: her daylight.json with the XGBoost lit depth
 LABEL = {"good": "good (VSC ≥ 27 %)", "borderline": "borderline (VSC 15–27 %)",
          "poor": "daylight risk (VSC < 15 %), check with Radiance", "no facade data": "daylight not checked"}
 CODE = {"good": "G", "borderline": "B", "poor": "P", "no facade data": "U"}
@@ -91,21 +96,24 @@ def apply(prem, vsc):
     return {"cols": cols + ["daylight", "vsc"], "rows": out, "cut": cut}
 
 
-def daylight_json(cols, rows, vsc, meta):
+def daylight_json(cols, rows, vsc, meta, legacy=None):
     from pyproj import Transformer
     tr = Transformer.from_crs("EPSG:25831", "EPSG:4326", always_xy=True)
     ix = {c: i for i, c in enumerate(cols)}
-    shops, n = defaultdict(list), Counter()
+    shops, more, n, legacy = defaultdict(list), defaultdict(list), Counter(), legacy or {}
     for r, v in zip(rows, vsc):
         n[v["status"]] += 1
         lon, lat = tr.transform(r[ix["x"]], r[ix["y"]])
         flag = int(v.get("far_from_facade") == "True" or v.get("border_missing_neighbours") == "True")
         vs, sun = v.get("vsc_best"), v.get("sun_h_wmo")
-        e = [round(lon, 6), round(lat, 6), None, None, CODE[v["status"]], flag,
-             round(float(vs), 1) if vs else None, round(float(sun)) if sun else None]
         k = f"{(r[ix['ref']] or '')[:14]}|{r[ix['street']]} {r[ix['num']]}"
-        if e[:2] not in [q[:2] for q in shops[k]]:
-            shops[k].append(e)
+        old = legacy.get(k)
+        lit = min(old, key=lambda q: (q[0] - lon) ** 2 + (q[1] - lat) ** 2)[2] if old else None
+        e = [round(lon, 6), round(lat, 6), lit, None, CODE[v["status"]], flag,
+             round(float(vs), 1) if vs else None, round(float(sun)) if sun else None]
+        to = shops if old else more
+        if e[:2] not in [q[:2] for q in to[k]]:
+            to[k].append(e)
     return {"about": "Daylight per empty shop: VSC v2 (sky at the street facade, LiDAR heights). Built by Bars's files/5_daylight/code/"
                      "apply_vsc_to_funnel.py from Bars's files/5_daylight/output/daylight_vsc_v2.csv. Replaces the XGBoost "
                      "model of Exp 4 (02_Code/src/app/daylight_site.py), no longer used.",
@@ -122,8 +130,10 @@ def daylight_json(cols, rows, vsc, meta):
                        "borderline": n["borderline"], "risk": n["poor"], "not_checked": n["no facade data"]},
             "assumed": {"observer_m_above_ground": 1.95, "heights": "ICGC LiDAR cornice (CC BY 4.0)",
                         "flag": "1 = address far from the facade or near the city border (missing neighbours)"},
+            "legacy": "lit_m = legacy XGBoost lit depth (m) from her daylight.json at commit %s, to be replaced by a Radiance "
+                      "liveable depth; not used by the funnel or the site. share is empty." % LEGACY,
             "cols": ["lon", "lat", "lit_m", "share", "class", "check", "vsc", "sun_h"],
-            "shops": dict(shops)}
+            "shops": dict(shops), "shops_more": dict(more)}
 
 
 def counts(cols, rows):
@@ -153,7 +163,9 @@ def main():
             cand[r[ix["district"]]][r[ix["daylight"]]] += 1
     moved = Counter((a[ix["ans"]], b[ix["ans"]]) for a, b in zip(prem["rows"], rows) if a[ix["ans"]] != b[ix["ans"]])
     json.dump({"cols": cols, "rows": rows}, open(APP / "premises.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    json.dump(daylight_json(cols, rows, got, meta), open(APP / "daylight.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    old = json.loads(subprocess.run(["git", "show", f"{LEGACY}:Bhavini's files/app/data/daylight.json"], cwd=ROOT,
+                                    capture_output=True, check=True).stdout.decode("utf-8"))["shops"]
+    json.dump(daylight_json(cols, rows, got, meta, legacy=old), open(APP / "daylight.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     s = {"about": "Bhavini's funnel before and after VSC v2 replaced the XGBoost daylight step. Built by apply_vsc_to_funnel.py.",
          "keep_shop_cut": new["cut"], "before": before, "after": after,
          "moved": {f"{a} -> {b}": n for (a, b), n in moved.items()},

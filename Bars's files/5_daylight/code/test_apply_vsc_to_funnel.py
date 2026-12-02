@@ -94,3 +94,18 @@ def test_apply_writes_new_columns_and_clears_the_xgboost_numbers():
     assert out["cols"][:len(COLS)] == COLS and out["cols"][len(COLS):] == ["daylight", "vsc"]
     assert r["ans"] == "candidate" and r["daylight"] == f.LABEL["poor"] and r["vsc"] == 12.3
     assert r["df"] is None and r["lit"] is None
+
+
+def test_daylight_json_keeps_the_legacy_lit_depth_where_it_exists():
+    cols = ["x", "y", "street", "num", "district", "ref"]
+    rows = [[430000, 4581000, "A", "1", "D", "1111111DF1111A"], [430010, 4581000, "A", "1", "D", "1111111DF1111A"],
+            [431000, 4582000, "B", "2", "D", "2222222DF2222B"]]
+    vsc = [{"status": "good", "vsc_best": "30", "sun_h_wmo": "100"}, {"status": "poor", "vsc_best": "10", "sun_h_wmo": "50"},
+           {"status": "borderline", "vsc_best": "20", "sun_h_wmo": "80"}]
+    old = {"1111111DF1111A|A 1": [[2.177, 41.37, 4.2, 0.3, "L", 0]]}
+    d = f.daylight_json(cols, rows, vsc, {"about": "x"}, legacy=old)
+    a = d["shops"]["1111111DF1111A|A 1"]
+    assert [q[2] for q in a] == [4.2, 4.2]                 # both entries take the nearest old entry of the same address
+    assert "2222222DF2222B|B 2" not in d["shops"]          # no legacy value: kept apart, never a made-up number
+    assert d["shops_more"]["2222222DF2222B|B 2"][0][4] == "B" and d["shops_more"]["2222222DF2222B|B 2"][0][2] is None
+    assert all(q[2] is not None for v in d["shops"].values() for q in v)

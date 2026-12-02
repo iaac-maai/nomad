@@ -42,7 +42,9 @@ needs it, the step writes it straight into `app/data/`. Nothing is copied by han
 `app/data/premises.json` come from **VSC v2** (the sky seen at each shop's street facade, building heights from ICGC
 LiDAR), written by `Bars's files/5_daylight/code/apply_vsc_to_funnel.py` from `Bars's files/5_daylight/output/daylight_vsc_v2.csv`.
 The XGBoost model is **no longer used**: `5_daylight/code/bars_daylight.py` and `real_shops_daylight.csv` are kept
-but not read by the funnel, and their `df` / `lit` columns are empty. Daylight is a label, never a removal: good,
+but not read by the funnel; `df` / `lit` in `premises.json` are empty. In `daylight.json`, `lit_m` (q[2]) is the
+**legacy XGBoost lit depth, to be replaced by Radiance liveable depth**: kept only so `7_floor_plans/code/eval_space.py`
+and `8_report_and_city/code/city_runs.py` still run; 62 addresses that never had one are in `shops_more`. Daylight is a label, never a removal: good,
 borderline, "daylight risk (VSC < 15 %), check with Radiance", or "daylight not checked" (no facade data). A shop
 that only the XGBoost "dark" rule removed goes on to your next step in `avoid.py` order (keep it a shop, or candidate).
 

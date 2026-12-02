@@ -1103,7 +1103,7 @@ const dec = (x, k = 2) => Number(x).toFixed(k).replace(".", ",");
 function attachDaylight() {
   P.forEach(r => {
     r.df = null; r.lit = null; r.dl = null;                     // the XGBoost numbers are no longer used
-    const list = DL && DL.shops[`${(r.ref || "").slice(0, 14)}|${r.street} ${r.num}`];
+    const k = `${(r.ref || "").slice(0, 14)}|${r.street} ${r.num}`, list = DL && (DL.shops[k] || (DL.shops_more || {})[k]);
     if (!list) return;
     let best = list[0];
     if (list.length > 1) { const [la, lo] = utmToLatLng(r.x, r.y); best = list.reduce((a, q) => ((q[0] - lo) ** 2 + (q[1] - la) ** 2 < (a[0] - lo) ** 2 + (a[1] - la) ** 2 ? q : a)); }
