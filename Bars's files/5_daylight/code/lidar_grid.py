@@ -18,6 +18,7 @@ Run from the repo root (conda env cadaster, needs laspy + lazrs):
 import os
 os.environ.setdefault("MKL_THREADING_LAYER", "SEQUENTIAL")   # conda MKL crashes (0xc06d007f) when the env is not activated
 import json
+import socket
 import sys
 import time
 import urllib.error
@@ -32,6 +33,7 @@ GRID = REPO / "Bars's files/5_daylight/input/lidar"
 BASE = ("https://datacloud.icgc.cat/datacloud/lidar-territorial/laz_unzip/full10km%02d%02d/"
         "lidar-territorial-v3r1-full1km%03d%03d-2021-2023.laz")
 BUFFER = 150.0
+socket.setdefaulttimeout(60)                             # a stalled download fails after 60 s and is retried (3 tries)
 
 
 def log(msg):
