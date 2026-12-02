@@ -1289,9 +1289,7 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
 .wstep .reqrow #go { background: #111211; color: var(--ink); border: 1px solid var(--neon); border-radius: 10px; box-shadow: none }
 .wstep .reqrow #viewlay { background: var(--neon); color: #111211; border: 1px solid var(--neon); border-radius: 10px; box-shadow: none }
 .wstep .reqrow #go, .wstep .reqrow #viewlay { flex: 1 1 0; min-width: 0; padding: 0 10px; white-space: nowrap }
-.sv-homes .hv .viewer .stage { height: clamp(240px, 42vh, 480px) }
-.hv-tochk { display: flex; justify-content: center; margin-top: 8px } .sv-homes .hv #wp-1 { display: none !important }
-.hv-tochk #tochecks { min-height: 26px; padding: 0 12px; font-size: 11px; border-radius: 999px }
+.sv-homes .hv #wp-1 { display: none !important }
 #rpopts .hv-opts .vlist { grid-template-columns: minmax(0, 1fr); gap: 8px }
 #rpopts .hv-opts .vlist button { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 10px 12px; font-size: 13.5px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); color: var(--ink) }
 #rpopts .hv-opts .vlist button small { grid-column: 1 / -1; font-size: 12px; color: var(--muted) }
@@ -1305,6 +1303,16 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
 #rpopts #dgal .galopt small { color: var(--muted) }
 #rpopts .galn { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; border: 1px solid var(--line); font: 700 10.5px var(--mono); font-style: normal }
 #rpopts #dgal > .hint2 { font-size: 12px; margin: 0 }
+
+/* ===== video 2 Dec 22:10: a big 3D (the screen's height) with a drag handle; small View/Show chips; 'Checks' alone at the right ===== */
+.sv-homes .hv .viewer .stage { position: relative; height: max(320px, calc(100vh - 190px)) }
+.hv-rsz { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; cursor: row-resize; touch-action: none; z-index: 3 }
+.hv-rsz::after { content: ""; position: absolute; left: 50%; top: 6px; width: 46px; height: 4px; margin-left: -23px; border-radius: 4px; background: var(--line) }
+.hv-rsz:hover::after, .hv-rsz.on::after, .hv-rsz:focus-visible::after { background: var(--neon) }
+.sv-homes .hv .bar2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; margin-top: 10px }
+.sv-homes .hv .bar2 .chip { min-height: 24px; padding: 0 9px; font-size: 10.5px; letter-spacing: .04em }
+.sv-homes .hv .bar2 #tochecks { margin-left: auto; padding: 0 12px; border-radius: 999px }
+#tochecks .ar { color: var(--neon); font-weight: 700 }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1494,8 +1502,8 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
       <div class="homes-empty" id="homesempty"><p class="fig"><b>FIG.4</b>&nbsp; your homes</p><h3>No layouts yet</h3><p class="hint2">Open step 2, <b>Your homes</b>, and press <b>Make the layouts</b>. The plans, the 3D model and every rule check appear here.</p><button type="button" class="go" data-open="design">Go to step 2</button></div>
       <div class="detail ws hv" id="ddetail" hidden>
         <div class="viewer panel"><div class="fig" id="dviewfig"><b>FIG.4</b>&nbsp; 3D</div>
-          <div class="stage" id="dstage"><canvas id="dthree" role="img" aria-label="3D model of the selected layout. The plans and rule cards give the same information as text."></canvas><span class="hint">drag to turn · scroll to zoom</span></div>
-          <div class="bar2"><span>View:</span><button class="chip" id="dv-plan" aria-pressed="false">floor plan</button><button class="chip" id="dv-tilt" aria-pressed="true">tilted</button><span>Show:</span><button class="chip" id="dv-walls" aria-pressed="true">walls, doors, windows</button><button class="chip" id="dv-zone" aria-pressed="false">zoning (room blocks)</button></div><div class="hv-tochk"><button type="button" class="chip" id="tochecks">Checks ↓</button></div></div>
+          <div class="stage" id="dstage"><canvas id="dthree" role="img" aria-label="3D model of the selected layout. The plans and rule cards give the same information as text."></canvas><span class="hint">drag to turn · scroll to zoom</span><div class="hv-rsz" id="hvrsz" role="separator" aria-orientation="horizontal" aria-label="Drag to make the 3D taller or shorter" tabindex="0"></div></div>
+          <div class="bar2"><span>View:</span><button class="chip" id="dv-plan" aria-pressed="false">floor plan</button><button class="chip" id="dv-tilt" aria-pressed="true">tilted</button><span>Show:</span><button class="chip" id="dv-walls" aria-pressed="true">walls, doors, windows</button><button class="chip" id="dv-zone" aria-pressed="false">zoning (room blocks)</button><button type="button" class="chip" id="tochecks">Checks <span class="ar">↓</span></button></div></div>
         <aside class="ws-right" aria-label="Details of the selected layout"><div class="wsbox">
           <div class="tabs wstabs" role="tablist" aria-label="Details of the selected layout"><button type="button" role="tab" id="wt-0" aria-controls="wp-0" aria-selected="true" tabindex="0">Checks</button><button type="button" role="tab" id="wt-1" aria-controls="wp-1" aria-selected="false" tabindex="-1">Other plans</button><button type="button" role="tab" id="wt-2" aria-controls="wp-2" aria-selected="false" tabindex="-1">Compare</button></div>
           <div class="wspane panel"><div role="tabpanel" id="wp-0" aria-labelledby="wt-0"><div class="cards" id="dcards"></div></div><div role="tabpanel" id="wp-1" aria-labelledby="wt-1" hidden></div><div role="tabpanel" id="wp-2" aria-labelledby="wt-2" hidden></div><div hidden><div id="dlaws" class="bk-marks"></div></div></div>
@@ -1510,8 +1518,8 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
   <aside class="rp" id="rp" aria-label="Results" hidden>
     <div class="rp-h"><div class="rpwhere" id="rpwhere" aria-live="polite"><span class="fig"><b>RESULTS</b>&nbsp; your building</span></div><button type="button" class="chip rp-x" id="rpclose" aria-label="Close the building panel">×</button></div>
     <div class="rp-b"><section class="rp-sec rp-sel" id="rpsel"><h3 class="rp-t">Selected layout <small>room mix and key figures</small></h3><aside class="ws-left" id="dkey" aria-label="The selected layout: room mix and key figures"></aside></section>
-      <section class="rp-sec rp-sel" id="rpcmp"><h3 class="rp-t">Compare the options <small>side by side</small></h3><div id="dcmp"></div></section>
       <section class="rp-sec rp-sel" id="rpopts"><h3 class="rp-t">Layout options <small>pick one to see it</small></h3><div class="hv-opts" id="dopts" role="group" aria-label="Pick a layout"></div><h4 class="rp-sub">Other plans <small>pick one to see it in 3D</small></h4><div id="dgal" class="gal"></div></section>
+      <section class="rp-sec rp-sel" id="rpcmp"><h3 class="rp-t">Compare the options <small>side by side</small></h3><div id="dcmp"></div></section>
       <section class="rp-sec" id="rpbldg"><h3 class="rp-t"><span class="rp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V6l7-3 7 3v14M9 20v-4h6v4M9 9h1M14 9h1M9 13h1M14 13h1"/></svg></span>The building <small>3D and Catastro plan</small></h3><div id="bldgcol"></div></section>
       <section class="rp-sec" id="rplay" hidden><h3 class="rp-t"><span class="rp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 11h9M13 4v16M13 15h7"/></svg></span>Your layouts <small>click one to see it</small></h3>
       <div id="dsimple" class="simpleans" aria-live="polite"></div>
@@ -2684,6 +2692,56 @@ const zoneSolids = plan => {
   }));
   return out;
 };
+/* The engine builds the walls model once per layout (it.prisms). When a flat gets another real plan, the app rebuilds that
+   flat: the engine's floors, furniture, inner walls and inner doors inside the flat go; the new rooms' floors, inner walls (door
+   openings cut where the plan's doors swing), door leaves and furniture come in. Outer walls, windows and the entry stay. */
+function livePrisms(it) {
+  const units = (it.plan.units || []).filter(u => u.rooms0 && u.rooms !== u.rooms0 && !(u.lib && u.lib0 && String(u.lib.id) === String(u.lib0.id)));
+  if (!units.length) return it.prisms;
+  const tpl = {}; it.prisms.forEach(p => { if (!tpl[p.kind]) tpl[p.kind] = p; });
+  const wall = tpl.wall || { z0: 0, h: 2.7, rgb: [238, 238, 234] }, door = tpl.door || tpl.entry || { z0: 0, h: 2.1, rgb: [120, 124, 130] };
+  const furn = tpl.furniture || { z0: 0.04, h: 0.9, rgb: [245, 245, 242] }, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const inPoly = (x, y, r) => { let a = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; };
+  const mid = pts => pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]);
+  const axis = pts => { let best = null; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (!best || L > best.L) best = { L, ux: (q[0] - p[0]) / (L || 1), uy: (q[1] - p[1]) / (L || 1) }; }); return best; };
+  const box = (P0, P1, a, w) => { const n = [-a.uy * w, a.ux * w]; return [[P0[0] + n[0], P0[1] + n[1]], [P1[0] + n[0], P1[1] + n[1]], [P1[0] - n[0], P1[1] - n[1]], [P0[0] - n[0], P0[1] - n[1]]]; };
+  let out = it.prisms;
+  units.forEach(u => {
+    const old = u.rooms0.map(r => r.pts), all = old.concat(u.rooms.map(r => r.pts));
+    const inOld = (x, y) => old.some(r => inPoly(x, y, r)), inFlat = (x, y) => all.some(r => inPoly(x, y, r));
+    const inner = (c, a, d = 0.15) => inFlat(c[0] - a.uy * d, c[1] + a.ux * d) && inFlat(c[0] + a.uy * d, c[1] - a.ux * d);   // both sides of it are this flat
+    out = out.filter(p => {
+      const c = mid(p.pts);
+      if (p.kind.startsWith("floor:") || p.kind === "furniture") return !inOld(c[0], c[1]);
+      if (p.kind === "wall" || p.kind === "door") return !inner(c, axis(p.pts));
+      return true;
+    });
+    const add = [], seen = new Set();
+    const gaps = (u.swings || []).filter(q => q.length > 2).map(q => [q[0], q[q.length - 1]]);   // hinge -> the closed leaf's end
+    u.rooms.forEach(r => {
+      add.push({ kind: "floor:" + r.kind, pts: r.pts, z0: 0, h: 0.04, rgb: (tpl["floor:" + r.kind] || {}).rgb || hex(ROOMC[r.kind] || "#cccccc") });
+      r.pts.forEach((A, i) => {
+        const B = r.pts[(i + 1) % r.pts.length], L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 0.2) return;
+        const a = { ux: (B[0] - A[0]) / L, uy: (B[1] - A[1]) / L }, c = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+        const key = [A, B].map(p => p.map(v => v.toFixed(2)).join(",")).sort().join("|"); if (seen.has(key) || !inner(c, a)) return; seen.add(key);
+        const off = p => Math.abs((p[0] - A[0]) * a.uy - (p[1] - A[1]) * a.ux), along = p => (p[0] - A[0]) * a.ux + (p[1] - A[1]) * a.uy;
+        const at = d => [A[0] + a.ux * d, A[1] + a.uy * d];
+        const cuts = [];                                         // the door openings on this wall
+        gaps.forEach(([h, e]) => { if (off(h) < 0.2 && off(e) < 0.2) { const c0 = Math.min(along(h), along(e)), c1 = Math.max(along(h), along(e));
+          if (c1 > 0 && c0 < L) cuts.push([Math.max(0, c0), Math.min(L, c1)]); } });
+        cuts.sort((x, y) => x[0] - y[0]); let s0 = 0;
+        cuts.forEach(([c0, c1]) => { if (c0 > s0 + 0.05) add.push({ kind: "wall", pts: box(at(s0), at(c0), a, 0.05), z0: wall.z0, h: wall.h, rgb: wall.rgb });
+          s0 = Math.max(s0, c1); add.push({ kind: "door", pts: box(at(c0), at(c1), a, 0.025), z0: door.z0, h: door.h, rgb: door.rgb }); });
+        if (L > s0 + 0.05) add.push({ kind: "wall", pts: box(at(s0), at(L), a, 0.05), z0: wall.z0, h: wall.h, rgb: wall.rgb });
+      });
+    });
+    (u.furniture || []).forEach(f => { if (f.pts && f.pts.length > 2) add.push({ kind: "furniture", pts: f.pts, z0: furn.z0, h: furn.h, rgb: furn.rgb }); });
+    out = out.concat(add);
+  });
+  return out;
+}
 const wallSolids = prisms => prisms.map(p => ({ pts: p.pts, z0: p.z0, h: p.h, rgb: p.rgb, alpha: p.kind === "window" ? 0.55 : 1 }));
 
 /* ---------- design flow: your shop -> what you need -> layouts + 3D (NOMAD's Python in a worker) ---------- */
@@ -2720,6 +2778,17 @@ async function initDesign() {
   });
   ul.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ul.hidden = true; const r = P[+b.dataset.i]; q.value = r.street + " " + r.num; pickRealShop(r); });
   $("#go").addEventListener("click", makeLayouts);
+  (() => {                                                         // the 3D's bottom edge: drag to make it taller or shorter (kept; double-click resets)
+    const h = $("#hvrsz"), st = $("#dstage"), set = (v, keep) => { v = Math.round(Math.max(220, Math.min(innerHeight * 1.5, v))); st.style.height = v + "px";
+      if (keep) try { localStorage.setItem("nomad-3dh", v); } catch (e) {} };
+    try { const v = +localStorage.getItem("nomad-3dh"); if (v) set(v); } catch (e) {}
+    h.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId); h.classList.add("on");
+      const y0 = e.clientY, h0 = st.getBoundingClientRect().height, mv = ev => set(h0 + ev.clientY - y0);
+      const up = () => { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.classList.remove("on"); set(st.getBoundingClientRect().height, true); };
+      h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); });
+    h.addEventListener("keydown", e => { const d = e.key === "ArrowUp" ? -30 : e.key === "ArrowDown" ? 30 : 0; if (d) { e.preventDefault(); set(st.getBoundingClientRect().height + d, true); } });
+    h.addEventListener("dblclick", () => { st.style.removeProperty("height"); try { localStorage.removeItem("nomad-3dh"); } catch (e) {} });
+  })();
   $("#tochecks").addEventListener("click", () => $("#wp-0").scrollIntoView({ behavior: "smooth", block: "start" }));
   $("#viewlay").addEventListener("click", () => setStage("homes"));   // the homes view: the 3D, the options and the checks
   $("#ownfile").addEventListener("change", addOwnPlans); drawOwn(); startAgent(); initPolicy();
@@ -3024,6 +3093,7 @@ function drawGallery() {                                       // Finch's ranked
   };
 }
 function swapOption(it, u, o) {                               // put another real plan in a flat (gallery and agent)
+  if (!u.rooms0) Object.assign(u, { rooms0: u.rooms, swings0: u.swings, lib0: u.lib });   // the engine's plan: its walls are in it.prisms
   Object.assign(u, { rooms: o.rooms, swings: o.swings, furniture: o.furniture, lib: o.lib, ok: o.ok, room_scores: o.room_scores, area: o.area });
   it.swapped = true;
 }
@@ -3238,7 +3308,7 @@ function drawDesignDetail() {
   if (!dView) { try { dView = miniViewer($("#dthree"), $("#dstage")); } catch (e) { $("#dviewfig").textContent = NO_GL_MSG + " The plans and rule cards above are complete."; return; } }
   const it = dSel === 0 ? null : dRes.iterations[dSel - 1];
   $("#dviewfig").innerHTML = `<b>FIG.4</b>&nbsp; ${it ? esc(it.label) : "pick a layout to see it in 3D"}`;
-  dView.show(it ? (dMode === "walls" && it.prisms ? wallSolids(it.prisms) : zoneSolids(it.plan)) : [{ pts: dRes.shopDrawn.outline, z0: 0, h: 0.15, rgb: [245, 245, 243] }]);
+  dView.show(it ? (dMode === "walls" && it.prisms ? wallSolids(livePrisms(it)) : zoneSolids(it.plan)) : [{ pts: dRes.shopDrawn.outline, z0: 0, h: 0.15, rgb: [245, 245, 243] }]);
 }
 
 /* ---------- the 3D city: Catastro buildings in 1 km tiles, MUC ground layers, Open Data BCN trees, the sun of any date ---------- */
