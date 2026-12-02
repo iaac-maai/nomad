@@ -1034,7 +1034,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .rp #dsimple .why { display: block; margin-top: 4px; font: 400 12.5px var(--body); color: var(--slate) }
 .rp .dplans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px }
 .rp .dplan { padding: 8px; border-radius: 10px }
-.rp .dplan[aria-pressed="true"] { outline: 2px solid var(--neon); outline-offset: 0; border-color: var(--neon) }
+.rp .dplan[aria-pressed="true"] { outline: 0; box-shadow: 0 0 0 1px var(--neon); border-color: var(--neon) }   /* thin yellow border; text keeps its colour */
 .rp .dplan svg { max-height: 150px }
 .rp #dacts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px }
 .rp #dacts[hidden] { display: none }
@@ -1234,7 +1234,7 @@ body:has(.app[data-stage="homes"]) #rpsel { display: block }
 .sv-homes .hv #dgal .galflat { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper) }
 .sv-homes .hv #dgal .galopts { display: flex; flex-wrap: wrap; gap: 8px }
 /* dark text on yellow, everywhere it happens */
-.rp .dplan[aria-pressed="true"] *, .chip[aria-pressed="true"], .tabs button[aria-selected="true"], .seg[aria-pressed="true"] { color: #111211 !important }
+.chip[aria-pressed="true"], .tabs button[aria-selected="true"], .seg[aria-pressed="true"] { color: #111211 !important }
 
 /* ===== video 1 Dec 22:52: options grid in the right panel, bigger 3D with floor plan / tilted, focused left panel ===== */
 #rpopts { display: none }
