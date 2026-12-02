@@ -57,6 +57,28 @@ def test_infinite_wall_matches_analytic():
     assert 26.5 <= vsc_bre_numeric(1.0, math.tan(math.radians(25))) <= 28.0
 
 
+def test_lidar_wall_of_known_height_matches_analytic():
+    """v2 path: wall heights from a LiDAR top grid (cornice), observer on the LiDAR ground grid. A 1 km wall whose
+    LiDAR top is 16 m above flat ground at 10 m, 10 m in front of the facade, gives the analytic VSC."""
+    x0, y0, gz = 430000.0, 4581000.0, 10.0
+    top = np.full((1000, 1000), np.nan, "f4")
+    gnd = np.full((1000, 1000), gz, "f4")
+    top[:, 410:430] = gz + 16.0                                   # the wall: y 410..430 m in the tile, top 26 m a.s.l.
+    top[495:505, 385:400] = gz + 13.0                             # the shop's own building (behind the facade)
+    gnd[:, 410:430] = np.nan
+    lidar = v.Lidar({(430, 4581): (top, gnd)})
+    city = v.City([("OWN", 5, box(x0 + 495, y0 + 385, x0 + 505, y0 + 400)),
+                   ("OPP", 1, box(x0, y0 + 410.1, x0 + 1000, y0 + 430.1))])
+    H, P75, src = v.edge_heights(city, lidar)
+    opp = city.edge_part == 1
+    assert np.all(src[opp] == 0) and np.allclose(H[opp], gz + 16.0)     # every wall of it: the cornice, 26 m
+    pt = (x0 + 500, y0 + 400.1)
+    z = lidar.ground_at(*pt) + 1.95
+    assert z == pytest.approx(11.95)
+    a = v.horizon(city, pt, 0.0, own_ref="OWN", z=z, heights=H, radius=5000.0)
+    assert v.vsc(a) == pytest.approx(v.vsc_wall(10.0, 16.0 - 1.95), abs=0.3)
+
+
 # 3 ------------------------------------------------------------------------------------------------------------------
 def test_wall_behind_facade_has_no_effect():
     city = v.City([own_block(), ("BEHIND", 20, box(-500, -60, 500, -40))])
