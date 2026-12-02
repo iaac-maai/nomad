@@ -95,19 +95,20 @@ def test_barri_names_are_normalised():
     assert icaen.norm_barri("Sants - Badal") == "santsbadal"
 
 
-def test_match_takes_the_first_level_with_20_certificates():
-    assert icaen.match(groups(20, 20, 20, 20), SHOP)[0] == "building"
-    assert icaen.match(groups(19, 20, 20, 20), SHOP)[0] == "barri"
-    assert icaen.match(groups(19, 19, 20, 20), SHOP)[0] == "district"
+def test_match_takes_the_first_level_with_enough_certificates():
+    # v1.1: the same building needs >= 5 certificates; the other levels still need >= 20
+    assert icaen.match(groups(5, 20, 20, 20), SHOP)[0] == "building"
+    assert icaen.match(groups(4, 20, 20, 20), SHOP)[0] == "barri"
+    assert icaen.match(groups(4, 19, 20, 20), SHOP)[0] == "district"
     assert icaen.match(groups(0, 0, 19, 20), SHOP)[0] == "city"
     level, certs = icaen.match(groups(0, 25, 30, 40), SHOP)
     assert level == "barri" and len(certs) == 25 and certs[0]["ep"] == 110
 
 
 def test_match_without_enough_certificates_or_without_a_building_year():
-    assert icaen.match(groups(5, 5, 5, 5), SHOP) == ("none", [])
+    assert icaen.match(groups(4, 19, 19, 19), SHOP) == ("none", [])
     no_year = dict(SHOP, band=None)
-    assert icaen.match(groups(20, 20, 20, 20), no_year)[0] == "building"   # the building level needs no year
+    assert icaen.match(groups(5, 20, 20, 20), no_year)[0] == "building"    # the building level needs no year
     assert icaen.match(groups(3, 20, 20, 20), no_year) == ("none", [])
 
 
@@ -139,3 +140,21 @@ def test_building_year_is_the_year_of_the_unit_with_most_housing():
     cons = [("1111111DF1111A", "0001", "V", 100), ("1111111DF1111A", "0002", "V", 400), ("1111111DF1111A", "0001", "C", 900)]
     assert icaen.building_years(years, cons) == {"1111111DF1111A": 1990}
     assert icaen.building_years({("2222222DF2222B", "0001"): 1900}, [("2222222DF2222B", "0001", "C", 50)]) == {"2222222DF2222B": 1900}
+
+
+def test_reduction_needed_to_meet_he0():
+    assert icaen.reduction("applies", 200, 65) == 67.5                  # (200 - 65) / 200
+    assert icaen.reduction("uncertain", 65, 65) == 0                    # at the limit: nothing to cut
+    assert icaen.reduction("unknown", 50, 65) == 0                      # already below
+    assert icaen.reduction("applies", 140, 70) == 50.0                  # D2 limit
+    assert icaen.reduction("outside", 200, 65) is None                  # no HE0 limit (useful area <= 50 m2)
+    assert icaen.reduction("applies", None, 65) is None                 # no comparables
+
+
+def test_reduction_bands():
+    assert icaen.reduction_band(0) == "< 30 %"
+    assert icaen.reduction_band(29.9) == "< 30 %"
+    assert icaen.reduction_band(30) == "30-60 %"
+    assert icaen.reduction_band(60) == "30-60 %"
+    assert icaen.reduction_band(60.1) == "> 60 %"
+    assert icaen.reduction_band(None) is None
