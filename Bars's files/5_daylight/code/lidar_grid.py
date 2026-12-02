@@ -56,6 +56,36 @@ def tiles():
     return sorted(need)
 
 
+TRIES, MIN_SPEED, SPEED_WINDOW = 3, 1e6, 120.0          # retry a tile slower than 1 MB/s over 2 minutes, 3 tries
+
+
+class SlowDownload(Exception):
+    pass
+
+
+def download(url, dest):
+    """Stream url to dest. Aborts (SlowDownload) when a 2-minute window averages under 1 MB/s; a stall raises the
+    60 s socket timeout. Returns the average speed in bytes/s."""
+    t0 = win_t = time.time()
+    total = win_n = 0
+    req = urllib.request.Request(url, headers={"User-Agent": "NOMAD research (IAAC MaAI); one download per tile"})
+    with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as f:
+        while True:
+            chunk = r.read(1 << 20)
+            if not chunk:
+                break
+            f.write(chunk)
+            total += len(chunk)
+            win_n += len(chunk)
+            now = time.time()
+            if now - win_t >= SPEED_WINDOW:
+                rate = win_n / (now - win_t)
+                if rate < MIN_SPEED:
+                    raise SlowDownload("slow: %.2f MB/s over %.0f s after %.0f MB" % (rate / 1e6, now - win_t, total / 1e6))
+                win_t, win_n = now, 0
+    return total / max(time.time() - t0, 1e-6)
+
+
 def grid(e, n):
     """Download one tile, write EEENNN.npz (top, gnd), delete the LAZ. Returns a status string."""
     import laspy
@@ -67,19 +97,22 @@ def grid(e, n):
     tmp.parent.mkdir(parents=True, exist_ok=True)
     url = BASE % (e // 10, n // 10, e, n)
     t0 = time.time()
-    for attempt in range(3):
+    for attempt in range(1, TRIES + 1):
         try:
-            urllib.request.urlretrieve(url, tmp)
+            speed = download(url, tmp)
             break
         except urllib.error.HTTPError as err:
             if err.code == 404:
                 np.savez_compressed(out, none=np.zeros(1))
                 return "no tile (404)"
-            time.sleep(10)
-        except Exception:
-            time.sleep(10)
+            log("%s try %d/%d: HTTP %d" % (name, attempt, TRIES, err.code))
+        except Exception as err:                         # slow (see download), timeout, connection reset
+            log("%s try %d/%d: %s" % (name, attempt, TRIES, err))
+        time.sleep(10)
     else:
-        return "failed download"
+        if tmp.exists():
+            tmp.unlink()
+        return "failed download after %d tries" % TRIES
     mb, t1 = tmp.stat().st_size / 1e6, time.time()
     top = np.full((1000, 1000), np.nan, "f4")
     gnd = np.full((1000, 1000), np.nan, "f4")
@@ -95,8 +128,9 @@ def grid(e, n):
             npts += len(x)
     np.savez_compressed(out, top=top, gnd=gnd, e=e, n=n)
     tmp.unlink()
-    return "ok: %.0f MB LAZ, %.1f M points, download %.0f s, grid %.0f s, npz %.1f MB, building cells %d, ground cells %d" % (
-        mb, npts / 1e6, t1 - t0, time.time() - t1, out.stat().st_size / 1e6, np.isfinite(top).sum(), np.isfinite(gnd).sum())
+    return ("ok: %.0f MB LAZ, %.1f M points, download %.0f s (%.1f MB/s, try %d), grid %.0f s, npz %.1f MB, "
+            "building cells %d, ground cells %d" % (mb, npts / 1e6, t1 - t0, speed / 1e6, attempt, time.time() - t1,
+                                                    out.stat().st_size / 1e6, np.isfinite(top).sum(), np.isfinite(gnd).sum()))
 
 
 def grids(names=None):
