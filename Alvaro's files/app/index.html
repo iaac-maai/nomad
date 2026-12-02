@@ -1187,8 +1187,6 @@ body:has(.app[data-stage="map3d"]) .stg-ctl .st-sub { display: flex }
 .hv .hv-mix .ring { grid-template-columns: 84px 1fr } .hv .hv-mix .ring svg { width: 84px; height: 84px }
 .hv-opts .vlist { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px }
 .hv-opts .vlist button { flex: 1 1 0; min-width: 150px; border-radius: 10px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink) }
-.hv-opts .vlist button[aria-pressed="true"] { background: var(--neon); color: #111211; border-color: var(--neon) }
-.hv-opts .vlist button[aria-pressed="true"] small { color: #3a3b36 }
 .sv-homes .hv .ws-right { position: static; display: block; min-height: 0; height: auto }
 .sv-homes .hv .wsbox { position: static; display: flex; flex-direction: column; gap: 8px }
 .sv-homes .hv .wspane { overflow: visible; padding: 14px }
@@ -1236,10 +1234,7 @@ body:has(.app[data-stage="homes"]) #rpsel { display: block }
 .sv-homes .hv #dgal .galflat { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper) }
 .sv-homes .hv #dgal .galopts { display: flex; flex-wrap: wrap; gap: 8px }
 /* dark text on yellow, everywhere it happens */
-.hv-opts .vlist button[aria-pressed="true"], .hv-opts .vlist button[aria-pressed="true"] *, .galopt[aria-pressed="true"], .galopt[aria-pressed="true"] *,
 .rp .dplan[aria-pressed="true"] *, .chip[aria-pressed="true"], .tabs button[aria-selected="true"], .seg[aria-pressed="true"] { color: #111211 !important }
-.hv-opts .vlist button[aria-pressed="true"] .pill { background: #111211 !important; color: #E5FF00 !important; border-color: #111211 !important }
-.hv-opts .vlist button[aria-pressed="true"] .pill::before { background: #E5FF00 !important }
 
 /* ===== video 1 Dec 22:52: options grid in the right panel, bigger 3D with floor plan / tilted, focused left panel ===== */
 #rpopts { display: none }
@@ -1247,7 +1242,6 @@ body:has(.app[data-stage="homes"]) #rp .rp-sec:not(#rpsel):not(#rpopts):not(#rpc
 body:has(.app[data-stage="homes"]) #rpopts { display: block }
 #rpopts .hv-opts .vlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; overflow: visible }
 #rpopts .hv-opts .vlist button { min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink) }
-#rpopts .hv-opts .vlist button[aria-pressed="true"] { background: var(--neon); border-color: var(--neon) }
 .sv-homes .detail.ws.hv { grid-template-areas: "view" "tabs" }
 .sv-homes .hv .viewer .stage { height: clamp(380px, 72vh, 820px) }
 .lp .back-map { position: sticky; top: 0; z-index: 5; display: none; width: 100%; justify-content: center; margin: 0 0 12px; background: var(--paper) !important; color: var(--neon) !important; border: 1px solid var(--neon) !important }
@@ -1289,6 +1283,28 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
 .rp-sec > .rp-t small { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-left: 8px }
 #rpprices .cs-k { display: block; margin: 0 0 6px; font: 700 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
 #rpprices .cs-sel { width: 100%; box-sizing: border-box; height: 36px; margin: 0 0 12px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 13px var(--body) }
+
+/* ===== video 2 Dec 21:55: Make / View layouts; the other plans in the Layout options box; smaller 3D with 'Checks';
+   one option per row, the selected one with a thin rounded yellow border (text keeps its colour) ===== */
+.wstep .reqrow #go { background: #111211; color: var(--ink); border: 1px solid var(--neon); border-radius: 10px; box-shadow: none }
+.wstep .reqrow #viewlay { background: var(--neon); color: #111211; border: 1px solid var(--neon); border-radius: 10px; box-shadow: none }
+.wstep .reqrow #go, .wstep .reqrow #viewlay { flex: 1 1 0; min-width: 0; padding: 0 10px; white-space: nowrap }
+.sv-homes .hv .viewer .stage { height: clamp(240px, 42vh, 480px) }
+.hv-tochk { display: flex; justify-content: center; margin-top: 8px } .sv-homes .hv #wp-1 { display: none !important }
+.hv-tochk #tochecks { min-height: 26px; padding: 0 12px; font-size: 11px; border-radius: 999px }
+#rpopts .hv-opts .vlist { grid-template-columns: minmax(0, 1fr); gap: 8px }
+#rpopts .hv-opts .vlist button { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 10px 12px; font-size: 13.5px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); color: var(--ink) }
+#rpopts .hv-opts .vlist button small { grid-column: 1 / -1; font-size: 12px; color: var(--muted) }
+#rpopts .hv-opts .vlist button[aria-pressed="true"], #rpopts .galopt[aria-pressed="true"] { border-color: var(--neon); box-shadow: 0 0 0 1px var(--neon); background: var(--sheet) }
+#rpopts .rp-sub { margin: 16px 0 8px; font: 700 14px var(--display); color: var(--ink) } #rpopts .rp-sub small { font: 400 12px var(--body); color: var(--muted) }
+#rpopts #dgal { display: flex; flex-direction: column; gap: 10px }
+#rpopts #dgal .galflat { padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); display: flex; flex-direction: column; gap: 8px }
+#rpopts #dgal .galopts { display: flex; flex-direction: column; gap: 8px; margin: 0 }
+#rpopts #dgal .galopt { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 4px 10px; align-items: start; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); color: var(--ink); font-size: 12.5px }
+#rpopts #dgal .galopt svg { grid-row: 1 / 3; width: 96px; border-radius: 6px }
+#rpopts #dgal .galopt small { color: var(--muted) }
+#rpopts .galn { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; border: 1px solid var(--line); font: 700 10.5px var(--mono); font-style: normal }
+#rpopts #dgal > .hint2 { font-size: 12px; margin: 0 }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1385,7 +1401,7 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
               <label><input type="radio" name="scheme" value="shared"> shared-space homes: small private homes (24 m² and up) with shared living rooms and kitchens</label>
               <details class="more"><summary>What are shared-space homes?</summary><p class="hint2">Shared-space homes ("allotjaments amb espais comuns complementaris", Llei 18/2007 art. 18 bis): a fast, small-home route for people who need a home now. The whole shop stays one property. In Barcelona each home needs 40 m² of private space plus its share of the shared rooms. Density may be exceeded for homes for groups needing social attention (MPGM 2004 DA2). "Temporary protection housing" is only allowed on public land for facilities, not in a private shop.</p></details></div>
             <div class="weights" id="wts" hidden><p class="hint2"><b>Five layouts, each made for one thing.</b> 1 The flats you asked for. 2 As many homes as fit. 3 How well real plans fit. 4 Best circulation. 5 Most daylight. Every one must pass the same rules.</p></div>
-            <div class="reqrow"><button class="go" id="go">Make the layouts</button><span id="status" class="hint2" aria-live="polite"></span></div></li>
+            <div class="reqrow"><button class="go" id="go">Make the layouts</button><button type="button" class="go" id="viewlay">View layouts</button><span id="status" class="hint2" aria-live="polite"></span></div></li>
           <li class="wstep" id="w3" hidden><div class="agent" id="agent" hidden>
               <h4>Ask NOMAD</h4>
               <p class="hint2">Ask for changes in plain words, for example "make it all 2-bedroom flats", "favour more homes", or "in every flat, use the plan that stretched least". NOMAD's assistant changes the request, makes the layouts and swaps plans for you. It runs on your own Claude account.</p>
@@ -1479,10 +1495,10 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
       <div class="detail ws hv" id="ddetail" hidden>
         <div class="viewer panel"><div class="fig" id="dviewfig"><b>FIG.4</b>&nbsp; 3D</div>
           <div class="stage" id="dstage"><canvas id="dthree" role="img" aria-label="3D model of the selected layout. The plans and rule cards give the same information as text."></canvas><span class="hint">drag to turn · scroll to zoom</span></div>
-          <div class="bar2"><span>View:</span><button class="chip" id="dv-plan" aria-pressed="false">floor plan</button><button class="chip" id="dv-tilt" aria-pressed="true">tilted</button><span>Show:</span><button class="chip" id="dv-walls" aria-pressed="true">walls, doors, windows</button><button class="chip" id="dv-zone" aria-pressed="false">zoning (room blocks)</button></div></div>
+          <div class="bar2"><span>View:</span><button class="chip" id="dv-plan" aria-pressed="false">floor plan</button><button class="chip" id="dv-tilt" aria-pressed="true">tilted</button><span>Show:</span><button class="chip" id="dv-walls" aria-pressed="true">walls, doors, windows</button><button class="chip" id="dv-zone" aria-pressed="false">zoning (room blocks)</button></div><div class="hv-tochk"><button type="button" class="chip" id="tochecks">Checks ↓</button></div></div>
         <aside class="ws-right" aria-label="Details of the selected layout"><div class="wsbox">
           <div class="tabs wstabs" role="tablist" aria-label="Details of the selected layout"><button type="button" role="tab" id="wt-0" aria-controls="wp-0" aria-selected="true" tabindex="0">Checks</button><button type="button" role="tab" id="wt-1" aria-controls="wp-1" aria-selected="false" tabindex="-1">Other plans</button><button type="button" role="tab" id="wt-2" aria-controls="wp-2" aria-selected="false" tabindex="-1">Compare</button></div>
-          <div class="wspane panel"><div role="tabpanel" id="wp-0" aria-labelledby="wt-0"><div class="cards" id="dcards"></div></div><div role="tabpanel" id="wp-1" aria-labelledby="wt-1" hidden><div id="dgal" class="gal"></div></div><div role="tabpanel" id="wp-2" aria-labelledby="wt-2" hidden></div><div hidden><div id="dlaws" class="bk-marks"></div></div></div>
+          <div class="wspane panel"><div role="tabpanel" id="wp-0" aria-labelledby="wt-0"><div class="cards" id="dcards"></div></div><div role="tabpanel" id="wp-1" aria-labelledby="wt-1" hidden></div><div role="tabpanel" id="wp-2" aria-labelledby="wt-2" hidden></div><div hidden><div id="dlaws" class="bk-marks"></div></div></div>
         </div></aside>
       </div>
     </div>
@@ -1495,7 +1511,7 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
     <div class="rp-h"><div class="rpwhere" id="rpwhere" aria-live="polite"><span class="fig"><b>RESULTS</b>&nbsp; your building</span></div><button type="button" class="chip rp-x" id="rpclose" aria-label="Close the building panel">×</button></div>
     <div class="rp-b"><section class="rp-sec rp-sel" id="rpsel"><h3 class="rp-t">Selected layout <small>room mix and key figures</small></h3><aside class="ws-left" id="dkey" aria-label="The selected layout: room mix and key figures"></aside></section>
       <section class="rp-sec rp-sel" id="rpcmp"><h3 class="rp-t">Compare the options <small>side by side</small></h3><div id="dcmp"></div></section>
-      <section class="rp-sec rp-sel" id="rpopts"><h3 class="rp-t">Layout options <small>pick one to see it</small></h3><div class="hv-opts" id="dopts" role="group" aria-label="Pick a layout"></div></section>
+      <section class="rp-sec rp-sel" id="rpopts"><h3 class="rp-t">Layout options <small>pick one to see it</small></h3><div class="hv-opts" id="dopts" role="group" aria-label="Pick a layout"></div><h4 class="rp-sub">Other plans <small>pick one to see it in 3D</small></h4><div id="dgal" class="gal"></div></section>
       <section class="rp-sec" id="rpbldg"><h3 class="rp-t"><span class="rp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V6l7-3 7 3v14M9 20v-4h6v4M9 9h1M14 9h1M9 13h1M14 13h1"/></svg></span>The building <small>3D and Catastro plan</small></h3><div id="bldgcol"></div></section>
       <section class="rp-sec" id="rplay" hidden><h3 class="rp-t"><span class="rp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 11h9M13 4v16M13 15h7"/></svg></span>Your layouts <small>click one to see it</small></h3>
       <div id="dsimple" class="simpleans" aria-live="polite"></div>
@@ -2704,6 +2720,8 @@ async function initDesign() {
   });
   ul.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ul.hidden = true; const r = P[+b.dataset.i]; q.value = r.street + " " + r.num; pickRealShop(r); });
   $("#go").addEventListener("click", makeLayouts);
+  $("#tochecks").addEventListener("click", () => $("#wp-0").scrollIntoView({ behavior: "smooth", block: "start" }));
+  $("#viewlay").addEventListener("click", () => setStage("homes"));   // the homes view: the 3D, the options and the checks
   $("#ownfile").addEventListener("change", addOwnPlans); drawOwn(); startAgent(); initPolicy();
   document.querySelectorAll("#wts input[type=range]").forEach(i => i.addEventListener("input", () => setShare(i.id.slice(2), +i.value)));
   $("#dv-walls").addEventListener("click", () => { dMode = "walls"; drawDesignDetail(); });
@@ -2994,7 +3012,7 @@ function drawGallery() {                                       // Finch's ranked
     const cur = u.lib ? String(u.lib.id) : "";
     return `<div class="galflat"><b>Flat ${i + 1} · ${esc(u.type)}</b>
       <div class="galopts">${u.options.map((o, k) => `<button type="button" class="galopt" data-u="${it.plan.units.indexOf(u)}" data-k="${k}" aria-pressed="${String(o.lib.id) === cur}">
-        ${unitSvg(o.rooms, o.swings, o.furniture)}<span><b>${o.lib.score}</b> fit · ${Math.round(100 * o.lib.adaptivity)} % stretched</span>
+        ${unitSvg(o.rooms, o.swings, o.furniture)}<span><i class="galn">${k + 1}</i><b>${o.lib.score}</b> fit · ${Math.round(100 * o.lib.adaptivity)} % stretched</span>
         <small>${esc(o.lib.source || "")} ${esc(String(o.lib.id))}${o.lib.doors_widened ? ` · ${o.lib.doors_widened} door${o.lib.doors_widened > 1 ? "s" : ""} widened` : ""}${o.ok ? "" : " · fails: " + esc(o.fails.join(", "))}</small></button>`).join("")}</div>
       <ul class="rscore">${(u.room_scores || []).filter(r => r.kind !== "storage").map(r => `<li><span>${esc(r.kind.replace("_", " "))}</span><i style="width:${r.score}%;background:${r.score >= 80 ? "var(--yes)" : r.score >= 60 ? "var(--check)" : "var(--no)"}"></i><small>${r.area} m² · ${r.clear} m clear · ${r.score}</small></li>`).join("")}</ul></div>`;
   }).join("") + `<p class="hint2">Room scores: 100 = as wide as the median real room of its kind, 60 = as narrow as the 10 % narrowest (lab book E24). Pick another plan to swap it in.</p>`;
