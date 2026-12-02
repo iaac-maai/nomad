@@ -1,0 +1,302 @@
+{
+ "about": "VSC v2: obstruction heights from ICGC Territorial LiDAR v3.1 (2021-2023, CC BY 4.0) cornices; observer 1.95 m above the local LiDAR ground. Built by Bars's files/5_daylight/code/vsc_city.py v2.",
+ "wall_height_sources": {
+  "cornice": 1469203,
+  "p75_fallback": 4538,
+  "model_fallback": 66688,
+  "none": 27936
+ },
+ "status_v1": {
+  "good": 1317,
+  "borderline": 2495,
+  "poor": 1828,
+  "no valid facade": 0,
+  "no facade data": 509
+ },
+ "status_v2": {
+  "good": 1126,
+  "borderline": 2305,
+  "poor": 2209,
+  "no valid facade": 0,
+  "no facade data": 509
+ },
+ "status_v2_p75": {
+  "good": 1033,
+  "borderline": 2139,
+  "poor": 2468,
+  "no valid facade": 0,
+  "no facade data": 509
+ },
+ "class_changes_v1_to_v2": {
+  "borderline -> poor": 423,
+  "good -> borderline": 234,
+  "borderline -> good": 44,
+  "poor -> borderline": 43,
+  "good -> poor": 1
+ },
+ "up": 87,
+ "down": 658,
+ "vsc_change": {
+  "median": -0.9,
+  "p10": -2.8,
+  "p90": 0.5
+ },
+ "by_district": {
+  "Ciutat Vella": {
+   "v1": {
+    "good": 69,
+    "borderline": 96,
+    "poor": 428
+   },
+   "v2": {
+    "good": 49,
+    "borderline": 103,
+    "poor": 441
+   },
+   "down": 33,
+   "up": 0,
+   "D2": 0
+  },
+  "Eixample": {
+   "v1": {
+    "good": 285,
+    "borderline": 750,
+    "poor": 121
+   },
+   "v2": {
+    "good": 225,
+    "borderline": 622,
+    "poor": 309
+   },
+   "down": 252,
+   "up": 4,
+   "D2": 0
+  },
+  "Gràcia": {
+   "v1": {
+    "good": 58,
+    "borderline": 185,
+    "poor": 296
+   },
+   "v2": {
+    "good": 48,
+    "borderline": 151,
+    "poor": 340
+   },
+   "down": 62,
+   "up": 8,
+   "D2": 0
+  },
+  "Horta-Guinardó": {
+   "v1": {
+    "good": 112,
+    "borderline": 232,
+    "poor": 93
+   },
+   "v2": {
+    "good": 105,
+    "borderline": 222,
+    "poor": 110
+   },
+   "down": 42,
+   "up": 18,
+   "D2": 0
+  },
+  "Les Corts": {
+   "v1": {
+    "good": 65,
+    "borderline": 118,
+    "poor": 78
+   },
+   "v2": {
+    "good": 57,
+    "borderline": 114,
+    "poor": 90
+   },
+   "down": 23,
+   "up": 3,
+   "D2": 0
+  },
+  "Nou Barris": {
+   "v1": {
+    "good": 103,
+    "borderline": 160,
+    "poor": 122
+   },
+   "v2": {
+    "good": 100,
+    "borderline": 165,
+    "poor": 120
+   },
+   "down": 19,
+   "up": 18,
+   "D2": 0
+  },
+  "Sant Andreu": {
+   "v1": {
+    "good": 147,
+    "borderline": 215,
+    "poor": 81
+   },
+   "v2": {
+    "good": 132,
+    "borderline": 212,
+    "poor": 99
+   },
+   "down": 41,
+   "up": 8,
+   "D2": 0
+  },
+  "Sant Martí": {
+   "v1": {
+    "good": 259,
+    "borderline": 297,
+    "poor": 77
+   },
+   "v2": {
+    "good": 239,
+    "borderline": 298,
+    "poor": 96
+   },
+   "down": 47,
+   "up": 9,
+   "D2": 0
+  },
+  "Sants-Montjuïc": {
+   "v1": {
+    "good": 137,
+    "borderline": 229,
+    "poor": 256
+   },
+   "v2": {
+    "good": 112,
+    "borderline": 225,
+    "poor": 285
+   },
+   "down": 67,
+   "up": 13,
+   "D2": 0
+  },
+  "Sarrià-Sant Gervasi": {
+   "v1": {
+    "good": 82,
+    "borderline": 213,
+    "poor": 276
+   },
+   "v2": {
+    "good": 59,
+    "borderline": 193,
+    "poor": 319
+   },
+   "down": 72,
+   "up": 6,
+   "D2": 3
+  }
+ },
+ "biggest_changes": [
+  {
+   "key": "1619705DF3811H|431591|4581705",
+   "address": "SOMBRERERS 17",
+   "district": "Ciutat Vella",
+   "vsc_v1": 24.8,
+   "vsc_v2": 2.1,
+   "opposite": {
+    "opposite_ref": "1719101DF3811H",
+    "floors": 1,
+    "v1_height_m": 4,
+    "lidar_cornice_above_ground_m": 15.8
+   }
+  },
+  {
+   "key": "7612312DF2871D|427523|4581061",
+   "address": "PAPIN 24",
+   "district": "Sants-Montjuïc",
+   "vsc_v1": 31.0,
+   "vsc_v2": 15.4,
+   "opposite": {
+    "opposite_ref": "7512403DF2871D",
+    "floors": 1,
+    "v1_height_m": 4,
+    "lidar_cornice_above_ground_m": 7.8
+   }
+  },
+  {
+   "key": "2344313DF3824C|432181|4584248",
+   "address": "WASHINGTON 2",
+   "district": "Sant Martí",
+   "vsc_v1": 28.0,
+   "vsc_v2": 14.4,
+   "opposite": {
+    "opposite_ref": "2245701DF3824E",
+    "floors": 1,
+    "v1_height_m": 4,
+    "lidar_cornice_above_ground_m": 12.7
+   }
+  },
+  {
+   "key": "9422427DF2892C|429318|4582140",
+   "address": "MALLORCA 150",
+   "district": "Eixample",
+   "vsc_v1": 34.1,
+   "vsc_v2": 21.1,
+   "opposite": {
+    "opposite_ref": "9323502DF2892C",
+    "floors": 1,
+    "v1_height_m": 4,
+    "lidar_cornice_above_ground_m": 17.6
+   }
+  },
+  {
+   "key": "9422427DF2892C|429362|4582113",
+   "address": "MALLORCA 150",
+   "district": "Eixample",
+   "vsc_v1": 34.1,
+   "vsc_v2": 21.1,
+   "opposite": {
+    "opposite_ref": "9323502DF2892C",
+    "floors": 1,
+    "v1_height_m": 4,
+    "lidar_cornice_above_ground_m": 17.5
+   }
+  }
+ ],
+ "diagonal_413": [
+  {
+   "wall_m": 21.3,
+   "cornice_above_street_m": 30.35,
+   "roof_p75_above_street_m": 32.51,
+   "source": 0
+  },
+  {
+   "wall_m": 3.7,
+   "cornice_above_street_m": 32.49,
+   "roof_p75_above_street_m": 32.54,
+   "source": 0
+  },
+  {
+   "wall_m": 3.7,
+   "cornice_above_street_m": 30.0,
+   "roof_p75_above_street_m": 32.59,
+   "source": 0
+  },
+  {
+   "wall_m": 15.3,
+   "cornice_above_street_m": 31.36,
+   "roof_p75_above_street_m": 33.77,
+   "source": 0
+  },
+  {
+   "wall_m": 4.3,
+   "cornice_above_street_m": 29.96,
+   "roof_p75_above_street_m": 32.52,
+   "source": 0
+  }
+ ],
+ "climate": {
+  "D2_above_250m": 3,
+  "unique_premises_D2": 3,
+  "no_ground": 0,
+  "max_ground_m": 346.6
+ },
+ "seconds": 452
+}
