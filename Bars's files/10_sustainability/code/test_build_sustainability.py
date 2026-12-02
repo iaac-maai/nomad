@@ -78,3 +78,15 @@ def test_summary_line_cases():
         "comparable homes already meet the change-of-use energy limit.")
     assert "needs up to a 40 % energy cut" in bs.summary_line(rec(cut_p25=0, cut_p50=10, cut_p75=41))
     assert "needs about a 65 % energy cut" in bs.summary_line(rec(cut_p25=64, cut_p50=65, cut_p75=66))
+
+
+def test_totals_count_light_by_band_and_skip_duplicates():
+    shops = {"0": {"funnel": "candidate", "district": "Gràcia", "light": "good", "cut_band": "> 60 %"},
+             "1": {"funnel": "not modelled", "district": "Gràcia", "light": "daylight risk", "cut_band": None},
+             "2": {"funnel": "candidate", "district": "Gràcia", "light": "good", "cut_band": "> 60 %"}}   # a duplicate
+    t = bs.totals(shops, skip={"2"})
+    assert t["all"]["premises"] == 2 and t["candidates"]["premises"] == 1
+    assert t["all"]["light_x_band"]["good"]["> 60 %"] == 1
+    assert t["all"]["light_x_band"]["daylight risk"][bs.NO_BAND] == 1
+    assert t["district:Gràcia"]["premises"] == 2 and t["candidates:Gràcia"]["light_x_band"]["good"]["> 60 %"] == 1
+    assert sum(sum(b.values()) for b in t["all"]["light_x_band"].values()) == t["all"]["premises"]

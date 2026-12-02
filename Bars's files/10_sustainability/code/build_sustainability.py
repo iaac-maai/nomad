@@ -7,6 +7,8 @@ In (all in the repo, nothing downloaded):
 Out: output/sustainability.json, keyed by shop_idx; no per-shop m2 (CAT licence). The join is by shop_idx and is
 checked on the key ref|x|y in every source: a mismatch stops the script.
 Glass (window size trade-off) is null until the Radiance shortlist is done.
+Totals: city and district counts of light class x energy band, for all shops and for the funnel candidates; the 77
+exact duplicate premises (duplicate_of in the VSC CSV) are counted once, as in energy.json (6,072 premises).
 Run from the repo root:  python "Bars's files/10_sustainability/code/build_sustainability.py"
 """
 import csv
@@ -94,11 +96,28 @@ def summary_line(s):
     return f"{light}; {energy}."
 
 
+def totals(shops, skip=()):
+    """{group: {"premises": n, "light_x_band": {light: {band: n}}}} for all, candidates, district:X, candidates:X;
+    shop_idx in skip (exact duplicates) are left out."""
+    lights = list(dict.fromkeys(LIGHT.values()))
+    out = {}
+    for i, s in shops.items():
+        if i in skip:
+            continue
+        cand = s["funnel"] == "candidate"
+        for g in ("all", f"district:{s['district']}") + (("candidates", f"candidates:{s['district']}") if cand else ()):
+            t = out.setdefault(g, {"premises": 0, "light_x_band": {l: {b: 0 for b in BANDS + (NO_BAND,)} for l in lights}})
+            t["premises"] += 1
+            t["light_x_band"][s["light"]][s["cut_band"] or NO_BAND] += 1
+    return dict(sorted(out.items()))
+
+
 def main():
     vsc_rows = list(csv.DictReader(open(VSC, encoding="utf-8")))
     energy = json.load(open(ENERGY, encoding="utf-8"))
     premises = json.load(open(FUNNEL, encoding="utf-8"))
     shops = join(vsc_rows, energy, premises)
+    dups = {r["shop_idx"] for r in vsc_rows if r.get("duplicate_of")}
     res = {"about": "SUSTAINABILITY v1: daylight (VSC v2), energy (ENERGY v1.1) and, later, glass for each empty shop. "
                     "Estimates for screening, not certificates. Built by Bars's files/10_sustainability/code/"
                     "build_sustainability.py.",
@@ -107,11 +126,15 @@ def main():
                        "lidar": "ICGC Territorial LiDAR v3.1 (2021-2023), CC BY 4.0",
                        "census": "Cens de locals en planta baixa 2024, Ajuntament de Barcelona, Open Data BCN (CC BY 4.0)"},
            "glass": "pending Radiance (window size trade-off)",
+           "totals": totals(shops, dups),
            "cols": COLS,
            "shops": {i: [rec[c] for c in COLS] for i, rec in shops.items()}}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     json.dump(res, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"{len(shops)} shops -> {OUT.relative_to(ROOT)}")
+    for g in ("all", "candidates"):
+        t = res["totals"][g]
+        print(g, t["premises"], json.dumps(t["light_x_band"], ensure_ascii=False))
 
 
 if __name__ == "__main__":
