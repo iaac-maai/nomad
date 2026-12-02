@@ -114,3 +114,5 @@ The same list as the website's Sources table (9 Nov 2026). No row is left "to ch
 
 Removed on 9 Nov 2026 with the features that used them: ResPlan, IfcOpenShell/trimesh and Pyodide (parked layout
 engine, see PARKED.md), the metropolitan-area data (Results section), idealista18 prices, Catastro Visor 3D units.
+| 2026-12-02 | Bars | Claude Code (Claude Opus 5.5) | Energy and funding cards (CTE DB-HE HE0/HE1, RD 326/2026, Consorci 2026 calls), FUNDING.md, the ≤ 50 m² shop count; rebased PR #27 and added the BOPB notices to LICENCES.md | Every value quoted from the pinned official text and checked by check_quotes.py; licence wording read on bop.diba.cat/avis-legal; no value changed in the rebase |
+| 2026-12-02 | Bars | Claude Code (Claude Opus 5.5) | New step 9_energy: ICAEN energy certificates of Barcelona homes (Socrata API, Barcelona residential only), joined to our buildings and compared with the HE0 change-of-use limit (65 kWh/m²·year, zone C); 10_sustainability placeholder | icaen.py and its tests; output/icaen_summary.json (counts and distributions only); licence read on web.gencat.cat |

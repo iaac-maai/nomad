@@ -8,6 +8,7 @@ From the repository root run:
   python "Bars's files/4_laws_and_rules/code/get_rulebook.py"            build from pinned versions
   python "Bars's files/4_laws_and_rules/code/get_rulebook.py" --check    compare with today's official texts
   python "Bars's files/4_laws_and_rules/code/get_rulebook.py" --accept   accept reviewed changes
+  python "Bars's files/4_laws_and_rules/code/get_rulebook.py" --add NAME ...   pin a new source (or fetch and check a pinned one)
 Needs pymupdf and pillow. The output serves Bars's previous site only.
 """
 import datetime as dt
@@ -62,6 +63,13 @@ SOURCES = {
     "OM rehabilitació": ("pgm/raw/OM-rehabilitacio.pdf", AMB.format(node="1803f832-987f-4063-ac27-a0a4b93be792", name="Ordenances_rehabilitacio.pdf")),
     "Guia canvi d'ús": ("barcelona/raw/InforUrb_Canvi-us-habitatge.pdf",
                         "https://ajuntament.barcelona.cat/urbanisme-accio-climatica-mobilitat-pla-barris-serveis-urbans/sites/default/files/2025-03/InforUrb_Canvi-us-habitatge.pdf"),
+    # pinned for the energy and funding rule cards (energy_cards.py); not reproduced in the book
+    "CTE DccHE": ("national/cte_db/DccHE.pdf", "https://www.codigotecnico.org/pdf/Documentos/HE/DccHE.pdf"),
+    "RD 326/2026": ("national/raw/BOE-A-2026-8872-consolidado.pdf", BOE.format(y=2026, id="BOE-A-2026-8872")),
+    "Consorci NextGen 2026": ("barcelona/raw/BOPB-202610053289.pdf",              # BOPB 23-3-2026, CVE 202610053289
+                              "https://bop.diba.cat/anuncio/ver-pdf/3911166"),
+    "Consorci interiors 2026": ("barcelona/raw/BOPB-202610026614.pdf",            # BOPB 12-2-2026, CVE 202610026614
+                                "https://bop.diba.cat/anuncio/descargar-pdf/3894737"),
 }
 UA = {"User-Agent": "NOMAD rulebook (IAAC MaAI research project; downloads each law once)"}
 MONTHS = {m: i + 1 for i, m in enumerate("enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split())}
@@ -162,6 +170,9 @@ def version(short, url, path, headers):
         m = re.search(r"(20\d{2})\.(\d{2})\.(\d{2})\s+\d{2}:\d{2}", t)
         if m:
             return f"{m.group(1)}-{m.group(2)}-{m.group(3)}", "date of the digital signature"
+    m = re.search(r"Data (\d{1,2})-(\d{1,2})-(\d{4})\s+CVE", t)
+    if m:
+        return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}", "date of the BOPB issue"
     m = re.search(r"/files/(\d{4})-(\d{2})/", url)
     if m:
         return f"{m.group(1)}-{m.group(2)}", "month in the Ajuntament's URL"
@@ -269,6 +280,9 @@ def run_build(lock):
     """build from the pinned versions; never takes a version that is not in the lock"""
     bad = []
     for short, (rel, _) in SOURCES.items():
+        if short not in lock["docs"]:
+            print(f"  not pinned yet: {short} (run --add)")
+            continue
         f, pin = DATA / rel, lock["docs"][short]
         if not (f.exists() and f.stat().st_size > 1000):
             print(f"downloading {short:<20} {pin['url'][:100]}")
@@ -291,6 +305,9 @@ def run_check(lock, accept):
     today = dt.date.today().isoformat()
     changes = {}
     for short, (rel, src) in SOURCES.items():
+        if short not in lock["docs"]:
+            print(f"  not pinned yet: {short} (run --add)")
+            continue
         url = resolve(src)
         new_path = CHECK / rel
         headers = get(url, new_path, short)
@@ -335,6 +352,35 @@ def run_init():
     stamp(lock)
 
 
+def run_add(lock, names):
+    """pin new sources (download today's official version) or, for one already pinned, fetch its file and check it is
+    the pinned version. Never changes an existing pin: use --check / --accept for that."""
+    today, added = dt.date.today().isoformat(), []
+    for short in names:
+        if short not in SOURCES:
+            sys.exit(f"unknown source {short!r}; known: {', '.join(SOURCES)}")
+        rel, src = SOURCES[short]
+        f = DATA / rel
+        if short in lock["docs"]:
+            if not (f.exists() and f.stat().st_size > 1000):
+                get(lock["docs"][short]["url"], f, short)
+            if compare(lock, short, fingerprint(f)):
+                sys.exit(f"STOP: {short} on this computer is not the pinned version; run --check")
+            print(f"  pinned   {short:<24} {lock['docs'][short]['version_date'] or '-':<10} (file checked against the pin)")
+            continue
+        url = resolve(src)
+        headers = get(url, f, short)
+        lock["docs"][short] = entry(short, url, f, headers, today)
+        e = lock["docs"][short]
+        print(f"  ADDED    {short:<24} {e['version_date'] or '-':<10} {e['version_basis']}, {e['pages']} pages, "
+              f"sha256 {e['sha256'][:12]}")
+        added.append(short)
+    if added:
+        lock["about"] = ("The versions of the law PDFs: the 23 of the rulebook and the ones pinned for rule cards. Written by "
+                         "Bars's files/4_laws_and_rules/code/get_rulebook.py; change it only with --add (new sources) or --accept.")
+        save(lock)
+
+
 def main():
     try:
         import pymupdf, PIL  # noqa: F401
@@ -343,6 +389,8 @@ def main():
     if "--init" in sys.argv:
         return run_init()
     lock = json.loads(LOCK.read_text(encoding="utf-8"))
+    if "--add" in sys.argv:
+        return run_add(lock, sys.argv[sys.argv.index("--add") + 1:])
     if "--check" in sys.argv or "--accept" in sys.argv:
         return run_check(lock, "--accept" in sys.argv)
     run_build(lock)
