@@ -98,8 +98,10 @@ CARDS = [
                                   "D1 451-800 m, E1 above. The header prints '111 - 200 m' where 151-200 m is meant. "
                                   "Shops above 250 m (if any) would be D2.")},
         "todo": ("Shops above 250 m of altitude are zone D2: for a change of use Cep,nren,lim is 70 and Cep,tot,lim "
-                 "105 kWh/m2.año (Tablas 3.1.a and 3.2.a, column D). Flag them from the LiDAR ground grid "
-                 "(Bars's files/5_daylight/code/lidar_grid.py) when the download is done."),
+                 "105 kWh/m2.año (Tablas 3.1.a and 3.2.a, column D). Counted from the LiDAR ground grid "
+                 "(ICGC LiDAR 2021-2023; Bars's files/5_daylight/output/daylight_vsc_v2.csv, climate_zone): 3 of the "
+                 "6,149 shops are above 250 m, all in Sarrià-Sant Gervasi (Queralt 2 and 6, Ctra Sarrià a Vallvidrera "
+                 "254; 341-347 m). Still to do: show the D2 limits for these 3."),
         "note": ("Scope only: the HE 0 calculation itself (Cep of the unit) needs a project. 'Useful area' is the "
                  "unit's superficie útil, not the Catastro built area."),
         "scope": "conversions (change of use of a unit)",
