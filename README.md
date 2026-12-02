@@ -10,7 +10,7 @@ the date. A pull request that does not update its author's row is not approved. 
 | --- | --- | --- | --- |
 | Alvaro | The app's interface (UX/UI): the redesign of the website, including the Green spaces and Housing prices steps. **The facade work is handed over to Bhavini**: everything she needs is in Alvaro's files/3_facade/README.md | Alvaro's files/app/ (PR #25) | 1 Dec 2026 |
 | Bhavini | Takes over the facade from Alvaro (Bhavini: please fill in the rest of your row) | Bhavini's files/ | to fill in |
-| Bars | City-wide daylight screening without machine learning: VSC and winter sun hours at the street facade of all 6,149 empty shops (v1, 4 m + 3 m per floor), validated against the Radiance runs; next, v2 with ICGC LiDAR building heights | Bars's files/5_daylight/ (branch bars/daylight-vsc) | 2 Dec 2026 |
+| Bars | City-wide daylight screening without machine learning: VSC and winter sun hours at the street facade of all 6,149 empty shops. Main result v2 with ICGC LiDAR building heights (cornice); v1 (4 m + 3 m per floor) and roof p75 as sensitivity; validated against the Radiance runs | Bars's files/5_daylight/ (branch bars/daylight-vsc, PR #26) | 2 Dec 2026 |
 
 ## How the repo is organised
 Each teammate keeps their work in their own folder with the same numbered steps (0_START_HERE.md, 1_find_the_shops … 8_report_and_city, app, lab_book, docs; each step has input/, code/, output/). At the end of the project the folders are merged step by step into one NOMAD folder. See Bhavini's files/docs/TEAM_FOLDER_GUIDE.md.
