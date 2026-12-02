@@ -11,6 +11,7 @@ the date. A pull request that does not update its author's row is not approved. 
 | Alvaro | The app's interface (UX/UI): the redesign of the website, including the Green spaces and Housing prices steps. **The facade work is handed over to Bhavini**: everything she needs is in Alvaro's files/3_facade/README.md | Alvaro's files/app/ (PR #25) | 1 Dec 2026 |
 | Bhavini | Takes over the facade from Alvaro (Bhavini: please fill in the rest of your row) | Bhavini's files/ | to fill in |
 | Bars | Energy of the empty shops (ENERGY v1): comparable-home energy from ICAEN certificates for each of the 6,149 shops, against the CTE HE0 change-of-use limit, with city and district totals; daylight VSC v2 in Bhavini's funnel (PR #29) and her site's daylight text (Exp 4, sources: VSC v2, no XGBoost) | Bars's files/9_energy/; Bhavini's files/app/index.html, daylight text only (branch bars/site-vsc-text) | 2 Dec 2026 |
+| Bars | Sustainability v1: daylight (VSC v2) + energy per shop in one file, with a summary line and light × energy-band totals; ENERGY v1.1 (same-building match from 5 certificates, reduction needed to meet HE0 and its band) | Bars's files/9_energy/, Bars's files/10_sustainability/ (branch bars/energy-sustainability) | 2 Dec 2026 |
 
 ## How the repo is organised
 Each teammate keeps their work in their own folder with the same numbered steps (0_START_HERE.md, 1_find_the_shops … 8_report_and_city, app, lab_book, docs; each step has input/, code/, output/). At the end of the project the folders are merged step by step into one NOMAD folder. See Bhavini's files/docs/TEAM_FOLDER_GUIDE.md.
@@ -18,7 +19,7 @@ Each teammate keeps their work in their own folder with the same numbered steps 
 | Folder | What it holds |
 | --- | --- |
 | Bhavini's files/ | The team website (app/), zoning, buildings, floor-plan scenarios, city report |
-| Bars's files/ | Rule cards and law texts (incl. energy and funding cards), Annex 4 conversion groups, daylight, energy of existing homes (9_energy), sustainability (10_sustainability, planned); the earlier version of the site (app/) |
+| Bars's files/ | Rule cards and law texts (incl. energy and funding cards), Annex 4 conversion groups, daylight, energy of existing homes (9_energy), sustainability (10_sustainability: daylight + energy per shop); the earlier version of the site (app/) |
 | Alvaro's files/ | His copy of the app (app/, the interface work), facade method handed over (3_facade), green space access and housing prices (8_report_and_city), pipeline diagrams (docs); start at 0_START_HERE.md |
 | docs/ | Shared: LICENCES.md (every source and its licence), AI_LOG.md (every use of AI), DATA_INVENTORY.md |
 | nomad/ | Older shared scripts and local data (raw data is never in git) |
