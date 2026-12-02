@@ -8,7 +8,7 @@ the date. A pull request that does not update its author's row is not approved. 
 
 | Who | Working on now | Where | Updated |
 | --- | --- | --- | --- |
-| Alvaro | The app's interface (UX/UI): the redesign of the website, including the Green spaces and Housing prices steps; a validation plan (Alvaro's files/validation/: which metrics and graphs prove each NOMAD model works). **The facade work is handed over to Bhavini**: everything she needs is in Alvaro's files/3_facade/README.md | Alvaro's files/app/ (PR #25), Alvaro's files/validation/ | 2 Dec 2026 |
+| Alvaro | The app's interface (UX/UI): the redesign of the website, including the Green spaces and Housing prices steps; validation checks (Alvaro's files/validation/: one folder per test with code, notebook and graphs; five measured). **The facade work is handed over to Bhavini**: everything she needs is in Alvaro's files/3_facade/README.md | Alvaro's files/app/ (PR #25), Alvaro's files/validation/ | 2 Dec 2026 |
 | Bhavini | Takes over the facade from Alvaro (Bhavini: please fill in the rest of your row) | Bhavini's files/ | to fill in |
 | Bars | (Bars: please fill in your row) | Bars's files/ | to fill in |
 
