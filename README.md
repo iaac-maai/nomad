@@ -18,7 +18,7 @@ Each teammate keeps their work in their own folder with the same numbered steps 
 | Folder | What it holds |
 | --- | --- |
 | Bhavini's files/ | The team website (app/), zoning, buildings, floor-plan scenarios, city report |
-| Bars's files/ | Rule cards and law texts, Annex 4 conversion groups, daylight, energy; the earlier version of the site (app/) |
+| Bars's files/ | Rule cards and law texts (incl. energy and funding cards), Annex 4 conversion groups, daylight, energy of existing homes (9_energy), sustainability (10_sustainability, planned); the earlier version of the site (app/) |
 | Alvaro's files/ | His copy of the app (app/, the interface work), facade method handed over (3_facade), green space access and housing prices (8_report_and_city), pipeline diagrams (docs); start at 0_START_HERE.md |
 | docs/ | Shared: LICENCES.md (every source and its licence), AI_LOG.md (every use of AI), DATA_INVENTORY.md |
 | nomad/ | Older shared scripts and local data (raw data is never in git) |
