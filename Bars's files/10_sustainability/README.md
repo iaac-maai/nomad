@@ -107,3 +107,12 @@ ground-floor ratio (9_energy ENERGY v1.2, `energy_ground.json`) and CO2 (`co2.js
 
 Candidates, light × energy cut: good daylight and cut ≤ 60 %: 12 (v1: 37). Most candidates need a cut over 60 %
 (954 of 1,157), whatever their daylight.
+
+## SUSTAINABILITY v1.3 (Dec 2026)
+
+`code/build_sustainability_v13.py` adds to `output/sustainability.json` (run after v12): per shop, the energy bill
+(`final_kWh_m2`, `EUR_m2_low_gas`, `EUR_m2_high_electric`; a 50 m² home's yearly bill, standard and metered use,
+gas and electric) and the energy poverty share (bill / barri income per person, 2023; risk above 10 %), from
+`9_energy/output/energy_bill.json` and `energy_poverty.json`. The summary block `energy_extra` holds the bill,
+energy poverty and conversion cost totals (`9_energy/output/cost.json`). Cost is totals only: a per-shop cost
+needs per-shop m², which is not published. 37 columns, 6,149 shops; two runs give the same file.
