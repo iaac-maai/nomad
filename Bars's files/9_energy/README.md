@@ -226,3 +226,7 @@ Metered use is about 46 % of the certificates, although it covers more uses (a p
 Limits: the units include empty and second homes; LPG, district heating and heat pumps are not separated.
 Consequence: legal compliance (HE0) stays on the certificate basis, the same method the law uses; bills and CO2 from
 certificates are "standard use" and real use is likely about half.
+
+Metered-use ranges (`validate_real.py apply`): bills, CO2 and MWh × 0.46 are added next to the standard-use values in
+`energy_bill.json`, `co2.json` and `energy_ground.json`. A 50 m² home: 600–1,911 EUR/yr standard, 276–879 metered.
+Candidates: 3,176–5,711 t CO2/yr standard, 1,461–2,627 metered.

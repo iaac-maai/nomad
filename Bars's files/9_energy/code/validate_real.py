@@ -89,6 +89,38 @@ def compare():
     print(json.dumps(out, indent=1, ensure_ascii=False))
     print("written: Bars's files/9_energy/output/validation_real.json")
 
+def apply():
+    """Add a metered-use range (x the city ratio from compare) to the bill, CO2 and energy totals."""
+    f = json.load(open(E / "output" / "validation_real.json", encoding="utf-8"))["real_over_certificates_mean"]
+    note = f"metered use = standard (certificate) use x {f} (Barcelona 2024, validate_real.py compare)"
+
+    p = E / "output" / "energy_bill.json"
+    b = json.load(open(p, encoding="utf-8"))
+    for s in b["summary"].values():
+        for k in ("EUR_m2_year_median", "EUR_year_50m2_home", "EUR_year_70m2_home"):
+            s[k + "_metered_use"] = [round(x * f, 1) for x in s[k]]
+    b["metered_use_note"] = note
+    json.dump(b, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+    p = E / "output" / "co2.json"
+    c = json.load(open(p, encoding="utf-8"))
+    for t in c["totals"].values():
+        t["t_CO2_per_year_metered_use"] = [round(x * f) for x in t["t_CO2_per_year"]]
+    c["metered_use_note"] = note
+    json.dump(c, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+    p = E / "output" / "energy_ground.json"
+    g = json.load(open(p, encoding="utf-8"))
+    g["MWh_per_year_metered_use"] = {k: [round(x * f) for x in v] for k, v in g["MWh_per_year"].items()}
+    g["metered_use_note"] = note
+    json.dump(g, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+    print(note)
+    for k, s in b["summary"].items():
+        print(f"  bill {k}: 50 m2 home {s['EUR_year_50m2_home']} standard -> {s['EUR_year_50m2_home_metered_use']} metered")
+    for k in ("all", "candidates"):
+        print(f"  CO2 {k}: {c['totals'][k]['t_CO2_per_year']} -> {c['totals'][k]['t_CO2_per_year_metered_use']} t/yr")
+        print(f"  MWh {k}: {g['MWh_per_year'][k]} -> {g['MWh_per_year_metered_use'][k]}")
 
 if __name__ == "__main__":
-    {"compare": compare}[sys.argv[1]]()
+    {"compare": compare, "apply": apply}[sys.argv[1]]()
