@@ -1,0 +1,49 @@
+{
+ "pairs": 7486,
+ "buildings": 5519,
+ "ratio_primary_energy": {
+  "median": 1.081,
+  "p25": 0.837,
+  "p75": 1.374
+ },
+ "ratio_heating_demand": {
+  "median": 1.147
+ },
+ "by_age_band": {
+  "1900-1939": {
+   "n": 1342,
+   "ratio_pe_median": 1.068,
+   "ratio_heat_median": 1.136
+  },
+  "1940-1959": {
+   "n": 1080,
+   "ratio_pe_median": 1.094,
+   "ratio_heat_median": 1.16
+  },
+  "1960-1979": {
+   "n": 2899,
+   "ratio_pe_median": 1.098,
+   "ratio_heat_median": 1.165
+  },
+  "1980-2006": {
+   "n": 935,
+   "ratio_pe_median": 1.085,
+   "ratio_heat_median": 1.171
+  },
+  "2007-2013": {
+   "n": 314,
+   "ratio_pe_median": 1.034,
+   "ratio_heat_median": 1.073
+  },
+  "2014 and later": {
+   "n": 127,
+   "ratio_pe_median": 1.005,
+   "ratio_heat_median": 1.079
+  },
+  "before 1900": {
+   "n": 789,
+   "ratio_pe_median": 1.055,
+   "ratio_heat_median": 1.085
+  }
+ }
+}

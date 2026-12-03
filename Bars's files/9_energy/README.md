@@ -173,3 +173,27 @@ CO2/energy ratio of ICAEN homes of the same age band (latest certificate per dwe
 
 Median shop: 37 kg CO2/m²·yr. An estimate from neighbouring homes, not a certificate of the shop.
 `code/inspect_energy.py` prints the input columns (read only).s
+
+
+## CO2 (Dec 2026)
+
+`code/co2.py` -> `output/co2.json`: CO2 per shop (kg CO2/m²·yr, p25/median/p75) = the energy range × the median CO2/energy
+ratio of ICAEN homes of the same age band (218,245 dwellings; city ratio 0.209 kg CO2/kWh). Today, all empty shops
+(5,303 with an area): 19,384–35,671 t CO2/yr; candidates: 3,176–5,711 t CO2/yr. Median shop 37 kg CO2/m²·yr.
+
+## Ground floor (ENERGY v1.2, Dec 2026)
+
+`code/ground_floor.py` (fetch, report) -> `output/ground_floor.json`: ICAEN dwellings with their floor (`pis`). In 5,519
+buildings with both a ground-floor home and upper-floor homes (7,486 pairs), the ground-floor home uses ×1.08
+non-renewable primary energy and ×1.15 heating demand (medians; 1.00–1.10 by age band, smaller in newer buildings).
+`code/energy_ground.py` -> `output/energy_ground.json`: the energy range × the ratio of the shop's age band; cut needed
+recomputed. `energy.json` (v1.1) is unchanged.
+
+| Cut needed | v1.1 all | v1.2 all | v1.1 candidates | v1.2 candidates |
+|---|---|---|---|---|
+| < 30 % | 16 | 14 | 4 | 4 |
+| 30–60 % | 1,309 | 557 | 220 | 89 |
+| > 60 % | 4,059 | 4,813 | 823 | 954 |
+
+Energy today with the ground-floor ratio: all shops 100,284–184,548 MWh/yr, candidates 16,431–29,544 MWh/yr.
+`code/icaen_fields.py` prints the ICAEN field names (read only).
