@@ -1845,7 +1845,7 @@ function show(r) {
     <details class="more"><summary>Show the details</summary><dl><dt>ZONE</dt><dd>${esc(r.zone)}${r.key ? ` <span class="num">(PGM key ${esc(r.key)})</span>` : ""}</dd>
         <dt>WHY</dt><dd>${esc(r.why)}</dd>
         <dt>RULE</dt><dd>PGM art. 225.7 (MPGM 1999): housing on the ground floor in zones built along street lines</dd>
-        ${r.ans ? `<dt>NOMAD</dt><dd><b>${esc(ansName(r))}</b>: ${esc(r.awhy)}</dd>` : ""}
+        ${r.ans ? `<dt>NOMAD</dt><dd><b>${esc(ansName(r))}</b>: ${esc(r.awhy)}${r.nmwhy && (r.ans || "") === "not modelled" ? `<div class="meta">Why no outline: ${esc(r.nmwhy)} (Bhavini, step 2)</div>` : ""}</dd>` : ""}
         ${r.hest != null ? `<dt>ESTIMATE</dt><dd>${estHtml(r)}</dd>` : ""}
         ${r.dl ? `<dt>DAYLIGHT</dt><dd>${dlHtml(r.dl)} <span class="meta">(${dlThreshold()}; ${dlClasses()}. ${dlNote()})</span></dd>` : ""}
         ${r.shops != null ? `<dt>STREET LIFE</dt><dd>${r.shops} shops within 100 m <span class="meta">(city median 16)</span></dd>` : ""}
