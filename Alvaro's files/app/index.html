@@ -2326,7 +2326,7 @@ function mapFocus(r) {                                           // a place pick
 function proj(x, y, W, H = W) { const k = Math.max(W, H) / view.s; return [W / 2 + (x - view.cx) * k, H / 2 - (y - view.cy) * k]; }
 /* ---------- the 2D map's base as a light plan (Alvaro, 3 Dec, after a site-plan reference): light blue sea, near-white land and
    streets, pale blocks, light green parks, buildings in grey by height when close (taller = darker), Catalonia's 4 provinces
-   outlined for context. Light in light and dark mode. Land and provinces: data/provinces.json (ICGC, CC BY 4.0, build_site.py
+   (no province lines). Light in light and dark mode. Land and provinces: data/provinces.json (ICGC, CC BY 4.0, build_site.py
    provinces); blocks and green: data/basemap.json (MUC); parks, port water, railway: data/city/layers.json; buildings: the 3D
    city's tiles (Catastro INSPIRE footprints, floors above ground). The bright green-access colours stay (step 6). */
 const PLAN = { sea: "#CFE2E8", land: "#F6F5F1", block: "#E8E5DE", green: "#D3DFBF", rail: "#A9A6A0", prov: "#8E8B85", ink: "#1F1F1F" };
@@ -2360,13 +2360,13 @@ function drawPlanBase(g, W, H) {
   const ring = (r, close = true) => { r.forEach(([x, y], i) => { const [px, py] = proj(x, y, W, H); i ? g.lineTo(px, py) : g.moveTo(px, py); }); if (close) g.closePath(); };
   const fillRings = (rs, col) => { g.beginPath(); rs.forEach(r => ring(r)); g.fillStyle = col; g.fill("evenodd"); };
   g.fillStyle = PLAN.sea; g.fillRect(0, 0, W, H);
-  if (PROV) { fillRings(PROV.land, PLAN.land); fillRings(PROV.land_near, PLAN.land); }
+  if (PROV) { fillRings(PROV.land, PLAN.land); fillRings(PROV.land_near, PLAN.land); fillRings(PROV.bcn || [], PLAN.land); }   // the coast: ICGC 1:5,000
   else { g.fillStyle = PLAN.land; g.fillRect(0, 0, W, H); }
   fillRings([...(B.res || []), ...(B.other || [])], PLAN.block);  // blocks: every zone that is not street, square or green
   fillRings(B.green || [], PLAN.green);
   if (LAYERS2D) {
     fillRings([...(LAYERS2D.park || []), ...(LAYERS2D.forest || [])], PLAN.green);
-    fillRings(LAYERS2D.water || [], PLAN.sea);
+    // no "port and water" layer here: in the MUC it is the whole port zone, piers included, so it is not the sea (Alvaro, 3 Dec)
     g.beginPath(); (LAYERS2D.rail || []).forEach(r => ring(r)); g.fillStyle = PLAN.rail; g.fill("evenodd");
   }
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -2381,14 +2381,7 @@ function drawPlanBase(g, W, H) {
         g.fillStyle = on ? "#E5FF00" : greyUp(bd.up); g.fill("nonzero"); });
     }
   }
-  if (PROV) {                                                    // Catalonia's provinces: thin dashed outline, name when far
-    g.save(); g.setLineDash([5 * dpr, 4 * dpr]); g.lineWidth = 1 * dpr; g.strokeStyle = PLAN.prov;
-    PROV.provinces.forEach(pv => { g.beginPath(); pv.r.forEach(r => ring(r)); g.stroke(); });
-    g.restore();
-    if (view.s > 40000) { g.font = `600 ${12 * dpr}px Inter, system-ui, sans-serif`; g.fillStyle = PLAN.prov; g.textAlign = "center";
-      PROV.provinces.forEach(pv => { const r = pv.r.slice().sort((a, c) => c.length - a.length)[0]; const c = r.reduce((a, q) => [a[0] + q[0] / r.length, a[1] + q[1] / r.length], [0, 0]);
-        const [px, py] = proj(c[0], c[1], W, H); g.fillText(pv.n.toUpperCase(), px, py); }); }
-  }
+  /* province boundaries removed (Alvaro, 3 Dec) */
 }
 let SELBLD = null;                                               // the building picked on the 2D map (its cadastral reference)
 function drawMap() {

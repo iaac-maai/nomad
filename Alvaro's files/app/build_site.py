@@ -231,9 +231,10 @@ def provinces():
         rs = rings(f["geometry"], 2, 1)
         if any(math.hypot(q[0] - BCN[0], q[1] - BCN[1]) < 30000 for r in rs for q in r[::20]):
             near.append({"n": f["properties"]["NOMMUNI"], "r": rs})
+    bcn = [r for m in near if m["n"] == "Barcelona" for r in m["r"]]   # Barcelona itself: the app draws its coast from the MUC zones
     far = [r for f in layer("catalunya-250000") for r in rings(f["geometry"], 50, 10)]
     out = {"source": "Institut Cartogràfic i Geològic de Catalunya, Divisions administratives v2.2 (20 Jan 2026), CC BY 4.0",
-           "provinces": prov, "land": far, "land_near": [r for m in near for r in m["r"]]}
+           "provinces": prov, "land": far, "land_near": [r for m in near if m["n"] != "Barcelona" for r in m["r"]], "bcn": bcn}
     path = APP / "data" / "provinces.json"
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(prov)} provinces, {len(near)} municipalities near Barcelona, {path.stat().st_size / 1e6:.1f} MB in {path.relative_to(ROOT)}")
