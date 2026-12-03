@@ -2108,7 +2108,7 @@ let keepView = false;                                            // true while a
 const stayOn = f => { keepView = true; try { f(); } finally { keepView = false; } };
 let sel = null, view = null, layers = { YES: true, CHECK: true, NO: true }, mapMode = "zone";
 // NOMAD's answer for each empty shop (src/check/avoid.py): the first reason that applies
-const ANS = [["candidate", "--m-yes", "candidate: homes fit, daylight not dark"], ["not liveable", "--m-no", "avoid: not liveable"],
+const ANS = [["candidate", "--m-yes", "candidate: homes fit, daylight not dark"], ["not liveable", "--m-no", "avoid: not liveable"], ["needs check", "--m-check", "estimated shape fits no home: check on a real outline"],
   ["keep it a shop", "--m-blue", "avoid: keep it a shop"], ["not allowed", "--m-slate", "avoid: zone does not allow it"], ["not modelled", "--m-yes", "not modelled yet: green ring, no fill"]];
 const ansLayers = Object.fromEntries(ANS.map(([k]) => [k, true]));
 /* display only (Alvaro, 3 Dec): a 'not modelled' shop with Bhavini's estimate (premises.json hest > 0, rule in erule) shows as
@@ -2116,12 +2116,13 @@ const ansLayers = Object.fromEntries(ANS.map(([k]) => [k, true]));
 const isEst = r => (r.ans || "not modelled") === "not modelled" && +r.hest > 0;   // Bhavini's estimate: shown with the candidates
 /* 3 Dec (Bhavini): a 'not modelled' shop whose estimated shape fits no home (hest 0) shows as 'not liveable (estimated shape)' */
 const isEstNo = r => (r.ans || "not modelled") === "not modelled" && r.hest != null && +r.hest === 0;
-const ansKey = r => isEst(r) ? "candidate" : isEstNo(r) ? "not liveable" : (r.ans || "not modelled");
-const ANSNOTE = { en: n => `Candidate and Not liveable include shops on an estimated shape (${n}): not a real outline; homes are an estimate. Green ring: not modelled, no outline yet. Keep a shop: one per group within 50 m, the most central (NOMAD choice, not law).`,
-  ca: n => `Candidata i No habitable inclouen botigues amb forma estimada (${n}): no és un contorn real; els habitatges són una estimació. Anella verda: sense model, encara sense contorn. Millor botiga: una per grup a menys de 50 m, la més central (criteri de NOMAD, no llei).`,
-  es: n => `Candidata y No habitable incluyen tiendas con forma estimada (${n}): no es un contorno real; las viviendas son una estimación. Anillo verde: sin modelo, aún sin contorno. Mejor tienda: una por grupo a menos de 50 m, la más central (criterio de NOMAD, no ley).` };
+/* Alvaro, 3 Dec: those 0-home estimates are not proof (the shape is a guess, often small): orange "needs check", apart from Not liveable */
+const ansKey = r => isEst(r) ? "candidate" : isEstNo(r) ? "needs check" : (r.ans || "not modelled");
+const ANSNOTE = { en: n => `Candidate includes ${n} shops on an estimated shape: not a real outline; homes are an estimate. Needs check: the estimated shape fits no home, which is not proof: check it on a real outline. Green ring: not modelled, no outline yet. Keep a shop: one per group within 50 m, the most central (NOMAD choice, not law).`,
+  ca: n => `Candidata inclou ${n} botigues amb forma estimada: no és un contorn real; els habitatges són una estimació. Cal revisar: la forma estimada no hi cap cap habitatge, i això no ho prova: cal revisar-ho amb un contorn real. Anella verda: sense model, encara sense contorn. Millor botiga: una per grup a menys de 50 m, la més central (criteri de NOMAD, no llei).`,
+  es: n => `Candidata incluye ${n} tiendas con forma estimada: no es un contorno real; las viviendas son una estimación. Revisar: en la forma estimada no cabe ninguna vivienda, y eso no lo prueba: hay que revisarlo con un contorno real. Anillo verde: sin modelo, aún sin contorno. Mejor tienda: una por grupo a menos de 50 m, la más central (criterio de NOMAD, no ley).` };
 const ansName = r => isEst(r) ? ({ ca: "candidata (forma estimada)", es: "candidata (forma estimada)" }[typeof LANG !== "undefined" && LANG] || "candidate (estimated shape)")
-  : isEstNo(r) ? ({ ca: "no habitable (forma estimada)", es: "no habitable (forma estimada)" }[typeof LANG !== "undefined" && LANG] || "not liveable (estimated shape)") : r.ans;
+  : isEstNo(r) ? ({ ca: "cal revisar (la forma estimada no hi cap cap habitatge)", es: "revisar (en la forma estimada no cabe ninguna vivienda)" }[typeof LANG !== "undefined" && LANG] || "needs check (the estimated shape fits no home)") : r.ans;
 const typoLayers = {}; let lastMM = "zone";
 const typoKey = r => { const t = TYPO_OF(r.key); return String(t < 0 ? 10 : t); };
 const greenLayers = {};
@@ -2184,9 +2185,9 @@ function drawLegend() {                                         // the box at th
   const tile = (attrs, on, col, n, label) => `<button type="button" class="lgt" ${attrs} aria-pressed="${on}"><b class="num" style="color:${col}">${n}</b><span><i style="background:${col}"></i>${label}</span></button>`;
   const ZC = k => `var(--m-${k === "YES" ? "yes" : k === "CHECK" ? "check" : "no"})`;
   const SL = {                                                    // short labels: one line each (Alvaro, 1 Dec 2026)
-    en: { YES: "Admitted", CHECK: "Check", NO: "Not admitted", candidate: "Candidate", estimated: "Likely candidate (estimated shape)", "not liveable": "Not liveable", "keep it a shop": "Keep a shop", "not allowed": "Zone says no", "not modelled": "Not modelled" },
-    ca: { YES: "Admesa", CHECK: "Revisar", NO: "No admesa", candidate: "Candidata", estimated: "Candidata probable (forma estimada)", "not liveable": "No habitable", "keep it a shop": "Millor botiga", "not allowed": "La zona diu no", "not modelled": "Sense model" },
-    es: { YES: "Admitida", CHECK: "Revisar", NO: "No admitida", candidate: "Candidata", estimated: "Candidata probable (forma estimada)", "not liveable": "No habitable", "keep it a shop": "Mejor tienda", "not allowed": "La zona dice no", "not modelled": "Sin modelo" } }[typeof LANG !== "undefined" && LANG] || null;
+    en: { YES: "Admitted", CHECK: "Check", NO: "Not admitted", candidate: "Candidate", estimated: "Likely candidate (estimated shape)", "not liveable": "Not liveable", "needs check": "Needs check", "keep it a shop": "Keep a shop", "not allowed": "Zone says no", "not modelled": "Not modelled" },
+    ca: { YES: "Admesa", CHECK: "Revisar", NO: "No admesa", candidate: "Candidata", estimated: "Candidata probable (forma estimada)", "not liveable": "No habitable", "needs check": "Cal revisar", "keep it a shop": "Millor botiga", "not allowed": "La zona diu no", "not modelled": "Sense model" },
+    es: { YES: "Admitida", CHECK: "Revisar", NO: "No admitida", candidate: "Candidata", estimated: "Candidata probable (forma estimada)", "not liveable": "No habitable", "needs check": "Revisar", "keep it a shop": "Mejor tienda", "not allowed": "La zona dice no", "not modelled": "Sin modelo" } }[typeof LANG !== "undefined" && LANG] || null;
   const sl = k => (SL || {})[k] || ({ YES: "Admitted", CHECK: "Check", NO: "Not admitted" }[k] || k);
   if (mapMode === "green") {                                     // step 6: empty shops by green-space grade
     const n = {}; P.forEach(r => { const k = r._g ? r._g[0] : "?"; n[k] = (n[k] || 0) + 1; });
@@ -2217,8 +2218,8 @@ function drawLegend() {                                         // the box at th
   const sub = { en: "of which", ca: "de les quals", es: "de las cuales" }[LG], estW = { en: "estimated", ca: "estimades", es: "estimadas" }[LG];
   lg.innerHTML = `<div class="lgts">${ANS.map(([k, c, l]) => tile(`data-k="${k}"`, ansLayers[k], `var(${c})`, fmt(P.filter(r => ansKey(r) === k).length),
       sl(k) + (k === "candidate" && nEst ? ` <small class="lgsub">${sub} ${fmt(nEst)} ${estW}</small>` : "")
-      + (k === "not liveable" && nNo ? ` <small class="lgsub">${sub} ${fmt(nNo)} ${estW}</small>` : ""))).join("")}</div>`
-    + `<span class="hint2 lgnote lgest"><i></i>${esc(ANSNOTE[LG](fmt(nEst + nNo)))}</span>`;
+)).join("")}</div>`
+    + `<span class="hint2 lgnote lgest"><i></i>${esc(ANSNOTE[LG](fmt(nEst)))}</span>`;
 }
 function initMap() {
   const xs = P.map(r => r.x), ys = P.map(r => r.y);
