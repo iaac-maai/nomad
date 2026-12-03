@@ -2330,12 +2330,15 @@ function proj(x, y, W, H = W) { const k = Math.max(W, H) / view.s; return [W / 2
    provinces); blocks and green: data/basemap.json (MUC); parks, port water, railway: data/city/layers.json; buildings: the 3D
    city's tiles (Catastro INSPIRE footprints, floors above ground). The bright green-access colours stay (step 6). */
 const PLAN = { sea: "#CFE2E8", land: "#F6F5F1", block: "#E8E5DE", green: "#D3DFBF", rail: "#A9A6A0", prov: "#8E8B85", ink: "#1F1F1F" };
-const BLD_S = 5200;                                              // m across: closer than this, every building is drawn
+const BLD_S = 1500;                                              // m across: closer than this, every building's footprint is drawn (Alvaro: only when close)
 let PROV = null, LAYERS2D = null;
 fetch("data/provinces.json").then(x => x.ok ? x.json() : null).then(j => { PROV = j; drawMap(); }).catch(() => {});
 fetch("data/city/layers.json").then(x => x.ok ? x.json() : null).then(j => { LAYERS2D = j; drawMap(); }).catch(() => {});
 const T2D = {}, T2DLOAD = {};                                    // the 3D city's tiles, decoded for the 2D map: parts with their building
+let TILES2D = null;                                              // the tiles that exist (data/city/index.json): no request for empty sea or land
+fetch("data/city/index.json").then(x => x.ok ? x.json() : null).then(j => { TILES2D = j ? new Set(Array.isArray(j.tiles) ? j.tiles.map(t => Array.isArray(t) ? `${t[0]}_${t[1]}` : t) : Object.keys(j.tiles)) : null; drawMap(); }).catch(() => {});
 function tile2d(k) {
+  if (!TILES2D || !TILES2D.has(k)) return null;
   if (T2D[k] || T2DLOAD[k]) return T2D[k] || null;
   T2DLOAD[k] = (CITYRAW[k] = CITYRAW[k] || fetch(`data/city/t_${k}.json`).then(x => x.ok ? x.json() : null).catch(() => null)).then(t => {
     if (!t) { T2D[k] = { parts: [] }; return; }
@@ -2343,7 +2346,11 @@ function tile2d(k) {
     t.n.forEach((n, part) => { const pts = []; for (let i = 0; i < n; i++) pts.push([t.x0 + xy[q + 2 * i] / 10, t.y0 + xy[q + 2 * i + 1] / 10]); q += 2 * n;
       const xs = pts.map(v => v[0]), ys = pts.map(v => v[1]);
       parts.push({ pts, up: t.up[part], meta: t.b[t.bid[part]], box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }); });
-    T2D[k] = { parts }; drawMap();
+    const byB = new Map();                                        // one footprint per building: its parts together, the tallest part's grey
+    parts.forEach(pt => { const r = pt.meta[0]; if (!byB.has(r)) byB.set(r, { meta: pt.meta, parts: [], up: 0, box: [...pt.box] });
+      const b = byB.get(r); b.parts.push(pt); b.up = Math.max(b.up, pt.up);
+      b.box = [Math.min(b.box[0], pt.box[0]), Math.min(b.box[1], pt.box[1]), Math.max(b.box[2], pt.box[2]), Math.max(b.box[3], pt.box[3])]; });
+    T2D[k] = { parts, blds: [...byB.values()] }; drawMap();
   });
   return null;
 }
@@ -2367,9 +2374,11 @@ function drawPlanBase(g, W, H) {
     const [x0, y0, x1, y1] = viewBox2d(W, H);
     for (let tx = Math.floor(x0 / 1000); tx <= Math.floor(x1 / 1000); tx++) for (let ty = Math.floor(y0 / 1000); ty <= Math.floor(y1 / 1000); ty++) {
       const t = tile2d(`${tx}_${ty}`); if (!t) continue;
-      t.parts.forEach(pt => { const b = pt.box; if (b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1) return;
-        g.beginPath(); ring(pt.pts); g.fillStyle = pt.meta[0] === SELBLD ? "#E5FF00" : greyUp(pt.up); g.fill();
-        g.lineWidth = (pt.meta[0] === SELBLD ? 1.6 : 0.6) * dpr; g.strokeStyle = pt.meta[0] === SELBLD ? PLAN.ink : "rgba(90,88,84,.55)"; g.stroke(); });
+      (t.blds || []).forEach(bd => { const b = bd.box; if (b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1) return;
+        const on = bd.meta[0] === SELBLD;                         // the footprint only: the outline is stroked first, then the parts are
+        g.beginPath(); bd.parts.forEach(pt => ring(pt.pts));      // filled over it, so lines between the building's own parts disappear
+        g.lineJoin = "round"; g.lineWidth = (on ? 3 : 1.6) * dpr; g.strokeStyle = on ? PLAN.ink : "rgba(96,94,90,.7)"; g.stroke();
+        g.fillStyle = on ? "#E5FF00" : greyUp(bd.up); g.fill("nonzero"); });
     }
   }
   if (PROV) {                                                    // Catalonia's provinces: thin dashed outline, name when far
