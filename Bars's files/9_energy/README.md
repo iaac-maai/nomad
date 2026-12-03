@@ -5,9 +5,12 @@ cards themselves (CTE DB-HE HE0/HE1 for a change of use, funding) stay in `4_law
 
 - **Input** (git-ignored): `input/icaen/icaen_bcn_residential.csv`: ICAEN energy certificates (`icaen.py fetch`);
   `input/barris/BarcelonaCiutat_Barris.csv` (`icaen.py barris`); the Catastro CAT file and the census, read in place.
-- **Code:** `code/icaen.py` (download and summary), tests in `code/test_icaen.py`.
+- **Code:** `code/icaen.py` (download and summary), tests in `code/test_icaen.py`; `co2.py`, `ground_floor.py`,
+  `energy_ground.py`, `energy_bill.py`, `validate_real.py`, `converted.py`, `energy_poverty.py`, `cost.py` (sections below).
 - **Output:** `output/icaen_summary.json` (counts, joins and distributions only; no address or dwelling).
   `output/energy.json`: ENERGY v1.1 per shop (comparable homes, HE0 label, reduction needed; no m²).
+  `co2.json`, `ground_floor.json`, `energy_ground.json`, `energy_bill.json`, `validation_real.json`, `converted.json`,
+  `energy_poverty.json`, `cost.json` (sections below).
 - **Used by:** `10_sustainability/` (SUSTAINABILITY v1), the HE0 card's context.
 
 ## ICAEN energy certificates (Dec 2026)
@@ -172,14 +175,6 @@ CO2/energy ratio of ICAEN homes of the same age band (latest certificate per dwe
 | Funnel candidates | 15,200–27,330 | 3,176–5,711 |
 
 Median shop: 37 kg CO2/m²·yr. An estimate from neighbouring homes, not a certificate of the shop.
-`code/inspect_energy.py` prints the input columns (read only).
-
-
-## CO2 (Dec 2026)
-
-`code/co2.py` -> `output/co2.json`: CO2 per shop (kg CO2/m²·yr, p25/median/p75) = the energy range × the median CO2/energy
-ratio of ICAEN homes of the same age band (218,245 dwellings; city ratio 0.209 kg CO2/kWh). Today, all empty shops
-(5,303 with an area): 19,384–35,671 t CO2/yr; candidates: 3,176–5,711 t CO2/yr. Median shop 37 kg CO2/m²·yr.
 
 ## Ground floor (ENERGY v1.2, Dec 2026)
 
@@ -196,7 +191,6 @@ recomputed. `energy.json` (v1.1) is unchanged.
 | > 60 % | 4,059 | 4,813 | 823 | 954 |
 
 Energy today with the ground-floor ratio: all shops 100,284–184,548 MWh/yr, candidates 16,431–29,544 MWh/yr.
-`code/icaen_fields.py` prints the ICAEN field names (read only).
 
 ## Energy bill (Dec 2026)
 
@@ -208,7 +202,6 @@ used (median 11.5 EUR per dwelling per year: not a real bill).
 
 Median shop: 152 kWh/m²·yr final energy, 12–38 EUR/m²·yr: a 50 m² home 600–1,911 EUR/yr, a 70 m² home 839–2,675
 EUR/yr. Heating, hot water and cooling only (the certificate's scope), before any retrofit. An estimate, not a bill.
-
 
 ## Validation against metered energy (Dec 2026)
 
@@ -247,3 +240,39 @@ ground floors in old buildings are almost absent (1), so the construction rule i
 
 The ~60 % cut that ENERGY v1.2 asks for is what real recent conversions achieve, but only a third reach the limit.
 Some of these homes may be 50 m² or smaller (outside HE0), so the share is a lower bound of compliance.
+
+## Energy poverty risk (Dec 2026)
+
+`code/energy_poverty.py` -> `output/energy_poverty.json`. The yearly bill of a 50 m² home (energy_bill.json; standard
+use and metered use = × 0.46) over the barri's mean disposable household income per person, 2023 (Open Data BCN,
+renda-disponible-llars-bcn, CC BY 4.0; mean of census sections). Scenario: a one-person household. Indicator: bill
+over 10 % of income (the "10 % rule", Boardman).
+
+| | Median share of income | Candidates over 10 % (of 1,156) | All shops over 10 % (of 6,004) |
+|---|---|---|---|
+| Metered use (gas – electric) | 1.1 % – 3.5 % | 0 | 0 |
+| Standard use, all electric | – | 208 | 1,001 |
+
+Highest shares among candidates (metered, all electric): la Trinitat Vella, les Roquetes, Verdun, el Carmel,
+la Prosperitat, el Bon Pastor, el Raval (5–7 %). Limits: a barri mean hides poorer households; part of the gap between
+metered and standard use is homes heated below comfort (hidden energy poverty), so a low bill is not always good news.
+
+## Conversion cost (Dec 2026)
+
+`code/cost.py` -> `output/cost.json`. Built m² (Catastro, NOMAD estimate; the "energy today" totals of `energy.json`)
+× cost per m² of works.
+
+| Scenario | EUR/m² | Source |
+|---|---|---|
+| Official | 450–563 | Ajuntament de Barcelona, ICIO 2026, Group VI 1,125.86 × 0.4–0.5 (execution cost; excl. VAT, fees, overheads, profit) |
+| Market | 600–800 + VAT | OCU 2026, full reform in Barcelona |
+
+| | Built m² | Works, official | Works, market |
+|---|---|---|---|
+| All empty shops (5,303 with an area) | 862,100 | 388–485 M€ | 517–690 M€ |
+| Funnel candidates (1,002 with an area) | 143,600 | 65–81 M€ | 86–115 M€ |
+
+A 50 m² home: works 22,500–40,000 € + change-of-use fee (1,200–1,500 €) + architect (4,000–10,000 €) + ICIO
+(2–4 % of works) = **28,150–53,100 €**. Upper reference: new build 1,058 €/m² (ATC 2026). Deep energy retrofit
+(200–450 €/m², market guides) is not added: insulation and windows are inside the conversion budget.
+Limits: official values are a lower bound; market values exclude VAT. Totals only; no per-shop m² is published.
