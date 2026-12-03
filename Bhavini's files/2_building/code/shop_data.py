@@ -265,30 +265,36 @@ def step_shapes():
             doors[ref].append((x, y))
 
     out, n, fits = {}, Counter(), {}
+    why_of = {}                                         # ref|x|y -> why the shape was cut or kept (handover, 3 Dec 2026)
+    def note(reason):
+        n[reason] += 1
+        why_of[key] = reason.replace(": footprint kept", "")
+
     for r in rows:
         ref = (r[c("ref")] or "")[:14]
+        key = "%s|%s|%s" % (ref, r[c("x")], r[c("y")])
         s = S.get(ref)
         if not s:
+            why_of[key] = "no ground-floor footprint for its parcel" if ref else "no cadastral reference"
             continue
-        key = "%s|%s|%s" % (ref, r[c("x")], r[c("y")])
         rec = U.get(ref)
         if not rec or not rec.get("units"):
-            n["no unit list: footprint kept"] += 1
+            note("no unit list: footprint kept")
             continue
         units = shop_units(rec)
         if not units:
-            n["no shop unit on the ground floor: footprint kept"] += 1
+            note("no shop unit on the ground floor: footprint kept")
             continue
         g = biggest(Polygon(s["outline"]).buffer(0))
         if g is None or not s.get("street"):
-            n["no street facade: footprint kept"] += 1
+            note("no street facade: footprint kept")
             continue
         total = sum(u["m2"] for u in units)
         x0, y0 = s["origin_utm"]
         segs = s["street"]
         door = Point(r[c("x")] - x0, r[c("y")] - y0)
         if g.exterior.distance(door) > DOOR_TO_FRONT and not g.contains(door):
-            n["census door more than 8 m from the building: footprint kept"] += 1
+            note("census door more than 8 m from the building: footprint kept")
             continue
 
         # the street facade nearest the door, and a frame along it: u along the street, v into the building
@@ -296,7 +302,7 @@ def step_shapes():
         (ax, ay), (bx, by) = seg
         L = math.hypot(bx - ax, by - ay)
         if L < 1.0:
-            n["street facade too short: footprint kept"] += 1
+            note("street facade too short: footprint kept")
             continue
         ux, uy = (bx - ax) / L, (by - ay) / L
         nx, ny = -uy, ux
@@ -315,7 +321,7 @@ def step_shapes():
         if len(units) == 1:                                     # ---- rule A ----
             want = units[0]["m2"]
             if g.area <= OVER * want:
-                n["A: shape already fits its unit"] += 1
+                note("A: shape already fits its unit")
                 fits[key] = "A"                                 # its footprint IS its estimated shape (city_runs_cut.py runs it)
                 continue
             u0, u1 = 0.0, L
@@ -350,23 +356,24 @@ def step_shapes():
 
         cut = biggest(depth_cut(g, lambda d: band(d, u0, u1), want))
         if cut is not None and cut.buffer(-MIN_W / 2).is_empty:
-            n[rule + ": cut narrower than %.1f m: footprint kept" % MIN_W] += 1
+            note(rule + ": cut narrower than %.1f m: footprint kept" % MIN_W)
             continue
         if cut is None or cut.area < 15:
-            n[rule + ": cut too small: footprint kept"] += 1
+            note(rule + ": cut too small: footprint kept")
             continue
         cut = cut.simplify(0.05, preserve_topology=True)
         street = edges_on(cut, segs)
         if not street:
-            n[rule + ": cut lost its street facade: footprint kept"] += 1
+            note(rule + ": cut lost its street facade: footprint kept")
             continue
         out[key] = {"outline": ring(cut), "facade": street, "street": street, "m2": round(cut.area),
                     "rule": rule, "why": why, "units": len(units),
                     "patios": keep_inside(s.get("patios"), cut), "existing": keep_inside(s.get("existing"), cut)}
-        n[rule + ": cut"] += 1
+        note(rule + ": cut")
     json.dump(out, open(SITE / "cut_shells.json", "w", encoding="utf-8"), separators=(",", ":"))
     json.dump(dict(n), open(ROOT / "2_building/output/real_shops/cut_report.json", "w", encoding="utf-8"), indent=1)
     json.dump(fits, open(ROOT / "2_building/output/real_shops/fits_unit.json", "w", encoding="utf-8"), indent=0)   # ref|x|y -> rule
+    json.dump(why_of, open(ROOT / "2_building/output/real_shops/shape_why.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     for k, v in sorted(n.items()):
         print("%6d  %s" % (v, k))
     print("cut shapes:", len(out))

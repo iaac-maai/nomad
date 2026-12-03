@@ -90,16 +90,45 @@ def main():
     z["homes"] = [homes.get(r) if r in homes else (int(cat[str(i)].most_homes) if str(i) in cat and cat[str(i)].status == "modelled" else None)
                   for r, i in zip(ref14, z["ID_Global"])]
     nm = pd.Series(ans, index=z.index) == "not modelled"
-    z["homes_est"] = [est[q][0] if m and q in est else None for q, m in zip(ekey, nm)]
-    z["est_rule"] = [est[q][1] if m and q in est else None for q, m in zip(ekey, nm)]
+    # handover (3 Dec 2026): the estimate on its estimated shape for EVERY premises that has one, whatever its answer
+    # (answers are unchanged: only "not modelled" premises use it in their why; for the others it is extra information)
+    z["homes_est"] = [est[q][0] if q in est else None for q in ekey]
+    z["est_rule"] = [est[q][1] if q in est else None for q in ekey]
+    # nmwhy: why a "not modelled" premises has no clean outline (2_building/code/shop_data.py step 2 -> shape_why.json)
+    sw = ROOT / "2_building/output/real_shops/shape_why.json"
+    W = json.load(open(sw, encoding="utf-8")) if sw.exists() else {}
+    NMWHY = {"A: cut": "shared ground floor: estimated shape only (rule A, its own Catastro unit)",
+             "B: cut": "shared ground floor: estimated shape only (rule B, ground floor split between doors)",
+             "A: shape already fits its unit": "footprint fits its one shop unit: estimated shape = footprint (rule A)",
+             "no unit list": "no unit list in the Catastro",
+             "no street facade": "no street facade on the building outline",
+             "census door more than 8 m from the building": "census door more than 8 m from the building",
+             "street facade too short": "street facade too short (under 1 m)",
+             "no shop unit on the ground floor": "no shop unit on the ground floor in the Catastro",
+             "no ground-floor footprint for its parcel": "no ground-floor footprint for its parcel",
+             "no cadastral reference": "no cadastral reference"}
+
+    def nmwhy(q):
+        w = W.get(q)
+        if w is None:
+            return "no ground-floor footprint for its parcel"
+        if w in NMWHY:
+            return NMWHY[w]
+        return w.replace("A: ", "rule A: ").replace("B: ", "rule B: ").replace("2.5 m", "2,5 m")
+    # filled for "not modelled" and for every other premises with no real reading (e.g. "keep it a shop" with no clean outline)
+    noreal = [m or (pd.isna(h) and hs != "NO") for m, h, hs in zip(nm, z["homes"], z["housing"])]
+    z["nmwhy"] = [nmwhy(q) if k else None for q, k in zip(ekey, noreal)]
     z["daylight_df"] = [df.get(r) for r in ref14]
     z["lit_depth_m"] = [lit.get(r) for r in ref14]
     cols = ["ID_Global", "Direccio_Unica", "Nom_Barri", "Nom_Districte", "X_UTM_ETRS89", "Y_UTM_ETRS89", "housing", "pgm_key",
-            "active_100m", "retail_100m", "homes", "homes_est", "est_rule", "daylight_df", "lit_depth_m", "answer", "why"]
+            "active_100m", "retail_100m", "homes", "homes_est", "est_rule", "daylight_df", "lit_depth_m", "answer", "why", "nmwhy"]
     z[[c_ for c_ in cols if c_ in z.columns]].to_csv(OUT / "avoid.csv", index=False, encoding="utf-8")
     s = {"premises": int(len(z)), "answers": z["answer"].value_counts().to_dict(),
-         "estimates": {"not_modelled_with_estimate": int(z["homes_est"].notna().sum()), "with_homes": int((z["homes_est"] > 0).sum()),
-                       "homes_est": int(z["homes_est"].fillna(0).sum()), "by_rule": z["est_rule"].value_counts().to_dict()}, "retail_100m_cut": cut,
+         "estimates": {"not_modelled_with_estimate": int(z["homes_est"][nm].notna().sum()), "with_homes": int((z["homes_est"][nm] > 0).sum()),
+                       "homes_est": int(z["homes_est"][nm].fillna(0).sum()), "by_rule": z["est_rule"][nm].value_counts().to_dict(),
+                       "all_premises_with_estimate": int(z["homes_est"].notna().sum()),
+                       "all_by_answer": {a_: int(g["homes_est"].notna().sum()) for a_, g in z.groupby("answer")}},
+         "not_modelled_why": z["nmwhy"][nm].value_counts().to_dict(), "retail_100m_cut": cut,
          "median_retail_100m": float(z["retail_100m"].median()),
          "by_district": {d: g["answer"].value_counts().to_dict() for d, g in z.groupby("Nom_Districte")}}
     json.dump(s, open(OUT / "summary.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
