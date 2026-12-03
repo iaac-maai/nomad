@@ -1,7 +1,7 @@
 """SUSTAINABILITY v1.3: add bill, fuel, energy poverty, noise, metered CO2, avoided energy and cost to
 output/sustainability.json (built by build_sustainability_v12.py).
 
-Per shop: every column of energy_bill.json, energy_poverty.json, co2.json, fuel_and_renovation.json
+Per shop: every column of energy.json (class shares of comparable homes), energy_bill.json, energy_poverty.json, co2.json, fuel_and_renovation.json
 and 11_noise/output/noise.json
 that sustainability.json does not have yet (joined on the shop index).
 Summary (energy_extra): bill, energy poverty, avoided energy and cost totals. Cost and
@@ -16,12 +16,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SUS = HERE.parent / "output" / "sustainability.json"
 E = HERE.parent.parent / "9_energy" / "output"
-SOURCES = [E / "energy_bill.json", E / "energy_poverty.json", E / "co2.json",
+SOURCES = [E / "energy.json", E / "energy_bill.json", E / "energy_poverty.json", E / "co2.json",
            E / "fuel_and_renovation.json", E.parent.parent / "11_noise" / "output" / "noise.json"]
 
 
 # names that would clash or be unclear in one table get a prefix
-PREFIX = {"fuel_and_renovation.json": lambda c: f"fuel_{c}" if c in ("level", "n") else c,
+PREFIX = {"energy.json": lambda c: "comparables_n" if c == "n" else c,
+          "fuel_and_renovation.json": lambda c: f"fuel_{c}" if c in ("level", "n") else c,
           "noise.json": lambda c: f"noise_{c}"}
 
 
