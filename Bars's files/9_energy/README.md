@@ -296,3 +296,21 @@ The two independent sources overlap, which supports the range. A 50 m² home: wo
 fee (1,200–1,500 €) + architect (4,000–10,000 €) + ICIO (2–4 % of works) = **32,500–53,100 €**. Upper reference:
 new build 1,058 €/m² (ATC 2026). Deep energy retrofit (200–450 €/m², market guides) is not added: insulation and
 windows are inside the conversion budget. Both scenarios exclude VAT. Totals only; no per-shop m² is published.
+
+## Avoided energy and CO2 (Dec 2026)
+
+`code/savings.py` -> `output/savings.json`. A shop converted to a home that meets the rules, compared with a typical
+existing home like its neighbours (ENERGY v1.2). **Not a saving on today's use**: an empty shop uses no energy, so a
+conversion adds use; this is the energy a rule-compliant conversion avoids compared with the existing stock.
+After conversion: 65 kWh/m²·yr (HE0 limit) or 77 (median of 69 ground-floor homes rebuilt to CTE 2019, `converted.json`).
+CO2 with the ICAEN city ratio (0.209 kg/kWh).
+
+| Funnel candidates | Avoided MWh/yr | Avoided t CO2/yr | Avoided MWh/yr vs metered use |
+|---|---|---|---|
+| To the legal limit (65) | 9,430–21,143 | 1,970–4,417 | 558–5,189 |
+| As real conversions (77) | 8,138–19,593 | 1,700–4,093 | −735–3,639 |
+
+All empty shops (legal limit): 58,257–134,115 MWh/yr, 12,170–28,017 t CO2/yr. Against metered use the gap is much
+smaller: today's homes use about half of their certificate energy (prebound effect, many are heated below comfort),
+so much of the gain is comfort rather than lower bills. CO2 keeps today's fuel mix; an all-electric home would avoid
+more. Totals only; no per-shop m².

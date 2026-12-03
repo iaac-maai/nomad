@@ -1,10 +1,10 @@
-"""SUSTAINABILITY v1.3: add bill, energy poverty, metered CO2 and cost to
+"""SUSTAINABILITY v1.3: add bill, energy poverty, metered CO2, avoided energy and cost to
 output/sustainability.json (built by build_sustainability_v12.py).
 
 Per shop: every column of energy_bill.json, energy_poverty.json and co2.json
 that sustainability.json does not have yet (joined on the shop index).
-Summary: bill, energy poverty and cost totals. Cost is summary only:
-per-shop cost needs per-shop m2, which is not published.
+Summary (energy_extra): bill, energy poverty, avoided energy and cost totals. Cost and
+avoided energy are totals only: per-shop values need per-shop m2, which is not published.
 
 Run v12 first, then:  python "Bars's files\\10_sustainability\\code\\build_sustainability_v13.py"
 """
@@ -59,16 +59,19 @@ def main():
         added += new
 
     bill, pov, cost = load(E / "energy_bill.json"), load(E / "energy_poverty.json"), load(E / "cost.json")
+    sav = load(E / "savings.json")
     s["version"] = "1.3"
     s["about"] = ("SUSTAINABILITY v1.3: daylight (VSC v2), energy with the ground-floor ratio (ENERGY v1.2), CO2, "
-                  "yearly bill and energy poverty risk for each empty shop; conversion cost totals in energy_extra. "
-                  "Estimates for screening, not certificates. Glass: pending Radiance.")
+                  "yearly bill and energy poverty risk for each empty shop; avoided energy and conversion cost "
+                  "totals in energy_extra. Estimates for screening, not certificates. Glass: pending Radiance.")
     s["energy_extra"] = {
         "bill": {"about": bill.get("about"), "prices": bill.get("prices"),
                  "summary": bill.get("summary"), "metered_use_note": bill.get("metered_use_note")},
         "energy_poverty": {"about": pov.get("about"), "income_source": pov.get("income_source"),
                            "summary": pov.get("summary"),
                            "worst_barris_candidates": pov.get("worst_barris_candidates")},
+        "avoided_energy": {"about": sav["about"], "after_scenarios": sav["after_scenarios"],
+                           "limits": sav["limits"], "totals": sav["totals"]},
         "cost": {k: cost.get(k) for k in ("accessed", "method", "scenarios", "extras_per_home",
                                           "reference_upper", "not_added", "per_home",
                                           "totals", "source_note")},
