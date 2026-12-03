@@ -3,6 +3,10 @@
   python "Alvaro's files/app/build_site.py" sync    copy the teammates' pushed files the app reads into Alvaro's folder,
                                                    then apply Alvaro's compile rules to data/premises.json
   python "Alvaro's files/app/build_site.py" site    the folder to publish: Alvaro's files/app/site/ (git-ignored)
+  .venv/Scripts/python "Alvaro's files/app/build_site.py" provinces   the 2D map's context: data/provinces.json (Catalonia's 4
+                                                   provinces and the land edge, so the sea shows) from the ICGC administrative
+                                                   divisions (CC BY 4.0), downloaded once into Alvaro's files/0_shared_input/
+                                                   icgc_divisions/ (local, never committed); needs numpy
 
 Alvaro's folder is the app's only source (Alvaro, 3 Dec 2026): Bhavini and Bars push their data to their own folders,
 Alvaro runs `sync`, checks the app, and commits the copies. Only files tracked in git are copied (nothing local or private).
@@ -175,6 +179,66 @@ def site():
     print(f"{len(files)} files, {total / 1e6:.1f} MB in {OUT.relative_to(ROOT)}; {len(parts)} publish part(s) in files.json")
 
 
+ICGC = AL / "0_shared_input" / "icgc_divisions" / "divisions-administratives-v2r2-20260120.zip"   # GeoJSON zip, 30 MB, CC BY 4.0
+BCN = (430600.0, 4582400.0)                             # Barcelona's centre (UTM 31N): the detailed coast is kept within 30 km
+
+
+def _dp(pts, tol):
+    """Douglas-Peucker: the fewest points within tol metres of the line."""
+    if len(pts) < 4:
+        return pts
+    if math.hypot(pts[0][0] - pts[-1][0], pts[0][1] - pts[-1][1]) < tol:   # a closed ring: split it at its farthest point
+        m = max(range(len(pts)), key=lambda k: math.hypot(pts[k][0] - pts[0][0], pts[k][1] - pts[0][1]))
+        if 0 < m < len(pts) - 1:
+            return _dp(pts[:m + 1], tol)[:-1] + _dp(pts[m:], tol)
+    keep = [0, len(pts) - 1]; stack = [(0, len(pts) - 1)]
+    while stack:
+        i, j = stack.pop(); (ax, ay), (bx, by) = pts[i], pts[j]; dx, dy = bx - ax, by - ay; L = math.hypot(dx, dy) or 1.0
+        far, fd = None, tol
+        for k in range(i + 1, j):
+            d = abs((pts[k][0] - ax) * dy - (pts[k][1] - ay) * dx) / L
+            if d > fd: far, fd = k, d
+        if far is not None:
+            keep.append(far); stack += [(i, far), (far, j)]
+    return [pts[k] for k in sorted(keep)]
+
+
+def provinces():
+    """data/provinces.json: Catalonia's 4 provinces (outline + name, 1:250,000) and the land (detailed 1:5,000 municipalities
+    within 30 km of Barcelona, Catalonia 1:250,000 beyond), so the 2D map can paint the sea as everything outside the land."""
+    import zipfile
+    sys.path.insert(0, str(AL / "8_report_and_city" / "green_space_access" / "code"))
+    from green_access import to_utm31                   # the same projection as the green-space data (UTM 31N, GRS80)
+    if not ICGC.exists():
+        sys.exit(f"download first: {ICGC.relative_to(ROOT)} (https://datacloud.icgc.cat/datacloud/divisions-administratives/json/)")
+    z = zipfile.ZipFile(ICGC)
+    def layer(name):
+        return json.loads(z.read(f"divisions-administratives-v2r2-{name}-20260120.json"))["features"]
+    def rings(geom, tol, r):
+        polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+        out = []
+        for poly in polys:
+            for ring in poly[:1]:                       # outer rings: the land and the provinces have no holes to draw
+                lon = [q[0] for q in ring]; lat = [q[1] for q in ring]
+                x, y = to_utm31(lat, lon)
+                pts = _dp(list(zip(x.tolist(), y.tolist())), tol)
+                if len(pts) >= 4:
+                    out.append([[round(a / r) * r, round(b / r) * r] for a, b in pts])
+        return out
+    prov = [{"n": f["properties"]["NOMPROV"], "r": rings(f["geometry"], 50, 10)} for f in layer("provincies-250000")]
+    near = []
+    for f in layer("municipis-5000"):
+        rs = rings(f["geometry"], 2, 1)
+        if any(math.hypot(q[0] - BCN[0], q[1] - BCN[1]) < 30000 for r in rs for q in r[::20]):
+            near.append({"n": f["properties"]["NOMMUNI"], "r": rs})
+    far = [r for f in layer("catalunya-250000") for r in rings(f["geometry"], 50, 10)]
+    out = {"source": "Institut Cartogràfic i Geològic de Catalunya, Divisions administratives v2.2 (20 Jan 2026), CC BY 4.0",
+           "provinces": prov, "land": far, "land_near": [r for m in near for r in m["r"]]}
+    path = APP / "data" / "provinces.json"
+    path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"{len(prov)} provinces, {len(near)} municipalities near Barcelona, {path.stat().st_size / 1e6:.1f} MB in {path.relative_to(ROOT)}")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "site"
-    {"sync": sync, "site": site}.get(cmd, lambda: sys.exit("commands: sync, site"))()
+    {"sync": sync, "site": site, "provinces": provinces}.get(cmd, lambda: sys.exit("commands: sync, site, provinces"))()
