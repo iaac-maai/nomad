@@ -7,6 +7,9 @@
                                                    provinces and the land edge, so the sea shows) from the ICGC administrative
                                                    divisions (CC BY 4.0), downloaded once into Alvaro's files/0_shared_input/
                                                    icgc_divisions/ (local, never committed); needs numpy
+  .venv/Scripts/python "Alvaro's files/app/build_site.py" footprints  the 2D map's buildings: data/footprints/f_<tile>.json,
+                                                   one outline per building (its parts merged, light wells filled), from
+                                                   the 3D city's tiles; needs shapely
 
 Alvaro's folder is the app's only source (Alvaro, 3 Dec 2026): Bhavini and Bars push their data to their own folders,
 Alvaro runs `sync`, checks the app, and commits the copies. Only files tracked in git are copied (nothing local or private).
@@ -240,6 +243,51 @@ def provinces():
     print(f"{len(prov)} provinces, {len(near)} municipalities near Barcelona, {path.stat().st_size / 1e6:.1f} MB in {path.relative_to(ROOT)}")
 
 
+def footprints():
+    """data/footprints/f_<tile>.json: for the 2D map, every building of the 3D city's tiles as one outline: its Catastro parts
+    merged, the light wells inside it filled (exterior rings only), simplified to 0,3 m; with the tallest part's floors and the
+    building's facts (the tile's b entry). Same tiles as data/city/; coordinates in decimetres from the tile corner, base64 int16."""
+    import base64, glob
+    from array import array
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    out_dir = APP / "data" / "footprints"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for f in out_dir.glob("f_*.json"):
+        f.unlink()
+    nb = npts = 0
+    for path in sorted(glob.glob(str(APP / "data" / "city" / "t_*.json"))):
+        t = json.load(open(path, encoding="utf-8"))
+        xy = array("h"); xy.frombytes(base64.b64decode(t["xy"]))
+        parts, k = {}, 0
+        for part, n in enumerate(t["n"]):
+            ring = [(xy[k + 2 * i] / 10, xy[k + 2 * i + 1] / 10) for i in range(n)]; k += 2 * n
+            parts.setdefault(t["bid"][part], []).append((ring, t["up"][part]))
+        B, N, BI, XY = [], [], [], array("h")
+        for bi, ps in parts.items():
+            polys = [Polygon(r).buffer(0) for r, _ in ps if len(r) >= 3]
+            u = unary_union([p for p in polys if not p.is_empty]).buffer(0.05).buffer(-0.05)   # parts that only touch become one
+            if u.is_empty:
+                continue
+            geoms = list(u.geoms) if u.geom_type == "MultiPolygon" else [u]
+            B.append(list(t["b"][bi]) + [max(up for _, up in ps)])
+            for g in geoms:
+                ext = Polygon(g.exterior).simplify(0.3)           # the exterior only: light wells inside the building are filled
+                pts = list(ext.exterior.coords)[:-1]
+                if len(pts) < 3:
+                    continue
+                N.append(len(pts)); BI.append(len(B) - 1)
+                for x, y in pts:
+                    XY.append(int(round(x * 10))); XY.append(int(round(y * 10)))
+                npts += len(pts)
+            nb += 1
+        key = Path(path).stem[2:]
+        json.dump({"x0": t["x0"], "y0": t["y0"], "b": B, "n": N, "bi": BI, "xy": base64.b64encode(XY.tobytes()).decode()},
+                  open(out_dir / f"f_{key}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    size = sum(f.stat().st_size for f in out_dir.glob("f_*.json"))
+    print(f"{nb} buildings, {npts} points, {size / 1e6:.1f} MB in {out_dir.relative_to(ROOT)}")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "site"
-    {"sync": sync, "site": site, "provinces": provinces}.get(cmd, lambda: sys.exit("commands: sync, site, provinces"))()
+    {"sync": sync, "site": site, "provinces": provinces, "footprints": footprints}.get(cmd, lambda: sys.exit("commands: sync, site, provinces, footprints"))()
