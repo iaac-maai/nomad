@@ -2330,7 +2330,7 @@ function proj(x, y, W, H = W) { const k = Math.max(W, H) / view.s; return [W / 2
    provinces); blocks and green: data/basemap.json (MUC); parks, port water, railway: data/city/layers.json; buildings: the 3D
    city's tiles (Catastro INSPIRE footprints, floors above ground). The bright green-access colours stay (step 6). */
 const PLAN = { sea: "#CFE2E8", land: "#F6F5F1", block: "#E8E5DE", green: "#D3DFBF", rail: "#A9A6A0", prov: "#8E8B85", ink: "#1F1F1F" };
-const BLD_S = 1500;                                              // m across: closer than this, every building's footprint is drawn (Alvaro: only when close)
+const BLD_S = 600;                                               // m across: closer than this (about 4 Eixample blocks), every building's footprint is drawn (Alvaro)
 let PROV = null, LAYERS2D = null;
 fetch("data/provinces.json").then(x => x.ok ? x.json() : null).then(j => { PROV = j; drawMap(); }).catch(() => {});
 fetch("data/city/layers.json").then(x => x.ok ? x.json() : null).then(j => { LAYERS2D = j; drawMap(); }).catch(() => {});
