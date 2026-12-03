@@ -1,0 +1,17 @@
+{
+ "year": 2024,
+ "domestic_electricity_GWh": 1914.3,
+ "domestic_gas_GWh_PCI": 1519.0,
+ "dwellings": 707269,
+ "dwellings_source": "2026_Carrecs_us.csv",
+ "real_kWh_per_dwelling_all_uses": 4854,
+ "real_gas_kWh_per_dwelling": 2148,
+ "real_electricity_kWh_per_dwelling": 2707,
+ "certificates_kWh_per_dwelling_median": 8529,
+ "certificates_kWh_per_dwelling_mean": 10591,
+ "certificates_m2_median": 65.0,
+ "real_over_certificates_mean": 0.46,
+ "residential_area_m2": 68426943,
+ "real_kWh_per_m2_all_uses": 50.2,
+ "certificates_final_kWh_per_m2_median": 131.9
+}

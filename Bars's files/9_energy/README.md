@@ -172,7 +172,7 @@ CO2/energy ratio of ICAEN homes of the same age band (latest certificate per dwe
 | Funnel candidates | 15,200–27,330 | 3,176–5,711 |
 
 Median shop: 37 kg CO2/m²·yr. An estimate from neighbouring homes, not a certificate of the shop.
-`code/inspect_energy.py` prints the input columns (read only).s
+`code/inspect_energy.py` prints the input columns (read only).
 
 
 ## CO2 (Dec 2026)
@@ -207,4 +207,22 @@ unknown, so the bill is a range from all-gas to all-electric. The ICAEN field `c
 used (median 11.5 EUR per dwelling per year: not a real bill).
 
 Median shop: 152 kWh/m²·yr final energy, 12–38 EUR/m²·yr: a 50 m² home 600–1,911 EUR/yr, a 70 m² home 839–2,675
-EUR/yr. Heating, hot water and cooling only (the certificate's scope), before any retrofit. An estimate, not a bill.s
+EUR/yr. Heating, hot water and cooling only (the certificate's scope), before any retrofit. An estimate, not a bill.
+
+
+## Validation against metered energy (Dec 2026)
+
+`code/validate_real.py compare` -> `output/validation_real.json`. Barcelona's metered domestic energy in 2024 (ICAEN
+open data: electricity 8idm-becu "USOS DOMESTICS" 1,914 GWh; piped gas qvqg-zag8 "DOMÈSTIC" 1,519 GWh, PCS/1.11 -> PCI)
+over its residential units and area (Catastro, Open Data BCN est-cadastre-carrecs-us 2026: 707,269 units,
+68.4 M m²):
+
+| | Metered (all uses) | Certificates (heating, hot water, cooling) |
+|---|---|---|
+| kWh per dwelling per year | 4,854 | 10,591 (mean), 8,529 (median) |
+| kWh per m² per year | 50 | 132 (median) |
+
+Metered use is about 46 % of the certificates, although it covers more uses (a performance gap / prebound effect).
+Limits: the units include empty and second homes; LPG, district heating and heat pumps are not separated.
+Consequence: legal compliance (HE0) stays on the certificate basis, the same method the law uses; bills and CO2 from
+certificates are "standard use" and real use is likely about half.
