@@ -32,11 +32,13 @@ HEIGHT = 3.0                                            # as the counted city ru
 def jobs():
     P = json.load(open(ROOT / "app/data/premises.json", encoding="utf-8"))
     ci = P["cols"].index
-    ok, lit = set(), {}
+    ok, lit, nm = set(), {}, set()
     for r in P["rows"]:
         key = "%s|%s|%s" % ((r[ci("ref")] or "")[:14], r[ci("x")], r[ci("y")])
         if r[ci("housing")] in ("YES", "CHECK"):
             ok.add(key)
+        if r[ci("ans")] == "not modelled":
+            nm.add(key)
         if r[ci("lit")] is not None:
             lit[(r[ci("ref")] or "")[:14]] = r[ci("lit")]
     seen = set()
@@ -52,6 +54,18 @@ def jobs():
         ex = s.get("existing") or [c["pts"] for c in cores.get(ref, [])]
         shell = {"outline": s["outline"], "facade": s["facade"], "street": s["street"], "height": HEIGHT, "existing": ex}
         out.append((key, shell, lit.get(ref), s["rule"]))
+    # rule A where the building's outline already fits its one shop unit (shop_data.py step 2 -> fits_unit.json): no cut was
+    # needed, the footprint itself is the estimated shape; only shops the real runs left "not modelled" (user, 3 Dec: "run the 86 through the engine")
+    fp = ROOT / "2_building/output/real_shops/fits_unit.json"
+    S = json.load(open(ROOT / "2_building/output/real_shops/shells.json", encoding="utf-8")) if fp.exists() else {}
+    for key, rule in sorted((json.load(open(fp, encoding="utf-8")) if fp.exists() else {}).items()):
+        ref = key.split("|")[0]
+        s = S.get(ref)
+        if key not in nm or key not in ok or key in cut or not s or not s.get("street"):   # only shops with no other answer
+            continue
+        ex = s.get("existing") or [c["pts"] for c in cores.get(ref, [])]
+        shell = {"outline": s["outline"], "facade": s["facade"], "street": s["street"], "height": HEIGHT, "existing": ex}
+        out.append((key, shell, lit.get(ref), rule))
     return out
 
 
