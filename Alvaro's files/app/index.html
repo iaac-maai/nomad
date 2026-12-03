@@ -2334,13 +2334,15 @@ const BLD_S = 600;                                               // m across: cl
 let PROV = null, LAYERS2D = null;
 fetch("data/provinces.json").then(x => x.ok ? x.json() : null).then(j => { PROV = j; drawMap(); }).catch(() => {});
 fetch("data/city/layers.json").then(x => x.ok ? x.json() : null).then(j => { LAYERS2D = j; drawMap(); }).catch(() => {});
-const T2D = {}, T2DLOAD = {};                                    // the 3D city's tiles, decoded for the 2D map: parts with their building
+const T2D = {}, T2DLOAD = {}, FPBLOCK = {};                                    // the 3D city's tiles, decoded for the 2D map: parts with their building
 let TILES2D = null;                                              // the tiles that exist (data/city/index.json): no request for empty sea or land
 fetch("data/city/index.json").then(x => x.ok ? x.json() : null).then(j => { TILES2D = j ? new Set(Array.isArray(j.tiles) ? j.tiles.map(t => Array.isArray(t) ? `${t[0]}_${t[1]}` : t) : Object.keys(j.tiles)) : null; drawMap(); }).catch(() => {});
 function tile2d(k) {
   if (!TILES2D || !TILES2D.has(k)) return null;
   if (T2D[k] || T2DLOAD[k]) return T2D[k] || null;
-  T2DLOAD[k] = fetch(`data/footprints/f_${k}.json`).then(x => x.ok ? x.json() : null).catch(() => null).then(t => {   // build_site.py footprints
+  const [tx, ty] = k.split("_").map(Number), bk = `${tx - (tx & 1)}_${ty - (ty & 1)}`;   // one file per 2 x 2 km (build_site.py footprints)
+  FPBLOCK[bk] = FPBLOCK[bk] || fetch(`data/footprints/f_${bk}.json`).then(x => x.ok ? x.json() : null).catch(() => null);
+  T2DLOAD[k] = FPBLOCK[bk].then(f => f && f.tiles[k]).then(t => {
     if (!t) { T2D[k] = { parts: [], blds: [] }; return; }
     const raw = Uint8Array.from(atob(t.xy), c => c.charCodeAt(0)), xy = new Int16Array(raw.buffer); let q = 0;
     const blds = t.b.map(m => ({ meta: m, up: m[m.length - 1], parts: [], box: [Infinity, Infinity, -Infinity, -Infinity] }));
@@ -4527,8 +4529,8 @@ async function makeReport() {
   const isShop = r => r && !r.other && P.indexOf(r) >= 0;
   function gRow(r) { if (!r || r.other || !G) return null; const i = P.indexOf(r); return i >= 0 ? G.premises[i] : (r.ref && G.warehouses[r.ref]) || null; }
   /* any other building (Alvaro, 3 Dec): green_access_city.py measured it from its own postal address, along the same streets;
-     app/data/green_city/g_XX.json by the first two characters of the cadastral reference, loaded when the building is picked */
-  const GCITY = {}, gCityFile = ref => { const k = String(ref).slice(0, 2); return GCITY[k] = GCITY[k] || fetch(`data/green_city/g_${k}.json`).then(x => x.ok ? x.json() : null).catch(() => null); };
+     app/data/green_city/g_X.json by the first character of the cadastral reference, loaded when the building is picked */
+  const GCITY = {}, gCityFile = ref => { const k = String(ref).slice(0, 1); return GCITY[k] = GCITY[k] || fetch(`data/green_city/g_${k}.json`).then(x => x.ok ? x.json() : null).catch(() => null); };
   function pRow(r) { if (!r || r.other || !PR) return null; const i = P.indexOf(r); return i >= 0 ? PR.premises[i] : (r.ref && PR.warehouses[r.ref]) || null; }
 
   /* ---------------- every chosen place updates the green-space and price boxes (always in the right panel) */
@@ -4606,12 +4608,12 @@ async function makeReport() {
   function renderGreen() {
     const r = sel; let g = gRow(r), h = "", city = null;
     if (r && !g && r.ref) {                                          // a building not under NOMAD: its address's measures
-      const k = String(r.ref).slice(0, 2), f = GCITY[k] && GCITY[k].done;
+      const k = String(r.ref).slice(0, 1), f = GCITY[k] && GCITY[k].done;
       if (f === undefined) { gCityFile(r.ref).then(d => { GCITY[k].done = d; if (sel === r) renderGreen(); }); }
       else if (f && f.rows[String(r.ref).slice(0, 14)]) { city = f; g = f.rows[String(r.ref).slice(0, 14)]; }
     }
     if (!r) h += `<p class="cs-empty">Type an address in step 1, or click a dot on the map.</p>`;
-    else if (!g) h += r.ref && GCITY[String(r.ref).slice(0, 2)] && GCITY[String(r.ref).slice(0, 2)].done === undefined ? `<p class="cs-empty">Loading…</p>`
+    else if (!g) h += r.ref && GCITY[String(r.ref).slice(0, 1)] && GCITY[String(r.ref).slice(0, 1)].done === undefined ? `<p class="cs-empty">Loading…</p>`
       : `<p class="cs-empty">Green-space access is not measured for <b>${esc(placeName(r))}</b>: no postal address within 30 m of the building.</p>`;
     else {
       const [gr, d, gi, wm, bm, wh, bh, wn, bn, sq] = g, [gn, gha, gk] = (city ? city.greens : G.greens)[gi];

@@ -7,7 +7,7 @@
                                                    provinces and the land edge, so the sea shows) from the ICGC administrative
                                                    divisions (CC BY 4.0), downloaded once into Alvaro's files/0_shared_input/
                                                    icgc_divisions/ (local, never committed); needs numpy
-  .venv/Scripts/python "Alvaro's files/app/build_site.py" footprints  the 2D map's buildings: data/footprints/f_<tile>.json,
+  .venv/Scripts/python "Alvaro's files/app/build_site.py" footprints  the 2D map's buildings: data/footprints/f_<x>_<y>.json,
                                                    one outline per building (its parts merged, light wells filled), from
                                                    the 3D city's tiles; needs shapely
 
@@ -244,7 +244,7 @@ def provinces():
 
 
 def footprints():
-    """data/footprints/f_<tile>.json: for the 2D map, every building of the 3D city's tiles as one outline: its Catastro parts
+    """data/footprints/f_<x>_<y>.json (2 x 2 km, holding its 1 km tiles): for the 2D map, every building of the 3D city's tiles as one outline: its Catastro parts
     merged, the light wells inside it filled (exterior rings only), simplified to 0,3 m; with the tallest part's floors and the
     building's facts (the tile's b entry). Same tiles as data/city/; coordinates in decimetres from the tile corner, base64 int16."""
     import base64, glob
@@ -255,7 +255,7 @@ def footprints():
     out_dir.mkdir(parents=True, exist_ok=True)
     for f in out_dir.glob("f_*.json"):
         f.unlink()
-    nb = npts = 0
+    nb = npts = 0; blocks = {}
     for path in sorted(glob.glob(str(APP / "data" / "city" / "t_*.json"))):
         t = json.load(open(path, encoding="utf-8"))
         xy = array("h"); xy.frombytes(base64.b64decode(t["xy"]))
@@ -281,9 +281,11 @@ def footprints():
                     XY.append(int(round(x * 10))); XY.append(int(round(y * 10)))
                 npts += len(pts)
             nb += 1
-        key = Path(path).stem[2:]
-        json.dump({"x0": t["x0"], "y0": t["y0"], "b": B, "n": N, "bi": BI, "xy": base64.b64encode(XY.tobytes()).decode()},
-                  open(out_dir / f"f_{key}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        key = Path(path).stem[2:]; tx, ty = map(int, key.split("_"))
+        blocks.setdefault(f"{tx - tx % 2}_{ty - ty % 2}", {})[key] = {"x0": t["x0"], "y0": t["y0"], "b": B, "n": N, "bi": BI,
+                                                                    "xy": base64.b64encode(XY.tobytes()).decode()}
+    for bk, tiles in blocks.items():                       # one file per 2 x 2 km: the published site holds at most 512 files
+        json.dump({"tiles": tiles}, open(out_dir / f"f_{bk}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     size = sum(f.stat().st_size for f in out_dir.glob("f_*.json"))
     print(f"{nb} buildings, {npts} points, {size / 1e6:.1f} MB in {out_dir.relative_to(ROOT)}")
 
