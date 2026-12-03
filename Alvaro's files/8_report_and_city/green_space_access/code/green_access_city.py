@@ -9,7 +9,8 @@ How (Alvaro, 3 Dec 2026):
   3. buildings under NOMAD (app/data/premises.json, warehouses.json) are skipped: the app already has them (green.json).
 Run from the repo root, after green_access.py network:
   python "Alvaro's files/8_report_and_city/green_space_access/code/green_access_city.py"
-Out: Alvaro's files/app/data/green_city/g_XX.json (XX = the first two characters of the cadastral reference; the app loads
+Out: Alvaro's files/app/data/green_city/g_X.json (X = the first character of the cadastral reference: few files, as the
+published site holds at most 512; the app loads
 one when a building is clicked): {"cols": [...], "rows": {ref: [grade, d_green_m, [green, ha, kind], walk_min, bike_min,
 walk_ha_5_10_15, bike_ha_5_10_15, walk_n_5_10_15, bike_n_5_10_15, small_green_5min, address, x, y]}, "greens": [[name, ha, kind]]}
 (green = an index into the file's greens)
@@ -86,7 +87,7 @@ def main():
             k = min(near)[1]; n["nearest address within 30 m"] += 1
         a = rows[k]
         st = ix["streets"][a[0]]
-        out[ref[:2]][ref] = [a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], f"{st[1] or st[0]} {a[1]}", a[3], a[4]]
+        out[ref[:1]][ref] = [a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], f"{st[1] or st[0]} {a[1]}", a[3], a[4]]
     OUT.mkdir(parents=True, exist_ok=True)
     for f in OUT.glob("g_*.json"):
         f.unlink()

@@ -45,13 +45,13 @@ python "Alvaro's files/8_report_and_city/green_space_access/code/green_access_ci
 `app` writes `Alvaro's files/app/data/green.json` (every empty shop, warehouse and office) and `green_parks.json`
 (the map), which the NOMAD app's step 6 "Green spaces" reads. `green_access_city.py` gives every other building of the
 3D city the results of its own postal address (inside its footprint; else the nearest within 30 m) in
-`Alvaro's files/app/data/green_city/g_XX.json` (by the first two characters of the cadastral reference; seconds to run). Then publish `output/site/` to the artifact (index.html plus `points.json`, `parks.json`, `summary.json`, `addr/`).
+`Alvaro's files/app/data/green_city/g_X.json` (by the first character of the cadastral reference: 10 files; seconds to run). Then publish `output/site/` to the artifact (index.html plus `points.json`, `parks.json`, `summary.json`, `addr/`).
 
 ## Results (1 Dec 2026)
 
 - **Grades, every address:** A 129,364 · B 28,670 · C 9,203 · D 4,562 (171,799 addresses).
 - **Every other building (3 Dec, green_access_city.py):** 59,797 of 59,893 buildings not under NOMAD measured (50,429 from an
-  address inside, 9,368 from one within 30 m; 96 not measured), 8.3 MB in 100 files.
+  address inside, 9,368 from one within 30 m; 96 not measured), 8.2 MB in 10 files.
 - **Grades, NOMAD premises:** A 4,094 (67 %) · B 1,379 · C 546 · D 130.
 - **Typical premises:** nearest green space in 4.1 min on foot and 1.8 min by bike; in 10 minutes it reaches 7.9 ha on
   foot and 107.5 ha by bike.
