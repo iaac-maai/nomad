@@ -197,3 +197,14 @@ recomputed. `energy.json` (v1.1) is unchanged.
 
 Energy today with the ground-floor ratio: all shops 100,284–184,548 MWh/yr, candidates 16,431–29,544 MWh/yr.
 `code/icaen_fields.py` prints the ICAEN field names (read only).
+
+## Energy bill (Dec 2026)
+
+`code/energy_bill.py` -> `output/energy_bill.json`. Final energy = the ENERGY v1.2 range × the ICAEN ratio final /
+non-renewable primary energy by age band (city 0.807). Prices: Eurostat, Spain, households, all taxes, 2026-S1:
+electricity 0.2509 EUR/kWh (nrg_pc_204, 2,500–4,999 kWh), gas 0.0787 EUR/kWh (nrg_pc_202, 20–199 GJ). The fuel mix is
+unknown, so the bill is a range from all-gas to all-electric. The ICAEN field `cost_anual_aproximat_d_energia` is not
+used (median 11.5 EUR per dwelling per year: not a real bill).
+
+Median shop: 152 kWh/m²·yr final energy, 12–38 EUR/m²·yr: a 50 m² home 600–1,911 EUR/yr, a 70 m² home 839–2,675
+EUR/yr. Heating, hot water and cooling only (the certificate's scope), before any retrofit. An estimate, not a bill.s
