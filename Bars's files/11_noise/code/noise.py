@@ -52,7 +52,10 @@ TOTALS = ["Total_Ld", "Total_Le", "Total_Ln", "Total_Lden"]
 TARGETS = {"A4 residential": (60, 60, 50), "B1 mixed use": (65, 65, 55)}   # Ld, Le, Ln, Decret 176/2009
 # Decret 176/2009, annex A, quality targets by acoustic zone (Ld, Le, Ln, dB(A)); A1 has no values
 ZONE_TARGETS = {"A2": (55, 55, 45), "A3": (57, 57, 47), "A4": (60, 60, 50), "B1": (65, 65, 55),
-                "B2": (65, 65, 55), "B3": (65, 65, 55), "C1": (68, 68, 58)}
+                "B2": (65, 65, 55), "B3": (65, 65, 55), "C1": (68, 68, 58),
+                # Barcelona's own zone: ZUT, Zona Urbana Tranquil.la (A1.3), OMA annexes as modified in 2022
+                # (BOPB 1-8-2022): in an urban setting Ld and Le 55, Ln 45 dB(A)
+                "ZUT": (55, 55, 45)}
 WHO = {"Lden": 53, "Lnight": 45}
 
 
@@ -192,7 +195,7 @@ def report():
         if zones:
             zraw, zare, dist = nearest_zone(float(row[ix]), float(row[iy]), *zones)
             zc = zone_code(zraw) or (zraw or None)
-            tz = ZONE_TARGETS.get(zone_code(zraw))
+            tz = ZONE_TARGETS.get(zone_code(zraw)) or ZONE_TARGETS.get(str(zraw or "").strip().upper())
             if tz:
                 over_d, over_n = round(ld - tz[0], 1), round(ln - tz[2], 1)
                 verdict = "meets its zone target" if ld <= tz[0] and le <= tz[1] and ln <= tz[2] else (
@@ -236,8 +239,9 @@ def report():
                                     "(Open Data BCN, capacitat-mapa-estrategic-soroll), CC BY 4.0; nearest section "
                                     f"within {MAX_DIST:.0f} m of the shop's census point"),
                     "note": ("zone_verdict compares the facade levels with the target of the shop's street zone. Only "
-                             "zones with a value in Decret 176/2009 annex A are compared (A2-A4, B1-B3, C1); C2, C3, "
-                             "ZUT, A1 and N/D need the Barcelona Environment Ordinance (OMA) annex, not checked yet"),
+                             "zones with a checked value are compared: A2-A4, B1-B3, C1 (Decret 176/2009 annex A) and ZUT "
+                             "(Barcelona OMA, Zona Urbana Tranquil.la, BOPB 1-8-2022: 55/55/45). C2, C3, A1 and N/D "
+                             "are not checked yet (no candidate lies in them on 3 Dec 2026)"),
                     "over_5dB": "the 5 dB step is ours (the standard band width of noise maps), not law"},
         "who_2018_road_traffic": WHO,
         "assumptions": ("A shop's front is the loudest facade of its building; quietest_Ld is the quietest "
