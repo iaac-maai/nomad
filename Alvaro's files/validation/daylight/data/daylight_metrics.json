@@ -1,0 +1,79 @@
+{
+ "runs_v1": 50,
+ "runs_all": 80,
+ "cv_v1": {
+  "baseline (mean)": {
+   "r2_mean": -0.104,
+   "r2_std": 0.124,
+   "mae_mean": 0.841,
+   "mae_std": 0.154
+  },
+  "linear regression": {
+   "r2_mean": 0.795,
+   "r2_std": 0.18,
+   "mae_mean": 0.287,
+   "mae_std": 0.055
+  },
+  "XGBoost (Bars's settings)": {
+   "r2_mean": 0.732,
+   "r2_std": 0.127,
+   "mae_mean": 0.375,
+   "mae_std": 0.117
+  }
+ },
+ "cv_all": {
+  "baseline (mean)": {
+   "r2_mean": -0.265,
+   "r2_std": 0.258,
+   "mae_mean": 0.913,
+   "mae_std": 0.204
+  },
+  "linear regression": {
+   "r2_mean": 0.624,
+   "r2_std": 0.246,
+   "mae_mean": 0.42,
+   "mae_std": 0.054
+  },
+  "XGBoost (Bars's settings)": {
+   "r2_mean": 0.692,
+   "r2_std": 0.15,
+   "mae_mean": 0.347,
+   "mae_std": 0.052
+  }
+ },
+ "shops": [
+  {
+   "address": "FLORIDABLANCA 118",
+   "radiance_df": 0.526,
+   "old_model_df": 0.757,
+   "new_model_df": 0.712
+  },
+  {
+   "address": "ARAGÓ 477",
+   "radiance_df": 1.062,
+   "old_model_df": 1.078,
+   "new_model_df": 0.992
+  },
+  {
+   "address": "ROCAFORT 108",
+   "radiance_df": 1.165,
+   "old_model_df": 1.27,
+   "new_model_df": 1.226
+  },
+  {
+   "address": "CASANOVA 167",
+   "radiance_df": 1.546,
+   "old_model_df": 1.409,
+   "new_model_df": 1.464
+  },
+  {
+   "address": "ROCAFORT 194",
+   "radiance_df": 3.554,
+   "old_model_df": 2.699,
+   "new_model_df": 3.077
+  }
+ ],
+ "bars_reported": "R2 0,80 on 10 unseen runs",
+ "shops_mae_old": 0.269,
+ "shops_mae_new": 0.175
+}

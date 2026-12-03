@@ -8,6 +8,9 @@ three boxes:**
 - **code** — the Python that does the work, and the page when the test is published as an artifact
 - **output** — what comes out (kept on this computer, except the pipeline diagrams)
 
+**Open to the team:** Bhavini and Bars may edit anything in this folder, including the app (`app/`). Say what you changed
+in your pull request and in your row of the README's "Who is working on what".
+
 Each test has its own `README.md`: what it does, its structure, how to run it, results, sources and licences, limits.
 
 ## The map: what is where
@@ -19,6 +22,7 @@ Each test has its own `README.md`: what it does, its structure, how to run it, r
 | `3_facade/` | Catastro facade photo → straightened, measured, labelled elevation (windows, doors, balconies, floors) | handover, 30 Nov 2026 |
 | `8_report_and_city/green_space_access/` | For every Barcelona address: nearest green space, walk and bike times, green space reachable | artifact *Barcelona Green Space Access* |
 | `8_report_and_city/housing_prices/` | Rent and sale prices by city, district and barri, from official sources only | artifact *Barcelona Housing Price Sources* |
+| `validation/` | NOMAD's validation checks, one folder per test (code, notebook, data, figures): the metrics we get and how each model improved | — |
 | `docs/pipeline_diagrams/` | The NOMAD and MiraTuZona pipelines as diagrams, Miro boards and pseudocode posters | pages on this computer |
 | `lab_book/` | The Alvaro Nomad Notebook: `experiments.json` and `lab_book.py` (figures and page: local) | — |
 | `docs/` | `NOTES.md`: training plan, the whole team repo, every function (18 Nov 2026) | — |
@@ -34,7 +38,8 @@ Every command runs **from the repo root**; each script prints its commands when 
 
 | I want to… | Do this |
 |---|---|
-| Open my app | `python -m http.server 8000` at the repo root, then http://localhost:8000/Alvaro's%20files/app/ |
+| Open my app (the official website) | `python serve.py` at the repo root: it opens http://localhost:8000/Alvaro's%20files/app/ (keep the window open; double-clicking `index.html` cannot load the data) |
+| Publish the website | On `main` after a merge: `python "Alvaro's files/app/build_site.py"`, then publish `Alvaro's files/app/site/` (every file in `site/files.json`) |
 | Read a facade | `.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref>` (see `3_facade/README.md`) |
 | Rebuild the green space data | `python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py" baseline`, then `network`, then `site` |
 | Rebuild the price data | `python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" sales`, then `data`, then `site` |

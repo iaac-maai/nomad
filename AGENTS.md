@@ -1,10 +1,12 @@
 # AGENTS.md — Nomad
 
 ## Current team layout
-The personal team folders are `Bhavini's files/` (official website at `Bhavini's files/app/`) and `Bars's files/`.
+The personal team folders are `Alvaro's files/`, `Bhavini's files/` and `Bars's files/`. **The official website is
+`Alvaro's files/app/`**: Alvaro owns its UI/UX and compiles the teammates' data into it; Bhavini and Bars work on the
+data and push it when their part is finished (decided by Alvaro, 3 Dec 2026).
 Do not edit Bhavini's folder when working on Bars's branch. Bars's checked rule cards are in
 `Bars's files/4_laws_and_rules/output/rules/`; his former site is in `Bars's files/app/`. Run the official site with
-`python serve.py --site bhavini` (the default), or Bars's previous site with `python serve.py --site bars`.
+`python serve.py` (the default, `--site alvaro`); Bhavini's site with `--site bhavini`, Bars's previous site with `--site bars`.
 Use each step's README for its current input, code, and output paths; older path references below describe the prior layout.
 
 Context for AI coding assistants (Claude Code, Copilot, Cursor) working in this repo.
@@ -31,6 +33,7 @@ original language, plus how that sentence was checked (`checked`). Run
 ## Rules for agents
 - **In every pull request, update the author's row in README.md "Who is working on what"** (what they work on now, where, the date). Edit only that person's row.
 - Only change the folder of the person you work for. Other teammates' folders are read only: copy what you need into your person's folder.
+  **Exception: `Alvaro's files/` is open to the whole team** (Alvaro, Bhavini, Bars): anyone may edit anything in it, including the app in `Alvaro's files/app/`.
 - Never put API keys in code, notebooks, .gh files or commits. Read them from `.env` (never committed).
 - Never invent regulation values. A value without an exact quote from the official text is not a card.
 - Never use OCR text as a quote without checking it against the official page.
@@ -46,5 +49,7 @@ original language, plus how that sentence was checked (`checked`). Run
 - Shop conversions fall under Decret 141/2012 Annex 4, Group C (minimum ceiling height 2,40 m).
 - Bars's law versions are pinned in `Bars's files/4_laws_and_rules/input/rulebook/sources.lock.json`. Never edit it by hand; run
   `python "Bars's files/4_laws_and_rules/code/get_rulebook.py" --check`, show the person the changed articles, and run `--accept` only when they agree.
-- **Standing rule: publish the website only from `main`, only after a PR is merged**, and only to
-  https://claude.ai/artifact/MBLnc4q9R1XusSQQyjkvYX (never to Bhavini's or anyone else's artifact).
+- **Standing rule: publish the website only from `main`, only after a PR is merged**, and only to the official
+  link in README.md ("Open the website"), owned by Alvaro: build it with `python "Alvaro's files/app/build_site.py"`
+  and publish `Alvaro's files/app/site/`. Never to Bhavini's or anyone else's artifact. The old link
+  (claude.ai/artifact/MBLnc4q9R1XusSQQyjkvYX, Bars's and Bhavini's earlier site) is no longer updated.

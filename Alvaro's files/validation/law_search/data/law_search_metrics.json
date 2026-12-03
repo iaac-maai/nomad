@@ -1,0 +1,53 @@
+{
+ "summary": {
+  "questions": 16,
+  "answer_accuracy": 1.0,
+  "coverage": 0.938,
+  "answer_accuracy_when_checked": 1.0,
+  "citation_accuracy_when_checked": 1.0,
+  "search_hit@1": 0.812,
+  "search_hit@5": 0.938,
+  "search_hit@10": 0.938,
+  "search_mrr": 0.846,
+  "wrong": [],
+  "not_checked": [
+   "G02"
+  ]
+ },
+ "hit_at_k": {
+  "1": 0.812,
+  "2": 0.812,
+  "3": 0.875,
+  "4": 0.875,
+  "5": 0.938,
+  "6": 0.938,
+  "7": 0.938,
+  "8": 0.938,
+  "9": 0.938,
+  "10": 0.938
+ },
+ "ranks": {
+  "G01": 3,
+  "G02": 1,
+  "G03": 1,
+  "G04": null,
+  "G05": 1,
+  "G06": 1,
+  "G07": 1,
+  "G08": 1,
+  "G09": 1,
+  "G10": 1,
+  "G11": 1,
+  "G12": 1,
+  "G13": 5,
+  "G14": 1,
+  "G15": 1,
+  "G16": 1
+ },
+ "missed_at_1": [
+  "G01",
+  "G04",
+  "G13"
+ ],
+ "source": "nomad/06_Results/eval (Bhavini's run_golden.py)"
+}
