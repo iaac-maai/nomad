@@ -135,7 +135,7 @@ h3 { font-size: 19px; line-height: 1.2 }
 .bldg .bstage canvas { width: 100%; height: 100%; display: block }
 .bldg .bstage .hint { position: absolute; left: 8px; bottom: 6px; font-size: 11px; color: var(--muted) }
 .bldg p.meta { margin: 6px 0 0 }
-.bldg polygon.mine { stroke: #9A5032; stroke-width: 3.5 }
+.bldg polygon.mine { stroke: #9A5032; stroke-width: 3.5 } .bldg polygon.mine.piece { fill: #E5FF00 !important; stroke: #111211; stroke-width: 2.5 }
 .answer .next { border-top: 1px dashed var(--line); padding-top: 12px; font-size: 14px; color: var(--slate) }
 .mapbox { position: relative; padding: 12px }
 .mapbox canvas { display: block; width: 100%; aspect-ratio: 1 / 1; cursor: crosshair; touch-action: manipulation }
@@ -2023,6 +2023,17 @@ async function footprintBuilding(ref, at) {
   parts.forEach(p => { p.pts = p.pts.map(v => [v[0] - ox, v[1] - oy]); });
   return { source: "parts", origin: [ox, oy], parts, use: String(meta[1] || "").replace(/^[\d_]+/, "").replace(/_/g, " "), dwellings: meta[2] || 0 };
 }
+/* the shop's own piece of its building, as the layouts use it (Alvaro, 3 Dec): its unit plan, else its estimated (cut) shape;
+   null when the layouts use the whole ground floor. Shapes in the building shell's frame (metres from its south-west corner). */
+async function shopPiece(prem) {
+  if (!prem || prem.x == null) return null;
+  if (!shells) shells = await (await fetch("data/shells.json?v=wells1")).json();
+  if (!unitShells) unitShells = await fetch("data/unit_shells.json").then(x => x.ok ? x.json() : {}).catch(() => ({}));
+  if (!cutShells) cutShells = await fetch("data/cut_shells.json?v=3").then(x => x.ok ? x.json() : {}).catch(() => ({}));
+  const ref = (prem.ref || "").slice(0, 14), key = `${ref}|${prem.x}|${prem.y}`, u = unitShells[key], cut = !u && cutShells[key], foot = shells[ref];
+  const s = u || cut; if (!s || !s.outline || !foot || !foot.outline) return null;
+  return { pts: s.outline, rule: u ? "unit" : cut.rule, m2: Math.round(polyArea(s.outline)), ground: Math.round(polyArea(foot.outline)), shell: foot.outline };
+}
 async function showBuilding(ref, prem) {
   const box = $("#bldg");
   if (!box) return;
@@ -2056,10 +2067,31 @@ async function showBuilding(ref, prem) {
     mine = g.sort((a, c) => d(a) - d(c))[0] || null;
     if (mine && d(mine) > 8) mine = null;
   }
+  let piece = null;
+  if (!mine && prem && !prem.other) {                                  // the shop's piece (estimated or its unit plan), placed by the
+    try { piece = await shopPiece(prem); } catch (e) { piece = null; }   // two plans' south-west corners (same Catastro building)
+    if ($("#bldg") !== box) return;
+    const g0 = floors.find(f => f.k === 0);
+    if (piece && g0) {
+      // the shell and this plan are two drawings of the same ground floor: try matching their corners or centres and keep the
+      // shift that puts most of the shell inside this plan's ground floor
+      const gp = g0.units.flatMap(u => u.pts), sh = piece.shell, bb = q => [Math.min(...q.map(v => v[0])), Math.min(...q.map(v => v[1])), Math.max(...q.map(v => v[0])), Math.max(...q.map(v => v[1]))];
+      const G = bb(gp), S = bb(sh), inP = (x, y, r) => { let a = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; };
+      const shifts = [[G[0] - S[0], G[1] - S[1]], [G[2] - S[2], G[3] - S[3]], [G[0] - S[0], G[3] - S[3]], [G[2] - S[2], G[1] - S[1]], [(G[0] + G[2] - S[0] - S[2]) / 2, (G[1] + G[3] - S[1] - S[3]) / 2]];
+      const pts = []; for (let x = S[0]; x <= S[2]; x += Math.max(0.5, (S[2] - S[0]) / 30)) for (let y = S[1]; y <= S[3]; y += Math.max(0.5, (S[3] - S[1]) / 30)) if (inP(x, y, sh)) pts.push([x, y]);
+      const fit = ([dx, dy]) => pts.filter(([x, y]) => g0.units.some(u => inP(x + dx, y + dy, u.pts))).length;
+      const [dx, dy] = shifts.reduce((a, c) => fit(c) > fit(a) ? c : a);
+      mine = { use: "", code: "", m2: piece.m2, pts: piece.pts.map(q => [q[0] + dx, q[1] + dy]), piece: true };
+      if (b.source !== "units") g0.units = [{ use: "", code: "", m2: null, pts: sh.map(q => [q[0] + dx, q[1] + dy]) }];   // the ground floor the layouts use
+      g0.units.push(mine);
+    }
+  }
   const above = floors.filter(f => f.k >= 0).length, below = floors.length - above;
   const head = [b.use && `${esc(b.use)} building`, `${above} floor${above === 1 ? "" : "s"} above ground${below ? `, ${below} below` : ""}`,
     b.dwellings ? `${b.dwellings} home${b.dwellings === 1 ? "" : "s"}` : "", b.units_n ? `${b.units_n} units in the Catastro` : ""].filter(Boolean).join(" · ")
-    + (mine ? `. This premises: the ground-floor ${esc(mine.use.toLowerCase() || "unit")} of ${mine.m2} m², outlined.` : "");
+    + (mine && mine.piece ? `. This shop, as the layouts use it: ${piece.rule === "unit" ? "its own Catastro unit" : `its estimated shape (rule ${esc(piece.rule)})`}, ${fmt(piece.m2)} m² of the ${fmt(piece.ground)} m² ground floor, in yellow.`
+      : mine ? `. This premises: the ground-floor ${esc(mine.use.toLowerCase() || "unit")} of ${mine.m2} m², outlined.` : "");
   box.innerHTML = `<p class="bhead">${head}</p>
     <div class="bfloors" role="group" aria-label="Floor">${floors.map(f => `<button type="button" class="chip" data-k="${f.k}" aria-pressed="false">${floorName(f.k)}</button>`).join("")}</div>
     <div class="bgrid"><div><div class="bplan"></div><div class="bunits"></div></div>
@@ -2073,13 +2105,13 @@ async function showBuilding(ref, prem) {
   const hAt = k => fac && k >= 0 && k < fac.lines.length ? (k + 1 < fac.lines.length ? fac.lines[k + 1] : fac.h) - fac.lines[k] - 0.1 : 2.9;
   if (fac && SHOW_FACADE) box.insertAdjacentHTML("beforeend", facadeHtml(fac));
   const solids = sel => floors.flatMap(f => f.units.map(u => ({ pts: u.pts.map(q => [q[0] - x0, q[1] - y0]), z0: zAt(f.k), h: hAt(f.k),
-    rgb: u === mine ? [192, 112, 79] : b.source === "units" ? unitKind(u)[2] : [226, 222, 213], alpha: f.k === sel || u === mine ? 1 : 0.28 })));
+    rgb: u === mine ? (mine.piece ? [229, 255, 0] : [192, 112, 79]) : b.source === "units" ? unitKind(u)[2] : [226, 222, 213], alpha: f.k === sel || u === mine ? 1 : 0.28 })));
   const facSolids = fac && fac.lr && b.origin ? facadeSolids(fac, [b.origin[0] + x0, b.origin[1] + y0]) : [];
   const drawFloor = k => {
     const f = floors.find(q => q.k === k) || floors[0];
     box.querySelectorAll(".bfloors .chip").forEach(c => c.setAttribute("aria-pressed", String(+c.dataset.k === f.k)));
     const poly = u => { const kd = unitKind(u);
-      return `<polygon${u === mine ? ' class="mine"' : ""} points="${u.pts.map(q => `${(q[0] - x0).toFixed(1)},${(y1 - q[1]).toFixed(1)}`).join(" ")}" fill="${b.source === "units" ? `rgb(${kd[2].join(",")})` : "#FBFAF7"}"><title>${b.source === "units" ? `${esc(u.use || kd[1])} · ${u.m2} m²` : floorName(f.k)}</title></polygon>`; };
+      return `<polygon${u === mine ? (mine.piece ? ' class="mine piece"' : ' class="mine"') : ""} points="${u.pts.map(q => `${(q[0] - x0).toFixed(1)},${(y1 - q[1]).toFixed(1)}`).join(" ")}" fill="${b.source === "units" ? `rgb(${kd[2].join(",")})` : "#FBFAF7"}"><title>${b.source === "units" ? `${esc(u.use || kd[1])} · ${u.m2} m²` : floorName(f.k)}</title></polygon>`; };
     const label = u => { if (!u.m2 || u.m2 < 25) return "";
       const c = u.pts.reduce((a, q) => [a[0] + q[0] / u.pts.length, a[1] + q[1] / u.pts.length], [0, 0]);
       return `<text x="${(c[0] - x0).toFixed(1)}" y="${(y1 - c[1]).toFixed(1)}" font-size="${(Math.max(w, h) / 24).toFixed(2)}">${u.m2}</text>`; };
@@ -3023,7 +3055,8 @@ async function pickRealShop(r) {
     ["Light wells", s.patios && s.patios.length ? `${s.patios.length} from the Catastro building parts` : "none recorded", true],
     ["Windows", "assumed on every street wall (no facade read into the plan yet)", false]]);
   dShop = { outline: s.outline, facade: s.facade, street: s.street, existing: realCore ? s.existing : cores.map(c => c.pts), coreAssumed: cores.length > 0, patios: s.patios, basis, annex4: grup, height: +$("#hgt").value || 3, name: "BCN_" + ref, source: `${r.street} ${r.num}, ${r.barri} (Catastro ${ref})`,
-            zoning: { zone: r.zone, pgm_key: r.key, housing: r.housing, why: r.why }, prem: r };
+            zoning: { zone: r.zone, pgm_key: r.key, housing: r.housing, why: r.why }, prem: r,
+            piece: (u || cut) && foot ? { rule: u ? "unit" : cut.rule, m2: Math.round(polyArea(s.outline)), ground: Math.round(polyArea(foot.outline)) } : null };   // which shape the layouts use
   useHeight(ref, "shop", 3);
   const area = Math.abs(s.outline.reduce((a, p, i) => { const q = s.outline[(i + 1) % s.outline.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
   if (cut) dShop.source += `, shape assumed by rule ${cut.rule}`;
@@ -4274,7 +4307,9 @@ function renderExtras() {
   const R = dRes, name = R.shopDrawn.source.split(" (")[0].split(",")[0], b = bestLayout(), asked = R.before.asked;
   const s = b.homes === 0 ? T("s_no")(name) : (b.verdict === "YES" ? T("s_yes")(b.homes, name) : T("s_partly")(b.homes, Math.max(0, asked - (R.iterations[0].homes || 0)), name));
   const fails = R.before.cards.filter(c => !c.ok).slice(0, 2).map(c => `${cardName(c.title)}: ${c.value}`).join("; ");
-  $("#dsimple").innerHTML = `${esc(s)}${fails ? `<span class="why">${esc(T("s_why"))} ${esc(fails)}</span>` : ""}<span class="why"><button type="button" class="chip" id="lawbtn">${esc(T("law_show"))}</button></span>`;
+  const pc = R.shopDrawn.piece;                                        // the shape the layouts use, against the whole ground floor
+  const on = pc ? `On this shop's ${pc.rule === "unit" ? "own Catastro unit" : `estimated shape (rule ${pc.rule})`}: ${fmt(pc.m2)} m² of the building's ${fmt(pc.ground)} m² ground floor, in yellow on The building.` : "";
+  $("#dsimple").innerHTML = `${esc(s)}${fails ? `<span class="why">${esc(T("s_why"))} ${esc(fails)}</span>` : ""}${on ? `<span class="why">${esc(on)}</span>` : ""}<span class="why"><button type="button" class="chip" id="lawbtn">${esc(T("law_show"))}</button></span>`;
   $("#lawbtn").onclick = () => { const c = $("#dcards"); const open = !c.classList.contains("open"); c.classList.toggle("open", open); $("#lawbtn").textContent = T(open ? "law_hide" : "law_show"); };
   const prem = R.shopDrawn.prem, price = prem && (prem.eurg || prem.eur);
   if (price) {
