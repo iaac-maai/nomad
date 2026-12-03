@@ -1,0 +1,82 @@
+{
+ "about": "Ground-floor dwellings in buildings older than 1980 (ICAEN, latest certificate per dwelling). 'Rebuilt to CTE' = certificate under a CTE rule: likely conversions or full rebuilds, not certain. Limit: HE0 change of use, 65 kWh/m2.yr non-renewable primary energy (zone C), since CTE 2019.",
+ "rebuilt to CTE (likely conversions)": {
+  "n": 151,
+  "pe_median": 114.0,
+  "pe_p25": 69.8,
+  "pe_p75": 169.1,
+  "share_le_65": 0.205,
+  "classes": {
+   "E": 0.391,
+   "D": 0.238,
+   "C": 0.139,
+   "G": 0.126,
+   "B": 0.06,
+   "F": 0.026,
+   "A": 0.02
+  }
+ },
+ "other ground-floor homes": {
+  "n": 6247,
+  "pe_median": 207.8,
+  "pe_p25": 165.2,
+  "pe_p75": 253.2,
+  "share_le_65": 0.006,
+  "classes": {
+   "E": 0.489,
+   "G": 0.292,
+   "F": 0.169,
+   "D": 0.039,
+   "C": 0.009,
+   "B": 0.001,
+   "A": 0.0
+  }
+ },
+ "by_cte_rule": {
+  "CTE 2006": {
+   "n": 23,
+   "pe_median": 135.1,
+   "pe_p25": 108.1,
+   "pe_p75": 168.8,
+   "share_le_65": 0.087,
+   "classes": {
+    "E": 0.696,
+    "D": 0.087,
+    "G": 0.087,
+    "C": 0.087,
+    "F": 0.043
+   }
+  },
+  "CTE 2013": {
+   "n": 59,
+   "pe_median": 114.8,
+   "pe_p25": 78.0,
+   "pe_p75": 166.9,
+   "share_le_65": 0.119,
+   "classes": {
+    "E": 0.39,
+    "D": 0.339,
+    "G": 0.119,
+    "C": 0.102,
+    "F": 0.034,
+    "B": 0.017
+   }
+  },
+  "CTE 2019": {
+   "n": 69,
+   "pe_median": 77.0,
+   "pe_p25": 57.5,
+   "pe_p75": 180.4,
+   "share_le_65": 0.319,
+   "classes": {
+    "E": 0.29,
+    "D": 0.203,
+    "C": 0.188,
+    "G": 0.145,
+    "B": 0.116,
+    "A": 0.043,
+    "F": 0.014
+   }
+  }
+ }
+}

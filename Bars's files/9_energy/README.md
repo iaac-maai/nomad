@@ -230,3 +230,20 @@ certificates are "standard use" and real use is likely about half.
 Metered-use ranges (`validate_real.py apply`): bills, CO2 and MWh × 0.46 are added next to the standard-use values in
 `energy_bill.json`, `co2.json` and `energy_ground.json`. A 50 m² home: 600–1,911 EUR/yr standard, 276–879 metered.
 Candidates: 3,176–5,711 t CO2/yr standard, 1,461–2,627 metered.
+
+## Likely real conversions (Dec 2026)
+
+`code/converted.py` (fetch, report) -> `output/converted.json`. Ground-floor dwellings in Barcelona buildings older
+than 1980 whose certificate uses a CTE construction rule, i.e. the home was rebuilt to the current code: likely
+conversions or full rebuilds (not certain). ICAEN, latest certificate per dwelling; "new building" certificates of
+ground floors in old buildings are almost absent (1), so the construction rule is the signal.
+
+| Group | n | Median kWh/m²·yr | Meets 65 |
+|---|---|---|---|
+| Other ground-floor homes (pre-1980 rules) | 6,247 | 208 | 0.6 % |
+| Rebuilt to CTE 2006 | 23 | 135 | 8.7 % |
+| Rebuilt to CTE 2013 | 59 | 115 | 11.9 % |
+| Rebuilt to CTE 2019 (HE0 change-of-use limits apply) | 69 | 77 | 31.9 % |
+
+The ~60 % cut that ENERGY v1.2 asks for is what real recent conversions achieve, but only a third reach the limit.
+Some of these homes may be 50 m² or smaller (outside HE0), so the share is a lower bound of compliance.
