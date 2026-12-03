@@ -28,6 +28,7 @@ Python 3.10+, then in this folder:
 ```
 python serve.py                 # the team website
 python serve.py --site bars     # the earlier version
+python serve.py --site alvaro   # Alvaro's app
 ```
 The team website needs its data in Bhavini's files/app/data/ (being added to the repo).
 

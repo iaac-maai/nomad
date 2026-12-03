@@ -38,7 +38,7 @@ Every command runs **from the repo root**; each script prints its commands when 
 
 | I want to… | Do this |
 |---|---|
-| Open my app | `python -m http.server 8000` at the repo root, then http://localhost:8000/Alvaro's%20files/app/ |
+| Open my app | `python serve.py --site alvaro` at the repo root: it opens http://localhost:8000/Alvaro's%20files/app/ (keep the window open; double-clicking `index.html` cannot load the data) |
 | Read a facade | `.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref>` (see `3_facade/README.md`) |
 | Rebuild the green space data | `python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py" baseline`, then `network`, then `site` |
 | Rebuild the price data | `python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" sales`, then `data`, then `site` |

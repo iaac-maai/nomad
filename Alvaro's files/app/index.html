@@ -1316,6 +1316,12 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
+<script>/* opened by double-click (file://): the browser blocks the data, so say how to open it */
+if (location.protocol === "file:") document.addEventListener("DOMContentLoaded", () => document.body.insertAdjacentHTML("afterbegin",
+  '<div style="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#111211;color:#ECEDE8;font:16px/1.5 system-ui;padding:24px"><div style="max-width:560px">' +
+  '<h2 style="color:#E5FF00;margin:0 0 12px">Open NOMAD through its local server</h2><p>A page opened from a file cannot load NOMAD’s data. In the repo folder run:</p>' +
+  '<pre style="background:#1d1e1b;padding:12px;border-radius:8px">python serve.py --site alvaro</pre><p>It opens http://localhost:8000/Alvaro%27s%20files/app/ in your browser. Keep that window open while you use the app.</p></div></div>'));
+</script>
 <header class="bar"><div class="wrap">
   <a class="logo" href="#start">NOMAD<small>BARCELONA · IAAC MaAI</small></a>
   <div class="views" role="tablist" aria-label="Part of NOMAD"><button type="button" role="tab" class="vt" data-v="app" aria-selected="true">App</button><button type="button" role="tab" class="vt" data-v="research" aria-selected="false">Research</button></div>
