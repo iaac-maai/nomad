@@ -247,3 +247,20 @@ ground floors in old buildings are almost absent (1), so the construction rule i
 
 The ~60 % cut that ENERGY v1.2 asks for is what real recent conversions achieve, but only a third reach the limit.
 Some of these homes may be 50 m² or smaller (outside HE0), so the share is a lower bound of compliance.
+
+
+## Energy poverty risk (Dec 2026)
+
+`code/energy_poverty.py` -> `output/energy_poverty.json`. The yearly bill of a 50 m² home (energy_bill.json; standard
+use and metered use = × 0.46) over the barri's mean disposable household income per person, 2023 (Open Data BCN,
+renda-disponible-llars-bcn, CC BY 4.0; mean of census sections). Scenario: a one-person household. Indicator: bill
+over 10 % of income (the "10 % rule", Boardman).
+
+| | Median share of income | Candidates over 10 % (of 1,156) | All shops over 10 % (of 6,004) |
+|---|---|---|---|
+| Metered use (gas – electric) | 1.1 % – 3.5 % | 0 | 0 |
+| Standard use, all electric | – | 208 | 1,001 |
+
+Highest shares among candidates (metered, all electric): la Trinitat Vella, les Roquetes, Verdun, el Carmel,
+la Prosperitat, el Bon Pastor, el Raval (5–7 %). Limits: a barri mean hides poorer households; part of the gap between
+metered and standard use is homes heated below comfort (hidden energy poverty), so a low bill is not always good news.
