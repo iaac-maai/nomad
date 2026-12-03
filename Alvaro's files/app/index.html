@@ -1319,7 +1319,8 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
 .pill.est::before { display: none }
 
 /* ===== 3 Dec: 'Likely candidate (estimated shape)': a hollow green ring, in the counts box and on the map ===== */
-.lgt[data-k="estimated"] i, .lgest i { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--m-yes) }
+.lgt[data-k="not modelled"] i, .lgest i { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--m-yes) }
+.lgt[data-k="not modelled"] .num { color: var(--m-ink) !important } .lgsub { color: var(--slate); white-space: nowrap }
 .lgest { display: flex; gap: 6px; align-items: baseline; flex-basis: 100%; padding: 4px 14px 8px; font: 400 11px/1.3 var(--body) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--slate) }
 .lgest i { flex: none; width: 8px; height: 8px; border-radius: 50%; transform: translateY(-1px) }
 </style>
@@ -2103,15 +2104,17 @@ let keepView = false;                                            // true while a
 const stayOn = f => { keepView = true; try { f(); } finally { keepView = false; } };
 let sel = null, view = null, layers = { YES: true, CHECK: true, NO: true }, mapMode = "zone";
 // NOMAD's answer for each empty shop (src/check/avoid.py): the first reason that applies
-const ANS = [["candidate", "--m-yes", "candidate: homes fit, daylight not dark"], ["estimated", "--m-yes", "likely candidate: estimated shape, not a real outline; homes are an estimate"], ["not liveable", "--m-no", "avoid: not liveable"],
-  ["keep it a shop", "--m-blue", "avoid: keep it a shop"], ["not allowed", "--m-slate", "avoid: zone does not allow it"], ["not modelled", "--m-line", "not modelled yet"]];
+const ANS = [["candidate", "--m-yes", "candidate: homes fit, daylight not dark"], ["not liveable", "--m-no", "avoid: not liveable"],
+  ["keep it a shop", "--m-blue", "avoid: keep it a shop"], ["not allowed", "--m-slate", "avoid: zone does not allow it"], ["not modelled", "--m-yes", "not modelled yet: green ring, no fill"]];
 const ansLayers = Object.fromEntries(ANS.map(([k]) => [k, true]));
 /* display only (Alvaro, 3 Dec): a 'not modelled' shop with Bhavini's estimate (premises.json hest > 0, rule in erule) shows as
    'Likely candidate (estimated shape)', counted apart from the real candidates; premises.json's answer is not changed */
-const ansKey = r => { const a = r.ans || "not modelled"; return a === "not modelled" && +r.hest > 0 ? "estimated" : a; };
-const ANSNOTE = { en: "Likely candidate: estimated shape, not a real outline; homes are an estimate. Keep a shop: one per group within 50 m, the most central (NOMAD choice, not law).", ca: "Candidata probable: forma estimada, no un contorn real; els habitatges són una estimació. Millor botiga: una per grup a menys de 50 m, la més central (criteri de NOMAD, no llei).",
-  es: "Candidata probable: forma estimada, no un contorno real; las viviendas son una estimación. Mejor tienda: una por grupo a menos de 50 m, la más central (criterio de NOMAD, no ley)." };
-const ansName = r => ansKey(r) === "estimated" ? ({ ca: "candidata probable (forma estimada)", es: "candidata probable (forma estimada)" }[typeof LANG !== "undefined" && LANG] || "likely candidate (estimated shape)") : r.ans;
+const isEst = r => (r.ans || "not modelled") === "not modelled" && +r.hest > 0;   // Bhavini's estimate: shown with the candidates
+const ansKey = r => isEst(r) ? "candidate" : (r.ans || "not modelled");
+const ANSNOTE = { en: n => `Candidate includes ${n} on an estimated shape: not a real outline; homes are an estimate. Green ring: not modelled, no outline yet. Keep a shop: one per group within 50 m, the most central (NOMAD choice, not law).`,
+  ca: n => `Candidata inclou ${n} amb forma estimada: no és un contorn real; els habitatges són una estimació. Anella verda: sense model, encara sense contorn. Millor botiga: una per grup a menys de 50 m, la més central (criteri de NOMAD, no llei).`,
+  es: n => `Candidata incluye ${n} con forma estimada: no es un contorno real; las viviendas son una estimación. Anillo verde: sin modelo, aún sin contorno. Mejor tienda: una por grupo a menos de 50 m, la más central (criterio de NOMAD, no ley).` };
+const ansName = r => isEst(r) ? ({ ca: "candidata (forma estimada)", es: "candidata (forma estimada)" }[typeof LANG !== "undefined" && LANG] || "candidate (estimated shape)") : r.ans;
 const typoLayers = {}; let lastMM = "zone";
 const typoKey = r => { const t = TYPO_OF(r.key); return String(t < 0 ? 10 : t); };
 const greenLayers = {};
@@ -2203,8 +2206,11 @@ function drawLegend() {                                         // the box at th
     lg.innerHTML = `<div class="lgts">${TYPO.map(([l, c], i) => [String(i), l, c]).filter(([k]) => n[k]).map(([k, l, c]) => tile(`data-k="${k}"`, typoLayers[k] !== false, c, fmt(n[k]), esc(l.replace(/ \(.*\)$/, "")))).join("")}</div>`;
     return;
   }
-  lg.innerHTML = `<div class="lgts">${ANS.map(([k, c, l]) => tile(`data-k="${k}"`, ansLayers[k], `var(${c})`, fmt(P.filter(r => ansKey(r) === k).length), sl(k))).join("")}</div>`
-    + `<span class="hint2 lgnote lgest"><i></i>${esc(ANSNOTE[typeof LANG !== "undefined" && ANSNOTE[LANG] ? LANG : "en"])}</span>`;
+  const nEst = P.filter(isEst).length, LG = typeof LANG !== "undefined" && ANSNOTE[LANG] ? LANG : "en";
+  const sub = { en: "of which", ca: "de les quals", es: "de las cuales" }[LG], estW = { en: "estimated", ca: "estimades", es: "estimadas" }[LG];
+  lg.innerHTML = `<div class="lgts">${ANS.map(([k, c, l]) => tile(`data-k="${k}"`, ansLayers[k], `var(${c})`, fmt(P.filter(r => ansKey(r) === k).length),
+      sl(k) + (k === "candidate" && nEst ? ` <small class="lgsub">${sub} ${fmt(nEst)} ${estW}</small>` : ""))).join("")}</div>`
+    + `<span class="hint2 lgnote lgest"><i></i>${esc(ANSNOTE[LG](fmt(nEst)))}</span>`;
 }
 function initMap() {
   const xs = P.map(r => r.x), ys = P.map(r => r.y);
@@ -2281,7 +2287,7 @@ function drawMap() {
     g.beginPath();
     const rr = (k === "YES" || k === "candidate") ? r0 : r0 * 1.25;
     mapPts().forEach(r => { if (dotKey(r) !== k || (mapMode === "wh" && !dotOn(r))) return; const [px, py] = proj(r.x, r.y, W, H); g.moveTo(px + rr, py); g.arc(px, py, rr, 0, 7); });
-    if (k === "estimated") { g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(1, r0 * 0.55); g.stroke(); } else g.fill();   // estimates: hollow rings
+    if (k === "not modelled") { g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(1, r0 * 0.55); g.stroke(); } else g.fill();   // not modelled: hollow green rings
   }
   if (window.CS_outline) window.CS_outline(g, (x, y) => proj(x, y, W, H));   // steps 6 and 7: the chosen place's district
   if (sel) {
