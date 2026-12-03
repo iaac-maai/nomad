@@ -245,7 +245,7 @@ BARRIS = STEP / "input" / "barris" / "BarcelonaCiutat_Barris.csv"
 BARRIS_URL = ("https://opendata-ajuntament.barcelona.cat/resources/bcn/EstadisticaUnitatsAdministratives/"
               "BarcelonaCiutat_Barris.csv")
 ENERGY = STEP / "output" / "energy.json"
-FUNNEL = ROOT / "Bhavini's files" / "app" / "data" / "premises.json"
+FUNNEL = ROOT / "Alvaro's files" / "app" / "data" / "premises.json"   # the live site's funnel (Dec 2026)
 FUNNEL_REF = "origin/bars/funnel-vsc"    # her funnel with VSC v2 (PR #29), read from git until that PR is merged
 CENSUS = ROOT / "nomad" / "02_Code" / "data" / "barcelona" / "census" / "2024_CensComercial_BCN.csv"
 MIN_N = 20                     # certificates needed at the barri, district and city levels
@@ -365,17 +365,23 @@ def load_barris():
             for r in csv.DictReader(open(BARRIS, encoding="utf-8-sig"))]
 
 
-def funnel_answers():
-    """Bhavini's funnel answer per premises row (same order as shop_idx), after VSC v2 (PR #29)."""
-    import subprocess
+def funnel_answers(vsc=None):
+    """The live site's funnel answer per premises row (same order as shop_idx). 'not modelled' rows with
+    estimated homes (hest > 0) become 'likely candidate (estimated shape)', as on the site."""
     p = json.load(open(FUNNEL, encoding="utf-8"))
-    src = str(FUNNEL.relative_to(ROOT))
-    if "daylight" not in p["cols"]:
-        out = subprocess.run(["git", "show", f"{FUNNEL_REF}:Bhavini's files/app/data/premises.json"], cwd=ROOT,
-                             capture_output=True, check=True).stdout
-        p, src = json.loads(out.decode("utf-8")), f"{FUNNEL_REF} (PR #29, not merged yet)"
-    i = p["cols"].index("ans")
-    return [r[i] for r in p["rows"]], src
+    c = p["cols"]
+    i, h, rf = c.index("ans"), c.index("hest"), c.index("ref")
+    out = []
+    for r in p["rows"]:
+        a = r[i]
+        if a == "not modelled" and (r[h] or 0) > 0:
+            a = "likely candidate (estimated shape)"
+        out.append(a)
+    if vsc is not None:
+        bad = sum(1 for r, v in zip(p["rows"], vsc) if str(r[rf]) != str(v["ref"]))
+        print(f"funnel rows: {len(out)}, ref mismatches with VSC v2: {bad}")
+    print("funnel:", dict(Counter(out)))
+    return out, str(FUNNEL.relative_to(ROOT))
 
 
 def certificate_groups(rows, districts, barris):
@@ -415,7 +421,7 @@ def shops(cat, census=CENSUS):
     sys.path.insert(0, str(BARS / "4_laws_and_rules" / "code"))
     import energy_cards
     vsc = list(csv.DictReader(open(SHOPS, encoding="utf-8")))
-    ans, ans_src = funnel_answers()
+    ans, ans_src = funnel_answers(vsc)
     assert len(ans) == len(vsc), "the funnel and VSC v2 must have the same 6,149 rows"
     districts = json.load(open(DISTRICTS, encoding="utf-8"))["districts"]
     barris = load_barris()
@@ -445,7 +451,8 @@ def shops(cat, census=CENSUS):
                               st.get("share_efg"), label] + cuts + [band]
         if r.get("duplicate_of"):
             continue                                            # 77 exact copies: counted once in the totals
-        for grp in ("all", f"district:{r['district']}") + (("candidates", f"candidates:{r['district']}") if a == "candidate" else ()):
+        likely = ("likely_candidates", f"likely_candidates:{r['district']}") if a == "likely candidate (estimated shape)" else ()
+        for grp in ("all", f"district:{r['district']}") + (("candidates", f"candidates:{r['district']}") if a == "candidate" else ()) + likely:
             tot[grp].append((st, lo, label, scope, level, band))
     summary = {}
     for grp, items in sorted(tot.items()):

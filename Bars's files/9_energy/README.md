@@ -11,7 +11,10 @@ cards themselves (CTE DB-HE HE0/HE1 for a change of use, funding) stay in `4_law
   `output/energy.json`: ENERGY v1.1 per shop (comparable homes, HE0 label, reduction needed; no m²).
   `co2.json`, `ground_floor.json`, `energy_ground.json`, `energy_bill.json`, `validation_real.json`, `converted.json`,
   `energy_poverty.json`, `cost.json` (sections below).
-- **Used by:** `10_sustainability/` (SUSTAINABILITY v1), the HE0 card's context.
+- **Used by:** `10_sustainability/` (SUSTAINABILITY v1.3), the HE0 card's context.
+- **Funnel:** the live site's answers (`Alvaro's files/app/data/premises.json`, column `ans`), synced on 3 Dec 2026:
+  **1,187 candidates** (modelled) and **1,320 likely candidates** (estimated shape: `not modelled` with estimated homes,
+  `hest > 0`). Earlier versions of this README used an older funnel (1,157).
 
 ## ICAEN energy certificates (Dec 2026)
 
@@ -117,35 +120,38 @@ area and comparables; exact duplicate premises counted once (6,072).
 | | premises | deep retrofit | improvement | likely meets | no HE0 limit | no comparables | with area | built m² | MWh/year |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **All empty shops** | 6,072 | 5,192 | 186 | 6 | 621 | 67 | 5,303 | 862,100 | 92,770–170,720 |
-| **Funnel candidates** | 1,157 | 1,015 | 30 | 2 | 109 | 1 | 1,002 | 143,600 | 15,200–27,330 |
+| **Funnel candidates** | 1,187 | 1,039 | 31 | 2 | 114 | 1 | 1,030 | 146,900 | 15,580–28,010 |
+| **Likely candidates (estimated shape)** | 1,320 | | | | | | | | 11,830–20,750 |
 
 **Reduction needed (band from the median):**
 
 | | < 30 % | 30–60 % | > 60 % | no HE0 limit or no comparables |
 | --- | ---: | ---: | ---: | ---: |
 | **All empty shops** (6,072) | 16 | 1,309 | 4,059 | 688 |
-| **Funnel candidates** (1,157) | 4 | 220 | 823 | 110 |
+| **Funnel candidates** (1,187) | 4 | 225 | 843 | 115 |
 
 Median of `cut_p50` across shops: 63 % (0–83 %).
 
-HE0 scope, all: applies 2,392 · uncertain 2,292 · outside 621 · unknown 767 (candidates: 620 · 273 · 109 · 155).
+HE0 scope, all: applies 2,392 · uncertain 2,292 · outside 621 · unknown 767 (candidates: 635 · 281 · 114 · 157).
 **Levels used** (6,072 premises): building **2,642** (v1: 378) · barri 3,321 · district 40 · city 1 · none 68; for
-the candidates: building 392 · barri 762 · district 1 · city 1 · none 1. By `shop_idx` (6,149 rows, duplicates
+the candidates: building 405 · barri 779 · district 1 · city 1 · none 1. By `shop_idx` (6,149 rows, duplicates
 included) 2,642 shops match their own building. Building year known for 6,046 of 6,149. Medians across shops:
 178 kWh/m²·year (27–382; v1: 54–259, the same-building level reaches more extreme buildings).
 
-| District | premises | deep retrofit | improvement | likely meets | no HE0 limit | cut < 30 / 30–60 / > 60 % | MWh/year | candidates | of which deep retrofit | candidates' cut < 30 / 30–60 / > 60 % | candidates' MWh/year |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Ciutat Vella | 602 | 523 | 23 | 0 | 50 | 0 / 65 / 481 | 11,500–21,630 | 131 | 122 | 0 / 14 / 113 | 1,580–3,040 |
-| Eixample | 1,209 | 1,091 | 57 | 2 | 56 | 4 / 486 / 660 | 16,400–29,640 | 253 | 229 | 3 / 118 / 121 | 4,940–8,890 |
-| Gràcia | 567 | 497 | 10 | 0 | 58 | 0 / 55 / 452 | 4,950–8,800 | 141 | 127 | 0 / 12 / 117 | 1,480–2,620 |
-| Horta-Guinardó | 483 | 387 | 8 | 2 | 83 | 2 / 37 / 358 | 4,990–9,170 | 102 | 83 | 0 / 8 / 78 | 1,050–1,860 |
-| Les Corts | 301 | 255 | 17 | 0 | 29 | 0 / 93 / 179 | 3,520–6,420 | 29 | 28 | 0 / 7 / 22 | 420–740 |
-| Nou Barris | 448 | 372 | 2 | 0 | 70 | 1 / 25 / 348 | 3,400–5,850 | 98 | 83 | 0 / 2 / 81 | 1,060–1,810 |
-| Sant Andreu | 475 | 398 | 7 | 0 | 65 | 1 / 52 / 352 | 8,050–14,210 | 85 | 70 | 0 / 5 / 65 | 930–1,630 |
-| Sant Martí | 704 | 589 | 23 | 2 | 62 | 7 / 151 / 456 | 20,510–39,130 | 75 | 65 | 1 / 7 / 62 | 1,010–1,820 |
-| Sants-Montjuïc | 664 | 567 | 13 | 0 | 71 | 0 / 96 / 484 | 14,590–26,800 | 141 | 122 | 0 / 18 / 106 | 1,650–2,930 |
-| Sarrià-Sant Gervasi | 619 | 513 | 26 | 0 | 77 | 1 / 249 / 289 | 4,870–9,060 | 102 | 86 | 0 / 29 / 58 | 1,080–1,990 |
+| District | premises | deep retrofit | improvement | likely meets | no HE0 limit | cut < 30 / 30–60 / > 60 % | MWh/year |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ciutat Vella | 602 | 523 | 23 | 0 | 50 | 0 / 65 / 481 | 11,500–21,630 |
+| Eixample | 1,209 | 1,091 | 57 | 2 | 56 | 4 / 486 / 660 | 16,400–29,640 |
+| Gràcia | 567 | 497 | 10 | 0 | 58 | 0 / 55 / 452 | 4,950–8,800 |
+| Horta-Guinardó | 483 | 387 | 8 | 2 | 83 | 2 / 37 / 358 | 4,990–9,170 |
+| Les Corts | 301 | 255 | 17 | 0 | 29 | 0 / 93 / 179 | 3,520–6,420 |
+| Nou Barris | 448 | 372 | 2 | 0 | 70 | 1 / 25 / 348 | 3,400–5,850 |
+| Sant Andreu | 475 | 398 | 7 | 0 | 65 | 1 / 52 / 352 | 8,050–14,210 |
+| Sant Martí | 704 | 589 | 23 | 2 | 62 | 7 / 151 / 456 | 20,510–39,130 |
+| Sants-Montjuïc | 664 | 567 | 13 | 0 | 71 | 0 / 96 / 484 | 14,590–26,800 |
+| Sarrià-Sant Gervasi | 619 | 513 | 26 | 0 | 77 | 1 / 249 / 289 | 4,870–9,060 |
+
+Candidates and likely candidates by district: `summary` in `output/energy.json` and `output/co2.json`.
 
 **Why 5 for the same building.** Homes in the shop's own building share its walls, age and orientation, so a few of
 them are a closer match than 20 homes of the same age elsewhere in the barri. With 5 certificates the range (p25–p75)
@@ -172,7 +178,8 @@ CO2/energy ratio of ICAEN homes of the same age band (latest certificate per dwe
 | | MWh/yr today | t CO2/yr today |
 |---|---|---|
 | All empty shops (5,303 with an area) | 92,770–170,720 | 19,384–35,671 |
-| Funnel candidates | 15,200–27,330 | 3,176–5,711 |
+| Funnel candidates (1,187) | 15,580–28,010 | 3,255–5,853 |
+| Likely candidates (1,320, estimated shape) | 11,830–20,750 | 2,472–4,336 |
 
 Median shop: 37 kg CO2/m²·yr. An estimate from neighbouring homes, not a certificate of the shop.
 
@@ -187,10 +194,10 @@ recomputed. `energy.json` (v1.1) is unchanged.
 | Cut needed | v1.1 all | v1.2 all | v1.1 candidates | v1.2 candidates |
 |---|---|---|---|---|
 | < 30 % | 16 | 14 | 4 | 4 |
-| 30–60 % | 1,309 | 557 | 220 | 89 |
-| > 60 % | 4,059 | 4,813 | 823 | 954 |
+| 30–60 % | 1,309 | 557 | 225 | 90 |
+| > 60 % | 4,059 | 4,813 | 843 | 978 |
 
-Energy today with the ground-floor ratio: all shops 100,284–184,548 MWh/yr, candidates 16,431–29,544 MWh/yr.
+Energy today with the ground-floor ratio: all shops 100,284–184,548 MWh/yr, candidates 16,842–30,279 MWh/yr.
 
 ## Energy bill (Dec 2026)
 
@@ -222,7 +229,7 @@ certificates are "standard use" and real use is likely about half.
 
 Metered-use ranges (`validate_real.py apply`): bills, CO2 and MWh × 0.46 are added next to the standard-use values in
 `energy_bill.json`, `co2.json` and `energy_ground.json`. A 50 m² home: 600–1,911 EUR/yr standard, 276–879 metered.
-Candidates: 3,176–5,711 t CO2/yr standard, 1,461–2,627 metered.
+Candidates: 3,255–5,853 t CO2/yr standard, 1,497–2,692 metered.
 
 ## Likely real conversions (Dec 2026)
 
@@ -248,34 +255,14 @@ use and metered use = × 0.46) over the barri's mean disposable household income
 renda-disponible-llars-bcn, CC BY 4.0; mean of census sections). Scenario: a one-person household. Indicator: bill
 over 10 % of income (the "10 % rule", Boardman).
 
-| | Median share of income | Candidates over 10 % (of 1,156) | All shops over 10 % (of 6,004) |
+| | Median share of income | Candidates over 10 % (of 1,186) | All shops over 10 % (of 6,004) |
 |---|---|---|---|
 | Metered use (gas – electric) | 1.1 % – 3.5 % | 0 | 0 |
-| Standard use, all electric | – | 208 | 1,001 |
+| Standard use, all electric | – | 214 | 1,001 |
 
 Highest shares among candidates (metered, all electric): la Trinitat Vella, les Roquetes, Verdun, el Carmel,
-la Prosperitat, el Bon Pastor, el Raval (5–7 %). Limits: a barri mean hides poorer households; part of the gap between
+el Bon Pastor, la Prosperitat, el Raval (5–7 %). Limits: a barri mean hides poorer households; part of the gap between
 metered and standard use is homes heated below comfort (hidden energy poverty), so a low bill is not always good news.
-
-## Conversion cost (Dec 2026)
-
-`code/cost.py` -> `output/cost.json`. Built m² (Catastro, NOMAD estimate; the "energy today" totals of `energy.json`)
-× cost per m² of works.
-
-| Scenario | EUR/m² | Source |
-|---|---|---|
-| Official | 450–563 | Ajuntament de Barcelona, ICIO 2026, Group VI 1,125.86 × 0.4–0.5 (execution cost; excl. VAT, fees, overheads, profit) |
-| Market | 600–800 + VAT | OCU 2026, full reform in Barcelona |
-
-| | Built m² | Works, official | Works, market |
-|---|---|---|---|
-| All empty shops (5,303 with an area) | 862,100 | 388–485 M€ | 517–690 M€ |
-| Funnel candidates (1,002 with an area) | 143,600 | 65–81 M€ | 86–115 M€ |
-
-A 50 m² home: works 22,500–40,000 € + change-of-use fee (1,200–1,500 €) + architect (4,000–10,000 €) + ICIO
-(2–4 % of works) = **28,150–53,100 €**. Upper reference: new build 1,058 €/m² (ATC 2026). Deep energy retrofit
-(200–450 €/m², market guides) is not added: insulation and windows are inside the conversion budget.
-Limits: official values are a lower bound; market values exclude VAT. Totals only; no per-shop m² is published.
 
 ## Conversion cost (Dec 2026)
 
@@ -290,12 +277,13 @@ Limits: official values are a lower bound; market values exclude VAT. Totals onl
 | | Built m² | Works, official | Works, market |
 |---|---|---|---|
 | All empty shops (5,303 with an area) | 862,100 | 462–578 M€ | 517–690 M€ |
-| Funnel candidates (1,002 with an area) | 143,600 | 77–96 M€ | 86–115 M€ |
+| Funnel candidates (1,030 with an area) | 146,900 | 79–98 M€ | 88–118 M€ |
 
-The two independent sources overlap, which supports the range. A 50 m² home: works 26,800–40,000 € + change-of-use
-fee (1,200–1,500 €) + architect (4,000–10,000 €) + ICIO (2–4 % of works) = **32,500–53,100 €**. Upper reference:
-new build 1,058 €/m² (ATC 2026). Deep energy retrofit (200–450 €/m², market guides) is not added: insulation and
-windows are inside the conversion budget. Both scenarios exclude VAT. Totals only; no per-shop m² is published.
+Likely candidates (estimated shape) and districts: `totals` in `output/cost.json`. The two independent sources overlap,
+which supports the range. A 50 m² home: works 26,800–40,000 € + change-of-use fee (1,200–1,500 €) + architect
+(4,000–10,000 €) + ICIO (2–4 % of works) = **32,500–53,100 €**. Upper reference: new build 1,058 €/m² (ATC 2026).
+Deep energy retrofit (200–450 €/m², market guides) is not added: insulation and windows are inside the conversion
+budget. Both scenarios exclude VAT. Totals only; no per-shop m² is published.
 
 ## Avoided energy and CO2 (Dec 2026)
 
@@ -305,10 +293,10 @@ conversion adds use; this is the energy a rule-compliant conversion avoids compa
 After conversion: 65 kWh/m²·yr (HE0 limit) or 77 (median of 69 ground-floor homes rebuilt to CTE 2019, `converted.json`).
 CO2 with the ICAEN city ratio (0.209 kg/kWh).
 
-| Funnel candidates | Avoided MWh/yr | Avoided t CO2/yr | Avoided MWh/yr vs metered use |
+| Funnel candidates (1,187) | Avoided MWh/yr | Avoided t CO2/yr | Avoided MWh/yr vs metered use |
 |---|---|---|---|
-| To the legal limit (65) | 9,430–21,143 | 1,970–4,417 | 558–5,189 |
-| As real conversions (77) | 8,138–19,593 | 1,700–4,093 | −735–3,639 |
+| To the legal limit (65) | 9,681–21,685 | 2,022–4,530 | 586–5,334 |
+| As real conversions (77) | 8,359–20,099 | 1,746–4,199 | −736–3,748 |
 
 All empty shops (legal limit): 58,257–134,115 MWh/yr, 12,170–28,017 t CO2/yr. Against metered use the gap is much
 smaller: today's homes use about half of their certificate energy (prebound effect, many are heated below comfort),

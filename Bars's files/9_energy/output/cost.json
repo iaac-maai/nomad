@@ -73,14 +73,14 @@
       ]
     },
     "candidates": {
-      "built_m2": 143600,
+      "built_m2": 146900,
       "works_MEUR_official": [
-        77.0,
-        96.2
+        78.7,
+        98.4
       ],
       "works_MEUR_market": [
-        86.2,
-        114.9
+        88.1,
+        117.5
       ]
     },
     "candidates:Ciutat Vella": {
@@ -95,72 +95,28 @@
       ]
     },
     "candidates:Eixample": {
-      "built_m2": 49900,
+      "built_m2": 50200,
       "works_MEUR_official": [
-        26.7,
-        33.4
+        26.9,
+        33.6
       ],
       "works_MEUR_market": [
-        29.9,
-        39.9
+        30.1,
+        40.2
       ]
     },
     "candidates:Gràcia": {
-      "built_m2": 13300,
+      "built_m2": 13500,
       "works_MEUR_official": [
-        7.1,
-        8.9
+        7.2,
+        9.0
       ],
       "works_MEUR_market": [
-        8.0,
-        10.6
+        8.1,
+        10.8
       ]
     },
     "candidates:Horta-Guinardó": {
-      "built_m2": 9000,
-      "works_MEUR_official": [
-        4.8,
-        6.0
-      ],
-      "works_MEUR_market": [
-        5.4,
-        7.2
-      ]
-    },
-    "candidates:Les Corts": {
-      "built_m2": 3800,
-      "works_MEUR_official": [
-        2.0,
-        2.5
-      ],
-      "works_MEUR_market": [
-        2.3,
-        3.0
-      ]
-    },
-    "candidates:Nou Barris": {
-      "built_m2": 9000,
-      "works_MEUR_official": [
-        4.8,
-        6.0
-      ],
-      "works_MEUR_market": [
-        5.4,
-        7.2
-      ]
-    },
-    "candidates:Sant Andreu": {
-      "built_m2": 8200,
-      "works_MEUR_official": [
-        4.4,
-        5.5
-      ],
-      "works_MEUR_market": [
-        4.9,
-        6.6
-      ]
-    },
-    "candidates:Sant Martí": {
       "built_m2": 9300,
       "works_MEUR_official": [
         5.0,
@@ -171,26 +127,70 @@
         7.4
       ]
     },
-    "candidates:Sants-Montjuïc": {
-      "built_m2": 14900,
+    "candidates:Les Corts": {
+      "built_m2": 3900,
       "works_MEUR_official": [
-        8.0,
-        10.0
+        2.1,
+        2.6
       ],
       "works_MEUR_market": [
-        8.9,
-        11.9
+        2.3,
+        3.1
+      ]
+    },
+    "candidates:Nou Barris": {
+      "built_m2": 9100,
+      "works_MEUR_official": [
+        4.9,
+        6.1
+      ],
+      "works_MEUR_market": [
+        5.5,
+        7.3
+      ]
+    },
+    "candidates:Sant Andreu": {
+      "built_m2": 8500,
+      "works_MEUR_official": [
+        4.6,
+        5.7
+      ],
+      "works_MEUR_market": [
+        5.1,
+        6.8
+      ]
+    },
+    "candidates:Sant Martí": {
+      "built_m2": 9700,
+      "works_MEUR_official": [
+        5.2,
+        6.5
+      ],
+      "works_MEUR_market": [
+        5.8,
+        7.8
+      ]
+    },
+    "candidates:Sants-Montjuïc": {
+      "built_m2": 16200,
+      "works_MEUR_official": [
+        8.7,
+        10.9
+      ],
+      "works_MEUR_market": [
+        9.7,
+        13.0
       ]
     },
     "candidates:Sarrià-Sant Gervasi": {
-      "built_m2": 10600,
+      "built_m2": 11000,
       "works_MEUR_official": [
-        5.7,
-        7.1
+        5.9,
+        7.4
       ],
       "works_MEUR_market": [
-        6.4,
-        8.5
+        6.6,
+        8.8
       ]
     },
     "district:Ciutat Vella": {
@@ -301,6 +301,127 @@
       "works_MEUR_market": [
         29.5,
         39.3
+      ]
+    },
+    "likely_candidates": {
+      "built_m2": 111300,
+      "works_MEUR_official": [
+        59.7,
+        74.6
+      ],
+      "works_MEUR_market": [
+        66.8,
+        89.0
+      ]
+    },
+    "likely_candidates:Ciutat Vella": {
+      "built_m2": 6600,
+      "works_MEUR_official": [
+        3.5,
+        4.4
+      ],
+      "works_MEUR_market": [
+        4.0,
+        5.3
+      ]
+    },
+    "likely_candidates:Eixample": {
+      "built_m2": 39100,
+      "works_MEUR_official": [
+        21.0,
+        26.2
+      ],
+      "works_MEUR_market": [
+        23.5,
+        31.3
+      ]
+    },
+    "likely_candidates:Gràcia": {
+      "built_m2": 6500,
+      "works_MEUR_official": [
+        3.5,
+        4.4
+      ],
+      "works_MEUR_market": [
+        3.9,
+        5.2
+      ]
+    },
+    "likely_candidates:Horta-Guinardó": {
+      "built_m2": 5000,
+      "works_MEUR_official": [
+        2.7,
+        3.4
+      ],
+      "works_MEUR_market": [
+        3.0,
+        4.0
+      ]
+    },
+    "likely_candidates:Les Corts": {
+      "built_m2": 8800,
+      "works_MEUR_official": [
+        4.7,
+        5.9
+      ],
+      "works_MEUR_market": [
+        5.3,
+        7.0
+      ]
+    },
+    "likely_candidates:Nou Barris": {
+      "built_m2": 6700,
+      "works_MEUR_official": [
+        3.6,
+        4.5
+      ],
+      "works_MEUR_market": [
+        4.0,
+        5.4
+      ]
+    },
+    "likely_candidates:Sant Andreu": {
+      "built_m2": 6700,
+      "works_MEUR_official": [
+        3.6,
+        4.5
+      ],
+      "works_MEUR_market": [
+        4.0,
+        5.4
+      ]
+    },
+    "likely_candidates:Sant Martí": {
+      "built_m2": 9800,
+      "works_MEUR_official": [
+        5.3,
+        6.6
+      ],
+      "works_MEUR_market": [
+        5.9,
+        7.8
+      ]
+    },
+    "likely_candidates:Sants-Montjuïc": {
+      "built_m2": 10200,
+      "works_MEUR_official": [
+        5.5,
+        6.8
+      ],
+      "works_MEUR_market": [
+        6.1,
+        8.2
+      ]
+    },
+    "likely_candidates:Sarrià-Sant Gervasi": {
+      "built_m2": 11800,
+      "works_MEUR_official": [
+        6.3,
+        7.9
+      ],
+      "works_MEUR_market": [
+        7.1,
+        9.4
       ]
     }
   },
