@@ -2118,9 +2118,7 @@ const isEst = r => (r.ans || "not modelled") === "not modelled" && +r.hest > 0; 
 const isEstNo = r => (r.ans || "not modelled") === "not modelled" && r.hest != null && +r.hest === 0;
 /* Alvaro, 3 Dec: those 0-home estimates are not proof (the shape is a guess, often small): orange "needs check", apart from Not liveable */
 const ansKey = r => isEst(r) ? "candidate" : isEstNo(r) ? "needs check" : (r.ans || "not modelled");
-const ANSNOTE = { en: n => `Candidate includes ${n} shops on an estimated shape: not a real outline; homes are an estimate. Needs check: the estimated shape fits no home, which is not proof: check it on a real outline. Green ring: not modelled, no outline yet. Keep a shop: one per group within 50 m, the most central (NOMAD choice, not law).`,
-  ca: n => `Candidata inclou ${n} botigues amb forma estimada: no és un contorn real; els habitatges són una estimació. Cal revisar: la forma estimada no hi cap cap habitatge, i això no ho prova: cal revisar-ho amb un contorn real. Anella verda: sense model, encara sense contorn. Millor botiga: una per grup a menys de 50 m, la més central (criteri de NOMAD, no llei).`,
-  es: n => `Candidata incluye ${n} tiendas con forma estimada: no es un contorno real; las viviendas son una estimación. Revisar: en la forma estimada no cabe ninguna vivienda, y eso no lo prueba: hay que revisarlo con un contorno real. Anillo verde: sin modelo, aún sin contorno. Mejor tienda: una por grupo a menos de 50 m, la más central (criterio de NOMAD, no ley).` };
+/* the note under the counts was removed (Alvaro, 3 Dec): the tiles and the shop card say what each group means */
 const ansName = r => isEst(r) ? ({ ca: "candidata (forma estimada)", es: "candidata (forma estimada)" }[typeof LANG !== "undefined" && LANG] || "candidate (estimated shape)")
   : isEstNo(r) ? ({ ca: "cal revisar (la forma estimada no hi cap cap habitatge)", es: "revisar (en la forma estimada no cabe ninguna vivienda)" }[typeof LANG !== "undefined" && LANG] || "needs check (the estimated shape fits no home)") : r.ans;
 const typoLayers = {}; let lastMM = "zone";
@@ -2214,12 +2212,12 @@ function drawLegend() {                                         // the box at th
     lg.innerHTML = `<div class="lgts">${TYPO.map(([l, c], i) => [String(i), l, c]).filter(([k]) => n[k]).map(([k, l, c]) => tile(`data-k="${k}"`, typoLayers[k] !== false, c, fmt(n[k]), esc(l.replace(/ \(.*\)$/, "")))).join("")}</div>`;
     return;
   }
-  const nEst = P.filter(isEst).length, nNo = P.filter(isEstNo).length, LG = typeof LANG !== "undefined" && ANSNOTE[LANG] ? LANG : "en";
+  const nEst = P.filter(isEst).length, nNo = P.filter(isEstNo).length, LG = typeof LANG !== "undefined" && ["en", "ca", "es"].includes(LANG) ? LANG : "en";
   const sub = { en: "of which", ca: "de les quals", es: "de las cuales" }[LG], estW = { en: "estimated", ca: "estimades", es: "estimadas" }[LG];
   lg.innerHTML = `<div class="lgts">${ANS.map(([k, c, l]) => tile(`data-k="${k}"`, ansLayers[k], `var(${c})`, fmt(P.filter(r => ansKey(r) === k).length),
       sl(k) + (k === "candidate" && nEst ? ` <small class="lgsub">${sub} ${fmt(nEst)} ${estW}</small>` : "")
 )).join("")}</div>`
-    + `<span class="hint2 lgnote lgest"><i></i>${esc(ANSNOTE[LG](fmt(nEst)))}</span>`;
+;
 }
 function initMap() {
   const xs = P.map(r => r.x), ys = P.map(r => r.y);
