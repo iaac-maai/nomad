@@ -12,6 +12,9 @@ census gets one answer, the first reason that applies:
   5 not modelled     zone allows it and the street keeps shops, but NOMAD has no clean outline yet (shared ground floor ...)
 Premises that share a ground floor are modelled from their own Catastro unit where the Catastro has a floor-by-floor
 plan (2_building/code/catastro_shops.py, 2_building/output/real_shops/catastro_results.csv).
+Estimated shapes (E56, 8_report_and_city/code/city_runs_cut.py -> 8_report_and_city/output/city/homes_cut.csv): a premises
+still "not modelled" keeps that answer, and gets homes_est + est_rule (A = its own Catastro unit, B = shared ground floor
+split between census doors) and the estimate in its why. Labelled estimates, never counted as real homes.
 Out: 1_find_the_shops/output/avoid/avoid.csv (one row per premises), 1_find_the_shops/output/avoid/summary.json
 Run: .venv/Scripts/python 1_find_the_shops/code/avoid.py
 """
@@ -50,6 +53,11 @@ def main():
     cr = ROOT / "2_building/output/real_shops/catastro_results.csv"
     cat = {r.id: r for r in pd.read_csv(cr, dtype={"ref": str, "id": str}).itertuples()} if cr.exists() else {}
 
+    hc = ROOT / "8_report_and_city/output/city/homes_cut.csv"
+    est = {r.key: (int(r.homes), r.rule) for r in pd.read_csv(hc, dtype={"ref": str}).itertuples()} if hc.exists() else {}
+    ekey = ref14 + "|" + z["X_UTM_ETRS89"].round().astype(int).astype(str) + "|" + z["Y_UTM_ETRS89"].round().astype(int).astype(str)
+    RULE = {"A": "rule A, its own Catastro unit", "B": "rule B, shared ground floor split between doors"}
+
     ans, why = [], []
     for k, r in z.iterrows():
         ref = ref14[k]
@@ -73,20 +81,29 @@ def main():
             src = " in its Catastro unit (%s, %.0f m²)" % (cu.unit_use, cu.unit_m2) if cu is not None and ref not in homes else ""
             ans.append("candidate"); why.append("%d home%s fit%s; daylight %.1f %%" % (h, "" if h == 1 else "s", src, d) if d is not None else "%d home%s fit%s" % (h, "" if h == 1 else "s", src))
         else:
-            ans.append("not modelled"); why.append("zone and street allow it; no clean outline yet (shared ground floor or no street façade)")
+            ans.append("not modelled"); w = "zone and street allow it; no clean outline yet (shared ground floor or no street façade)"
+            e = est.get(ekey[k])
+            if e:
+                w += "; estimate: %s on its estimated shape (%s)" % (("%d home%s fit" % (e[0], "" if e[0] == 1 else "s")) if e[0] else "no home fits", RULE.get(e[1], "rule " + e[1]))
+            why.append(w)
     z["answer"], z["why"] = ans, why
     z["homes"] = [homes.get(r) if r in homes else (int(cat[str(i)].most_homes) if str(i) in cat and cat[str(i)].status == "modelled" else None)
                   for r, i in zip(ref14, z["ID_Global"])]
+    nm = pd.Series(ans, index=z.index) == "not modelled"
+    z["homes_est"] = [est[q][0] if m and q in est else None for q, m in zip(ekey, nm)]
+    z["est_rule"] = [est[q][1] if m and q in est else None for q, m in zip(ekey, nm)]
     z["daylight_df"] = [df.get(r) for r in ref14]
     z["lit_depth_m"] = [lit.get(r) for r in ref14]
     cols = ["ID_Global", "Direccio_Unica", "Nom_Barri", "Nom_Districte", "X_UTM_ETRS89", "Y_UTM_ETRS89", "housing", "pgm_key",
-            "active_100m", "retail_100m", "homes", "daylight_df", "lit_depth_m", "answer", "why"]
+            "active_100m", "retail_100m", "homes", "homes_est", "est_rule", "daylight_df", "lit_depth_m", "answer", "why"]
     z[[c_ for c_ in cols if c_ in z.columns]].to_csv(OUT / "avoid.csv", index=False, encoding="utf-8")
-    s = {"premises": int(len(z)), "answers": z["answer"].value_counts().to_dict(), "retail_100m_cut": cut,
+    s = {"premises": int(len(z)), "answers": z["answer"].value_counts().to_dict(),
+         "estimates": {"not_modelled_with_estimate": int(z["homes_est"].notna().sum()), "with_homes": int((z["homes_est"] > 0).sum()),
+                       "homes_est": int(z["homes_est"].fillna(0).sum()), "by_rule": z["est_rule"].value_counts().to_dict()}, "retail_100m_cut": cut,
          "median_retail_100m": float(z["retail_100m"].median()),
          "by_district": {d: g["answer"].value_counts().to_dict() for d, g in z.groupby("Nom_Districte")}}
     json.dump(s, open(OUT / "summary.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(json.dumps({k: s[k] for k in ("premises", "answers", "retail_100m_cut", "median_retail_100m")}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: s[k] for k in ("premises", "answers", "estimates", "retail_100m_cut", "median_retail_100m")}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
