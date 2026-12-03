@@ -323,3 +323,11 @@ weighted by the gas / electric share: median 17.5 EUR/m²·yr standard use (rang
 | Insulation + windows + installations | 195 | −54.1 % | −71 % – −29 % |
 392 entries use numeric codes whose meaning is not documented (−22 %), shown apart. A conversion needs about a
 60 % cut; even the full package reaches −54 % at the median, and new heating systems do most of the work.
+
+## Can a shop get a certificate letter? (Dec 2026)
+
+`code/energy_class.py explore`: class limits seen in 184,656 ICAEN certificates (flats in blocks, zone C, latest per
+dwelling). E/F and F/G are clear (about 212 and 241 kWh/m²·yr), but A–D overlap widely (class C spans about
+44–192), because the Spanish scale rates each home against a reference for its own building. A letter from the
+energy value alone would be wrong for A–D, so the site shows the class shares of comparable homes instead
+(`share_ab`, `share_efg`).
