@@ -302,3 +302,24 @@ All empty shops (legal limit): 58,257–134,115 MWh/yr, 12,170–28,017 t CO2/yr
 smaller: today's homes use about half of their certificate energy (prebound effect, many are heated below comfort),
 so much of the gain is comfort rather than lower bills. CO2 keeps today's fuel mix; an all-electric home would avoid
 more. Totals only; no per-shop m².
+
+## Heating fuel and real renovations (Dec 2026)
+
+`code/icaen_systems.py` (fetch, explore, report) -> `output/fuel_and_renovation.json`. ICAEN certificates (j6ii-t3w2).
+**Fuel:** heating CO2 / heating energy per certificate (kg per kWh of non-renewable primary energy) clusters at
+0.212 (natural gas; LPG 0.211 cannot be told apart), 0.169 (electricity) and 0.264 (heating oil), the IDAE/RITE 2016
+factors used by every certificate since 2016; anything else is a mixed system. City (latest per dwelling, 217,997):
+gas 65.5 %, electric 16.7 %, mixed or other 17.6 %, oil 0.1 %; electric share by entry year 12.9 % (2016) -> 20.7 % (2026).
+Per shop: the fuel shares of comparable homes (same building ≥ 5, else barri) and the expected bill, the bill range
+weighted by the gas / electric share: median 17.5 EUR/m²·yr standard use (range 12–38 before).
+
+**Real renovations:** 1,336 dwellings certified twice, the later one marked as an energy renovation.
+| Works | n | Median change | p25 – p75 |
+|---|---|---|---|
+| All | 1,336 | −27.5 % | −52 % – −8 % |
+| Windows only | 325 | −9.9 % | −21 % – −4 % |
+| Windows + installations | 191 | −35.6 % | −52 % – −20 % |
+| Installations only | 99 | −52.3 % | −68 % – −33 % |
+| Insulation + windows + installations | 195 | −54.1 % | −71 % – −29 % |
+392 entries use numeric codes whose meaning is not documented (−22 %), shown apart. A conversion needs about a
+60 % cut; even the full package reaches −54 % at the median, and new heating systems do most of the work.
