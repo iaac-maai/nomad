@@ -1313,6 +1313,10 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
 .sv-homes .hv .bar2 .chip { min-height: 24px; padding: 0 9px; font-size: 10.5px; letter-spacing: .04em }
 .sv-homes .hv .bar2 #tochecks { margin-left: auto; padding: 0 12px; border-radius: 999px }
 #tochecks .ar { color: var(--neon); font-weight: 700 }
+
+/* ===== 3 Dec: Bhavini's estimated homes: dashed, never solid, so nobody reads them as checked ===== */
+.pill.est { background: transparent; color: var(--ink); border: 1.5px dashed var(--muted); font-weight: 500; white-space: nowrap !important }
+.pill.est::before { display: none }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1455,7 +1459,8 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <div class="acc-b" id="policy-body" hidden>
         <p class="lede">Set how many homes the city needs: NOMAD picks the fewest places that reach it.</p>
         <div class="reqrow"><label for="pneed">Homes the city needs</label><input id="pneed" type="number" min="1" step="50" value="1000">
-          <label><input type="checkbox" id="pcheck"> also where the zone's own plan decides (to confirm)</label></div>
+          <label><input type="checkbox" id="pcheck"> also where the zone's own plan decides (to confirm)</label>
+          <label><input type="checkbox" id="pest"> also estimated homes (shops with no clean outline yet: ≈, not checked)</label></div>
         <div class="reqrow" id="pkinds"><span>Use:</span>
           <label><input type="checkbox" value="shop" checked> empty shops</label><label><input type="checkbox" value="warehouse" checked> warehouses</label>
           <label><input type="checkbox" value="commercial" checked> commercial buildings</label><label><input type="checkbox" value="office" checked> office buildings</label></div>
@@ -1737,6 +1742,7 @@ let D, P, B, DL = null;
 Promise.all(["data/nomad.json", "data/premises.json", "data/basemap.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); }))
     .concat([fetch("data/daylight.json").then(r => r.ok ? r.json() : null).catch(() => null)]))
   .then(([d, p, b, dl]) => { D = d; P = p.rows.map(r => Object.fromEntries(p.cols.map((c, i) => [c, r[i]]))); B = b; DL = dl;
+    P.forEach(r => { if (r.hest != null && r.awhy) r.awhy = r.awhy.replace(/; estimate: .*$/, ""); });   // Bhavini's estimate: shown once, as its own pill
     try { attachDaylight(); rescoreAnswers(); } catch (e) { console.error("daylight", e); DL = null; P.forEach(r => { r.dl = null; }); }   // a new daylight format: no daylight, the rest works
     start(); })
   .catch(e => { $("#answer").innerHTML = `<p>The data did not load (${esc(e.message)}). Reload the page.</p>`; });
@@ -1780,6 +1786,15 @@ function rescoreAnswers() {
       else if (h > 0) { r.ans = "candidate"; r.awhy = `${h} home${h === 1 ? "" : "s"} fit; ${day}`; }
     } else if (r.ans === "candidate") r.awhy = (r.awhy || "").replace(/; daylight(:.*| [\d.]+ %)$/, "") + `; ${day}`;
   });
+}
+/* Bhavini's estimated homes (premises.json hest, erule; 1_find_the_shops/code/avoid.py): only for premises NOMAD has no clean
+   outline for. The homes engine ran on an estimated shape: rule A its own Catastro unit, rule B a shared ground floor split
+   between doors. An estimate, never a checked plan: dashed and with ≈, and never counted as real homes unless the city
+   planner's switch asks for it. */
+const EST_RULE = { A: "its own Catastro unit", B: "a shared ground floor split between doors" };
+function estHtml(r) {
+  const n = +r.hest || 0;
+  return `<span class="pill est">≈ ${n} home${n === 1 ? "" : "s"} · estimate</span> on an estimated shape (rule ${esc(r.erule || "?")}: ${esc(EST_RULE[r.erule] || "shape assumed")}). Not a checked plan; not counted as real homes.`;
 }
 function dlThreshold() {
   return `VSC = the share of the overcast sky seen at the shop's street facade (BRE method); good ≥ 27 %, borderline 15–27 %, risk < 15 % (BRE guidance, not law)`;
@@ -1826,6 +1841,7 @@ function show(r) {
         <dt>WHY</dt><dd>${esc(r.why)}</dd>
         <dt>RULE</dt><dd>PGM art. 225.7 (MPGM 1999): housing on the ground floor in zones built along street lines</dd>
         ${r.ans ? `<dt>NOMAD</dt><dd><b>${esc(r.ans)}</b>: ${esc(r.awhy)}</dd>` : ""}
+        ${r.hest != null ? `<dt>ESTIMATE</dt><dd>${estHtml(r)}</dd>` : ""}
         ${r.dl ? `<dt>DAYLIGHT</dt><dd>${dlHtml(r.dl)} <span class="meta">(${dlThreshold()}; ${dlClasses()}. ${dlNote()})</span></dd>` : ""}
         ${r.shops != null ? `<dt>STREET LIFE</dt><dd>${r.shops} shops within 100 m <span class="meta">(city median 16)</span></dd>` : ""}
 </dl><div id="facts" class="facts"></div></details>
@@ -3213,7 +3229,7 @@ async function initPolicy() {
   try { CITYH = await (await fetch("data/city_homes.json")).json(); } catch (e) { $("#pout").innerHTML = `<p class="hint2">NOMAD's city results are not available.</p>`; return; }
   await loadWH();
   drawAMB();
-  ["#pneed", "#pcheck"].forEach(q => $(q).addEventListener("input", drawPolicy));
+  ["#pneed", "#pcheck", "#pest"].forEach(q => $(q).addEventListener("input", drawPolicy));
   $("#pkinds").addEventListener("change", drawPolicy);
   drawPolicy();
 }
@@ -3221,8 +3237,8 @@ function policyPlaces() {
   const out = [], seen = new Set();
   P.forEach(r => {                                                 // empty shops: one per cadastral reference
     const ref = (r.ref || "").slice(0, 14); if (!ref || seen.has(ref)) return; seen.add(ref);
-    const h = CITYH[ref + "|shop"];
-    out.push({ kind: "shop", ref, x: r.x, y: r.y, housing: r.housing, homes: h ? h[0] : 0, levels: 1, run: !!h, avoid: ["not liveable", "keep it a shop", "not allowed"].includes(r.ans) ? r.ans : "",
+    const h = CITYH[ref + "|shop"], est = !h && +r.hest > 0;            // no real reading: Bhavini's estimate, if any
+    out.push({ kind: "shop", ref, x: r.x, y: r.y, housing: r.housing, homes: h ? h[0] : est ? +r.hest : 0, est, levels: 1, run: !!h || est, avoid: ["not liveable", "keep it a shop", "not allowed"].includes(r.ans) ? r.ans : "",
                name: `${r.street} ${r.num}`, district: r.district || "", why: r.awhy || "", src: r });
   });
   (WH || []).forEach(r => {
@@ -3263,16 +3279,17 @@ function nearDistrict(x, y) {                                     // a building 
 let policySel = [];
 function drawPolicy() {
   if (!CITYH || !WH) return;
-  const need = Math.max(1, +$("#pneed").value || 1), check = $("#pcheck").checked;
+  const need = Math.max(1, +$("#pneed").value || 1), check = $("#pcheck").checked, withEst = $("#pest").checked;
   const kinds = new Set([...document.querySelectorAll("#pkinds input:checked")].map(i => i.value));
   const all = policyPlaces().filter(x => kinds.has(x.kind));
-  const ok = all.filter(x => !x.avoid && x.homes > 0 && (x.housing === "YES" || (check && x.housing === "CHECK")));
+  const ok = all.filter(x => !x.avoid && x.homes > 0 && (withEst || !x.est) && (x.housing === "YES" || (check && x.housing === "CHECK")));
   ok.sort((a, b) => b.homes - a.homes);
   const pick = []; let sum = 0;
   for (const x of ok) { if (sum >= need) break; pick.push(x); sum += x.homes; }
   policySel = pick;
   const avoid = {}; all.filter(x => x.avoid).forEach(x => avoid[x.avoid] = (avoid[x.avoid] || 0) + 1);
-  const dark = all.filter(x => x.run && !x.avoid && x.homes === 0 && x.housing !== "NO").length;
+  const dark = all.filter(x => x.run && !x.est && !x.avoid && x.homes === 0 && x.housing !== "NO").length;
+  const estN = a => a.filter(x => x.est).reduce((t, x) => t + x.homes, 0), estPick = estN(pick), estAll = estN(ok);
   const byD = {}; pick.forEach(x => { const d = x.district || "unknown"; byD[d] = byD[d] || [0, 0]; byD[d][0]++; byD[d][1] += x.homes; });
   const KN = { shop: "shops", warehouse: "warehouses", commercial: "commercial buildings", office: "office buildings" };
   const byK = {}; pick.forEach(x => byK[x.kind] = (byK[x.kind] || 0) + 1);
@@ -3281,9 +3298,9 @@ function drawPolicy() {
   ok.forEach(x => { const d = x.district || "unknown"; (DN[d] = DN[d] || { homes: 0, n: 0, list: [] }); DN[d].homes += x.homes; DN[d].n++; DN[d].list.push(x); });
   const pickedD = {}; pick.forEach(x => { const d = x.district || "unknown"; pickedD[d] = (pickedD[d] || 0) + x.homes; });
   const maxH = Math.max(1, ...Object.values(DN).map(v => v.homes)), POLX = [];
-  $("#pout").innerHTML = `<div class="tally"><div><b class="num">${fmt(Math.min(sum, need))}</b><span>of ${fmt(need)} homes${sum < need ? " (all NOMAD can find)" : ""}</span></div>
+  $("#pout").innerHTML = `<div class="tally"><div><b class="num">${fmt(Math.min(sum, need))}</b><span>of ${fmt(need)} homes${sum < need ? " (all NOMAD can find)" : ""}${estPick ? ` · <span class="pill est">≈ ${fmt(estPick)} estimated</span>` : ""}</span></div>
       <div><b class="num">${fmt(pick.length)}</b><span>places to convert: ${Object.entries(byK).map(([k, n]) => `${n} ${KN[k]}`).join(", ") || "none"}</span></div>
-      <div><b class="num">${fmt(total)}</b><span>legal homes in all usable places</span></div></div>
+      <div><b class="num">${fmt(total)}</b><span>${estAll ? `homes in all usable places, of which ≈ ${fmt(estAll)} estimated` : "legal homes in all usable places"}</span></div></div>
     <h4 class="pdh">Homes by district <small>click one for its best places</small></h4>
     <ul class="pdist">${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
       <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> homes · ${fmt(v.n)} places${pickedD[d] ? ` · <em>${fmt(pickedD[d])} chosen</em>` : ""}</span>
@@ -3292,7 +3309,7 @@ function drawPolicy() {
   if ($("#pavoid")) $("#pavoid").innerHTML = `<p>${Object.entries(avoid).map(([k, n]) => `<b>${fmt(n)}</b> ${esc(k)}`).join(" · ") || "nothing"} · <b>${fmt(dark)}</b> where no legal home fits (too narrow, too deep or too dark).</p>`;
   const list = (box, d, n) => {                                    // a district's best places, five at a time
     const L = DN[d].list.slice().sort((a, b) => b.homes - a.homes), rows = L.slice(0, n);
-    box.innerHTML = `<ol class="pplaces">${rows.map(x => { POLX.push(x); return `<li><button type="button" class="pp" data-px="${POLX.length - 1}"><span>${esc(x.name)}</span><small>${esc(KN[x.kind] || x.kind)}</small><b>${x.homes}${x.levels > 1 ? ` <small>(${x.levels} levels)</small>` : ""}</b></button></li>`; }).join("")}</ol>
+    box.innerHTML = `<ol class="pplaces">${rows.map(x => { POLX.push(x); return `<li><button type="button" class="pp" data-px="${POLX.length - 1}"><span>${esc(x.name)}</span><small>${esc(KN[x.kind] || x.kind)}</small><b>${x.est ? "≈ " : ""}${x.homes}${x.levels > 1 ? ` <small>(${x.levels} levels)</small>` : ""}</b></button></li>`; }).join("")}</ol>
       ${L.length > n ? `<button type="button" class="chip pmore" data-d="${esc(d)}" data-n="${n + 5}">5 more (${L.length - n} left)</button>` : ""}`;
   };
   $("#pout").onclick = e => {
