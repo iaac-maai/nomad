@@ -101,9 +101,10 @@ def premises():
                          int(float(v[0])) if v[0] else None, int(float(v[1])) if v[1] else None,
                          a.get("answer"), a.get("why"), num(a.get("daylight_df")), num(a.get("lit_depth_m")),
                          int(a["retail_100m"]) if a.get("retail_100m") else None, int(float(a["homes"])) if a.get("homes") else None,
-                         int(float(a["homes_est"])) if a.get("homes_est") else None, a.get("est_rule") or None])   # estimate (E56), not real homes
+                         int(float(a["homes_est"])) if a.get("homes_est") else None, a.get("est_rule") or None,   # estimate (E56), not real homes
+                         a.get("nmwhy") or None])   # 3 Dec handover: why no real reading (shop_data.py step 2)
     return {"cols": ["x", "y", "street", "num", "barri", "district", "ref", "zone", "key", "housing", "why", "offer", "eur", "eurg",
-                     "ans", "awhy", "df", "lit", "shops", "homes", "hest", "erule"], "rows": rows}
+                     "ans", "awhy", "df", "lit", "shops", "homes", "hest", "erule", "nmwhy"], "rows": rows}
 
 
 def basemap():

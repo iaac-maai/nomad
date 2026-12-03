@@ -401,3 +401,83 @@ Open:
 - Floor heights that change upwards (the rule keeps one upper height).
 - Hall size per building (rule C uses one typical size); real plans from the Arxiu / COAC (item 15).
 - RAG knowledge base not built; city counts on the older engine.
+
+---
+
+## 12. HANDOVER TO THE OFFICIAL WEBSITE (3 Dec 2026, for Alvaro)
+
+Alvaro's app reads only `Alvaro's files/`; `python "Alvaro's files/app/build_site.py" sync` copies these files from
+`Bhavini's files/` (tracked files only). Most inputs (census CSV, zoning tables, the CAT file, Visor 3D, LiDAR) are only on
+Bhavini's PC, so **the files below are the results, not something to rebuild in this repo**. Commands are run on Bhavini's
+PC from her project root unless marked "team repo".
+
+### 12a. Step outputs now in git (to recompute answers without her PC)
+
+| File | Rows | What | Made by |
+| --- | --- | --- | --- |
+| `1_find_the_shops/output/zoning/empty_premises_zoning.csv` | 6,149 | every empty premises of the 2024 census (CC BY 4.0 columns kept as they are) + `muc_code, zone, on_edge, pgm_key, housing` (YES / CHECK / NO) and `why` (the PGM article) | `1_find_the_shops/code/zoning.py` |
+| `1_find_the_shops/output/avoid/avoid.csv` | 6,149 | one row per premises: `active_100m, retail_100m` (shops within 100 m), `homes` (real reading), `homes_est, est_rule` (estimate on the estimated shape, rule A/B), `daylight_df, lit_depth_m` (old XGBoost, unused), `answer, why`, **`nmwhy`** (new, last) | `1_find_the_shops/code/avoid.py` |
+| `1_find_the_shops/output/avoid/summary.json` | – | answer counts, estimate counts (`not_modelled_with_estimate`, new `all_premises_with_estimate`, `all_by_answer`), new `not_modelled_why` counts, `retail_100m_cut` (the 10 % cut, 4 shops) | `avoid.py` |
+| `2_building/output/real_shops/clean_shops.csv` | 6,056 | the zoning rows + the building read from the Catastro: `ground_m2, street_facade_m, open_facade_m, width_m, length_m, floors, use, dwellings, premises_in_building, patios_inside, door_to_building_m, door_to_street_facade_m`, `kept` / `removed` / `label` (why a shop was or was not run alone) | `2_building/code/clean_real_shops.py` |
+| `2_building/output/real_shops/nomad_results.csv` | 1,694 | the real runs (shops alone on their ground floor): `as_is / after` (YES / PARTLY / NO), passing checks, `most_homes` | `2_building/code/run_real_shops.py` |
+| `2_building/output/real_shops/catastro_results.csv` | 537 | premises modelled from their own Catastro unit: `unit_use, unit_code, status, most_homes` (unit areas left out and facade lengths rounded to 0,5 m: the unit plans are Visor 3D, private use) | `2_building/code/catastro_shops.py` |
+| `2_building/output/real_shops/shape_why.json` | 6,072 keys (one per distinct ref|x|y) | `ref|x|y` -> step-2 outcome ("B: cut", "no shop unit on the ground floor", ...) | `2_building/code/shop_data.py shapes` |
+| `2_building/output/real_shops/cut_report.json`, `fits_unit.json` | – | step-2 counts; premises whose footprint already fits its one unit (rule A) | `shop_data.py shapes` |
+| `8_report_and_city/output/city/homes_cut.csv` | 2,986 | engine run on every estimated shape (key, homes, rule, ...) | `8_report_and_city/code/city_runs_cut.py` |
+
+Join keys: `ID_Global` (census) in the CSVs; `ref|x|y` (14-char ref, x and y in ETRS89 UTM 31N rounded to 1 m) in the JSON
+files. `avoid.csv` and `premises.json` have the same row order (both from the zoning CSV).
+
+**Answers.** `avoid.csv` `answer` is the answer BEFORE Bars's daylight step. `premises.json` `ans` is the answer AFTER it
+(`Bars's files/5_daylight/code/apply_vsc_to_funnel.py`: the old "dark" rule dropped, those shops go on to "keep it a shop"
+or "candidate"). Use `premises.json` for what the site shows, `avoid.csv` for the inputs of a rule (e.g. one "keep it a
+shop" per 50 m group: `retail_100m`, the coordinates, `homes`, `homes_est`).
+
+### 12b. Every file in `app/data/`
+
+| File | Format | Made by (inputs) | Rebuild |
+| --- | --- | --- | --- |
+| `premises.json` | `{"cols": [...], "rows": [[...]]}`, 6,149 rows. cols: `x, y, street, num, barri, district, ref, zone, key, housing, why, offer, eur, eurg, ans, awhy, df, lit, shops, homes, hest, erule, daylight, vsc, nmwhy` | `app/code/build_site.py` (zoning CSV, avoid.csv, idealista18 prices), then Bars's `apply_vsc_to_funnel.py` (adds `daylight, vsc`), then **team repo** `app/code/handover_cols.py` (sets `hest/erule` for every premises with an estimate, appends `nmwhy`) | PC: `avoid.py`, `build_site.py`; team repo: Bars's script, then `python "Bhavini's files/app/code/handover_cols.py"` |
+| `daylight.json` | `{about, source, ..., cols: [lon, lat, lit_m, share, class, check, vsc, sun_h], shops: {"ref14|STREET NUM": [[...]]}}` | Bars's `apply_vsc_to_funnel.py` | team repo, Bars |
+| `city_homes.json` | `{"ref|shop": [homes, ...]}` real runs | `8_report_and_city/code/city_runs.py` | PC |
+| `city_homes_cut.json` | `{"ref|x|y": [homes, "A"/"B"]}` estimates on estimated shapes, 2,986 | `city_runs_cut.py` then `city_runs_cut.py export` | PC |
+| `cut_shells.json` | `{"ref|x|y": {outline, facade, street, m2, rule, why, units, patios}}` local metres, rounded to 0,5 m, m2 to 10 | `shop_data.py shapes` + `shop_data.py team` (licence rounding) | PC |
+| `shells.json` | `{ref: {outline, facade, street, height, patios, origin_utm, ...}}` each building's ground floor | `build_site.py` (engine) from `real_shops/shells.json` | PC |
+| `cores.json` | `{ref: [{pts, why, way}]}` hall and stair, rule C (assumed) | `shop_data.py cores` | PC |
+| `doors.json` | `{ref: {o: [x, y], entr: [[x, y, num]], doors: [[x, y, empty/active]]}}` | `shop_data.py doors` + `team` | PC |
+| `facts/f_XX.json` | `{ref: {c: census rows, up, down, n: units by use}}` | `shop_data.py facts` + `team` | PC |
+| `catastro/b_XX.json` | `{ref: {use, dwellings, units_n, parts: [...]}}` building parts (INSPIRE) | `2_building/code/catastro_site.py` | PC |
+| `heights.json` | `{"ref|shop": clear height m}` | `2_building/code/lidar_heights.py` | PC |
+| `warehouses.json` | `{cols, rows, shells}` unused buildings | `1_find_the_shops/code/warehouses.py` | PC |
+| `amb.json`, `amb_base.json` | AMB towns and their base map | `amb.py`, `amb_base.py` | PC |
+| `annex4_grup.json` | Annex 4 group per shop | Bars's `6_check_the_shop/code/annex4_grup.py` | Bars |
+| `basemap.json`, `city/*.json`, `nomad.json`, `demo_shops.json` | base map, the 3D city tiles, rule cards / experiments, demo shops | `build_site.py` | PC |
+| `facades.json` | `{}`: no approved facade published yet (facade photos are private use) | `3_facade/code/facade.py export` | PC, after approval |
+| `unit_shells.json`, `unit_skips.json` | `{}` on purpose (see 12d) | `2_building/code/unit_shells.py` | – |
+
+### 12c. `nmwhy` (new, 3 Dec): why a premises has no real reading
+
+Filled for every "not modelled" premises and every other premises with no real reading (housing not NO); null otherwise.
+Counts for "not modelled" (3,332): estimated shape only, rule B 1,749 · no shop unit on the ground floor in the Catastro
+1,036 · estimated shape only, rule A 228 · no street facade on the building outline 117 · footprint fits its one shop unit
+(rule A) 86 · rule B: cut narrower than 2,5 m 42 · census door more than 8 m from the building 33 · no ground-floor
+footprint for its parcel 19 · rule B: cut lost its street facade 14 · rule A: cut narrower than 2,5 m 4 · rule B: cut too
+small 2 · street facade too short (under 1 m) 2. The 1,269 without an estimate are the ones whose nmwhy is not
+"estimated shape ...". Also filled for 458 "keep it a shop" (180 of them now have an estimate) and 86 "not liveable".
+
+### 12d. Not done, and why
+
+- **Estimates for all cut shapes: done.** Every premises with an estimated shape in a YES / CHECK zone now has `hest`
+  (3,011 in `premises.json`; before, only the 2,063 "not modelled" ones showed it). Left out: premises in NO zones (not
+  run: no homes allowed), and the premises with no shape at all (their `nmwhy` says why). Premises whose footprint fits
+  their one unit AND have a real reading keep the real reading (an estimate would be the same run).
+- **`unit_shells.json`, `unit_skips.json` stay `{}`.** They are each premises' own unit outline from the Catastro **Visor
+  3D**, which is private use only (LICENCE: "never published"); rounding does not change that. The app falls back to
+  `cut_shells.json`. Fill them only if the team gets written permission from the Catastro.
+- **The 1,036 "no shop unit on the ground floor".** The CAT file lists no shop unit (only homes, storage/parking or
+  common parts) on the ground floor, yet the census has an empty premises there: often a home or storage unit used as a
+  shop, or a unit listed on another floor code. A new rule (call it D) would need: (1) the ground-floor units of any use
+  except "Residencial" that touch the street, or the storage/parking units, as the candidate unit; (2) else the street
+  front split between the census doors as in rule B, with a depth of 8 m (GOOD_DEPTH) capped by the footprint; (3) the
+  engine run on those shapes (`city_runs_cut.py`), labelled "rule D, assumed". About 15 min of engine time on Bhavini's
+  PC. Not added without the team agreeing to the assumption.

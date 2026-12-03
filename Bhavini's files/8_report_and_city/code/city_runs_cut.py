@@ -37,7 +37,7 @@ def jobs():
         key = "%s|%s|%s" % ((r[ci("ref")] or "")[:14], r[ci("x")], r[ci("y")])
         if r[ci("housing")] in ("YES", "CHECK"):
             ok.add(key)
-        if r[ci("ans")] == "not modelled":
+        if r[ci("ans")] == "not modelled" or r[ci("homes")] is None:   # handover 3 Dec: every premises with no real reading
             nm.add(key)
         if r[ci("lit")] is not None:
             lit[(r[ci("ref")] or "")[:14]] = r[ci("lit")]
@@ -55,7 +55,8 @@ def jobs():
         shell = {"outline": s["outline"], "facade": s["facade"], "street": s["street"], "height": HEIGHT, "existing": ex}
         out.append((key, shell, lit.get(ref), s["rule"]))
     # rule A where the building's outline already fits its one shop unit (shop_data.py step 2 -> fits_unit.json): no cut was
-    # needed, the footprint itself is the estimated shape; only shops the real runs left "not modelled" (user, 3 Dec: "run the 86 through the engine")
+    # needed, the footprint itself is the estimated shape; only shops the real runs left without a reading (user, 3 Dec: "run the 86
+    # through the engine"; handover 3 Dec: also "keep it a shop" / "not liveable" premises with no real reading)
     fp = ROOT / "2_building/output/real_shops/fits_unit.json"
     S = json.load(open(ROOT / "2_building/output/real_shops/shells.json", encoding="utf-8")) if fp.exists() else {}
     for key, rule in sorted((json.load(open(fp, encoding="utf-8")) if fp.exists() else {}).items()):
