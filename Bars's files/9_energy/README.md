@@ -276,3 +276,23 @@ A 50 m² home: works 22,500–40,000 € + change-of-use fee (1,200–1,500 €)
 (2–4 % of works) = **28,150–53,100 €**. Upper reference: new build 1,058 €/m² (ATC 2026). Deep energy retrofit
 (200–450 €/m², market guides) is not added: insulation and windows are inside the conversion budget.
 Limits: official values are a lower bound; market values exclude VAT. Totals only; no per-shop m² is published.
+
+## Conversion cost (Dec 2026)
+
+`code/cost.py` -> `output/cost.json`. Built m² (Catastro, NOMAD estimate; the "energy today" totals of `energy.json`)
+× cost per m² of works.
+
+| Scenario | EUR/m² | Source |
+|---|---|---|
+| Official | 536–670 | Ajuntament de Barcelona, ICIO 2026, Group VI 1,125.86 × 0.4–0.5, × 1.19 for contractor overheads (13 %) and profit (6 %), RGLCAP art. 131; excl. VAT and fees |
+| Market | 600–800 + VAT | OCU 2026, full reform in Barcelona |
+
+| | Built m² | Works, official | Works, market |
+|---|---|---|---|
+| All empty shops (5,303 with an area) | 862,100 | 462–578 M€ | 517–690 M€ |
+| Funnel candidates (1,002 with an area) | 143,600 | 77–96 M€ | 86–115 M€ |
+
+The two independent sources overlap, which supports the range. A 50 m² home: works 26,800–40,000 € + change-of-use
+fee (1,200–1,500 €) + architect (4,000–10,000 €) + ICIO (2–4 % of works) = **32,500–53,100 €**. Upper reference:
+new build 1,058 €/m² (ATC 2026). Deep energy retrofit (200–450 €/m², market guides) is not added: insulation and
+windows are inside the conversion budget. Both scenarios exclude VAT. Totals only; no per-shop m² is published.
