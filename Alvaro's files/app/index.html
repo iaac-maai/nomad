@@ -1317,6 +1317,11 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
 /* ===== 3 Dec: Bhavini's estimated homes: dashed, never solid, so nobody reads them as checked ===== */
 .pill.est { background: transparent; color: var(--ink); border: 1.5px dashed var(--muted); font-weight: 500; white-space: nowrap !important }
 .pill.est::before { display: none }
+
+/* ===== 3 Dec: 'Likely candidate (estimated shape)': a hollow green ring, in the counts box and on the map ===== */
+.lgt[data-k="estimated"] i, .lgest i { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--m-yes) }
+.lgest { display: flex; gap: 6px; align-items: baseline; flex-basis: 100%; padding: 4px 14px 8px; font: 400 11px/1.3 var(--body) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--slate) }
+.lgest i { flex: none; width: 8px; height: 8px; border-radius: 50%; transform: translateY(-1px) }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1840,7 +1845,7 @@ function show(r) {
     <details class="more"><summary>Show the details</summary><dl><dt>ZONE</dt><dd>${esc(r.zone)}${r.key ? ` <span class="num">(PGM key ${esc(r.key)})</span>` : ""}</dd>
         <dt>WHY</dt><dd>${esc(r.why)}</dd>
         <dt>RULE</dt><dd>PGM art. 225.7 (MPGM 1999): housing on the ground floor in zones built along street lines</dd>
-        ${r.ans ? `<dt>NOMAD</dt><dd><b>${esc(r.ans)}</b>: ${esc(r.awhy)}</dd>` : ""}
+        ${r.ans ? `<dt>NOMAD</dt><dd><b>${esc(ansName(r))}</b>: ${esc(r.awhy)}</dd>` : ""}
         ${r.hest != null ? `<dt>ESTIMATE</dt><dd>${estHtml(r)}</dd>` : ""}
         ${r.dl ? `<dt>DAYLIGHT</dt><dd>${dlHtml(r.dl)} <span class="meta">(${dlThreshold()}; ${dlClasses()}. ${dlNote()})</span></dd>` : ""}
         ${r.shops != null ? `<dt>STREET LIFE</dt><dd>${r.shops} shops within 100 m <span class="meta">(city median 16)</span></dd>` : ""}
@@ -2099,9 +2104,15 @@ let keepView = false;                                            // true while a
 const stayOn = f => { keepView = true; try { f(); } finally { keepView = false; } };
 let sel = null, view = null, layers = { YES: true, CHECK: true, NO: true }, mapMode = "zone";
 // NOMAD's answer for each empty shop (src/check/avoid.py): the first reason that applies
-const ANS = [["candidate", "--m-yes", "candidate: homes fit, daylight not dark"], ["not liveable", "--m-no", "avoid: not liveable"],
+const ANS = [["candidate", "--m-yes", "candidate: homes fit, daylight not dark"], ["estimated", "--m-yes", "likely candidate: estimated shape, not a real outline; homes are an estimate"], ["not liveable", "--m-no", "avoid: not liveable"],
   ["keep it a shop", "--m-blue", "avoid: keep it a shop"], ["not allowed", "--m-slate", "avoid: zone does not allow it"], ["not modelled", "--m-line", "not modelled yet"]];
 const ansLayers = Object.fromEntries(ANS.map(([k]) => [k, true]));
+/* display only (Alvaro, 3 Dec): a 'not modelled' shop with Bhavini's estimate (premises.json hest > 0, rule in erule) shows as
+   'Likely candidate (estimated shape)', counted apart from the real candidates; premises.json's answer is not changed */
+const ansKey = r => { const a = r.ans || "not modelled"; return a === "not modelled" && +r.hest > 0 ? "estimated" : a; };
+const ANSNOTE = { en: "Likely candidate: estimated shape, not a real outline; homes are an estimate.", ca: "Candidata probable: forma estimada, no un contorn real; els habitatges són una estimació.",
+  es: "Candidata probable: forma estimada, no un contorno real; las viviendas son una estimación." };
+const ansName = r => ansKey(r) === "estimated" ? ({ ca: "candidata probable (forma estimada)", es: "candidata probable (forma estimada)" }[typeof LANG !== "undefined" && LANG] || "likely candidate (estimated shape)") : r.ans;
 const typoLayers = {}; let lastMM = "zone";
 const typoKey = r => { const t = TYPO_OF(r.key); return String(t < 0 ? 10 : t); };
 const greenLayers = {};
@@ -2117,7 +2128,7 @@ async function loadWH() {
   return WH;
 }
 function mapPts() { return mapMode === "wh" ? (WH || []) : mapMode === "plan" ? policySel : P; }
-function dotKey(r) { return mapMode === "ans" ? (r.ans || "not modelled") : mapMode === "typo" ? typoKey(r) : mapMode === "green" ? (r._g ? r._g[0] : "?") : r.housing; }
+function dotKey(r) { return mapMode === "ans" ? ansKey(r) : mapMode === "typo" ? typoKey(r) : mapMode === "green" ? (r._g ? r._g[0] : "?") : r.housing; }
 function dotOn(r) {
   if (mapMode === "plan") return true;
   if (mapMode === "wh") return whLayers[r.housing] && whKinds[r.kind] && (!whUnused || r.status !== "active business");
@@ -2164,9 +2175,9 @@ function drawLegend() {                                         // the box at th
   const tile = (attrs, on, col, n, label) => `<button type="button" class="lgt" ${attrs} aria-pressed="${on}"><b class="num" style="color:${col}">${n}</b><span><i style="background:${col}"></i>${label}</span></button>`;
   const ZC = k => `var(--m-${k === "YES" ? "yes" : k === "CHECK" ? "check" : "no"})`;
   const SL = {                                                    // short labels: one line each (Alvaro, 1 Dec 2026)
-    en: { YES: "Admitted", CHECK: "Check", NO: "Not admitted", candidate: "Candidate", "not liveable": "Not liveable", "keep it a shop": "Keep a shop", "not allowed": "Zone says no", "not modelled": "Not modelled" },
-    ca: { YES: "Admesa", CHECK: "Revisar", NO: "No admesa", candidate: "Candidata", "not liveable": "No habitable", "keep it a shop": "Millor botiga", "not allowed": "La zona diu no", "not modelled": "Sense model" },
-    es: { YES: "Admitida", CHECK: "Revisar", NO: "No admitida", candidate: "Candidata", "not liveable": "No habitable", "keep it a shop": "Mejor tienda", "not allowed": "La zona dice no", "not modelled": "Sin modelo" } }[typeof LANG !== "undefined" && LANG] || null;
+    en: { YES: "Admitted", CHECK: "Check", NO: "Not admitted", candidate: "Candidate", estimated: "Likely candidate (estimated shape)", "not liveable": "Not liveable", "keep it a shop": "Keep a shop", "not allowed": "Zone says no", "not modelled": "Not modelled" },
+    ca: { YES: "Admesa", CHECK: "Revisar", NO: "No admesa", candidate: "Candidata", estimated: "Candidata probable (forma estimada)", "not liveable": "No habitable", "keep it a shop": "Millor botiga", "not allowed": "La zona diu no", "not modelled": "Sense model" },
+    es: { YES: "Admitida", CHECK: "Revisar", NO: "No admitida", candidate: "Candidata", estimated: "Candidata probable (forma estimada)", "not liveable": "No habitable", "keep it a shop": "Mejor tienda", "not allowed": "La zona dice no", "not modelled": "Sin modelo" } }[typeof LANG !== "undefined" && LANG] || null;
   const sl = k => (SL || {})[k] || ({ YES: "Admitted", CHECK: "Check", NO: "Not admitted" }[k] || k);
   if (mapMode === "green") {                                     // step 6: empty shops by green-space grade
     const n = {}; P.forEach(r => { const k = r._g ? r._g[0] : "?"; n[k] = (n[k] || 0) + 1; });
@@ -2193,7 +2204,8 @@ function drawLegend() {                                         // the box at th
     lg.innerHTML = `<div class="lgts">${TYPO.map(([l, c], i) => [String(i), l, c]).filter(([k]) => n[k]).map(([k, l, c]) => tile(`data-k="${k}"`, typoLayers[k] !== false, c, fmt(n[k]), esc(l.replace(/ \(.*\)$/, "")))).join("")}</div>`;
     return;
   }
-  lg.innerHTML = `<div class="lgts">${ANS.map(([k, c, l]) => tile(`data-k="${k}"`, ansLayers[k], `var(${c})`, fmt(P.filter(r => (r.ans || "not modelled") === k).length), sl(k))).join("")}</div>`;
+  lg.innerHTML = `<div class="lgts">${ANS.map(([k, c, l]) => tile(`data-k="${k}"`, ansLayers[k], `var(${c})`, fmt(P.filter(r => ansKey(r) === k).length), sl(k))).join("")}</div>`
+    + `<span class="hint2 lgnote lgest"><i></i>${esc(ANSNOTE[typeof LANG !== "undefined" && ANSNOTE[LANG] ? LANG : "en"])}</span>`;
 }
 function initMap() {
   const xs = P.map(r => r.x), ys = P.map(r => r.y);
@@ -2268,8 +2280,9 @@ function drawMap() {
     if (mapMode !== "wh" && mapMode !== "plan" && LAY()[k] === false) continue;
     g.fillStyle = col.startsWith("--") ? css(col) : col;
     g.beginPath();
-    mapPts().forEach(r => { if (dotKey(r) !== k || (mapMode === "wh" && !dotOn(r))) return; const [px, py] = proj(r.x, r.y, W, H); g.moveTo(px + r0, py); g.arc(px, py, (k === "YES" || k === "candidate") ? r0 : r0 * 1.25, 0, 7); });
-    g.fill();
+    const rr = (k === "YES" || k === "candidate") ? r0 : r0 * 1.25;
+    mapPts().forEach(r => { if (dotKey(r) !== k || (mapMode === "wh" && !dotOn(r))) return; const [px, py] = proj(r.x, r.y, W, H); g.moveTo(px + rr, py); g.arc(px, py, rr, 0, 7); });
+    if (k === "estimated") { g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(1, r0 * 0.55); g.stroke(); } else g.fill();   // estimates: hollow rings
   }
   if (window.CS_outline) window.CS_outline(g, (x, y) => proj(x, y, W, H));   // steps 6 and 7: the chosen place's district
   if (sel) {
@@ -2886,7 +2899,7 @@ async function pickRealShop(r) {
     <div>${fmt(Math.round(area))} m² ground floor · ${s.floors} floors · ${zoneLabel(r)}</div>
     <div class="hint2">${u ? `Shape: this premises' own Catastro unit (${fmt(s.m2)} m²). Its boundary is from the Catastro; columns and services inside are not known.` : cut ? `<b>Shape: assumed (rule ${cut.rule}).</b> ${esc(cut.why)}. The dashed line is the building's whole ground floor. A real plan replaces this.` : `${(unitSkips || {})[`${ref}|${r.x}|${r.y}`] ? `The Catastro has a unit plan of this building (see The building), but NOMAD cannot tell which unit is this premises: ${esc(unitSkips[`${ref}|${r.x}|${r.y}`])}. ` : ""}Shape: the building's whole ground floor, from its footprint. This premises' own boundary, columns, stairs and services are not known. A real plan replaces this.`}</div>
     ${r.dl ? `<div>Daylight: ${dlHtml(r.dl)}<div class="hint2">${dlThreshold()}. ${dlClasses()}. ${dlNote()} From the street width and the building opposite.</div></div>` : ""}
-    ${r.ans ? `<div class="hint2">NOMAD's city answer: <b>${esc(r.ans)}</b> (${esc(r.awhy)}).</div>` : ""}
+    ${r.ans ? `<div class="hint2">NOMAD's city answer: <b>${esc(ansName(r))}</b> (${esc(r.awhy)}).</div>` : ""}
     ${cores.length ? `<div class="hint2"><b>Communal hall and stair: assumed location (rule C).</b> ${cores.map(c => `${esc(c.why)} (${CORE_HIT[c.way] || ""})`).join("; ")}. Drawn hatched grey; NOMAD keeps homes off it and may use it as the flats' way in. The place is usually right, the outline is rough: replace it with a survey or a real plan when available.</div>` : ""}
     <div class="hint2">Conversion rules: ${grupHtml(grup)}</div>
     <div class="hint2">Blue: street façade. Red dot: this premises' door (city census 2024); white dots: other empty premises; grey: active ones; black square: the building's entrance (Catastro address). Height is below in step 2.</div>`,
