@@ -1,0 +1,278 @@
+{
+ "score_now": [
+  {
+   "ref": "1282436DF3818C",
+   "right": 11,
+   "of": 12,
+   "checks": [
+    [
+     "floors above ground",
+     "4",
+     "4",
+     true
+    ],
+    [
+     "facade width within 0,5 m",
+     "14.04",
+     "12.99",
+     false
+    ],
+    [
+     "reading reliable (3 % scale check)",
+     "True",
+     "True",
+     true
+    ],
+    [
+     "window columns",
+     "6",
+     "6",
+     true
+    ],
+    [
+     "symmetry axis",
+     "between columns 3 and 4",
+     "between columns 3 and 4",
+     true
+    ],
+    [
+     "floor 1 openings, left to right",
+     "['window', 'balcony door', 'window', 'window', 'balcony door', 'window']",
+     "['window', 'balcony door', 'window', 'window', 'balcony door', 'window']",
+     true
+    ],
+    [
+     "floor 1 balconies at columns",
+     "[2, 5]",
+     "[2, 5]",
+     true
+    ],
+    [
+     "floor 2 openings, left to right",
+     "['window', 'balcony door', 'window', 'window', 'balcony door', 'window']",
+     "['window', 'balcony door', 'window', 'window', 'balcony door', 'window']",
+     true
+    ],
+    [
+     "floor 2 balconies at columns",
+     "[2, 5]",
+     "[2, 5]",
+     true
+    ],
+    [
+     "floor 3 openings, left to right",
+     "['window', 'balcony door', 'window', 'window', 'balcony door', 'window']",
+     "['window', 'balcony door', 'window', 'window', 'balcony door', 'window']",
+     true
+    ],
+    [
+     "floor 3 balconies at columns",
+     "[2, 5]",
+     "[2, 5]",
+     true
+    ],
+    [
+     "ground floor, left to right",
+     "['ground floor access', 'ground floor access', 'ground floor access', 'ground floor access', 'ground floor access']",
+     "['ground floor access', 'ground floor access', 'ground floor access', 'ground floor access', 'ground floor access']",
+     true
+    ]
+   ]
+  }
+ ],
+ "score_history": [
+  {
+   "entry": "A02",
+   "date": "2026-11-12",
+   "right": 2,
+   "of": 11,
+   "kept": true,
+   "what": "first drawing (A04: 'was 2')"
+  },
+  {
+   "entry": "A04",
+   "date": "2026-11-12",
+   "right": 3,
+   "of": 11,
+   "kept": true,
+   "what": "roofline on the parapet, sloping street"
+  },
+  {
+   "entry": "A05",
+   "date": "2026-11-12",
+   "right": 11,
+   "of": 11,
+   "kept": true,
+   "what": "width, axis, grid behind the trees"
+  },
+  {
+   "entry": "A06",
+   "date": "2026-11-12",
+   "right": 11,
+   "of": 12,
+   "kept": true,
+   "what": "a 12th check added: width within 0,5 m"
+  },
+  {
+   "entry": "A13",
+   "date": "2026-11-18",
+   "right": 2,
+   "of": 12,
+   "kept": false,
+   "what": "a side rule (rejected)"
+  },
+  {
+   "entry": "A13",
+   "date": "2026-11-18",
+   "right": 11,
+   "of": 12,
+   "kept": true,
+   "what": "kept version"
+  },
+  {
+   "entry": "A16",
+   "date": "2026-11-22",
+   "right": 2,
+   "of": 12,
+   "kept": false,
+   "what": "comparing every balcony (rejected)"
+  },
+  {
+   "entry": "A16",
+   "date": "2026-11-22",
+   "right": 11,
+   "of": 12,
+   "kept": true,
+   "what": "kept version"
+  },
+  {
+   "entry": "A21",
+   "date": "2026-11-22",
+   "right": 10,
+   "of": 12,
+   "kept": false,
+   "what": "'any colour not wall' (rejected)"
+  },
+  {
+   "entry": "A21",
+   "date": "2026-11-22",
+   "right": 11,
+   "of": 12,
+   "kept": true,
+   "what": "kept version"
+  },
+  {
+   "entry": "A28",
+   "date": "2026-11-29",
+   "right": 11,
+   "of": 12,
+   "kept": true,
+   "what": "level photos; latest check"
+  }
+ ],
+ "heights": [
+  {
+   "ref": "0006311DF3800E",
+   "floors": 6,
+   "lidar_m": 19.78,
+   "nomad_m": 20.05,
+   "city_m": 20.0,
+   "nomad_err_m": 0.27,
+   "city_err_m": 0.22
+  },
+  {
+   "ref": "1282436DF3818C",
+   "floors": 4,
+   "lidar_m": 11.85,
+   "nomad_m": 10.4,
+   "city_m": 14.0,
+   "nomad_err_m": -1.45,
+   "city_err_m": 2.15
+  },
+  {
+   "ref": "1282701DF3818A",
+   "floors": 5,
+   "lidar_m": 17.05,
+   "nomad_m": 17.55,
+   "city_m": 17.0,
+   "nomad_err_m": 0.5,
+   "city_err_m": -0.05
+  },
+  {
+   "ref": "2291316DF3829A",
+   "floors": 6,
+   "lidar_m": 19.1,
+   "nomad_m": 16.45,
+   "city_m": 20.0,
+   "nomad_err_m": -2.65,
+   "city_err_m": 0.9
+  },
+  {
+   "ref": "2580804DF3828B",
+   "floors": 8,
+   "lidar_m": 26.4,
+   "nomad_m": 24.55,
+   "city_m": 26.0,
+   "nomad_err_m": -1.85,
+   "city_err_m": -0.4
+  },
+  {
+   "ref": "2733307DF3823D",
+   "floors": 6,
+   "lidar_m": 21.5,
+   "nomad_m": 19.95,
+   "city_m": 20.0,
+   "nomad_err_m": -1.55,
+   "city_err_m": -1.5
+  },
+  {
+   "ref": "2936520DF3823F",
+   "floors": 3,
+   "lidar_m": 11.25,
+   "nomad_m": 11.75,
+   "city_m": 11.0,
+   "nomad_err_m": 0.5,
+   "city_err_m": -0.25
+  },
+  {
+   "ref": "2936521DF3823F",
+   "floors": 3,
+   "lidar_m": 10.31,
+   "nomad_m": 9.65,
+   "city_m": 11.0,
+   "nomad_err_m": -0.66,
+   "city_err_m": 0.69
+  },
+  {
+   "ref": "8431601DF2883A",
+   "floors": 4,
+   "lidar_m": 21.58,
+   "nomad_m": 14.8,
+   "city_m": 14.0,
+   "nomad_err_m": -6.78,
+   "city_err_m": -7.58
+  },
+  {
+   "ref": "9331705DF2893A",
+   "floors": 7,
+   "lidar_m": 30.47,
+   "nomad_m": 28.55,
+   "city_m": 23.0,
+   "nomad_err_m": -1.92,
+   "city_err_m": -7.47
+  },
+  {
+   "ref": "9331706DF2893A",
+   "floors": 8,
+   "lidar_m": 30.29,
+   "nomad_m": 30.26,
+   "city_m": 26.0,
+   "nomad_err_m": -0.03,
+   "city_err_m": -4.29
+  }
+ ],
+ "heights_n": 11,
+ "mae_nomad_m": 1.65,
+ "mae_city_m": 2.32,
+ "note": "LiDAR is the top of the facade (cornice or parapet included), so NOMAD's top floor is expected a little below it."
+}

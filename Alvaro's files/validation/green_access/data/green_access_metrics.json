@@ -1,0 +1,64 @@
+{
+ "premises": 6149,
+ "agree_same_band": 0.794,
+ "agree_within_one_band": 0.998,
+ "confusion_official_rows_nomad_cols": {
+  "bands": [
+   "≤ 5 min",
+   "5–10",
+   "10–15",
+   "> 15"
+  ],
+  "counts": [
+   [
+    2534,
+    33,
+    1,
+    3
+   ],
+   [
+    743,
+    1614,
+    11,
+    0
+   ],
+   [
+    3,
+    313,
+    563,
+    0
+   ],
+   [
+    1,
+    4,
+    145,
+    140
+   ]
+  ]
+ },
+ "grades_v1": {
+  "A": 3665,
+  "B": 1297,
+  "D": 289,
+  "C": 858,
+  "?": 40
+ },
+ "grades_v2": {
+  "A": 4094,
+  "B": 1379,
+  "C": 546,
+  "D": 130
+ },
+ "moves_v1_to_v2": {
+  "D>C": 135,
+  "B>A": 281,
+  "C>B": 352,
+  "C>A": 103,
+  "B>C": 8,
+  "D>B": 18,
+  "D>A": 6,
+  "?>B": 1,
+  "?>A": 39
+ },
+ "source": "green_space_access/output/summary.json (green_access.py network)"
+}

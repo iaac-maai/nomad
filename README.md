@@ -8,7 +8,7 @@ the date. A pull request that does not update its author's row is not approved. 
 
 | Who | Working on now | Where | Updated |
 | --- | --- | --- | --- |
-| Alvaro | The app's interface (UX/UI): the redesign of the website, including the Green spaces and Housing prices steps. **The facade work is handed over to Bhavini**: everything she needs is in Alvaro's files/3_facade/README.md | Alvaro's files/app/ (PR #25) | 1 Dec 2026 |
+| Alvaro | The app's interface (UX/UI): the redesign of the website, including the Green spaces and Housing prices steps; validation checks (Alvaro's files/validation/: one folder per test with code, notebook and graphs; five measured). **The facade work is handed over to Bhavini**: everything she needs is in Alvaro's files/3_facade/README.md | Alvaro's files/app/ (PR #25), Alvaro's files/validation/ | 2 Dec 2026 |
 | Bhavini | Takes over the facade from Alvaro (Bhavini: please fill in the rest of your row) | Bhavini's files/ | to fill in |
 | Bars | Sustainability v1: daylight (VSC v2) + energy per shop in one file, with a summary line and light × energy-band totals; ENERGY v1.1: comparable-home energy from ICAEN certificates for each of the 6,149 shops (same-building match from 5 certificates), against the CTE HE0 change-of-use limit, with the reduction needed and its band, city and district totals; daylight VSC v2 in Bhavini's funnel (PR #29) and her site's daylight text (Exp 4, sources: VSC v2, no XGBoost; PR #31) | Bars's files/9_energy/, Bars's files/10_sustainability/; Bhavini's files/app/index.html, daylight text only | 2 Dec 2026 |
 
@@ -19,7 +19,7 @@ Each teammate keeps their work in their own folder with the same numbered steps 
 | --- | --- |
 | Bhavini's files/ | The team website (app/), zoning, buildings, floor-plan scenarios, city report |
 | Bars's files/ | Rule cards and law texts (incl. energy and funding cards), Annex 4 conversion groups, daylight, energy of existing homes (9_energy), sustainability (10_sustainability: daylight + energy per shop); the earlier version of the site (app/) |
-| Alvaro's files/ | His copy of the app (app/, the interface work), facade method handed over (3_facade), green space access and housing prices (8_report_and_city), pipeline diagrams (docs); start at 0_START_HERE.md |
+| Alvaro's files/ | His copy of the app (app/, the interface work), facade method handed over (3_facade), green space access and housing prices (8_report_and_city), validation plan (validation), pipeline diagrams (docs); start at 0_START_HERE.md |
 | docs/ | Shared: LICENCES.md (every source and its licence), AI_LOG.md (every use of AI), DATA_INVENTORY.md |
 | nomad/ | Older shared scripts and local data (raw data is never in git) |
 
@@ -28,11 +28,13 @@ Python 3.10+, then in this folder:
 ```
 python serve.py                 # the team website
 python serve.py --site bars     # the earlier version
+python serve.py --site alvaro   # Alvaro's app
 ```
 The team website needs its data in Bhavini's files/app/data/ (being added to the repo).
 
 ## How we work
 - Start from the latest main; work on your own branch, in your own folder. Never change a teammate's folder: read or copy from it, then work on the copy in yours.
+  **Exception: Alvaro's files/ is open to the whole team.** Bhavini and Bars may edit anything in it, including the app (Alvaro's files/app/). Alvaro's decision, 1 Dec 2026.
 - In every pull request, update your row in "Who is working on what" above.
 - Every change goes through a pull request that another teammate approves.
 - Every new data source goes into docs/LICENCES.md before use; private or licence-restricted data (Catastro CAT file, Visor, facade photos) stays on our computers.
