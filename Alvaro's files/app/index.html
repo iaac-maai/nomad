@@ -2354,34 +2354,48 @@ function tile2d(k) {
   });
   return null;
 }
-const greyUp = up => { const t = Math.max(0, Math.min(1, (up - 1) / 12)), c = Math.round(236 - t * (236 - 128)); return `rgb(${c},${c - 1},${c - 4})`; };   // taller = darker
 function viewBox2d(W, H) { const k = view.s / Math.max(W, H); return [view.cx - W / 2 * k, view.cy - H / 2 * k, view.cx + W / 2 * k, view.cy + H / 2 * k]; }
+/* speed (Alvaro, 3 Dec): every shape becomes a Path2D once, in metres around ORG; each frame only sets the canvas transform and
+   fills, so dragging and zooming no longer recompute any point. Buildings: a simple massing, four greys by height (taller =
+   darker) and one outline around each mass: the outline is stroked first and the fills cover it, so walls between buildings vanish. */
+const ORG = [430000, 4580000], PATHS = {};
+function pathOf(rings) { const p = new Path2D(); rings.forEach(r => { r.forEach(([x, y], i) => i ? p.lineTo(x - ORG[0], y - ORG[1]) : p.moveTo(x - ORG[0], y - ORG[1])); p.closePath(); }); return p; }
+function basePaths() {
+  if (!PATHS.blocks && B) { PATHS.blocks = pathOf([...(B.res || []), ...(B.other || [])]); PATHS.green0 = pathOf(B.green || []); }
+  if (!PATHS.land && PROV) PATHS.land = pathOf([...PROV.land, ...PROV.land_near, ...(PROV.bcn || [])]);
+  if (!PATHS.green && LAYERS2D) { PATHS.green = pathOf([...(LAYERS2D.park || []), ...(LAYERS2D.forest || [])]); PATHS.rail = pathOf(LAYERS2D.rail || []); }
+}
+const BANDS = [[3, "#E4E1DB"], [6, "#CFCCC5"], [9, "#B6B3AC"], [99, "#9A9790"]];   // floors above ground -> grey
+function tileMass(t) {                                           // per tile: one path per grey band + one path of everything (the outline)
+  if (t.mass) return t.mass;
+  const all = new Path2D(), bands = BANDS.map(() => new Path2D());
+  (t.blds || []).forEach(bd => { const bi = BANDS.findIndex(([m]) => bd.up <= m);
+    bd.parts.forEach(pt => { [all, bands[bi]].forEach(p => { pt.pts.forEach(([x, y], i) => i ? p.lineTo(x - ORG[0], y - ORG[1]) : p.moveTo(x - ORG[0], y - ORG[1])); p.closePath(); }); }); });
+  return t.mass = { all, bands };
+}
 function drawPlanBase(g, W, H) {
-  const ring = (r, close = true) => { r.forEach(([x, y], i) => { const [px, py] = proj(x, y, W, H); i ? g.lineTo(px, py) : g.moveTo(px, py); }); if (close) g.closePath(); };
-  const fillRings = (rs, col) => { g.beginPath(); rs.forEach(r => ring(r)); g.fillStyle = col; g.fill("evenodd"); };
+  basePaths();
+  const k = Math.max(W, H) / view.s, dpr = Math.min(2, window.devicePixelRatio || 1);
   g.fillStyle = PLAN.sea; g.fillRect(0, 0, W, H);
-  if (PROV) { fillRings(PROV.land, PLAN.land); fillRings(PROV.land_near, PLAN.land); fillRings(PROV.bcn || [], PLAN.land); }   // the coast: ICGC 1:5,000
-  else { g.fillStyle = PLAN.land; g.fillRect(0, 0, W, H); }
-  fillRings([...(B.res || []), ...(B.other || [])], PLAN.block);  // blocks: every zone that is not street, square or green
-  fillRings(B.green || [], PLAN.green);
-  if (LAYERS2D) {
-    fillRings([...(LAYERS2D.park || []), ...(LAYERS2D.forest || [])], PLAN.green);
-    // no "port and water" layer here: in the MUC it is the whole port zone, piers included, so it is not the sea (Alvaro, 3 Dec)
-    g.beginPath(); (LAYERS2D.rail || []).forEach(r => ring(r)); g.fillStyle = PLAN.rail; g.fill("evenodd");
-  }
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  if (view.s < BLD_S) {                                          // buildings, grey by height, only the tiles in view
-    const [x0, y0, x1, y1] = viewBox2d(W, H);
+  g.save();
+  g.setTransform(k, 0, 0, -k, W / 2 + (ORG[0] - view.cx) * k, H / 2 - (ORG[1] - view.cy) * k);   // metres around ORG -> pixels (y up)
+  g.fillStyle = PLAN.land; if (PATHS.land) g.fill(PATHS.land, "nonzero"); else g.fillRect(-1e6, -1e6, 2e6, 2e6);   // the coast: ICGC 1:5,000
+  if (PATHS.blocks) { g.fillStyle = PLAN.block; g.fill(PATHS.blocks, "evenodd"); g.fillStyle = PLAN.green; g.fill(PATHS.green0, "evenodd"); }
+  if (PATHS.green) { g.fillStyle = PLAN.green; g.fill(PATHS.green, "evenodd"); g.fillStyle = PLAN.rail; g.fill(PATHS.rail, "evenodd"); }
+  // no "port and water" layer: in the MUC it is the whole port zone, piers included, so it is not the sea (Alvaro, 3 Dec)
+  if (view.s < BLD_S) {                                          // buildings as massing, only the tiles in view
+    const [x0, y0, x1, y1] = viewBox2d(W, H), sel = [];
+    g.lineJoin = "round"; g.lineWidth = 1.6 * dpr / k; g.strokeStyle = "rgba(96,94,90,.75)";
+    const tiles = [];
     for (let tx = Math.floor(x0 / 1000); tx <= Math.floor(x1 / 1000); tx++) for (let ty = Math.floor(y0 / 1000); ty <= Math.floor(y1 / 1000); ty++) {
-      const t = tile2d(`${tx}_${ty}`); if (!t) continue;
-      (t.blds || []).forEach(bd => { const b = bd.box; if (b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1) return;
-        const on = bd.meta[0] === SELBLD;                         // the footprint only: the outline is stroked first, then the parts are
-        g.beginPath(); bd.parts.forEach(pt => ring(pt.pts));      // filled over it, so lines between the building's own parts disappear
-        g.lineJoin = "round"; g.lineWidth = (on ? 3 : 1.6) * dpr; g.strokeStyle = on ? PLAN.ink : "rgba(96,94,90,.7)"; g.stroke();
-        g.fillStyle = on ? "#E5FF00" : greyUp(bd.up); g.fill("nonzero"); });
-    }
+      const t = tile2d(`${tx}_${ty}`); if (t) tiles.push(t); }
+    tiles.forEach(t => g.stroke(tileMass(t).all));               // all outlines first, then all fills over them: only the masses' edges stay
+    tiles.forEach(t => { const m = tileMass(t); m.bands.forEach((p, i) => { g.fillStyle = BANDS[i][1]; g.fill(p, "nonzero"); });
+      if (SELBLD) (t.blds || []).forEach(bd => { if (bd.meta[0] === SELBLD) sel.push(bd); }); });
+    sel.forEach(bd => { const p = new Path2D(); bd.parts.forEach(pt => { pt.pts.forEach(([x, y], i) => i ? p.lineTo(x - ORG[0], y - ORG[1]) : p.moveTo(x - ORG[0], y - ORG[1])); p.closePath(); });
+      g.lineWidth = 3 * dpr / k; g.strokeStyle = PLAN.ink; g.stroke(p); g.fillStyle = "#E5FF00"; g.fill(p, "nonzero"); });
   }
-  /* province boundaries removed (Alvaro, 3 Dec) */
+  g.restore();
 }
 let SELBLD = null;                                               // the building picked on the 2D map (its cadastral reference)
 function drawMap() {
