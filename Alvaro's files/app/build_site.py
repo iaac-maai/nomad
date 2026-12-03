@@ -11,7 +11,7 @@ Copied from Bhavini's files/ (same paths inside Alvaro's files/, never edited by
   the Python engine's modules (the list in app/py/worker.js), 7_floor_plans/output/library/*.json,
   7_floor_plans/output/generation/room_programs.json, 4_laws_and_rules/input/plain_words.json,
   4_laws_and_rules/output/rulebook/index.json + anchors.json
-Alvaro's own files in app/data/ (green.json, green_parks.json, prices.json, districts.json) are never overwritten.
+Alvaro's own files in app/data/ (green.json, green_parks.json, prices.json, districts.json, green_city/) are never overwritten.
 
 Compile rules applied by `sync` to app/data/premises.json (NOMAD design choices, not law):
   keep a shop, one per group   Bhavini's 'keep it a shop' (few shops within 100 m) marks every empty shop of a quiet street.
@@ -150,7 +150,9 @@ def site():
     page = page.replace(old, 'const BASE = "app/";').replace('src="img/', 'src="app/img/')   # pictures written in the page
     (OUT / "index.html").write_text(page, encoding="utf-8", newline="")
     files["index.html"] = OUT / "index.html"
-    rels = bhavini_files() + sorted("app/" + m for m in MINE)
+    rels = bhavini_files()
+    own = sorted(f.relative_to(AL).as_posix() for f in tracked(APP / "data"))   # Alvaro's own data (green, prices, green_city/...)
+    rels = rels + [r for r in own if r not in set(rels)]
     for rel in rels:
         src = AL / rel
         if not tracked(src):
