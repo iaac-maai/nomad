@@ -2899,7 +2899,7 @@ async function pickRealShop(r) {
   const grup = await grupOf(r);
   const realCore = s.existing && s.existing.length, cores = !u && !realCore ? ((await CORES)[ref] || []) : [];
   const basis = basisRows(u ? "unit" : cut ? "assumed" : "footprint", [
-    ["Shape", u ? "the premises' own unit (Catastro plan)" : cut ? `rule ${cut.rule}: cut to the land registry unit size` : "the building's whole ground floor (Catastro footprint)", !!u],
+    ["Shape", u ? "the premises' own unit (Catastro plan)" : cut ? `rule ${cut.rule}: ${cut.rule === "A" || cut.rule === "B" ? "cut to the land registry unit size" : EST_RULE[cut.rule] || "shape assumed"}` : "the building's whole ground floor (Catastro footprint)", !!u],
     ["Hall and stair", realCore ? "real (Catastro plan)" : cores.length ? `rule C, door to ${cores[0].way === "tower" ? "stair tower" : cores[0].way === "well" ? "light well" : "a 3,5 x 7,6 m box"} (${CORE_HIT[cores[0].way]})` : "not known", !!realCore],
     ["Light wells", s.patios && s.patios.length ? `${s.patios.length} from the Catastro building parts` : "none recorded", true],
     ["Windows", "assumed on every street wall (no facade read into the plan yet)", false]]);
