@@ -4520,7 +4520,7 @@ async function makeReport() {
     const k = g.canvas.width / (g.canvas.clientWidth || g.canvas.width);
     g.beginPath(); d.rings.forEach(ring => ring.forEach(([x, y], i) => { const [px, py] = pr(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); }));
     g.closePath(); g.save(); g.lineJoin = "round"; g.setLineDash([6 * k, 4 * k]);       // a thin dashed line, no fill: the dots stay readable
-    g.strokeStyle = "#E5FF00"; g.lineWidth = 1 * k; g.stroke(); g.restore();
+    g.strokeStyle = "#111211"; g.lineWidth = 1.2 * k; g.stroke(); g.restore();   // black on the light plan (Alvaro, 3 Dec)
   };
 
   /* ---------------- the chosen place */
