@@ -3960,7 +3960,7 @@ function bkOne() { return window.matchMedia("(max-width: 860px)").matches; }
 async function initBook() {
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   else $("#bkspread").innerHTML = `<p class="hint2">The page viewer did not load. The index still works: download any document from it.</p>`;
-  const [idx, an] = await Promise.all([BOOKDIR + "index.json", BOOKDIR + "anchors.json"].map(u => fetch(u).then(r => r.json())));
+  const [idx, an] = await Promise.all([BOOKDIR + "index.json", BOOKDIR + "anchors.json"].map(u => fetch(u.slice(BASE.length)).then(r => r.json())));
   BK.idx = idx; BK.anchors = an;
   $("#bkof").textContent = "of " + fmt(idx.pages);
   $("#bkpage").max = idx.pages;
