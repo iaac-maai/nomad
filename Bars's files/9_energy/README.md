@@ -6,14 +6,16 @@ cards themselves (CTE DB-HE HE0/HE1 for a change of use, funding) stay in `4_law
 - **Input** (git-ignored): `input/icaen/icaen_bcn_residential.csv`: ICAEN energy certificates (`icaen.py fetch`);
   `input/barris/BarcelonaCiutat_Barris.csv` (`icaen.py barris`); the Catastro CAT file and the census, read in place.
 - **Code:** `code/icaen.py` (download and summary), tests in `code/test_icaen.py`; `co2.py`, `ground_floor.py`,
-  `energy_ground.py`, `energy_bill.py`, `validate_real.py`, `converted.py`, `energy_poverty.py`, `cost.py` (sections below).
+  `energy_ground.py`, `energy_bill.py`, `validate_real.py`, `converted.py`, `energy_poverty.py`, `cost.py`, `savings.py`,
+  `icaen_systems.py`, `energy_class.py` (sections below). `run_all.bat` reruns the whole chain (energy, noise,
+  sustainability) after the site's funnel changes.
 - **Output:** `output/icaen_summary.json` (counts, joins and distributions only; no address or dwelling).
   `output/energy.json`: ENERGY v1.1 per shop (comparable homes, HE0 label, reduction needed; no m²).
   `co2.json`, `ground_floor.json`, `energy_ground.json`, `energy_bill.json`, `validation_real.json`, `converted.json`,
-  `energy_poverty.json`, `cost.json` (sections below).
+  `energy_poverty.json`, `cost.json`, `savings.json`, `fuel_and_renovation.json` (sections below).
 - **Used by:** `10_sustainability/` (SUSTAINABILITY v1.3), the HE0 card's context.
 - **Funnel:** the live site's answers (`Alvaro's files/app/data/premises.json`, column `ans`), synced on 3 Dec 2026:
-  **1,187 candidates** (modelled) and **1,320 likely candidates** (estimated shape: `not modelled` with estimated homes,
+  **1,187 candidates** (modelled) and **2,198 likely candidates** (estimated shape: `not modelled` with estimated homes,
   `hest > 0`). Earlier versions of this README used an older funnel (1,157).
 
 ## ICAEN energy certificates (Dec 2026)
@@ -121,7 +123,7 @@ area and comparables; exact duplicate premises counted once (6,072).
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **All empty shops** | 6,072 | 5,192 | 186 | 6 | 621 | 67 | 5,303 | 862,100 | 92,770–170,720 |
 | **Funnel candidates** | 1,187 | 1,039 | 31 | 2 | 114 | 1 | 1,030 | 146,900 | 15,580–28,010 |
-| **Likely candidates (estimated shape)** | 1,320 | | | | | | | | 11,830–20,750 |
+| **Likely candidates (estimated shape)** | 2,198 | | | | | | | | 29,410–54,100 |
 
 **Reduction needed (band from the median):**
 
@@ -179,7 +181,7 @@ CO2/energy ratio of ICAEN homes of the same age band (latest certificate per dwe
 |---|---|---|
 | All empty shops (5,303 with an area) | 92,770–170,720 | 19,384–35,671 |
 | Funnel candidates (1,187) | 15,580–28,010 | 3,255–5,853 |
-| Likely candidates (1,320, estimated shape) | 11,830–20,750 | 2,472–4,336 |
+| Likely candidates (2,198, estimated shape) | 29,410–54,100 | 6,145–11,304 |
 
 Median shop: 37 kg CO2/m²·yr. An estimate from neighbouring homes, not a certificate of the shop.
 
@@ -251,17 +253,19 @@ Some of these homes may be 50 m² or smaller (outside HE0), so the share is a lo
 ## Energy poverty risk (Dec 2026)
 
 `code/energy_poverty.py` -> `output/energy_poverty.json`. The yearly bill of a 50 m² home (energy_bill.json; standard
-use and metered use = × 0.46) over the barri's mean disposable household income per person, 2023 (Open Data BCN,
-renda-disponible-llars-bcn, CC BY 4.0; mean of census sections). Scenario: a one-person household. Indicator: bill
-over 10 % of income (the "10 % rule", Boardman).
+use and metered use = × 0.46) over the disposable household income per person of the shop's **own census section**,
+2023 (Open Data BCN, renda-disponible-llars-bcn, CC BY 4.0; section polygons BarcelonaCiutat_SeccionsCensals.csv,
+CC BY 4.0; all 6,046 shops with a bill fall in a section). Until 3 Dec 2026 the barri mean was used; it hid about
+8 % of the shops at risk (candidates 214 -> 228, all shops 1,001 -> 1,082). Scenario: a one-person household.
+Indicator: bill over 10 % of income (the "10 % rule", Boardman).
 
 | | Median share of income | Candidates over 10 % (of 1,186) | All shops over 10 % (of 6,004) |
 |---|---|---|---|
-| Metered use (gas – electric) | 1.1 % – 3.5 % | 0 | 0 |
-| Standard use, all electric | – | 214 | 1,001 |
+| Metered use (gas – electric) | 1.1 % – 3.5 % | 0 | 1 |
+| Standard use, all electric | – | 228 | 1,082 |
 
-Highest shares among candidates (metered, all electric): la Trinitat Vella, les Roquetes, Verdun, el Carmel,
-el Bon Pastor, la Prosperitat, el Raval (5–7 %). Limits: a barri mean hides poorer households; part of the gap between
+Highest shares among candidates (metered, all electric, by barri): la Trinitat Vella, el Bon Pastor, les Roquetes, Verdun, el Carmel,
+la Prosperitat, el Raval (5–7 %). Limits: a section mean still hides the poorest households; part of the gap between
 metered and standard use is homes heated below comfort (hidden energy poverty), so a low bill is not always good news.
 
 ## Conversion cost (Dec 2026)
