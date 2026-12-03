@@ -31,7 +31,7 @@ python serve.py --site bhavini  # Bhavini's site
 python serve.py --site bars     # the earlier version
 ```
 Published: only from `main`, after a merge, by `python "Alvaro's files/app/build_site.py"` and publishing
-`Alvaro's files/app/site/` (see AGENTS.md). The link is shared by Alvaro.
+`Alvaro's files/app/site/` (see AGENTS.md). **The official website: https://claude.ai/artifact/95JaRFmm5ABYW9CTxmkJQs** (owned by Alvaro, who shares it).
 The team website needs its data in Bhavini's files/app/data/ (being added to the repo).
 
 ## How we work
