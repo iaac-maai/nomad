@@ -1363,12 +1363,12 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <div class="doors2">
       <article class="door2">
         <div class="d2-head"><span class="dk">For owners</span><h2>I have an empty shop</h2><p>Type its address. NOMAD says if homes are allowed, draws them, and gives you a report for your architect.</p></div>
-        <div class="d2-art owner"><img src="../../Bhavini's files/app/img/D1_shop_146519_YES_p1.png" alt="" loading="lazy"></div>
+        <div class="d2-art owner"><img src="img/D1_shop_146519_YES_p1.png" alt="" loading="lazy"></div>
         <form class="d2-go" id="lform"><label class="vh" for="lq">Street and number</label><input id="lq" type="search" autocomplete="off" spellcheck="false" placeholder="Type the address… e.g. València 640"><button class="go" type="submit">Check my shop →</button></form>
       </article>
       <article class="door2">
         <div class="d2-head"><span class="dk">For the city</span><h2>I work for the city</h2><p>See every empty shop and unused building, how many homes they could give, and where to start.</p></div>
-        <div class="d2-art city"><img src="../../Bhavini's files/app/img/city_still.jpg" alt="" loading="lazy"></div>
+        <div class="d2-art city"><img src="img/city_still.jpg" alt="" loading="lazy"></div>
         <div class="d2-go"><button class="go wide" type="button" id="lcity">See the city →</button></div>
       </article>
     </div>
@@ -1715,14 +1715,13 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 "use strict";
-/* Alvaro's copy of the NOMAD app (1 Dec 2026). Bhavini's app (Bhavini's files/app/) stays untouched: this page reads her
-   data, pictures, law book and Python worker from her folder, read only. Alvaro's own data (steps 6 and 7) is in
-   Alvaro's files/app/data/. Open it with a server at the repo root:  python -m http.server 8000  ->
-   http://localhost:8000/Alvaro's%20files/app/ */
-const BHAVINI = "../../Bhavini's files/app/";
-const MINE = new Set(["data/green.json", "data/green_parks.json", "data/prices.json", "data/districts.json"]);
-const fromBhavini = u => typeof u !== "string" || /^(https?:|blob:|data:|\/|#)/.test(u) || MINE.has(u.split("?")[0]) ? u : BHAVINI + u;
-{ const f0 = window.fetch.bind(window); window.fetch = (u, o) => f0(fromBhavini(u), o); }
+/* The official NOMAD app (Alvaro, 3 Dec 2026). Everything it reads is in Alvaro's files/: the teammates' data, pictures, law
+   book index and Python engine are copied there by `python "Alvaro's files/app/build_site.py" sync` (with Alvaro's compile
+   rules), next to Alvaro's own data. Open it with `python serve.py` -> http://localhost:8000/Alvaro's%20files/app/
+   BASE is "" here; the published site has this page at its top and the app's files under app/ (build_site.py site). */
+const BASE = "";
+const withBase = u => typeof u !== "string" || /^(https?:|blob:|data:|\/|#)/.test(u) ? u : BASE + u;
+{ const f0 = window.fetch.bind(window); window.fetch = (u, o) => f0(withBase(u), o); }
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = n => Number(n).toLocaleString("en-US");
@@ -2110,8 +2109,8 @@ const ansLayers = Object.fromEntries(ANS.map(([k]) => [k, true]));
 /* display only (Alvaro, 3 Dec): a 'not modelled' shop with Bhavini's estimate (premises.json hest > 0, rule in erule) shows as
    'Likely candidate (estimated shape)', counted apart from the real candidates; premises.json's answer is not changed */
 const ansKey = r => { const a = r.ans || "not modelled"; return a === "not modelled" && +r.hest > 0 ? "estimated" : a; };
-const ANSNOTE = { en: "Likely candidate: estimated shape, not a real outline; homes are an estimate.", ca: "Candidata probable: forma estimada, no un contorn real; els habitatges són una estimació.",
-  es: "Candidata probable: forma estimada, no un contorno real; las viviendas son una estimación." };
+const ANSNOTE = { en: "Likely candidate: estimated shape, not a real outline; homes are an estimate. Keep a shop: one per group within 50 m, the most central (NOMAD choice, not law).", ca: "Candidata probable: forma estimada, no un contorn real; els habitatges són una estimació. Millor botiga: una per grup a menys de 50 m, la més central (criteri de NOMAD, no llei).",
+  es: "Candidata probable: forma estimada, no un contorno real; las viviendas son una estimación. Mejor tienda: una por grupo a menos de 50 m, la más central (criterio de NOMAD, no ley)." };
 const ansName = r => ansKey(r) === "estimated" ? ({ ca: "candidata probable (forma estimada)", es: "candidata probable (forma estimada)" }[typeof LANG !== "undefined" && LANG] || "likely candidate (estimated shape)") : r.ans;
 const typoLayers = {}; let lastMM = "zone";
 const typoKey = r => { const t = TYPO_OF(r.key); return String(t < 0 ? 10 : t); };
@@ -2327,7 +2326,7 @@ function pickShop(i) {
   const tiles = [{ label: "As it is", verdict: d.before.verdict, txt: `${d.before.passing} of ${d.before.asked} flats`, plan: d.before.plan }]
     .concat(d.iterations.map(it => ({ label: it.label.replace("·", " ·"), verdict: it.verdict, txt: `${it.homes} home${it.homes === 1 ? "" : "s"}${it.patio ? " + patio" : ""}`, plan: it.plan })));
   $("#plans").innerHTML = tiles.map((t, k) => `<button type="button" class="planc panel" data-k="${k}" aria-pressed="false">
-      <span class="lab">${esc(t.label)}</span>${t.plan ? `<img src="${fromBhavini(t.plan)}" alt="${esc(t.label)} plan" loading="lazy">` : ""}
+      <span class="lab">${esc(t.label)}</span>${t.plan ? `<img src="${withBase(t.plan)}" alt="${esc(t.label)} plan" loading="lazy">` : ""}
       <span class="row"><span class="pill ${t.verdict}">${t.verdict}</span><span class="num">${esc(t.txt)}</span></span></button>`).join("");
   $("#plans").onclick = e => { const b = e.target.closest("button"); if (b) pickIt(+b.dataset.k); };
   pickIt(d.iterations.length ? best + 1 : 0);
@@ -2793,7 +2792,7 @@ let unitShells = null, unitSkips = null, cutShells = null;
 let worker = null, jobs = {}, jobN = 0, programs = null, shells = null, dShop = null, dRes = null, dSel = 1, dMode = "walls", dView = null;
 function nomad(request) {
   if (!worker) {
-    worker = new Worker(BHAVINI + "py/worker.js?v=63");
+    worker = new Worker(BASE + "py/worker.js?v=63");
     worker.onmessage = e => { const j = jobs[e.data.id]; if (!j) return; delete jobs[e.data.id]; e.data.error ? j.no(new Error(e.data.error)) : j.yes(e.data.result); };
     worker.onerror = e => Object.values(jobs).forEach(j => j.no(new Error(e.message || "the Python engine did not start")));
   }
@@ -3480,7 +3479,7 @@ function initCity() {
   const r = window.THREE && THREE.MapControls ? (makeRenderer({ canvas: cv, antialias: true }) || softCityRenderer(cv)) : null;   // no WebGL: drawn on a 2D canvas
   if (!r) {
     cv.hidden = true;
-    box.insertAdjacentHTML("afterbegin", `<img class="still3d" src="../../Bhavini's files/app/img/city_still.jpg" alt="The 3D city around Barcelona's Eixample: buildings coloured by PGM zone, streets, trees and shadows"><span class="stilltag">earlier model</span>`);
+    box.insertAdjacentHTML("afterbegin", `<img class="still3d" src="img/city_still.jpg" alt="The 3D city around Barcelona's Eixample: buildings coloured by PGM zone, streets, trees and shadows"><span class="stilltag">earlier model</span>`);
     $("#cityhud").textContent = NO_GL_MSG; $("#cityhud").classList.add("show"); return;
   }
   r.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
@@ -3918,7 +3917,7 @@ function initExtras() {
 }
 
 /* ---------- the rulebook flipbook: the compiled official PDFs (4_laws_and_rules/code/compile_rulebook.py), shown with PDF.js ---------- */
-const BOOKDIR = BHAVINI + "../4_laws_and_rules/output/rulebook/";   // the one copy of the law book
+const BOOKDIR = BASE + "../4_laws_and_rules/output/rulebook/";   // the one copy of the law book
 const BK = { idx: null, anchors: null, pdfs: {}, at: 1, hl: null, busy: false };
 // a rule card's title -> where that rule is written (results/rulebook/anchors.json keys)
 const CARD_ANCHORS = { "Zoning": ["zoning"], "Clear height": ["height", "height_rule"], "Height, wet rooms": ["height_rule"],
@@ -3961,7 +3960,7 @@ function bkOne() { return window.matchMedia("(max-width: 860px)").matches; }
 async function initBook() {
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   else $("#bkspread").innerHTML = `<p class="hint2">The page viewer did not load. The index still works: download any document from it.</p>`;
-  const [idx, an] = await Promise.all([BOOKDIR + "index.json", BOOKDIR + "anchors.json"].map(u => fetch(u).then(r => r.json())));
+  const [idx, an] = await Promise.all([BOOKDIR + "index.json", BOOKDIR + "anchors.json"].map(u => fetch(u.slice(BASE.length)).then(r => r.json())));
   BK.idx = idx; BK.anchors = an;
   $("#bkof").textContent = "of " + fmt(idx.pages);
   $("#bkpage").max = idx.pages;
@@ -4004,7 +4003,7 @@ function drawBookIndex(q) {
         ? `<a class="bk-doc" href="${esc(d.url)}" target="_blank" rel="noopener"><span class="pg">official link ↗</span><b>${esc(d.short)}</b> · ${esc(d.title)}<small>${esc(d.plain)} Open the Ajuntament source; it is not reproduced in this book.</small></a>`
         : `<button type="button" class="bk-doc" data-p="${d.start}"><span class="pg">p. ${d.start}</span><b>${esc(d.short)}</b> · ${esc(d.title)}<small>${esc(d.plain)}${d.scan ? " (scanned original)" : ""}${d.version_date ? ` · Official version ${esc(d.version_date)}, downloaded ${esc(d.downloaded)} (pinned source)` : ""}</small></button>`).join("");
     }).join("") +
-    `<p class="hint2" style="margin-top:10px">Law texts as of ${I.as_of || "date not recorded"}; versions are pinned in the <a href="../../Bhavini's files/app/../4_laws_and_rules/input/rulebook/sources.lock.json" target="_blank" rel="noopener">source lock</a> (downloaded 9 Nov 2026). ${I.docs.filter(d => !d.link_only).length} official documents in the book, ${fmt(I.pages)} pages${I.docs.some(d => d.link_only) ? `; ${I.docs.filter(d => d.link_only).length} guide linked, not reproduced` : ""}. Sources: BOE, codigotecnico.org, Portal Jurídic de Catalunya, Agència de l'Habitatge, RPUC (Generalitat), AMB, Ajuntament de Barcelona.</p>`;
+    `<p class="hint2" style="margin-top:10px">Law texts as of ${I.as_of || "date not recorded"}; versions are pinned in the <a href="https://github.com/iaac-maai/nomad/blob/main/Bhavini%27s%20files/4_laws_and_rules/input/rulebook/sources.lock.json" target="_blank" rel="noopener">source lock</a> (downloaded 9 Nov 2026). ${I.docs.filter(d => !d.link_only).length} official documents in the book, ${fmt(I.pages)} pages${I.docs.some(d => d.link_only) ? `; ${I.docs.filter(d => d.link_only).length} guide linked, not reproduced` : ""}. Sources: BOE, codigotecnico.org, Portal Jurídic de Catalunya, Agència de l'Habitatge, RPUC (Generalitat), AMB, Ajuntament de Barcelona.</p>`;
   $("#bkindex").onclick = e => { const b = e.target.closest(".bk-doc"); if (b && b.tagName === "BUTTON") { BK.hl = null; bookGo(+b.dataset.p, true); } };
 }
 /* each law in the list: its heading and what it means, in plain words (4_laws_and_rules/input/plain_words.json "laws") */

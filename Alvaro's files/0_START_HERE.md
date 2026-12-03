@@ -39,7 +39,8 @@ Every command runs **from the repo root**; each script prints its commands when 
 | I want to… | Do this |
 |---|---|
 | Open my app (the official website) | `python serve.py` at the repo root: it opens http://localhost:8000/Alvaro's%20files/app/ (keep the window open; double-clicking `index.html` cannot load the data) |
-| Publish the website | On `main` after a merge: `python "Alvaro's files/app/build_site.py"`, then publish `Alvaro's files/app/site/` (every file in `site/files.json`) |
+| Take in the teammates' new data | `python "Alvaro's files/app/build_site.py" sync`: copies what the app reads from Bhavini's folder into mine (app/data, py, img, models; 4_laws_and_rules, 6_check_the_shop, 7_floor_plans, rhino_grasshopper: copies, never edit them) and applies my compile rules (one 'keep a shop' per group within 50 m, the most central); check the app, then commit |
+| Publish the website | On `main` after a merge: `python "Alvaro's files/app/build_site.py" site`, then publish `Alvaro's files/app/site/` (every file in `site/files.json`) |
 | Read a facade | `.venv-gpu/Scripts/python "Alvaro's files/3_facade/code/facade.py" <ref>` (see `3_facade/README.md`) |
 | Rebuild the green space data | `python "Alvaro's files/8_report_and_city/green_space_access/code/green_access.py" baseline`, then `network`, then `site` |
 | Rebuild the price data | `python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" sales`, then `data`, then `site` |

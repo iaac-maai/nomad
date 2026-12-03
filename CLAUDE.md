@@ -16,7 +16,7 @@ When this file and the code disagree, the code and git history win; update this 
 | The repo on this PC | `C:\Users\Usuario\nomad` (Windows 11, PowerShell 5.1; Git Bash also available) |
 | GitHub (private) | https://github.com/iaac-maai/nomad (`gh` CLI is logged in) |
 | The published website | https://claude.ai/artifact/95JaRFmm5ABYW9CTxmkJQs (owned by Alvaro, also in README.md "Open the website"): publish only from `main`, only after a PR is merged (AGENTS.md). The old link MBLnc4q9R1XusSQQyjkvYX is no longer updated |
-| The website's source | `Alvaro's files/app/index.html` (Alvaro's UI) reading the team's data in `Bhavini's files/app/data/`; `python "Alvaro's files/app/build_site.py"` makes the folder to publish |
+| The website's source | `Alvaro's files/` only: `app/index.html` (Alvaro's UI) and the team's data copied into `Alvaro's files/app/data/` etc. by `python "Alvaro's files/app/build_site.py" sync` (with Alvaro's compile rules, e.g. one 'keep a shop' per 50 m group); `... site` makes the folder to publish |
 | Open it locally | `python serve.py` → http://localhost:8000/Alvaro's%20files/app/ |
 | Map of every folder | README.md ("Map of the repo") |
 

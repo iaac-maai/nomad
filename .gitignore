@@ -31,6 +31,7 @@ Alvaro's files/0_shared_input/
 Alvaro's files/*/input/*
 Alvaro's files/*/*/input/
 !Alvaro's files/3_facade/input/corrections.json
+!Alvaro's files/4_laws_and_rules/input/plain_words.json
 Alvaro's files/3_facade/output/
 Alvaro's files/8_report_and_city/green_space_access/output/
 Alvaro's files/8_report_and_city/housing_prices/output/
