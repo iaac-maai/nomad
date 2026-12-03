@@ -3,7 +3,9 @@
 ## Current team layout
 The personal team folders are `Alvaro's files/`, `Bhavini's files/` and `Bars's files/`. **The official website is
 `Alvaro's files/app/`**: Alvaro owns its UI/UX and compiles the teammates' data into it; Bhavini and Bars work on the
-data and push it when their part is finished (decided by Alvaro, 3 Dec 2026).
+data and push it when their part is finished (decided by Alvaro, 3 Dec 2026). **The app reads only `Alvaro's files/`**:
+`python "Alvaro's files/app/build_site.py" sync` copies the teammates' pushed files it needs (Bhavini's app/data, py, img, models and the engine's modules)
+into Alvaro's folder and applies Alvaro's compile rules; those copies are never edited by hand.
 Do not edit Bhavini's folder when working on Bars's branch. Bars's checked rule cards are in
 `Bars's files/4_laws_and_rules/output/rules/`; his former site is in `Bars's files/app/`. Run the official site with
 `python serve.py` (the default, `--site alvaro`); Bhavini's site with `--site bhavini`, Bars's previous site with `--site bars`.
@@ -50,6 +52,6 @@ original language, plus how that sentence was checked (`checked`). Run
 - Bars's law versions are pinned in `Bars's files/4_laws_and_rules/input/rulebook/sources.lock.json`. Never edit it by hand; run
   `python "Bars's files/4_laws_and_rules/code/get_rulebook.py" --check`, show the person the changed articles, and run `--accept` only when they agree.
 - **Standing rule: publish the website only from `main`, only after a PR is merged**, and only to the official
-  link in README.md ("Open the website"), owned by Alvaro: build it with `python "Alvaro's files/app/build_site.py"`
+  link in README.md ("Open the website"), owned by Alvaro: `python "Alvaro's files/app/build_site.py" sync` (commit the copies), then `... site`
   and publish `Alvaro's files/app/site/`. Never to Bhavini's or anyone else's artifact. The old link
   (claude.ai/artifact/MBLnc4q9R1XusSQQyjkvYX, Bars's and Bhavini's earlier site) is no longer updated.
