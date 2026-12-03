@@ -264,3 +264,15 @@ over 10 % of income (the "10 % rule", Boardman).
 Highest shares among candidates (metered, all electric): la Trinitat Vella, les Roquetes, Verdun, el Carmel,
 la Prosperitat, el Bon Pastor, el Raval (5–7 %). Limits: a barri mean hides poorer households; part of the gap between
 metered and standard use is homes heated below comfort (hidden energy poverty), so a low bill is not always good news.
+
+## Conversion cost (cost.py)
+Built m² (Catastro, NOMAD estimate) × cost per m² → `output/cost.json`.
+
+| Scenario | EUR/m² | Source |
+|---|---|---|
+| Official | 450–563 | BCN ICIO 2026, Group VI 1,125.86 × 0.4–0.5 (execution cost, excl. VAT and fees) |
+| Market | 600–800 + VAT | OCU 2026, full reform in Barcelona |
+
+Per 50 m² home we add a change-of-use fee (1,200–1,500 €), an architect (4,000–10,000 €) and ICIO (2–4 % of works).
+Upper reference: new build 1,058 €/m² (ATC 2026). Deep energy retrofit is not added: insulation is inside the conversion budget.
+Totals only; no per-shop m² is published.
