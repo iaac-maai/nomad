@@ -85,7 +85,8 @@ def keep_one_per_group(prem):
         cx = sum(rows[i][ix["x"]] for i in g) / len(g); cy = sum(rows[i][ix["y"]] for i in g) / len(g)
         keep = min(g, key=lambda i: math.hypot(rows[i][ix["x"]] - cx, rows[i][ix["y"]] - cy))
         note = f"one shop kept per group of 'keep a shop' premises within {GROUP_M:.0f} m, the most central ({len(g)} in this group; NOMAD choice, not law)"
-        rows[keep][ix["awhy"]] = f"{rows[keep][ix['awhy']]}; {note}"
+        w, sep, est = (rows[keep][ix["awhy"]] or "").partition("; estimate:")     # the rule's note goes before Bhavini's estimate
+        rows[keep][ix["awhy"]] = f"{w}; {note}" + (sep + est if sep else "")
         n["kept (most central of a group)"] += 1
         for i in g:
             if i == keep:
@@ -102,7 +103,7 @@ def keep_one_per_group(prem):
             else:                                                    # no real outline: not modelled, with the estimate if any
                 r[ix["ans"]] = "not modelled"
                 why = f"zone and street allow it; no clean outline yet (shared ground floor or no street façade); released from 'keep it a shop': {note}"
-                e = cut.get(f"{(r[ix['ref']] or '')[:14]}|{round(r[ix['x']])}|{round(r[ix['y']])}")
+                e = [r[ix["hest"]], r[ix["erule"]]] if r[ix["hest"]] is not None else                     cut.get(f"{(r[ix['ref']] or '')[:14]}|{round(r[ix['x']])}|{round(r[ix['y']])}")   # Bhavini's estimate (premises.json, else city_homes_cut.json)
                 if e is not None:
                     r[ix["hest"]], r[ix["erule"]] = e[0], e[1]
                     why += f"; estimate: {e[0]} home{'s' if e[0] != 1 else ''} fit on its estimated shape ({RULE.get(e[1], 'rule ' + str(e[1]))})"
