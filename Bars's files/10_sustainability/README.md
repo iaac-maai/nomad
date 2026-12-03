@@ -98,3 +98,12 @@ So 37 candidates have good daylight and need at most a 60 % energy cut: a short 
   label, never a reason to drop a shop.
 - **Glass is not done.** The window-size trade-off (more glass: more light, more heat loss) waits for Radiance.
 - Building heights, facades and winter sun come from VSC v2 and carry its limits (`5_daylight/README.md`).
+
+## v1.2 (Dec 2026)
+
+`code/build_sustainability_v12.py` rewrites `output/sustainability.json`: light from v1 (VSC v2), energy with the
+ground-floor ratio (9_energy ENERGY v1.2, `energy_ground.json`) and CO2 (`co2.json`, × the same ratio). Run it after
+`build_sustainability.py`. New columns: gf_factor, co2_p25/p50/p75; the summary sentence includes CO2.
+
+Candidates, light × energy cut: good daylight and cut ≤ 60 %: 12 (v1: 37). Most candidates need a cut over 60 %
+(954 of 1,157), whatever their daylight.
