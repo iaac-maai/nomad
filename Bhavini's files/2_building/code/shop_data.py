@@ -208,10 +208,25 @@ DOOR_TO_FRONT = 8.0   # m: a census door belongs to a street facade within 8 m
 MIN_W = 2.5           # m: no cut narrower than this (a room needs it)
 MIN_DEPTH = 4.0       # m: a cut shallower than this over its stretch is made narrower instead ...
 GOOD_DEPTH = 8.0      # m: ... with a depth of about 8 m
+# Rule D (3 Dec 2026, user: "yes, run rule D"): the census has an empty premises but the CAT file lists no shop unit on a
+# ground-floor code (0 / 00 / BJ). An ASSUMPTION, labelled "rule D":
+#   D1  the building has shop-use units (not homes, not storage/parking, >= 15 m2) on a code that is not a numbered upper
+#       floor (TD all floors, LC local, OD other, SM semi-basement, AL altillo, PBE, EN entresol, -1 basement):
+#       they are taken as the shop units, then rule A (one unit) or rule B (several) as usual.
+#   D2  no such unit: the stretch of street front at the census door (halfway to the neighbouring census doors; 6,4 m
+#       centred on the door when it is alone on its front) and 11,6 m deep, capped by the building: 6,4 m and 11,6 m are
+#       the medians of the 2,445 rule B cuts (stretch, area / stretch).
+D_CODES = ("TD", "LC", "OD", "SM", "AL", "PBE", "EN", "-1")
+D_W, D_DEPTH = 6.4, 11.6
+D_MAX_FOOT = 1000.0  # m2: rule D never takes a whole footprint larger than this (the engine cannot fit a mall; 3 Dec)
 
 
 def shop_units(rec):
     return [u for u in (rec.get("units") or []) if u["pt"] in GROUND and (u["m2"] or 0) >= MIN_UNIT and u["use"] not in NOT_SHOP]
+
+
+def d_units(rec):
+    return [u for u in (rec.get("units") or []) if u["pt"] in D_CODES and (u["m2"] or 0) >= MIN_UNIT and u["use"] not in NOT_SHOP]
 
 
 def depth_cut(shape, band, target):
@@ -281,15 +296,17 @@ def step_shapes():
         if not rec or not rec.get("units"):
             note("no unit list: footprint kept")
             continue
-        units = shop_units(rec)
-        if not units:
-            note("no shop unit on the ground floor: footprint kept")
-            continue
+        units, rd = shop_units(rec), ""
+        if not units:                                   # rule D (see the top of this step)
+            units = d_units(rec)
+            rd = "D1" if units else "D2"
+            if rd == "D1" and Polygon(s["outline"]).area > D_MAX_FOOT and len(units) == 1:
+                units, rd = [], "D2"                    # a very large building (mall, warehouse): the strip at the door instead
         g = biggest(Polygon(s["outline"]).buffer(0))
         if g is None or not s.get("street"):
             note("no street facade: footprint kept")
             continue
-        total = sum(u["m2"] for u in units)
+        total = sum(u["m2"] for u in units) if units else 0.0
         x0, y0 = s["origin_utm"]
         segs = s["street"]
         door = Point(r[c("x")] - x0, r[c("y")] - y0)
@@ -318,11 +335,28 @@ def step_shapes():
             u0 = min(max(0.0, t - w / 2), L - w)
             return u0, u0 + w
 
-        if len(units) == 1:                                     # ---- rule A ----
+        if rd == "D2":                                          # ---- rule D2: no unit to size it ----
+            line = LineString(seg)
+            here = sorted({round((p[0] - x0 - ax) * ux + (p[1] - y0 - ay) * uy, 2)
+                           for p in doors.get(ref, []) if line.distance(Point(p[0] - x0, p[1] - y0)) <= DOOR_TO_FRONT})
+            if not here or min(abs(t - h) for h in here) > 1.0:
+                here = sorted(here + [round(t, 2)])
+            i = min(range(len(here)), key=lambda k: abs(here[k] - t))
+            if len(here) == 1:
+                u0, u1 = around(D_W)
+            else:
+                u0 = 0.0 if i == 0 else max(0.0, (here[i - 1] + here[i]) / 2)
+                u1 = L if i == len(here) - 1 else min(L, (here[i] + here[i + 1]) / 2)
+                if u1 - u0 < MIN_W:
+                    u0, u1 = around(MIN_W)
+            want = (u1 - u0) * D_DEPTH
+            rule, why = "D", ("no shop unit in the Catastro: the stretch of street front at its census door (%.1f m) and 11,6 m "
+                              "deep (the median of the rule B cuts)" % (u1 - u0))
+        elif len(units) == 1:                                   # ---- rule A ----
             want = units[0]["m2"]
             if g.area <= OVER * want:
-                note("A: shape already fits its unit")
-                fits[key] = "A"                                 # its footprint IS its estimated shape (city_runs_cut.py runs it)
+                note(("D" if rd else "A") + ": shape already fits its unit")
+                fits[key] = "D" if rd else "A"                  # its footprint IS its estimated shape (city_runs_cut.py runs it)
                 continue
             u0, u1 = 0.0, L
             if want / L < MIN_DEPTH:                            # a long front and a small unit: narrower, centred on the door
@@ -354,6 +388,10 @@ def step_shapes():
                    "%.1f m of the street front at its door and an area within the units' sizes (%d-%d m2)"
                    % (len(units), round(total), u1 - u0, round(lo_m2), round(hi_m2)))
 
+        if rd == "D1":                                          # rule A or B on the units found on other floor codes
+            why = ("rule D: no shop unit on a ground-floor code; %d shop-use unit%s on another code (%s) taken instead. "
+                   % (len(units), "" if len(units) == 1 else "s", ", ".join(sorted({u["pt"] for u in units}))) + why)
+            rule = "D"
         cut = biggest(depth_cut(g, lambda d: band(d, u0, u1), want))
         if cut is not None and cut.buffer(-MIN_W / 2).is_empty:
             note(rule + ": cut narrower than %.1f m: footprint kept" % MIN_W)
@@ -370,6 +408,7 @@ def step_shapes():
                     "rule": rule, "why": why, "units": len(units),
                     "patios": keep_inside(s.get("patios"), cut), "existing": keep_inside(s.get("existing"), cut)}
         note(rule + ": cut")
+    rule_e(rows, c, S, out, fits, why_of, n)
     json.dump(out, open(SITE / "cut_shells.json", "w", encoding="utf-8"), separators=(",", ":"))
     json.dump(dict(n), open(ROOT / "2_building/output/real_shops/cut_report.json", "w", encoding="utf-8"), indent=1)
     json.dump(fits, open(ROOT / "2_building/output/real_shops/fits_unit.json", "w", encoding="utf-8"), indent=0)   # ref|x|y -> rule
@@ -400,6 +439,78 @@ def step_shapes():
 # ======================================================================================================================
 
 HALL_W, HALL_D, STAIR_R, WELL_MAX = 3.5, 7.6, 2.6, 20.0
+
+
+def rule_e(rows, c, S, out, fits, why_of, n):
+    """Rule E (3 Dec 2026, user: "guess as much as we can so that 'not modelled' goes down"). An ASSUMPTION, labelled.
+    For every premises rules A, B and D left without a shape (no street facade in our data, census door far from the
+    building, cut too narrow / too small / without a street side): the building's footprint (the City in 3D / INSPIRE
+    outline; shells.json, else buildings.json.gz), its edge nearest the census door taken as the shop front, and the
+    rule D piece on it: 6,4 m centred on the door, 11,6 m deep. Too thin -> the whole edge, 11,6 m deep -> the whole
+    footprint when it is under 200 m2. Only premises with no ground-floor footprint at all stay without a shape."""
+    B = json.load(gzip.open(BUILDINGS, "rt", encoding="utf-8"))
+    for r in rows:
+        ref = (r[c("ref")] or "")[:14]
+        key = "%s|%s|%s" % (ref, r[c("x")], r[c("y")])
+        if key in out or key in fits or not ref:
+            continue
+        before = why_of.get(key, "no ground-floor footprint for its parcel")
+        s = S.get(ref)
+        if s:
+            x0, y0 = s["origin_utm"]
+            g = biggest(Polygon(s["outline"]).buffer(0))
+        else:
+            b = B.get(ref)
+            rings = [f[0] for f in (b or {}).get("foot") or [] if f and len(f[0]) >= 3]
+            if not rings:
+                continue
+            ring0 = max(rings, key=lambda q: Polygon(q).area)
+            x0, y0 = ring0[0]
+            g = biggest(Polygon([(x - x0, y - y0) for x, y in ring0]).buffer(0))
+        if g is None or g.area < 15:
+            continue
+        door = Point(r[c("x")] - x0, r[c("y")] - y0)
+        pts = list(g.exterior.coords)
+        edges = [(a, b) for a, b in zip(pts, pts[1:]) if math.hypot(b[0] - a[0], b[1] - a[1]) >= 1.0]
+        if s and s.get("street"):                       # a real street side first, when there is one
+            edges = [tuple(map(tuple, q)) for q in s["street"]] + edges
+        if not edges:
+            continue
+        (ax, ay), (bx, by) = min(edges, key=lambda q: LineString(q).distance(door))
+        L = math.hypot(bx - ax, by - ay)
+        ux, uy = (bx - ax) / L, (by - ay) / L
+        nx, ny = -uy, ux
+        if not g.buffer(0.01).contains(Point(ax + (bx - ax) / 2 + 0.5 * nx, ay + (by - ay) / 2 + 0.5 * ny)):
+            nx, ny = -nx, -ny
+        t = min(max((door.x - ax) * ux + (door.y - ay) * uy, 0.0), L)
+
+        def band(d, u0, u1, m=(ux, nx, uy, ny, ax, ay)):
+            return affinity.affine_transform(box(u0, -0.5, u1, d), m)
+
+        def good(q):
+            return q is not None and q.area >= 15 and not q.buffer(-MIN_W / 2).is_empty
+        w = min(D_W, L)
+        u0 = min(max(0.0, t - w / 2), L - w)
+        cut, how = biggest(depth_cut(g, lambda d: band(d, u0, u0 + w), w * D_DEPTH)), "%.1f m of it" % w
+        if not good(cut):
+            cut, how = biggest(depth_cut(g, lambda d: band(d, 0.0, L), L * D_DEPTH)), "all of it (%.1f m)" % L
+        if not good(cut) and g.area < 200:
+            cut, how = g, "the whole footprint"
+        if not good(cut):
+            n["E: no shape"] += 1
+            why_of[key] = before
+            continue
+        cut = cut.simplify(0.05, preserve_topology=True)
+        seg = [[[round(ax, 2), round(ay, 2)], [round(bx, 2), round(by, 2)]]]
+        street = edges_on(cut, seg) or seg
+        why = ("rule E, assumed (%s): the building's edge nearest its census door taken as the shop front, %s, "
+               "11,6 m deep" % (before.replace(": footprint kept", ""), how))
+        out[key] = {"outline": ring(cut), "facade": street, "street": street, "m2": round(cut.area), "rule": "E", "why": why,
+                    "units": 0, "patios": keep_inside((s or {}).get("patios"), cut), "existing": keep_inside((s or {}).get("existing"), cut)}
+        if not s:
+            out[key]["origin_utm"] = [round(x0, 2), round(y0, 2)]     # no shells.json entry: the outline's own origin
+        n["E: cut"] += 1
+        why_of[key] = "E: cut, after: " + before.replace(": footprint kept", "")
 
 
 def step_cores():
@@ -567,6 +678,10 @@ def step_team(folder):
         v["m2"] = r10(v["m2"])
         v["why"] = ("one shop unit on the ground floor in the Catastro: the part behind its door kept, as deep as the unit's area"
                     if v["rule"] == "A" else
+                    "no shop unit on a ground-floor code in the Catastro (rule D, assumed): shop-use units on other floor codes, "
+                    "or the stretch of street front at its census door, 11,6 m deep" if v["rule"] == "D" else
+                    "no clean outline by rules A, B or D (rule E, assumed): the building's edge nearest its census door taken as "
+                    "the shop front, 11,6 m deep" if v["rule"] == "E" else
                     "%d shop units share the ground floor: this premises takes a stretch of the street front at its census door "
                     "and an area within the units' sizes" % v["units"])
         v.pop("existing", None)
