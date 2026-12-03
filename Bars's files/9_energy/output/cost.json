@@ -1,0 +1,308 @@
+{
+  "accessed": "2026-12-03",
+  "method": "built m2 (Catastro, NOMAD estimate) x EUR/m2 per scenario",
+  "scenarios": {
+    "official": {
+      "eur_m2": [
+        450,
+        563
+      ],
+      "source": "Ajuntament de Barcelona, Ordenanca fiscal ICIO 2026, Group VI 1,125.86 EUR/m2 x 0.4 (interior reform) to x 0.5 (partial reform). Execution cost only: excludes VAT, fees, contractor overheads and profit."
+    },
+    "market": {
+      "eur_m2": [
+        600,
+        800
+      ],
+      "source": "OCU 2026, full reform in Barcelona (installations, bathroom, kitchen, partitions, finishes), excl. VAT."
+    }
+  },
+  "extras_per_home": {
+    "change_of_use_fee": [
+      1200,
+      1500
+    ],
+    "architect": [
+      4000,
+      10000
+    ],
+    "icio_share_of_works": [
+      0.02,
+      0.04
+    ]
+  },
+  "reference_upper": {
+    "new_build_eur_m2": 1058,
+    "source": "Agencia Tributaria de Catalunya 2026, average new multi-family build"
+  },
+  "not_added": "Deep energy retrofit (200-450 EUR/m2, market guides) is not added: insulation and windows are inside the conversion budget.",
+  "per_home": {
+    "home_m2": 50,
+    "works_EUR": [
+      22500,
+      40000
+    ],
+    "icio_EUR": [
+      450,
+      1600
+    ],
+    "change_of_use_fee_EUR": [
+      1200,
+      1500
+    ],
+    "architect_EUR": [
+      4000,
+      10000
+    ],
+    "total_EUR": [
+      28150,
+      53100
+    ],
+    "note": "Market works exclude VAT. Official works are a lower bound."
+  },
+  "totals": {
+    "all": {
+      "built_m2": 862100,
+      "works_MEUR_official": [
+        387.9,
+        485.4
+      ],
+      "works_MEUR_market": [
+        517.3,
+        689.7
+      ]
+    },
+    "candidates": {
+      "built_m2": 143600,
+      "works_MEUR_official": [
+        64.6,
+        80.8
+      ],
+      "works_MEUR_market": [
+        86.2,
+        114.9
+      ]
+    },
+    "candidates:Ciutat Vella": {
+      "built_m2": 15500,
+      "works_MEUR_official": [
+        7.0,
+        8.7
+      ],
+      "works_MEUR_market": [
+        9.3,
+        12.4
+      ]
+    },
+    "candidates:Eixample": {
+      "built_m2": 49900,
+      "works_MEUR_official": [
+        22.5,
+        28.1
+      ],
+      "works_MEUR_market": [
+        29.9,
+        39.9
+      ]
+    },
+    "candidates:Gràcia": {
+      "built_m2": 13300,
+      "works_MEUR_official": [
+        6.0,
+        7.5
+      ],
+      "works_MEUR_market": [
+        8.0,
+        10.6
+      ]
+    },
+    "candidates:Horta-Guinardó": {
+      "built_m2": 9000,
+      "works_MEUR_official": [
+        4.0,
+        5.1
+      ],
+      "works_MEUR_market": [
+        5.4,
+        7.2
+      ]
+    },
+    "candidates:Les Corts": {
+      "built_m2": 3800,
+      "works_MEUR_official": [
+        1.7,
+        2.1
+      ],
+      "works_MEUR_market": [
+        2.3,
+        3.0
+      ]
+    },
+    "candidates:Nou Barris": {
+      "built_m2": 9000,
+      "works_MEUR_official": [
+        4.0,
+        5.1
+      ],
+      "works_MEUR_market": [
+        5.4,
+        7.2
+      ]
+    },
+    "candidates:Sant Andreu": {
+      "built_m2": 8200,
+      "works_MEUR_official": [
+        3.7,
+        4.6
+      ],
+      "works_MEUR_market": [
+        4.9,
+        6.6
+      ]
+    },
+    "candidates:Sant Martí": {
+      "built_m2": 9300,
+      "works_MEUR_official": [
+        4.2,
+        5.2
+      ],
+      "works_MEUR_market": [
+        5.6,
+        7.4
+      ]
+    },
+    "candidates:Sants-Montjuïc": {
+      "built_m2": 14900,
+      "works_MEUR_official": [
+        6.7,
+        8.4
+      ],
+      "works_MEUR_market": [
+        8.9,
+        11.9
+      ]
+    },
+    "candidates:Sarrià-Sant Gervasi": {
+      "built_m2": 10600,
+      "works_MEUR_official": [
+        4.8,
+        6.0
+      ],
+      "works_MEUR_market": [
+        6.4,
+        8.5
+      ]
+    },
+    "district:Ciutat Vella": {
+      "built_m2": 101400,
+      "works_MEUR_official": [
+        45.6,
+        57.1
+      ],
+      "works_MEUR_market": [
+        60.8,
+        81.1
+      ]
+    },
+    "district:Eixample": {
+      "built_m2": 162000,
+      "works_MEUR_official": [
+        72.9,
+        91.2
+      ],
+      "works_MEUR_market": [
+        97.2,
+        129.6
+      ]
+    },
+    "district:Gràcia": {
+      "built_m2": 44800,
+      "works_MEUR_official": [
+        20.2,
+        25.2
+      ],
+      "works_MEUR_market": [
+        26.9,
+        35.8
+      ]
+    },
+    "district:Horta-Guinardó": {
+      "built_m2": 43200,
+      "works_MEUR_official": [
+        19.4,
+        24.3
+      ],
+      "works_MEUR_market": [
+        25.9,
+        34.6
+      ]
+    },
+    "district:Les Corts": {
+      "built_m2": 34400,
+      "works_MEUR_official": [
+        15.5,
+        19.4
+      ],
+      "works_MEUR_market": [
+        20.6,
+        27.5
+      ]
+    },
+    "district:Nou Barris": {
+      "built_m2": 28300,
+      "works_MEUR_official": [
+        12.7,
+        15.9
+      ],
+      "works_MEUR_market": [
+        17.0,
+        22.6
+      ]
+    },
+    "district:Sant Andreu": {
+      "built_m2": 69600,
+      "works_MEUR_official": [
+        31.3,
+        39.2
+      ],
+      "works_MEUR_market": [
+        41.8,
+        55.7
+      ]
+    },
+    "district:Sant Martí": {
+      "built_m2": 190100,
+      "works_MEUR_official": [
+        85.5,
+        107.0
+      ],
+      "works_MEUR_market": [
+        114.1,
+        152.1
+      ]
+    },
+    "district:Sants-Montjuïc": {
+      "built_m2": 139400,
+      "works_MEUR_official": [
+        62.7,
+        78.5
+      ],
+      "works_MEUR_market": [
+        83.6,
+        111.5
+      ]
+    },
+    "district:Sarrià-Sant Gervasi": {
+      "built_m2": 49100,
+      "works_MEUR_official": [
+        22.1,
+        27.6
+      ],
+      "works_MEUR_market": [
+        29.5,
+        39.3
+      ]
+    }
+  },
+  "source_note": "NOMAD's estimate from Direccion General del Catastro data, accessed 2026-12-03"
+}
