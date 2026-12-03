@@ -1,7 +1,7 @@
 """Open a NOMAD site on this computer: python serve.py [--site bhavini|bars|alvaro]
 
-The default is Bhavini's official site, served from Bhavini's files/ at /app/. Use --site bars for Bars's site in
-Bars's files/app/; --site alvaro for Alvaro's app (served from the repo root, it reads the team's data). The first time, it may download law PDFs and build the book (needs `pip install pymupdf pillow`). Without them the whole site works except
+The default is the official site, Alvaro's app (served from the repo root at /Alvaro's%20files/app/, it reads the team's
+data). Use --site bhavini for Bhavini's site in Bhavini's files/app/, --site bars for Bars's site in Bars's files/app/. The first time, it may download law PDFs and build the book (needs `pip install pymupdf pillow`). Without them the whole site works except
 the pages of "The laws". Then it serves the site at http://localhost:8000 and opens it in the browser.
 Stop it with Ctrl+C.   Options: --port 8001, --no-browser, --no-rulebook
 """
@@ -23,7 +23,7 @@ PAGES = {"bhavini": "/app/", "bars": "/", "alvaro": "/Alvaro's%20files/app/"}
 
 def main():
     args = sys.argv[1:]
-    site_name = args[args.index("--site") + 1] if "--site" in args else "bhavini"
+    site_name = args[args.index("--site") + 1] if "--site" in args else "alvaro"
     if site_name not in SITES:
         raise SystemExit("--site must be bhavini, bars or alvaro")
     SITE = SITES[site_name]

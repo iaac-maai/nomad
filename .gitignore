@@ -48,3 +48,6 @@ outputs/repository_file_inventory.md
 Bars's files/5_daylight/input/lidar/
 Bars's files/9_energy/input/
 Bars's files/5_daylight/output/*.png
+
+# Alvaro's app: the folder build_site.py makes for publishing (rebuilt from git every time)
+Alvaro's files/app/site/

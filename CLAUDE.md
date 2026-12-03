@@ -15,9 +15,9 @@ When this file and the code disagree, the code and git history win; update this 
 | --- | --- |
 | The repo on this PC | `C:\Users\Usuario\nomad` (Windows 11, PowerShell 5.1; Git Bash also available) |
 | GitHub (private) | https://github.com/iaac-maai/nomad (`gh` CLI is logged in) |
-| The published website | https://claude.ai/artifact/MBLnc4q9R1XusSQQyjkvYX: publish only from `main`, only after a PR is merged |
-| The website's source | `nomad/04_Website/index.html` + `nomad/04_Website/data/` |
-| Open it locally | `python serve.py` → http://localhost:8000 |
+| The published website | The official link in README.md ("Open the website"), owned by Alvaro: publish only from `main`, only after a PR is merged (AGENTS.md). The old link MBLnc4q9R1XusSQQyjkvYX is no longer updated |
+| The website's source | `Alvaro's files/app/index.html` (Alvaro's UI) reading the team's data in `Bhavini's files/app/data/`; `python "Alvaro's files/app/build_site.py"` makes the folder to publish |
+| Open it locally | `python serve.py` → http://localhost:8000/Alvaro's%20files/app/ |
 | Map of every folder | README.md ("Map of the repo") |
 
 **Who's who.** IAAC MaAI 2026-27 master's project, academic and non-commercial. Team: **Alvaro** (git user
@@ -89,7 +89,7 @@ art. 225), MPGM 2004, Ajuntament guide on change of use (2025).
 
 - **Branch → PR → merge.** Never commit to `main`. One branch per task, named `<topic>-YYYY-MM-DD`. Fill
   `.github/pull_request_template.md`. Small commits, each saying what changed and why.
-- **Publish** the site only from `main`, after the PR is merged, only to the artifact above. Never to Bhavini's
+- **Publish** the site only from `main`, after the PR is merged, only to the official link (README.md). Never to Bhavini's
   artifacts (e.g. their results page `X6dBB65ZrzoSfFkBETmiU8`) or anyone else's.
 - **AI log:** add a row to `docs/AI_LOG.md` for every piece of AI-assisted work (date, who, tool, what for, what we kept).
 - **Law values:** no value without an exact quote from the official text; never OCR text as a quote unless checked on
