@@ -4481,12 +4481,19 @@ async function makeReport() {
     else if (!g) h += `<p class="cs-empty">NOMAD measures green-space access for its empty shops, warehouses and offices. <b>${esc(placeName(r))}</b> is not one of them: pick another place.</p>`;
     else {
       const [gr, d, gi, wm, bm, wh, bh, wn, bn, sq] = g, [gn, gha, gk] = G.greens[gi];
+      /* Nº green spaces within a 10-min walk (Alvaro, 3 Dec): big and small together. The mapped spaces reachable along streets
+         (green.json walk_n, 10 min) + the Ajuntament's small squares (points, no area) within 667 m in a straight line, the same
+         way step 6 counts them at 5 min; a small square inside a mapped space is that space, so it is not counted twice. */
+      if (!GP.smallFree) { const inR = (x, y, q) => { let a = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j];
+          if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; };
+        GP.smallFree = GP.small.filter(([, x, y]) => !GP.spaces.some(sp => { const b = sp.box; return b && x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3] && sp.r.length && inR(x, y, sp.r[0]); })); }
+      const n10 = wn[1] + GP.smallFree.filter(([, x, y]) => Math.hypot(x - r.x, y - r.y) <= 4 / 3.6 * 600).length;
       h += `<div class="cs-head"><span class="cs-grade" style="background:${GC[gr]};color:${gr === "A" || gr === "B" ? "#0b0b0b" : "#fff"}">${gr}</span><div><b>${GR[gr]}</b><small>${GDEF[gr]}</small></div></div>
         <div class="cs-tiles">
           <div class="cs-tile"><span class="k">Nearest green ≥ 0.5 ha</span><span class="v">${nf(d)} m</span><span class="s">${esc(gn)} (${KIND[gk] || gk}, ${nf(gha, gha < 10 ? 2 : 0)} ha), straight line</span></div>
           <div class="cs-tile"><span class="k">Walk</span><span class="v">${mins(wm)}</span><span class="s">along streets, 4 km/h</span></div>
           <div class="cs-tile"><span class="k">Bike</span><span class="v">${mins(bm)}</span><span class="s">along streets, 15 km/h</span></div>
-          <div class="cs-tile"><span class="k">Small squares</span><span class="v">${nf(sq)}</span><span class="s">within a 5-minute walk</span></div>
+          <div class="cs-tile" title="Every park, garden, beach and small square within a 10-minute walk (667 m at 4 km/h). Mapped spaces: along streets (${wn[1]}); small squares from the Ajuntament list: straight line, not counted twice when inside a mapped space (${n10 - wn[1]})."><span class="k">Nº green spaces</span><span class="v">${nf(n10)}</span><span class="s">within a 10-min walk</span></div>
         </div>
         <h4 class="cs-h">Green space you can reach</h4>`;
       const mx = Math.max(...wh, ...bh, 1), L = [["Walk 5 min", wh[0], wn[0], "w"], ["Walk 10 min", wh[1], wn[1], "w"], ["Walk 15 min", wh[2], wn[2], "w"], ["Bike 5 min", bh[0], bn[0], "b"], ["Bike 10 min", bh[1], bn[1], "b"], ["Bike 15 min", bh[2], bn[2], "b"]];
