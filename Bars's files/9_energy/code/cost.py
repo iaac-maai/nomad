@@ -20,12 +20,12 @@ ACCESSED = "2026-12-03"
 ICIO_GROUP_VI = 1125.86  # EUR/m2, BCN ICIO 2026, Group VI (homes < 90 m2)
 SCENARIOS = {
     "official": {
-        "eur_m2": [round(ICIO_GROUP_VI * 0.4), round(ICIO_GROUP_VI * 0.5)],
-        "source": ("Ajuntament de Barcelona, Ordenanca fiscal ICIO 2026, "
-                   "Group VI 1,125.86 EUR/m2 x 0.4 (interior reform) to "
-                   "x 0.5 (partial reform). Execution cost only: excludes "
-                   "VAT, fees, contractor overheads and profit."),
+        "eur_m2": [round(ICIO_GROUP_VI * 0.4 * 1.19), round(ICIO_GROUP_VI * 0.5 * 1.19)],
+        "source": ("Ajuntament de Barcelona, Ordenanca fiscal ICIO 2026, Group VI 1,125.86 EUR/m2 "
+                   "x 0.4 (interior reform) to x 0.5 (partial reform), x 1.19 for contractor "
+                   "overheads (13 %) and profit (6 %), RGLCAP art. 131. Excl. VAT and fees."),
     },
+    
     "market": {
         "eur_m2": [600, 800],
         "source": ("OCU 2026, full reform in Barcelona (installations, "
