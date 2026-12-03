@@ -8,7 +8,7 @@ the date. A pull request that does not update its author's row is not approved. 
 
 | Who | Working on now | Where | Updated |
 | --- | --- | --- | --- |
-| Alvaro | **The official website** (UI/UX) and compiling the team's data into it: Bhavini and Bars push their data when a part is finished, Alvaro wires it into the app; publishing it (build_site.py); validation checks (Alvaro's files/validation/). **The facade work is handed over to Bhavini**: everything she needs is in Alvaro's files/3_facade/README.md | Alvaro's files/app/, Alvaro's files/validation/ | 3 Dec 2026 |
+| Alvaro | **The official website** (UI/UX) and compiling the team's data into it: Bhavini and Bars push their data when a part is finished, Alvaro copies it into his folder with build_site.py sync (his folder is the app's only source) and wires it into the app; publishing it (build_site.py site); validation checks (Alvaro's files/validation/). **The facade work is handed over to Bhavini**: everything she needs is in Alvaro's files/3_facade/README.md | Alvaro's files/app/, Alvaro's files/validation/ | 3 Dec 2026 |
 | Bhavini | Takes over the facade from Alvaro (Bhavini: please fill in the rest of your row) | Bhavini's files/ | to fill in |
 | Bars | Sustainability v1: daylight (VSC v2) + energy per shop in one file, with a summary line and light × energy-band totals; ENERGY v1.1: comparable-home energy from ICAEN certificates for each of the 6,149 shops (same-building match from 5 certificates), against the CTE HE0 change-of-use limit, with the reduction needed and its band, city and district totals; daylight VSC v2 in Bhavini's funnel (PR #29) and her site's daylight text (Exp 4, sources: VSC v2, no XGBoost; PR #31) | Bars's files/9_energy/, Bars's files/10_sustainability/; Bhavini's files/app/index.html, daylight text only | 2 Dec 2026 |
 
@@ -19,7 +19,7 @@ Each teammate keeps their work in their own folder with the same numbered steps 
 | --- | --- |
 | Bhavini's files/ | Data for the website (app/data/, the Python engine in app/py/), zoning, buildings, floor-plan scenarios, city report |
 | Bars's files/ | Rule cards and law texts (incl. energy and funding cards), Annex 4 conversion groups, daylight, energy of existing homes (9_energy), sustainability (10_sustainability: daylight + energy per shop); the earlier version of the site (app/) |
-| Alvaro's files/ | **The official website** (app/: Alvaro's UI, compiling the team's data; build_site.py makes the folder to publish), facade method handed over (3_facade), green space access and housing prices (8_report_and_city), validation plan (validation), pipeline diagrams (docs); start at 0_START_HERE.md |
+| Alvaro's files/ | **The official website** (app/: Alvaro's UI; the app reads only Alvaro's files/, where build_site.py sync copies the team's data and applies Alvaro's compile rules; build_site.py site makes the folder to publish), facade method handed over (3_facade), green space access and housing prices (8_report_and_city), validation plan (validation), pipeline diagrams (docs); start at 0_START_HERE.md |
 | docs/ | Shared: LICENCES.md (every source and its licence), AI_LOG.md (every use of AI), DATA_INVENTORY.md |
 | nomad/ | Older shared scripts and local data (raw data is never in git) |
 
@@ -30,7 +30,7 @@ python serve.py                 # the official website (Alvaro's app)
 python serve.py --site bhavini  # Bhavini's site
 python serve.py --site bars     # the earlier version
 ```
-Published: only from `main`, after a merge, by `python "Alvaro's files/app/build_site.py"` and publishing
+Published: only from `main`, after a merge, by `python "Alvaro's files/app/build_site.py" sync` (commit), then `... site`, and publishing
 `Alvaro's files/app/site/` (see AGENTS.md). **The official website: https://claude.ai/artifact/95JaRFmm5ABYW9CTxmkJQs** (owned by Alvaro, who shares it).
 The team website needs its data in Bhavini's files/app/data/ (being added to the repo).
 
