@@ -1,7 +1,8 @@
-"""SUSTAINABILITY v1.3: add bill, energy poverty, metered CO2, avoided energy and cost to
+"""SUSTAINABILITY v1.3: add bill, fuel, energy poverty, noise, metered CO2, avoided energy and cost to
 output/sustainability.json (built by build_sustainability_v12.py).
 
-Per shop: every column of energy_bill.json, energy_poverty.json and co2.json
+Per shop: every column of energy_bill.json, energy_poverty.json, co2.json, fuel_and_renovation.json
+and 11_noise/output/noise.json
 that sustainability.json does not have yet (joined on the shop index).
 Summary (energy_extra): bill, energy poverty, avoided energy and cost totals. Cost and
 avoided energy are totals only: per-shop values need per-shop m2, which is not published.
@@ -15,7 +16,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SUS = HERE.parent / "output" / "sustainability.json"
 E = HERE.parent.parent / "9_energy" / "output"
-SOURCES = [E / "energy_bill.json", E / "energy_poverty.json", E / "co2.json"]
+SOURCES = [E / "energy_bill.json", E / "energy_poverty.json", E / "co2.json",
+           E / "fuel_and_renovation.json", E.parent.parent / "11_noise" / "output" / "noise.json"]
+
+
+# names that would clash or be unclear in one table get a prefix
+PREFIX = {"fuel_and_renovation.json": lambda c: f"fuel_{c}" if c in ("level", "n") else c,
+          "noise.json": lambda c: f"noise_{c}"}
 
 
 def load(p):
@@ -47,7 +54,8 @@ def main():
         print(f"{p.name}: {len(shops)} shops, {match} of {len(sshops)} match")
         if match < 0.9 * len(sshops):
             sys.exit(f"{p.name}: too few matches, check the shop index. Nothing written.")
-        new = [c for c in cols if c not in scols]
+        pre = PREFIX.get(p.name, lambda c: c)
+        new = [c for c in cols if pre(c) not in scols]
         for k, row in sshops.items():
             src = shops.get(k)
             vals = [get(src, cols, c) if src is not None else None for c in new]
@@ -55,6 +63,7 @@ def main():
                 row.extend(vals)
             else:
                 row.update(dict(zip(new, vals)))
+        new = [pre(c) for c in new]
         scols.extend(new)
         added += new
 
@@ -62,8 +71,8 @@ def main():
     sav = load(E / "savings.json")
     s["version"] = "1.3"
     s["about"] = ("SUSTAINABILITY v1.3: daylight (VSC v2), energy with the ground-floor ratio (ENERGY v1.2), CO2, "
-                  "yearly bill and energy poverty risk for each empty shop; avoided energy and conversion cost "
-                  "totals in energy_extra. Estimates for screening, not certificates. Glass: pending Radiance.")
+                  "yearly bill, heating fuel, energy poverty risk and facade noise for each empty shop; avoided "
+                  "energy, real renovation savings and conversion cost totals in energy_extra. Estimates for screening, not certificates. Glass: pending Radiance.")
     s["energy_extra"] = {
         "bill": {"about": bill.get("about"), "prices": bill.get("prices"),
                  "summary": bill.get("summary"), "metered_use_note": bill.get("metered_use_note")},
@@ -72,6 +81,7 @@ def main():
                            "worst_barris_candidates": pov.get("worst_barris_candidates")},
         "avoided_energy": {"about": sav["about"], "after_scenarios": sav["after_scenarios"],
                            "limits": sav["limits"], "totals": sav["totals"]},
+        "renovation": load(E / "fuel_and_renovation.json")["renovation"],
         "cost": {k: cost.get(k) for k in ("accessed", "method", "scenarios", "extras_per_home",
                                           "reference_upper", "not_added", "per_home",
                                           "totals", "source_note")},
