@@ -1,15 +1,21 @@
 {
  "B: cut": 2470,
  "A: shape already fits its unit": 473,
- "no shop unit on the ground floor: footprint kept": 2217,
+ "D: shape already fits its unit": 239,
  "A: cut": 501,
- "no street facade: footprint kept": 234,
+ "D: cut": 1734,
+ "census door more than 8 m from the building: footprint kept": 72,
+ "no street facade: footprint kept": 415,
  "B: cut narrower than 2.5 m: footprint kept": 67,
- "census door more than 8 m from the building: footprint kept": 50,
- "street facade too short: footprint kept": 6,
+ "D: cut narrower than 2.5 m: footprint kept": 31,
+ "street facade too short: footprint kept": 7,
  "B: cut lost its street facade: footprint kept": 18,
+ "D: cut too small: footprint kept": 4,
  "B: cut too small: footprint kept": 3,
  "A: cut narrower than 2.5 m: footprint kept": 14,
+ "D: cut lost its street facade: footprint kept": 5,
  "no unit list: footprint kept": 2,
- "A: cut too small: footprint kept": 1
+ "A: cut too small: footprint kept": 1,
+ "E: cut": 581,
+ "E: no shape": 54
 }

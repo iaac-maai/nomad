@@ -4,7 +4,8 @@ that way": a separate number, labelled estimated, never mixed with the counted o
 Why: the city run (city_runs.py, 6 Nov) only ran shops alone on their ground floor (1,694): for the others the Catastro
 footprint is the whole floor, not the shop. On 11 Nov each of those shops got an ESTIMATED shape (2_building/code/shop_data.py
 step 2 -> app/data/cut_shells.json: rule A = cut to its own Catastro unit's area, rule B = the street front split between
-the census doors; from the CAT file + INSPIRE, so shareable). This run puts those shapes through the same engine with the
+the census doors; from the CAT file + INSPIRE, so shareable). Since 3 Dec also rule D (no shop unit on a ground-floor
+code: shop-use units on other floor codes, or the street front at the door, 11,6 m deep), labelled "D". This run puts those shapes through the same engine with the
 same settings as the city run (plan3.iterations, mix 2 x 1-bed + 1 x 2-bed, 3 m clear height, the daylight model's lit depth
 where there is one), so the two numbers compare. Hall and stair: the Catastro's when known, else rule C (app/data/cores.json),
 as the app does. Only premises in a zone that admits housing or whose plan decides (YES / CHECK).

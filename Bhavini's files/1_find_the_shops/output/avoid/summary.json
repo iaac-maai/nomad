@@ -8,35 +8,49 @@
   "not allowed": 306
  },
  "estimates": {
-  "not_modelled_with_estimate": 2063,
-  "with_homes": 1288,
-  "homes_est": 2165,
+  "not_modelled_with_estimate": 3290,
+  "with_homes": 2109,
+  "homes_est": 3163,
   "by_rule": {
    "B": 1749,
-   "A": 314
+   "D": 931,
+   "A": 314,
+   "E": 296
   },
-  "all_premises_with_estimate": 3011,
+  "all_premises_with_estimate": 5270,
   "all_by_answer": {
-   "candidate": 385,
-   "keep it a shop": 216,
+   "candidate": 738,
+   "keep it a shop": 492,
    "not allowed": 0,
-   "not liveable": 347,
-   "not modelled": 2063
+   "not liveable": 750,
+   "not modelled": 3290
   }
  },
  "not_modelled_why": {
   "shared ground floor: estimated shape only (rule B, ground floor split between doors)": 1749,
-  "no shop unit on the ground floor in the Catastro": 1036,
+  "no shop unit on the ground floor in the Catastro: estimated shape only (rule D, assumed)": 860,
   "shared ground floor: estimated shape only (rule A, its own Catastro unit)": 228,
-  "no street facade on the building outline": 117,
+  "estimated shape only (rule E, assumed: the building's edge nearest its census door; rules A/B/D gave none: no street facade)": 178,
   "footprint fits its one shop unit: estimated shape = footprint (rule A)": 86,
-  "rule B: cut narrower than 2,5 m": 42,
-  "census door more than 8 m from the building": 33,
+  "no shop unit on the ground floor in the Catastro: estimated shape = footprint (rule D, assumed)": 71,
+  "estimated shape only (rule E, assumed: the building's edge nearest its census door; rules A/B/D gave none: census door more than 8 m from the building)": 46,
+  "estimated shape only (rule E, assumed: the building's edge nearest its census door; rules A/B/D gave none: B: cut narrower than 2,5 m)": 35,
   "no ground-floor footprint for its parcel": 19,
-  "rule B: cut lost its street facade": 14,
-  "rule A: cut narrower than 2,5 m": 4,
-  "rule B: cut too small": 2,
-  "street facade too short (under 1 m)": 2
+  "estimated shape only (rule E, assumed: the building's edge nearest its census door; rules A/B/D gave none: B: cut lost its street facade)": 14,
+  "estimated shape only (rule E, assumed: the building's edge nearest its census door; rules A/B/D gave none: D: cut narrower than 2,5 m)": 13,
+  "rule B: cut narrower than 2,5 m": 7,
+  "no street facade on the building outline": 4,
+  "rule D: cut narrower than 2,5 m": 4,
+  "estimated shape only (rule E, assumed: the building's edge nearest its census door; rules A/B/D gave none: A: cut narrower than 2,5 m)": 3,
+  "census door more than 8 m from the building": 3,
+  "estimated shape only (rule E, assumed: the building's edge nearest its census door; rules A/B/D gave none: D: cut too small)": 2,
+  "estimated shape only (rule E, assumed: the building's edge nearest its census door; rules A/B/D gave none: B: cut too small)": 2,
+  "estimated shape only (rule E, assumed: the building's edge nearest its census door; rules A/B/D gave none: D: cut lost its street facade)": 2,
+  "rule D: cut too small": 2,
+  "estimated shape only (rule E, assumed: the building's edge nearest its census door; rules A/B/D gave none: street facade too short)": 1,
+  "rule A: cut narrower than 2,5 m": 1,
+  "street facade too short (under 1 m)": 1,
+  "rule D: cut lost its street facade": 1
  },
  "retail_100m_cut": 4.0,
  "median_retail_100m": 16.0,

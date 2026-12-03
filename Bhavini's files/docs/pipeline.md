@@ -481,3 +481,26 @@ small 2 · street facade too short (under 1 m) 2. The 1,269 without an estimate 
   front split between the census doors as in rule B, with a depth of 8 m (GOOD_DEPTH) capped by the footprint; (3) the
   engine run on those shapes (`city_runs_cut.py`), labelled "rule D, assumed". About 15 min of engine time on Bhavini's
   PC. Not added without the team agreeing to the assumption.
+
+### 12e. Rules D and E (3 Dec 2026, later): estimates for almost every premises
+
+Asked by Bhavini: "guess as much as we can so that 'not modelled' goes down". Both are ASSUMPTIONS, labelled on every
+shape (`cut_shells.json` `rule`, `premises.json` `erule`), never counted as real homes. Code: `2_building/code/shop_data.py`
+step 2 (`d_units`, `rule_e`), then `city_runs_cut.py` runs the engine on them (same settings as rules A and B).
+
+- **Rule D** (no shop unit on a ground-floor code in the CAT file, 1,036 "not modelled" before):
+  D1 shop-use units on other codes (TD, LC, OD, SM, AL, PBE, EN, -1) are taken as the shop units, then rule A or B;
+  D2 no such unit: the stretch of street front at the census door (halfway to the neighbouring census doors, 6,4 m when
+  alone) and 11,6 m deep, capped by the building. 6,4 m and 11,6 m are the medians of the 2,445 rule B cuts. A whole
+  footprint is never taken when it is over 1,000 m2 (malls, warehouses: the strip instead).
+- **Rule E** (every premises rules A, B and D still leave without a shape): the building's footprint (City in 3D /
+  INSPIRE), its edge nearest the census door taken as the shop front, the same 6,4 x 11,6 m piece; too thin -> the whole
+  edge -> the whole footprint when under 200 m2.
+
+Result: estimated shapes 2,931 -> 5,244 (D 1,732, E 581), engine run on all of them in YES / CHECK zones (5,244 runs,
+0 errors, 3,326 with homes, 4,371 estimated homes). "Not modelled" premises with no estimate: 1,269 -> 42 (19 have no
+building footprint at all; the others are cuts under 2,5 m wide or too small). `premises.json`: `hest` on 5,270 premises.
+
+On the official site (Alvaro's app, with his one-'keep a shop'-per-50 m rule), checked locally after `sync`:
+Candidate 3,385 (2,198 estimated) · Not liveable 2,002 (1,207 estimated: the estimated shape fits no home) ·
+Keep a shop 398 · Zone says no 306 · **Not modelled 58** (was 2,143).

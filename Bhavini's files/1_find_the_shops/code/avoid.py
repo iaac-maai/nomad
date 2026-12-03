@@ -56,7 +56,9 @@ def main():
     hc = ROOT / "8_report_and_city/output/city/homes_cut.csv"
     est = {r.key: (int(r.homes), r.rule) for r in pd.read_csv(hc, dtype={"ref": str}).itertuples()} if hc.exists() else {}
     ekey = ref14 + "|" + z["X_UTM_ETRS89"].round().astype(int).astype(str) + "|" + z["Y_UTM_ETRS89"].round().astype(int).astype(str)
-    RULE = {"A": "rule A, its own Catastro unit", "B": "rule B, shared ground floor split between doors"}
+    RULE = {"A": "rule A, its own Catastro unit", "B": "rule B, shared ground floor split between doors",
+            "D": "rule D, no shop unit in the Catastro: assumed from other units or the street front at its door",
+            "E": "rule E, assumed: the building's edge nearest its census door"}
 
     ans, why = [], []
     for k, r in z.iterrows():
@@ -100,6 +102,8 @@ def main():
     NMWHY = {"A: cut": "shared ground floor: estimated shape only (rule A, its own Catastro unit)",
              "B: cut": "shared ground floor: estimated shape only (rule B, ground floor split between doors)",
              "A: shape already fits its unit": "footprint fits its one shop unit: estimated shape = footprint (rule A)",
+             "D: cut": "no shop unit on the ground floor in the Catastro: estimated shape only (rule D, assumed)",
+             "D: shape already fits its unit": "no shop unit on the ground floor in the Catastro: estimated shape = footprint (rule D, assumed)",
              "no unit list": "no unit list in the Catastro",
              "no street facade": "no street facade on the building outline",
              "census door more than 8 m from the building": "census door more than 8 m from the building",
@@ -114,7 +118,10 @@ def main():
             return "no ground-floor footprint for its parcel"
         if w in NMWHY:
             return NMWHY[w]
-        return w.replace("A: ", "rule A: ").replace("B: ", "rule B: ").replace("2.5 m", "2,5 m")
+        if w.startswith("E: cut, after: "):                # rule E (shop_data.py rule_e): the fallback shape
+            return "estimated shape only (rule E, assumed: the building's edge nearest its census door; rules A/B/D gave none: %s)" % (
+                w[len("E: cut, after: "):].replace("2.5 m", "2,5 m"))
+        return w.replace("A: ", "rule A: ").replace("B: ", "rule B: ").replace("D: ", "rule D: ").replace("2.5 m", "2,5 m")
     # filled for "not modelled" and for every other premises with no real reading (e.g. "keep it a shop" with no clean outline)
     noreal = [m or (pd.isna(h) and hs != "NO") for m, h, hs in zip(nm, z["homes"], z["housing"])]
     z["nmwhy"] = [nmwhy(q) if k else None for q, k in zip(ekey, noreal)]
