@@ -159,3 +159,17 @@ labels compare existing homes with the limit a conversion project must meet; mee
 objects in Python 3.14) with no change in the data. With a bounding-box filter, three full runs gave the same file
 (v1 sha256 067564a2…). ENERGY v1.1: two runs on 2 Dec 2026 gave the same file (sha256 98a3b830…); check the hash
 of a new run against a second one.
+
+## CO2 (Dec 2026)
+
+`code/co2.py` -> `output/co2.json`: CO2 per shop (kg CO2/m²·yr, p25/median/p75) = the energy v1.1 range × the median
+CO2/energy ratio of ICAEN homes of the same age band (latest certificate per dwelling; 218,245 dwellings). City ratio
+0.209 kg CO2 per kWh of non-renewable primary energy (0.184–0.210 by age band).
+
+| | MWh/yr today | t CO2/yr today |
+|---|---|---|
+| All empty shops (5,303 with an area) | 92,770–170,720 | 19,384–35,671 |
+| Funnel candidates | 15,200–27,330 | 3,176–5,711 |
+
+Median shop: 37 kg CO2/m²·yr. An estimate from neighbouring homes, not a certificate of the shop.
+`code/inspect_energy.py` prints the input columns (read only).s
