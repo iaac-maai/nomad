@@ -264,7 +264,7 @@ def step_shapes():
         if ref and not (math.isnan(x) or math.isnan(y)) and not any(math.hypot(x - a, y - b) < 1.0 for a, b in doors[ref]):
             doors[ref].append((x, y))
 
-    out, n = {}, Counter()
+    out, n, fits = {}, Counter(), {}
     for r in rows:
         ref = (r[c("ref")] or "")[:14]
         s = S.get(ref)
@@ -316,6 +316,7 @@ def step_shapes():
             want = units[0]["m2"]
             if g.area <= OVER * want:
                 n["A: shape already fits its unit"] += 1
+                fits[key] = "A"                                 # its footprint IS its estimated shape (city_runs_cut.py runs it)
                 continue
             u0, u1 = 0.0, L
             if want / L < MIN_DEPTH:                            # a long front and a small unit: narrower, centred on the door
@@ -365,6 +366,7 @@ def step_shapes():
         n[rule + ": cut"] += 1
     json.dump(out, open(SITE / "cut_shells.json", "w", encoding="utf-8"), separators=(",", ":"))
     json.dump(dict(n), open(ROOT / "2_building/output/real_shops/cut_report.json", "w", encoding="utf-8"), indent=1)
+    json.dump(fits, open(ROOT / "2_building/output/real_shops/fits_unit.json", "w", encoding="utf-8"), indent=0)   # ref|x|y -> rule
     for k, v in sorted(n.items()):
         print("%6d  %s" % (v, k))
     print("cut shapes:", len(out))
