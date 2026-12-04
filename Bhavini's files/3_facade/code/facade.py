@@ -255,7 +255,8 @@ ASK = {"window": "window. balcony door. french window", "door": "entrance door",
        "balcony": "balcony railing"}
 ASK_GROUND = {"shopfront": "shop front. shop window. arched opening", "door": "entrance door. doorway"}   # 2nd look at the ground floor
 TILES = (3, 3)        # the photo is also read in overlapping tiles, enlarged, so small windows are seen
-COL_CHECK = {"window": (44, 93, 143), "door": (201, 138, 43), "shopfront": (63, 143, 90), "balcony": (196, 71, 58)}
+COL_CHECK = {"window": (44, 93, 143), "door": (201, 138, 43), "shopfront": (63, 143, 90), "balcony": (196, 71, 58),
+             "balcony door": (110, 155, 198)}
 OFFX = 0              # px from the true left edge to the crop
 _M = {}
 
@@ -270,8 +271,47 @@ def _model():
     return _M["dev"], _M["proc"], _M["model"]
 
 
+SAM3_MODEL = "facebook/sam3"         # name kept for the source text
+SAM3_DIR = ROOT / "tools/models/sam3"  # local copy (downloaded 2 Dec 2026 from the gated HF repo; no login needed)
+# Meta, SAM License (19 Nov 2025): research + commercial use, acknowledge SAM; gated on HF
+USE_SAM3 = "sam3" in sys.argv        # opt-in: `facade.py <ref> read sam3`, run in tools/sam3-venv (transformers 5)
+SAM3_SCORE = 0.40                    # an element SAM 3 is less sure of than this is left out
+
+
+def _sam3():
+    SAM3_SRC = str(SAM3_DIR) if (SAM3_DIR / "model.safetensors").exists() else SAM3_MODEL
+    if "sam3" not in _M:
+        import torch
+        from transformers import Sam3Model, Sam3Processor
+        dev = "cuda" if torch.cuda.is_available() else "cpu"
+        _M["sam3"] = (Sam3Processor.from_pretrained(SAM3_SRC), Sam3Model.from_pretrained(SAM3_SRC).to(dev).eval(), dev, torch)
+    return _M["sam3"]
+
+
+def sam3_find(im, words, threshold=SAM3_SCORE):
+    """SAM 3 (E56): finds every element named in `words` ("window. balcony door" = one search per phrase) and outlines
+    it; the tight box of each outline is returned, like the detector's boxes: [(box, score)] in picture pixels."""
+    proc, model, dev, torch = _sam3()
+    out = []
+    for phrase in [w.strip() for w in words.split(".") if w.strip()]:
+        inp = proc(images=im.convert("RGB"), text=phrase, return_tensors="pt").to(dev)
+        with torch.no_grad():
+            res = model(**inp)
+        r = proc.post_process_instance_segmentation(res, threshold=threshold, mask_threshold=0.5,
+                                                    target_sizes=inp.get("original_sizes").tolist())[0]
+        masks = r["masks"].cpu().numpy() if hasattr(r["masks"], "cpu") else np.asarray(r["masks"])
+        for m, s in zip(masks, r["scores"].tolist()):
+            ys, xs = np.nonzero(m)
+            if len(xs) < 20:
+                continue
+            out.append(([float(xs.min()), float(ys.min()), float(xs.max() + 1), float(ys.max() + 1)], float(s)))
+    return out
+
+
 def ask(im, words, threshold=0.25):
     """One question about one picture: boxes and scores (picture pixels)."""
+    if USE_SAM3:
+        return sam3_find(im, words, max(threshold, SAM3_SCORE))
     dev, proc, model = _model()
     inp = proc(images=im, text=words + ".", return_tensors="pt").to(dev)
     with _M["torch"].no_grad():
@@ -284,8 +324,26 @@ def ask(im, words, threshold=0.25):
 def detect(im, words=None):
     """Every element asked for in `words` (default ASK), on the whole picture and in enlarged overlapping tiles."""
     words = words or ASK
-    dev, proc, model = _model()
     W, H = im.size
+    if USE_SAM3:                                         # E56: SAM 3 finds and outlines; same views, same output
+        found = []
+        views = [(0, 0, W, H)] + [(int(min(i * W / (TILES[0] - 0.5) / 1.5, W - W / (TILES[0] - 0.5))),
+                                   int(min(j * H / (TILES[1] - 0.5) / 1.5, H - H / (TILES[1] - 0.5))),
+                                   int(min(i * W / (TILES[0] - 0.5) / 1.5, W - W / (TILES[0] - 0.5)) + W / (TILES[0] - 0.5)),
+                                   int(min(j * H / (TILES[1] - 0.5) / 1.5, H - H / (TILES[1] - 0.5)) + H / (TILES[1] - 0.5)))
+                                  for i in range(TILES[0]) for j in range(TILES[1])]
+        for (vx0, vy0, vx1, vy1) in views:
+            crop = im.crop((vx0, vy0, vx1, vy1))
+            k = 2 if (vx1 - vx0) < W else 1
+            crop = crop.resize((crop.width * k, crop.height * k))
+            for kind, w in words.items():
+                for box, s in sam3_find(crop, w):
+                    b = [box[0] / k + vx0, box[1] / k + vy0, box[2] / k + vx0, box[3] / k + vy0]
+                    if k > 1 and min(b[0] - vx0, vx1 - b[2], b[1] - vy0, vy1 - b[3]) < 3:
+                        continue                         # cut by the tile edge: another view sees it whole
+                    found.append({"kind": kind, "score": round(s, 2), "box": [round(v, 1) for v in b], "by": "sam3"})
+        return found
+    dev, proc, model = _model()
     views = [(0, 0, W, H)]
     tw, th = W / (TILES[0] - 0.5), H / (TILES[1] - 0.5)  # tiles overlap by half
     for i in range(TILES[0]):
@@ -360,10 +418,16 @@ def clean(found, corners):
 def building(ref):
     """The building from the Catastro footprint and NOMAD's heights: candidate street fronts (runs of nearly straight
     footprint edges >= 6 m; the photo picks one later), floors, LiDAR roof."""
-    h = next(r for r in csv.DictReader(open(ROOT / "2_building/output/heights/heights.csv", encoding="utf-8")) if r["ref"] == ref)
+    h = next((r for r in csv.DictReader(open(ROOT / "2_building/output/heights/heights.csv", encoding="utf-8")) if r["ref"] == ref), None)
     p = json.load(open(ROOT / "app/data/premises.json", encoding="utf-8"))
-    row = next(r for r in p["rows"] if r[6] == ref)
+    row = next((r for r in p["rows"] if r[6] == ref), None)
     b = json.load(gzip.open(ROOT / "0_shared_input/catastro/buildings.json.gz", "rt", encoding="utf-8"))[ref]
+    ent = json.load(open(ROOT / "0_shared_input/catastro/entrances.json", encoding="utf-8")).get(ref, [])
+    if h is None:                         # a building with no empty shop (not in heights.csv): Catastro floors, rough roof
+        up = max((q["up"] for q in b["parts"] if q.get("up")), default=1)
+        h = {"floors": up, "roof_p75": 3.4 * up, "roof_p50": 3.4 * up}      # only used to pick the side; LiDAR measures
+    if row is None:
+        row = [None, None, "Catastro " + ref, "no. " + "/".join(str(e[2]) for e in ent[:2])]
     area = lambda r: abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(r, r[1:]))) / 2
     ring = max((poly[0] for poly in b["foot"]), key=area)           # the main piece (a footprint can have small extra pieces)
     edges = list(zip(ring, ring[1:]))
@@ -378,9 +442,40 @@ def building(ref):
             runs.append((round(math.dist(a, c), 2), a, c))
         i = j + 1
     a, c = max(runs)[1:]
-    return {"address": f"{row[2].title()} {row[3]}", "front_m": round(math.dist(a, c), 2), "front": [a, c], "runs": runs,
-            "floors": int(h["floors"]), "roof_m": float(h["roof_p75"]), "roof_p50": float(h["roof_p50"]),
-            "foot": ring}
+    # FLOORS OF THE STREET FRONT (user, 26 Nov 2026: "fix floors"): the plot's tallest part is often set back behind the
+    # facade (Diagonal 415, Parlament 12); the photo only shows the part standing on the street front. Each candidate
+    # front gets the floors of the INSPIRE part with the most length along it; read() uses the one the photo picks.
+    run_floors = [front_floors(b, r[1], r[2]) or int(h["floors"]) for r in runs]
+    # the street front = the footprint side nearest the building's own entrance point (Catastro INSPIRE addresses);
+    # with no entrance point the photo's proportions pick the side, as before
+    street = None
+    if ent:
+        from shapely.geometry import LineString, Point
+        # the entrance of the address in the photo: the one with the address's number, else the first listed (a corner
+        # building also has an entrance on its other street, e.g. Diagonal 415 / no. 213)
+        own = [e for e in ent if row[0] is not None and str(e[2]) == str(row[3])] or ent[:1]
+        street = min(range(len(runs)), key=lambda k: min(LineString([runs[k][1], runs[k][2]]).distance(Point(e[0], e[1])) for e in own))
+    k0 = street if street is not None else runs.index(max(runs))
+    return {"address": f"{row[2].title()} {row[3]}" if row[0] is not None else f"{row[2]} {row[3]}", "front_m": runs[k0][0], "front": list(runs[k0][1:]), "runs": runs,
+            "street_run": street, "floors": run_floors[k0], "floors_plot": int(h["floors"]), "run_floors": run_floors,
+            "roof_m": float(h["roof_p75"]), "roof_p50": float(h["roof_p50"]), "foot": ring}
+
+
+def front_floors(b, a, c):
+    """Floors above ground of the INSPIRE building part that runs longest along the front a-c (within 0,3 m), or None."""
+    from shapely.geometry import LineString, Polygon
+    front = LineString([a, c])
+    best, best_len = None, 0.0
+    for p in b["parts"]:
+        if not p.get("up"):
+            continue
+        for poly in p["poly"]:
+            if len(poly[0]) < 3:
+                continue
+            ln = Polygon(poly[0]).buffer(0.3).intersection(front).length
+            if ln > best_len:
+                best, best_len = p["up"], ln
+    return best if best_len >= 0.3 * front.length else None
 
 
 def edges_of(img):
@@ -519,8 +614,15 @@ def read():
     ground = [f["box"][3] for f in found if f["kind"] in ("door", "shopfront")]
     base = int(np.median(ground)) if ground else pil.height - 1
     # which footprint side is in the photo (the old whole-plot scale is good enough to tell 21 m from 38 m)
-    L, a, c = min(info["runs"], key=lambda r: abs(math.log(r[0] / (right0 - left0) / (info["roof_m"] / (base - top)))))
+    if info.get("street_run") is not None:                    # the side with the building's entrance (Catastro)
+        L, a, c = info["runs"][info["street_run"]]
+    else:
+        L, a, c = min(info["runs"], key=lambda r: abs(math.log(r[0] / (right0 - left0) / (info["roof_m"] / (base - top)))))
     info.update(front_m=L, front=[a, c])
+    k_ = next(i_ for i_, r_ in enumerate(info["runs"]) if r_[1] == a and r_[2] == c)
+    if info["run_floors"][k_] != info["floors_plot"]:
+        print("floors: %d on this street front (the plot's tallest part has %d)" % (info["run_floors"][k_], info["floors_plot"]))
+    info["floors"] = info["run_floors"][k_]
     # HEIGHT, measured where the facade is: street = pavement in front; facade top = the front wall's top (cornice)
     fh = front_heights(a, c, info["foot"])
     H_c = fh["front_top_m"] if fh else info["roof_m"]
@@ -547,6 +649,7 @@ def read():
         pxm = (base - top) / H_c
         sx, sz = L / (right - left), 1 / pxm
     info["roof_m"] = H_c
+    sam_refine(pil, found)                                      # step 3 + SAM 2 outlines (E52), opt-in with "sam"
     for f in found:
         x0, y0, x1, y1 = f["box"]
         f["m"] = [round(max(0, (x0 + OFFX) * sx), 2), round(max(0, (base - y1) * sz), 2), round(min(L, (x1 + OFFX) * sx), 2), round((base - y0) * sz, 2)]
@@ -635,6 +738,9 @@ def read():
         elif not f.get("inferred"):
             z = (f["m"][1] + f["m"][3]) / 2
             f["floor"] = max(i for i, l in enumerate(lines) if l <= z + 1e-6)
+    raw = [dict(f, m=list(f["m"])) for f in found]
+    if "rules" in sys.argv:                                  # step 3a detection rules (E51), opt-in: see E52
+        found = detection_rules(found, lines, info["roof_m"])
     res = {"ref": REF, **{k: info[k] for k in ("address", "front_m", "front", "floors", "roof_m")},
            "facade_m": info["front_m"], "height_m": info["roof_m"], "floor_lines_m": lines, "floor_lines_measured_m": measured,
            "floor_rule": {"ground_m": round(float(g), 2), "upper_m": round(float(s_), 2), "cornice_band_m": band, "measured_minus_fit_m": resid},
@@ -643,9 +749,9 @@ def read():
            "px": {"left": left, "right": right, "crop_left": left0, "top": top, "base": base, "m_per_px_x": round(sx, 4), "m_per_px_z": round(sz, 4)},
            "check": f"edges chosen so the Catastro width fits the LiDAR height scale (off by {err:.2f} m); scale {1 / sx:.1f} px/m across, {1 / sz:.1f} px/m up",
            "lidar_front": info.get("lidar_front"),
-           "detector": MODEL + " (Apache-2.0)",
+           "detector": (SAM3_MODEL + " (SAM License, Meta)") if USE_SAM3 else (MODEL + " (Apache-2.0)"),
            "source": "Photo: Dirección General del Catastro, accessed 2026-11-10. Heights: ICGC LiDAR (CC BY 4.0). Drawing: NOMAD.",
-           "hidden": hidden, "items": found}
+           "hidden": hidden, "items": found, "items_raw": raw}
     json.dump(res, open(D / "facade.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     pil.save(D / "facade_crop.jpg", quality=88)
     d = ImageDraw.Draw(pil)                                    # private check picture (never published)
@@ -663,6 +769,153 @@ def read():
         cnt.setdefault(f["floor"], {}).setdefault(f["kind"], 0); cnt[f["floor"]][f["kind"]] += 1
     print(res["check"]); print(json.dumps({k: cnt[k] for k in sorted(cnt)})); print("floor lines", lines)
     print("floor heights", res["floor_heights_m"], "clear", res["clear_heights_m"], "edges px", left, right)
+
+
+# ======================================================================================================================
+# STEP 3a DETECTION RULES (user, 26 Nov 2026: "fix detection rules"; found by E50 in the City in 3D frame)
+#   The detector's own mistakes, fixed right after reading, before anything is drawn. Each rule says what it fixes.
+#   R1 balcony door: an opening that starts behind a balcony's railing is a balcony door seen only above the railing;
+#      it goes down to its floor (floor line + 5 cm threshold, our drawing value).
+#   R2 a tall "balcony" box (over 1,8 m) one bay wide (<= 3,2 m) on an upper floor is a balcony door with its railing:
+#      it becomes a balcony door (a wider one is a real balcony running along several bays and stays).
+#   R3 no opening crosses a floor line: the head stays 0,30 m under the next floor line (lintel + slab, our assumption),
+#      the sill stays on or above its own floor line.
+#   R4 repeat: openings of one kind on one floor share their sill and head (median); balcony doors on all middle upper
+#      floors share them measured from their floor line (the facade repeats; one-off misreads are outvoted).
+#   R5 duplicates: two openings of one kind on one floor that overlap more than half across AND up are one (the wider is kept);
+#      an opening under 30 % of the median size of its kind is dropped (a fragment, a sign, a shadow).
+#   R6 (E57, for SAM 3, which outlines glass and frame apart): two openings of any kind (not balconies) in one bay of one
+#      floor that overlap are one opening, the outline of both (balcony door > door > window).
+# ======================================================================================================================
+LINTEL = 0.30
+SILL_DOOR = 0.05
+SAM_MODEL = "facebook/sam2.1-hiera-large"      # Meta, Apache-2.0; ungated
+USE_SAM = "sam" in sys.argv                    # opt-in (E52): on the final drawing it moved Diagonal 413 away from the approved one
+
+
+def sam_refine(pil, found):
+    """E52 (user, 26 Nov 2026: "use the same rules and make SAM work accordingly"): SAM 2 traces the object inside each
+    detector box; the traced outline's tight box replaces the detector's box (the detector's own box is kept as
+    box_dino). The detection rules R1-R5 then run on these outlines as on any read. Tested (sam_rules_check.py):
+    about 1 cm closer to the approved facades than the detector's boxes with the same rules, one more opening of the
+    right kind on each. Skipped (with a note) when SAM 2 is not installed or "nosam" is given."""
+    if not USE_SAM or not found:
+        return
+    try:
+        import torch
+        from transformers import Sam2Model, Sam2Processor
+        if "sam" not in _M:
+            dev = "cuda" if torch.cuda.is_available() else "cpu"
+            _M["sam"] = (Sam2Processor.from_pretrained(SAM_MODEL), Sam2Model.from_pretrained(SAM_MODEL).to(dev).eval(), dev)
+        proc, model, dev = _M["sam"]
+    except Exception as e:                                   # no SAM here: the detector's boxes are used as before
+        print("SAM 2 not used (%s)" % str(e)[:80])
+        return
+    boxes = [list(map(float, f["box"])) for f in found]
+    inp = proc(images=pil.convert("RGB"), input_boxes=[boxes], return_tensors="pt").to(dev)
+    with torch.no_grad():
+        out = model(**inp, multimask_output=False)
+    masks = proc.post_process_masks(out.pred_masks.cpu(), inp["original_sizes"].cpu())[0][:, 0].numpy()
+    scores = out.iou_scores.cpu().numpy().reshape(-1)
+    used = 0
+    for f, mk, sc in zip(found, masks, scores):
+        ys, xs = np.nonzero(mk)
+        if len(xs) < 20:
+            continue
+        f["box_dino"] = f["box"]
+        f["box"] = [float(xs.min()), float(ys.min()), float(xs.max() + 1), float(ys.max() + 1)]
+        f["sam_score"] = round(float(sc), 3)
+        used += 1
+    print("SAM 2 outlines: %d of %d boxes" % (used, len(found)))
+
+
+def detection_rules(found, lines, roof):
+    """Apply R1-R5 to the read openings (metres: [x0, sill, x1, head]); returns the cleaned list, each fix noted in
+    f['rules'] so the check picture and the user can see what changed."""
+    n = len(lines)
+    top = lines[-1] + (lines[-1] - lines[-2] if n > 2 else 3.0)          # top of the top floor
+    nxt = lambda i: lines[i + 1] if i + 1 < n else min(top, roof)
+    note = lambda f, r: f.setdefault("rules", []).append(r)
+    ops = [f for f in found if not f.get("inferred")]
+    bal = [f for f in ops if f["kind"] == "balcony"]
+    for f in ops:                                                      # R2
+        x0, z0, x1, z1 = f["m"]
+        if f["kind"] == "balcony" and f.get("floor", 0) >= 1 and z1 - z0 > 1.8 and x1 - x0 <= 3.2:   # one bay only
+            f["kind"] = "balcony door"; note(f, "R2")
+    for f in ops:                                                      # R1
+        if f["kind"] not in ("window", "door", "balcony door"):
+            continue
+        x0, z0, x1, z1 = f["m"]
+        i = f.get("floor", 0)
+        if i < 1:
+            continue
+        for b in bal:
+            bx0, bz0, bx1, bz1 = b["m"]
+            over = max(0, min(x1, bx1) - max(x0, bx0)) / max(1e-6, x1 - x0)
+            if over >= 0.5 and bz0 - 0.3 <= z0 <= bz1 + 0.6 and b.get("floor") == i:
+                f["kind"] = "balcony door"
+                f["m"][1] = round(lines[i] + SILL_DOOR, 2); note(f, "R1")
+                break
+    for f in ops:                                                      # R3
+        i = f.get("floor", 0)
+        if f["kind"] == "balcony":
+            continue
+        hi = nxt(i) - LINTEL
+        if f["m"][3] > hi + 0.05:
+            f["m"][3] = round(hi, 2); note(f, "R3 head")
+        lo = lines[i] + (SILL_DOOR if f["kind"] in ("balcony door", "door", "shopfront") and i >= 1 else 0.0)
+        if f["m"][1] < lo - 0.05:
+            f["m"][1] = round(lo, 2); note(f, "R3 sill")
+    # R4: same kind on one floor -> shared sill and head; balcony doors on middle floors share them from the floor line
+    groups = {}
+    for f in ops:
+        if f["kind"] != "balcony":
+            groups.setdefault((f.get("floor", 0), f["kind"]), []).append(f)
+    for (i, k), g in groups.items():
+        if len(g) >= 2:
+            s = float(np.median([f["m"][1] for f in g])); h = float(np.median([f["m"][3] for f in g]))
+            for f in g:
+                if abs(f["m"][1] - s) > 0.05 or abs(f["m"][3] - h) > 0.05:
+                    f["m"][1], f["m"][3] = round(s, 2), round(h, 2); note(f, "R4 floor")
+    mid = [f for f in ops if f["kind"] == "balcony door" and 2 <= f.get("floor", 0) <= n - 2]
+    if len({f["floor"] for f in mid}) >= 2:
+        rs = float(np.median([f["m"][1] - lines[f["floor"]] for f in mid]))
+        rh = float(np.median([f["m"][3] - lines[f["floor"]] for f in mid]))
+        for f in mid:
+            s, h = round(lines[f["floor"]] + rs, 2), round(lines[f["floor"]] + rh, 2)
+            if abs(f["m"][1] - s) > 0.05 or abs(f["m"][3] - h) > 0.05:
+                f["m"][1], f["m"][3] = s, h; note(f, "R4 repeat")
+    # R5: duplicates and fragments
+    keep = []
+    for f in sorted(ops, key=lambda f: -(f["m"][2] - f["m"][0])):
+        dup = next((k for k in keep if k["kind"] == f["kind"] and k.get("floor") == f.get("floor")
+                    and max(0, min(k["m"][2], f["m"][2]) - max(k["m"][0], f["m"][0])) > 0.5 * (f["m"][2] - f["m"][0])
+                    and max(0, min(k["m"][3], f["m"][3]) - max(k["m"][1], f["m"][1])) > 0.5 * (f["m"][3] - f["m"][1])), None)
+        if dup is not None and f["kind"] != "balcony":
+            note(dup, "R5 merged a duplicate"); continue
+        # R6 (E57, SAM 3 outlines glass and frame apart): two openings of any kind (not balconies) in one bay of one
+        # floor that overlap -> one opening, the outline of both; balcony door > door > window
+        twin = next((k for k in keep if k["kind"] != "balcony" and f["kind"] != "balcony" and k.get("floor") == f.get("floor")
+                     and max(0, min(k["m"][2], f["m"][2]) - max(k["m"][0], f["m"][0])) > 0.5 * min(k["m"][2] - k["m"][0], f["m"][2] - f["m"][0])
+                     and max(0, min(k["m"][3], f["m"][3]) - max(k["m"][1], f["m"][1])) > 0.3 * min(k["m"][3] - k["m"][1], f["m"][3] - f["m"][1])), None)
+        if twin is not None:
+            rank = {"balcony door": 3, "door": 2, "shopfront": 2, "window": 1}
+            if rank.get(f["kind"], 0) > rank.get(twin["kind"], 0):
+                twin["kind"] = f["kind"]
+            twin["m"] = [min(twin["m"][0], f["m"][0]), min(twin["m"][1], f["m"][1]), max(twin["m"][2], f["m"][2]), max(twin["m"][3], f["m"][3])]
+            note(twin, "R6 joined an overlapping opening"); continue
+        keep.append(f)
+    size = {}
+    for f in keep:
+        size.setdefault(f["kind"], []).append((f["m"][2] - f["m"][0]) * (f["m"][3] - f["m"][1]))
+    med = {k: float(np.median(v)) for k, v in size.items()}
+    out = [f for f in keep if (f["m"][2] - f["m"][0]) * (f["m"][3] - f["m"][1]) >= 0.3 * med[f["kind"]]]
+    dropped = len(keep) - len(out)
+    out += [f for f in found if f.get("inferred")]
+    fixed = sum(1 for f in out if f.get("rules"))
+    print("detection rules: %d openings fixed, %d duplicates merged, %d fragments dropped" % (
+        fixed, len(ops) - len(keep), dropped))
+    return out
 
 
 # ======================================================================================================================
@@ -885,7 +1138,7 @@ def analyse():
     for k, y0, y1 in B:
         ti = next(i for i, t in enumerate(types) if k in t)
         cv2.rectangle(show, (2, y0 + 2), (show.shape[1] - 3, y1 - 2), colours[ti % 4], 3)
-        cv2.putText(show, "floor %d: type %s" % (k, "ABCD"[ti]), (8, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, colours[ti % 4], 2)
+        cv2.putText(show, "floor %d: type %s" % (k, chr(65 + ti)), (8, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, colours[ti % 4], 2)
     cv2.rectangle(show, (2, g_top), (show.shape[1] - 3, base - 2), (60, 60, 60), 3)
     for o in inv["ground"]:
         cv2.rectangle(show, (int(o["x0"] / sx), int(base - o["head"] / sz)), (int(o["x1"] / sx), base - 3), (0, 140, 255) if o["kind"] == "door" else (90, 160, 60), 3)
@@ -895,7 +1148,7 @@ def analyse():
         for o in ops:
             c = (60, 60, 200) if o["kind"] == "balcony" else (200, 90, 40)
             cv2.rectangle(p, (int(o["x0"] / sx * 2), int((hb - o["head"] / sz) * 2)), (int(o["x1"] / sx * 2), int((hb - o["sill"] / sz) * 2)), c, 3)
-        cv2.putText(p, "type %s (floors %s)" % ("ABCD"[ti], ",".join(map(str, types[ti]))), (8, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 0), 2)
+        cv2.putText(p, "type %s (floors %s)" % (chr(65 + ti), ",".join(map(str, types[ti]))), (8, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 0), 2)
         panels.append(p)
     right = np.vstack([cv2.copyMakeBorder(p, 6, 6, 6, 6, cv2.BORDER_CONSTANT, value=(255, 255, 255)) for p in panels])
     hgt = max(show.shape[0], right.shape[0])
@@ -903,10 +1156,10 @@ def analyse():
     cv2.imwrite(str(D / "analysis_PRIVATE.jpg"), np.hstack([pad(show), pad(right)]), [cv2.IMWRITE_JPEG_QUALITY, 88])
     print("tilt left in the photo: %.2f deg at the top, %.2f deg at the bottom (taken out)" % tilt)
     print("floors lined up (shift, m):", inv["shift_m"])
-    print("floor types:", {"ABCD"[i]: t for i, t in enumerate(types)})
+    print("floor types:", {chr(65 + i): t for i, t in enumerate(types)})
     print("similarity:", inv["similarity"])
     for i, t in enumerate(inv["types"]):
-        print("type %s openings:" % "ABCD"[i], [(o["kind"], o["x0"], o["x1"], o["sill"], o["head"]) for o in t["openings"]])
+        print("type %s openings:" % chr(65 + i), [(o["kind"], o["x0"], o["x1"], o["sill"], o["head"]) for o in t["openings"]])
     print("ground:", [(o["kind"], o["x0"], o["x1"], o["head"]) for o in inv["ground"]])
 
 
@@ -1213,7 +1466,7 @@ def elevation(f, ops):
         ax.text(W + 0.4, z + 0.8, f"floor {fl}  +{z:.1f} m", fontsize=6.5, family="monospace", va="center")
     for o in ops:
         if o["kind"] == "balcony":
-            ax.add_patch(Rectangle((o["x0"], o["sill"]), o["x1"] - o["x0"], 1.0, fc="none", ec=COL["balcony"], lw=1.4, hatch="||||",
+            ax.add_patch(Rectangle((o["x0"], o["sill"]), o["x1"] - o["x0"], (o["head"] - o["sill"]) if o.get("head", 0) > o["sill"] else 1.0, fc="none", ec=COL["balcony"], lw=1.4, hatch="||||",
                                    ls=(0, (3, 2)) if o.get("inferred") else "-"))
         else:
             ax.add_patch(Rectangle((o["x0"], o["sill"]), o["x1"] - o["x0"], o["head"] - o["sill"], fc=COL[o["kind"]], ec=INK, lw=0.6,
@@ -1228,7 +1481,7 @@ def elevation(f, ops):
     ax.annotate("", (0, -1.2), (W, -1.2), arrowprops=dict(arrowstyle="<->", lw=0.8))
     ax.text(W / 2, -2.2, f"{W:.1f} m street front (Catastro)", ha="center", fontsize=7, family="monospace")
     ax.annotate("", (-1.2, 0), (-1.2, H), arrowprops=dict(arrowstyle="<->", lw=0.8))
-    ax.text(-2.0, H / 2, f"{H:.1f} m (ICGC LiDAR)", rotation=90, ha="center", va="center", fontsize=7, family="monospace")
+    ax.text(-2.0, H / 2, f"{H:.1f} m (" + ("City in 3D model" if f.get("fit") else "ICGC LiDAR") + ")", rotation=90, ha="center", va="center", fontsize=7, family="monospace")
     for k, c in COL.items():
         ax.add_patch(Rectangle((0, 0), 0, 0, fc=c, label=k))
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.06), ncol=4, frameon=False, fontsize=7)
@@ -1309,9 +1562,9 @@ def floors_uniform(f):
     f["floor_lines_m"] = lines
     f["floor_rule"] = {"ground_m": g, "upper_m": s_, "cornice_band_m": round(f["height_m"] - (g + (n - 1) * s_), 2),
                        "rounded_to_m": 0.05, "fit_rms_m": round(e, 2), "measured_m": meas,
-                       "city_model_m": round(5 + 3 * (n - 1), 1), "lidar_top_m": f["height_m"]}
+                       "city_model_m": round(GROUND_M + UPPER_M * (n - 1), 1), "lidar_top_m": f["height_m"]}
     print("floors: ground %.2f m, every upper floor %.2f m (5 cm steps; photo fit %.2f m rms); top floor ends at %.2f m, "
-          "LiDAR facade top %.2f m, city model estimate %.1f m" % (g, s_, e, g + (n - 1) * s_, f["height_m"], 5 + 3 * (n - 1)))
+          "LiDAR facade top %.2f m, city model estimate %.1f m" % (g, s_, e, g + (n - 1) * s_, f["height_m"], GROUND_M + UPPER_M * (n - 1)))
     return f
 
 
@@ -1418,12 +1671,182 @@ def export():
             "rule": f.get("floor_rule"), "axis": o.get("axis"), "street_z": (f.get("lidar_front") or {}).get("street_z"),
             "ops": [[x["floor"], x["kind"], x["x0"], x["x1"], x["sill"], x["head"], int(bool(x.get("inferred")))] for x in o["openings"]],
             "hidden": [h["m"] for h in o.get("hidden") or []],
-            "source": "Facade read by NOMAD from the Catastro facade photo (Dirección General del Catastro, accessed 2026-11-10); "
-                      "heights ICGC LiDAR (CC BY 4.0).",
+            "source": f.get("source_text") or "Facade read by NOMAD from the Catastro facade photo (Dirección General del Catastro, accessed 2026-11-10); "
+                      + ("heights on the City in 3D model (%g m ground floor + %g m per upper floor)." % (f["floor_rule"]["ground_m"], f["floor_rule"]["upper_m"]) if f.get("fit")
+                         else "heights ICGC LiDAR (CC BY 4.0)."),
         }
     json.dump(out, open(ROOT / "app/data/facades.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(len(out), "approved facades ->", ROOT / "app/data/facades.json", "| waiting for approval:",
           sorted(p.parent.name for p in (ROOT / "3_facade/output").glob("*/openings.json") if p.parent.name not in ok))
+
+
+RAIL = 0.9            # m, balcony rail drawn this high (a typical rail; NOMAD's drawing choice, not a measured value)
+# DEFAULT FLOOR HEIGHTS (user, 30 Nov 2026: "lets keep it 4.5 + 3"), the same rule as the app's City in 3D. Evidence: ICGC
+# LiDAR over the Catastro buildings, ground floors median 5,1 m (middle half 4,3-6,0, 1,513 buildings), upper floors
+# median 2,97 m (5,913 buildings); a user can give any building its own (fit_model ground=.. upper=..).
+GROUND_M = 4.5
+UPPER_M = 3.0
+
+
+def columns():
+    """ONE COLUMN GRID (user, 25 Nov 2026: "fix 1-4"): an approved facade is tidied to the columns its typical floors show.
+    1. Columns = the centres of the openings on the typical floors (the most frequent number of doors/windows per floor;
+       the median centre of each rank).
+    2. A floor whose openings do not sit on those columns (other count, or a centre > 0,5 m off) is rebuilt: one opening
+       per column, as wide as that floor's own opening that already sits on a column (else the typical width), at the
+       floor's median sill and head; the head stays >= 0,6 m below the facade top. Rebuilt openings not seen in the
+       photo are marked inferred.
+    3. Balconies: one that joins some (not all) columns is split into one per column at the typical balcony width; one
+       running the whole front is kept (a continuous balcony). Every rail is RAIL m high.
+    The version before is kept in approved/<ref>/before_columns/."""
+    import shutil
+    from collections import Counter
+    keep = ROOT / "3_facade/output/approved" / REF
+    old = keep / "before_columns"
+    if not old.exists():
+        old.mkdir()
+        for n_ in ("facade.json", "openings.json", "elevation.png"):
+            shutil.copy2(keep / n_, old / n_)
+    f = json.load(open(old / "facade.json", encoding="utf-8"))
+    o = json.load(open(old / "openings.json", encoding="utf-8"))
+    ops, W, H = o["openings"], o["facade_m"], o["height_m"]
+    floors = sorted({x["floor"] for x in ops})
+    mid = lambda x: (x["x0"] + x["x1"]) / 2
+    holes = {fl: sorted((x for x in ops if x["floor"] == fl and x["kind"] != "balcony" and fl > 0), key=mid) for fl in floors}
+    n = Counter(len(v) for fl, v in holes.items() if v).most_common(1)[0][0]
+    typical = [v for v in holes.values() if len(v) == n]
+    C = [round(float(np.median([mid(v[i]) for v in typical])), 2) for i in range(n)]
+    w_typ = float(np.median([x["x1"] - x["x0"] for v in typical for x in v]))
+    gap = min(b - a for a, b in zip(C, C[1:]))
+    on_col = lambda x: min(abs(mid(x) - c) for c in C) <= 0.5
+    covers = lambda x: [c for c in C if x["x0"] - 0.3 <= c <= x["x1"] + 0.3]
+    out, log = [x for x in ops if x["floor"] == 0], []
+    for fl in floors:
+        if fl == 0:
+            continue
+        hs = holes[fl]
+        if len(hs) == n and all(on_col(x) for x in hs):
+            out += hs
+        elif hs:
+            # one opening per column: an opening near the column keeps its own width (re-centred); one spanning several
+            # columns is split, each part as wide as this floor's narrowest one-column opening; an empty column gets that too
+            single = [x["x1"] - x["x0"] for x in hs if len(covers(x)) <= 1]
+            w1 = min(single) if single else w_typ
+            sill = float(np.median([x["sill"] for x in hs]))
+            head = min(float(np.median([x["head"] for x in hs])), H - 0.6)
+            kind = Counter(x["kind"] for x in hs).most_common(1)[0][0]
+            for c in C:
+                near = [x for x in hs if abs(mid(x) - c) < gap / 2 and len(covers(x)) <= 1]
+                span = [x for x in hs if len(covers(x)) > 1 and c in covers(x)]
+                w = (near[0]["x1"] - near[0]["x0"]) if near else w1
+                src = (near or span or [None])[0]
+                out.append({"floor": fl, "kind": kind, "x0": round(c - w / 2, 2), "x1": round(c + w / 2, 2), "sill": round(sill, 2),
+                            "head": round(head, 2), "inferred": bool(src.get("inferred")) if src else True})
+            log.append(f"floor {fl}: {len(hs)} openings -> {n} on the columns, widths "
+                       f"{[round(x['x1'] - x['x0'], 2) for x in out if x['floor'] == fl and x['kind'] != 'balcony']}, {sill:.2f}-{head:.2f} m")
+        bal = [x for x in ops if x["floor"] == fl and x["kind"] == "balcony"]
+        singles = [x for x in bal if sum(x["x0"] - 0.3 <= c <= x["x1"] + 0.3 for c in C) == 1]
+        wb = float(np.median([x["x1"] - x["x0"] for x in singles])) if singles else None
+        for x in bal:
+            cover = [c for c in C if x["x0"] - 0.3 <= c <= x["x1"] + 0.3]
+            if 1 < len(cover) < n and wb is None:
+                wb = float(np.median([y["x1"] - y["x0"] for y in ops if y["kind"] == "balcony"
+                                      and sum(y["x0"] - 0.3 <= c <= y["x1"] + 0.3 for c in C) == 1]))
+            if 1 < len(cover) < n:
+                for c in cover:
+                    out.append({**x, "x0": round(c - wb / 2, 2), "x1": round(c + wb / 2, 2), "head": round(x["sill"] + RAIL, 2)})
+                log.append(f"floor {fl}: balcony over {len(cover)} columns split into {len(cover)}")
+            else:
+                out.append({**x, "head": round(x["sill"] + RAIL, 2)})
+    o["openings"] = out
+    o["columns_m"] = C
+    o["per_floor"] = {str(fl): dict(Counter(x["kind"] for x in out if x["floor"] == fl)) for fl in floors}
+    note = "tidied to one column grid (user, 25 Nov 2026); before: approved/%s/before_columns" % REF
+    o["columns_note"] = f["columns_note"] = note
+    json.dump(f, open(keep / "facade.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(o, open(keep / "openings.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    global D
+    D = keep
+    elevation(f, out)
+    print("columns (m):", C, "| typical width %.2f m" % w_typ)
+    print("\n".join(log))
+    export()
+
+
+def floor_heights_arg():
+    """Ground and upper floor heights for this run: "ground=4.7 upper=3.1" on the command line, else the defaults."""
+    g, u = GROUND_M, UPPER_M
+    for a in sys.argv[1:]:
+        if a.startswith("ground="):
+            g = float(a.split("=", 1)[1].replace(",", "."))
+        if a.startswith("upper="):
+            u = float(a.split("=", 1)[1].replace(",", "."))
+    return g, u
+
+
+def fit_model():
+    """FIT TO THE CITY IN 3D (user, 22 Nov 2026: "the 3D model dimensions are right"): the approved facade is redrawn to the
+    model's size: width = the Catastro street front, ground floor GROUND_M, every upper floor UPPER_M (the City in 3D rule,
+    ground + upper x (floors - 1); since 30 Nov 2026 4,5 m + 3 m, user's choice, and any building can be given its own:
+    facade.py <ref> fit_model ground=4.7 upper=3.1). Each opening keeps its floor and its place in that floor (sill and
+    head scaled to the new floor height); the cornice band above the top floor goes. The LiDAR-measured copy is kept in
+    approved/<ref>/lidar/. A facade already fitted is re-fitted from its current drawing (so the column grid stays), and
+    the drawing before is kept in approved/<ref>/before_heights_<ground>_<upper>/."""
+    import shutil
+    keep = ROOT / "3_facade/output/approved" / REF
+    old = keep / "lidar"
+    if not old.exists():                                        # keep the measured version once, never overwrite it
+        old.mkdir()
+        for n_ in ("facade.json", "openings.json", "elevation.png"):
+            shutil.copy2(keep / n_, old / n_)
+    g1, u1 = floor_heights_arg()
+    cur = json.load(open(keep / "facade.json", encoding="utf-8"))
+    if cur.get("fit"):                                          # already on the model: start from the current drawing
+        bak = keep / ("before_heights_%g_%g" % (g1, u1))
+        bak.mkdir(exist_ok=True)
+        for n_ in ("facade.json", "openings.json", "elevation.png"):
+            shutil.copy2(keep / n_, bak / n_)
+        f, o = cur, json.load(open(keep / "openings.json", encoding="utf-8"))
+        n = o["floors"]
+        L0, top0 = o["floor_lines_m"], o["height_m"]
+        measured = f["floor_rule"].get("measured", f["floor_rule"])
+    else:
+        f = json.load(open(old / "facade.json", encoding="utf-8"))
+        o = json.load(open(old / "openings.json", encoding="utf-8"))
+        n = o["floors"]
+        L0 = o["floor_lines_m"]                                  # measured floor lines
+        top0 = L0[-1] + f["floor_rule"]["upper_m"]               # measured top of the top floor (cornice band left out)
+        measured = f["floor_rule"]
+    L1 = [0.0] + [round(g1 + u1 * k, 2) for k in range(n - 1)]  # the model's floor lines
+    H1 = round(g1 + u1 * (n - 1), 2)
+    knots0, knots1 = L0 + [top0], L1 + [H1]
+
+    def z(v):                                                    # measured height -> model height, floor by floor
+        if v >= top0:
+            return H1
+        k = max(i for i in range(len(knots0) - 1) if knots0[i] <= v)
+        return round(knots1[k] + (v - knots0[k]) * (knots1[k + 1] - knots1[k]) / (knots0[k + 1] - knots0[k]), 2)
+
+    for x in o["openings"]:
+        x["sill"], x["head"] = z(x["sill"]), z(x["head"])
+        if x["kind"] == "balcony" and o.get("columns_m"):        # a tidied rail keeps its own height (RAIL), not scaled
+            x["head"] = round(x["sill"] + RAIL, 2)
+    for h in o.get("hidden") or []:
+        h["m"] = [h["m"][0], z(h["m"][1]), h["m"][2], z(min(h["m"][3], top0))]
+    note = ("fitted to the City in 3D: ground floor %g m, upper floors %g m (defaults %g + %g, user 30 Nov 2026); "
+            "measured copy in approved/%s/lidar" % (g1, u1, GROUND_M, UPPER_M, REF))
+    o.update(height_m=H1, floor_lines_m=L1, fit=note)
+    f.update(height_m=H1, roof_m=H1, floor_lines_m=L1, floor_heights_m=[g1] + [u1] * (n - 1),
+             clear_heights_m=[round(g1 - 0.3, 2)] + [round(u1 - 0.3, 2)] * (n - 1), hidden=o.get("hidden"), fit=note,
+             floor_rule={"ground_m": g1, "upper_m": u1, "cornice_band_m": 0.0,
+                         "source": "City in 3D model (%g m ground floor + %g m per upper floor)" % (g1, u1), "measured": measured})
+    json.dump(f, open(keep / "facade.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(o, open(keep / "openings.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    global D
+    D = keep                                                     # the drawing goes next to the approved copy
+    elevation(f, o["openings"])
+    print("fitted %s to the model: %.2f x %.2f m, lines %s" % (REF, f["facade_m"], H1, L1))
+    export()
 
 
 # ======================================================================================================================
@@ -1431,6 +1854,10 @@ def export():
 if __name__ == "__main__":
     if "approve" in sys.argv[1:]:
         approve(); sys.exit()
+    if "fit_model" in sys.argv[1:]:
+        fit_model(); sys.exit()
+    if "columns" in sys.argv[1:]:
+        columns(); sys.exit()
     steps = [a for a in sys.argv[1:] if a in ("straighten", "read", "analyse", "draw", "export")] or ["straighten", "read", "analyse"]
     for s in steps:
         print("== STEP", {"straighten": "1 STRAIGHTEN", "read": "3 READ", "analyse": "3b ANALYSE", "draw": "4 DRAW", "export": "5 EXPORT"}[s], REF)
