@@ -1,0 +1,40 @@
+{
+ "ref": "0153603DF3805C",
+ "address": "No. 28 (0153603)",
+ "status": "draft",
+ "facade_m": 8.69,
+ "floors": 4,
+ "height_m": 13.5,
+ "height_from": "model",
+ "lr": [
+  [
+   430044.54,
+   4585186.97
+  ],
+  [
+   430037.93,
+   4585181.33
+  ]
+ ],
+ "source": "F1_2023-03",
+ "ops": [
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 0.76,
+   "x1": 5.44,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   -0.0,
+   8.69,
+   4
+  ]
+ ],
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on F1_2023-03 (1 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet. WEAK READ: fewer than 2 columns seen; needs reading by eye."
+}

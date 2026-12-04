@@ -1,0 +1,139 @@
+{
+ "ref": "9933107DF2893D",
+ "source": "V2_2022-02",
+ "also_checked": [
+  "V1_2023-03",
+  "V3_2022-01",
+  "V6_2016-02 (failed: black tiles)"
+ ],
+ "edges_m": [
+  -2.0,
+  13.9
+ ],
+ "left_neighbour": "the glass corner tower of the same block end (chamfer, set back)",
+ "boundary": "The building is the brown brick block only (user 3 Dec: a clear change of material = a different building): left -2,0 m at the glass rounded corner tower, right 13,9 m at 373's neo-gothic front, top 21,4 m where the brick parapet ends. The glazed band and the curved glass penthouse above it belong to the glass corner building behind, not to this front.",
+ "levels_m": [
+  0,
+  3.6,
+  6.85,
+  10.1,
+  13.2,
+  16.5
+ ],
+ "floors_seen": "G + 5 = 6 floors of brick, top 21,4 m (the model counts 8 floors because it includes the glass building's upper floors behind). Drawn at the actual height.",
+ "columns": [
+  0.55,
+  3.5,
+  6.0,
+  8.5,
+  11.4
+ ],
+ "symmetry": "axis 5,95 m. 0,55/11,4 and 3,5/8,5 mirror within 0,1 m: PASSED.",
+ "inferred_by": "repetition (the plane tree hides the middle column on floors 1-3)",
+ "ground": [
+  [
+   "s",
+   -0.6,
+   1.1,
+   true
+  ],
+  [
+   "s",
+   3.0,
+   6.0,
+   true
+  ],
+  [
+   "s",
+   6.6,
+   8.7,
+   true
+  ],
+  [
+   "s",
+   10.6,
+   12.2,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "cols": [
+    0.55,
+    3.5,
+    6.0,
+    8.5,
+    11.4
+   ],
+   "k": "w",
+   "w": 1.1,
+   "hidden": [
+    [
+     1,
+     6.0
+    ],
+    [
+     2,
+     6.0
+    ],
+    [
+     3,
+     6.0
+    ]
+   ]
+  },
+  {
+   "floors": [
+    5
+   ],
+   "cols": [
+    0.55,
+    11.4
+   ],
+   "k": "w",
+   "w": 1.1
+  }
+ ],
+ "extra": [
+  [
+   "g",
+   5,
+   3.0,
+   9.1,
+   true
+  ]
+ ],
+ "notes": "1980s-90s office block: brown brick cladding, 5 even bays of tall narrow windows, one wide glazed opening across the 3 middle bays on floor 5, brick parapet at 21,4 m. Ground: 4 shop fronts (bank and shops), no street door. Behind and above: the glass corner building's glazed band and curved penthouse (not this front).",
+ "top_m": 21.4,
+ "opening_h": {
+  "window": [
+   0.4,
+   2.9
+  ],
+  "gallery": [
+   0.45,
+   2.85
+  ]
+ },
+ "ground_head_m": 3.3,
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "material change = different building: the 2 top floors are not this building; the 'door' next to the shop fronts is a shop front",
+   "images": [
+    "private/facade_corrections_PRIVATE/9933107DF2893D/20261203_082037_670.png",
+    "private/facade_corrections_PRIVATE/9933107DF2893D/20261203_082123_995.png",
+    "private/facade_corrections_PRIVATE/9933107DF2893D/20261203_082243_128.png"
+   ],
+   "done": "top 21,4 m at the brick parapet, glazed attic + penthouse removed; levels and window heights re-read; ground = 4 shop fronts, same height",
+   "before": "copy in session scratchpad"
+  }
+ ],
+ "height_from": "model (City in 3D size is always right, user 3 Dec); photo floors scaled to it"
+}

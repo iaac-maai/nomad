@@ -1,0 +1,20 @@
+{
+ "ref": "9632707DF2893B",
+ "source": "V4_2019-03",
+ "also_checked": ["V1/V2/V3 (trunks, a lamp post)", "V5_2015-03 / V6_2014-02 (dark glass)", "V7_2008-09 (BEFORE: the same block; no change seen)", "V8 (summer)"],
+ "edges_m": [-1.0, 32.6],
+ "left_neighbour": "the cream stone block (left)",
+ "boundary": "Left -1,0 m: the dark vertical stair strip of the glass building starts after the cream stone neighbour. Right 32,6 m: the rounded glass corner ends at the side street (flags of the next corner). Read 33,6 m vs Catastro 32,72 m: 0,9 m long (the rounded corner is drawn flat).",
+ "levels_m": [0, 6.0, 9.3, 12.6, 15.6, 18.8, 22.0, 25.2, 28.6],
+ "floors_seen": "a double-height glazed ground floor + 8 curtain-wall floors = 9, plus a roof terrace railing and a set-back plant floor under a flat canopy (~30-33 m)",
+ "columns": [14.15, 30.45],
+ "symmetry": "full curtain wall with a rounded right corner: no axis, FAILED. Every floor the same: repetition.",
+ "inferred_by": "nothing hidden behind solid objects (bare trees over glass)",
+ "ground": [["s", 0.5, 15.0, true], ["d", 15.0, 17.5, true], ["s", 17.5, 32.0, true]],
+ "main_door_x": 16.2,
+ "typical": [
+  {"floors": [1, 2, 3, 4, 5, 6, 7, 8], "cols": [13.6], "k": "g", "w": 28.2},
+  {"floors": [1, 2, 3, 4, 5, 6, 7, 8], "cols": [30.45], "k": "g", "w": 4.2}
+ ],
+ "notes": "2000s office block: an all-glass curtain wall with horizontal bands at every floor, a rounded glass corner on the right, a double-height glazed ground floor (bookshop, entrance), a roof terrace and a set-back plant floor. Office use; not homes."
+}

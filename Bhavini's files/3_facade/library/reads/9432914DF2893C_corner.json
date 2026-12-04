@@ -1,0 +1,422 @@
+{
+ "ref": "9432914DF2893C",
+ "kind": "corner",
+ "symmetry": "corner tower mirrored on its own axis; side street and main front share one language (balcony columns, long floor-1 balcony, dormers between columns); fronts themselves not symmetric.",
+ "faces": [
+  {
+   "name": "side street",
+   "source": "F0_V2_2022-01",
+   "views_used": [
+    "F0_V1_2014-01",
+    "F0_V3_2023-03"
+   ],
+   "notes": "pink render side street: an arched-window bay at each end (2,4 / 23,6 m), five balcony columns at equal 3,3 m between (5,8-19,0), a long iron balcony on floor 1 (4,3-20,2), slate mansard with oval dormers centred BETWEEN the columns (same language as the main front). Zara Home shops on the ground.",
+   "ground": [
+    [
+     "s",
+     1.3,
+     3.6,
+     true
+    ],
+    [
+     "s",
+     5.3,
+     9.9,
+     true
+    ],
+    [
+     "s",
+     11.3,
+     13.8,
+     true
+    ],
+    [
+     "s",
+     15.4,
+     19.8,
+     true
+    ],
+    [
+     "s",
+     22.3,
+     24.9,
+     true
+    ]
+   ],
+   "long": [
+    [
+     1,
+     4.3,
+     20.2,
+     true
+    ]
+   ],
+   "extra": [],
+   "typical": [
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "cols": [
+      2.4,
+      23.6
+     ],
+     "k": "w",
+     "w": 1.2
+    },
+    {
+     "floors": [
+      1
+     ],
+     "cols": [
+      5.8,
+      9.1,
+      12.4,
+      15.7,
+      19.0
+     ],
+     "k": "bd",
+     "w": 1.1
+    },
+    {
+     "floors": [
+      2,
+      3,
+      4
+     ],
+     "cols": [
+      5.8,
+      9.1,
+      12.4,
+      15.7,
+      19.0
+     ],
+     "k": "bd",
+     "w": 1.1,
+     "bw": 1.8
+    },
+    {
+     "floors": [
+      5
+     ],
+     "cols": [
+      2.4,
+      7.45,
+      10.75,
+      14.05,
+      17.35,
+      21.3,
+      23.6
+     ],
+     "k": "aw",
+     "w": 0.8,
+     "hidden": [
+      [
+       5,
+       21.3
+      ],
+      [
+       5,
+       23.6
+      ]
+     ]
+    }
+   ],
+   "levels_m_photo": [
+    0,
+    5.2,
+    9.4,
+    13.2,
+    17.0,
+    20.4
+   ],
+   "top_m_photo": 23.5,
+   "opening_h": {
+    "window": [
+     0.4,
+     2.6
+    ],
+    "attic window": [
+     0.6,
+     2.3
+    ]
+   }
+  },
+  {
+   "name": "corner",
+   "source": "F1_V1_2014-01",
+   "views_used": [
+    "F1_V2_2019-03",
+    "F1_V3_2022-01"
+   ],
+   "notes": "round corner tower (drawn on its chord), three windows per floor mirrored on the tower axis 3,8 m (0,8 / 3,8 / 6,8), a curved iron balcony right round it on floors 1-4, tower top floor with three windows, slate onion dome above the model box (not drawn). Ground hidden by a van: three shop windows inferred on the same columns.",
+   "ground": [
+    [
+     "s",
+     0.3,
+     1.8,
+     false
+    ],
+    [
+     "s",
+     2.8,
+     4.8,
+     false
+    ],
+    [
+     "s",
+     5.8,
+     7.3,
+     false
+    ]
+   ],
+   "long": [
+    [
+     1,
+     0.0,
+     7.6,
+     true
+    ],
+    [
+     2,
+     0.0,
+     7.6,
+     true
+    ],
+    [
+     3,
+     0.0,
+     7.6,
+     true
+    ],
+    [
+     4,
+     0.0,
+     7.6,
+     true
+    ]
+   ],
+   "extra": [],
+   "typical": [
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "cols": [
+      3.8
+     ],
+     "k": "bd",
+     "w": 1.4
+    },
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "cols": [
+      0.8,
+      6.8
+     ],
+     "k": "bd",
+     "w": 0.9
+    },
+    {
+     "floors": [
+      5
+     ],
+     "cols": [
+      3.8
+     ],
+     "k": "w",
+     "w": 1.4
+    },
+    {
+     "floors": [
+      5
+     ],
+     "cols": [
+      0.8,
+      6.8
+     ],
+     "k": "w",
+     "w": 0.8
+    }
+   ],
+   "levels_m_photo": [
+    0,
+    5.6,
+    9.6,
+    13.5,
+    17.6,
+    20.7
+   ],
+   "top_m_photo": 22.6,
+   "opening_h": {
+    "window": [
+     0.4,
+     2.6
+    ],
+    "attic window": [
+     0.6,
+     2.3
+    ]
+   }
+  },
+  {
+   "name": "main front",
+   "source": "F2_V1_2022-01",
+   "views_used": [
+    "F2_V3_2014-01",
+    "F2_V2_2022-02"
+   ],
+   "notes": "Diagonal front: three balcony columns 3,6 / 7,45 / 11,1 m and a curved bay turret (13,9-17,4, axis 15,6) on floors 2-4; the main portal on the middle column; long iron balcony on floor 1 (0-13,0); slate mansard with oval dormers centred between the columns (5,5 / 9,3 / 13,3), seen in both 2014 and 2022. Right end: the lighter stone block with its own bay windows is the neighbour.",
+   "ground": [
+    [
+     "s",
+     2.7,
+     4.5,
+     true
+    ],
+    [
+     "d",
+     6.3,
+     8.6,
+     true
+    ],
+    [
+     "s",
+     9.95,
+     12.25,
+     true
+    ],
+    [
+     "s",
+     14.4,
+     16.8,
+     true
+    ]
+   ],
+   "long": [
+    [
+     1,
+     0.0,
+     13.0,
+     true
+    ]
+   ],
+   "extra": [],
+   "typical": [
+    {
+     "floors": [
+      1
+     ],
+     "cols": [
+      3.6,
+      7.45,
+      11.1,
+      15.6
+     ],
+     "k": "bd",
+     "w": 1.2
+    },
+    {
+     "floors": [
+      2,
+      3
+     ],
+     "cols": [
+      3.6,
+      7.45,
+      11.1
+     ],
+     "k": "bd",
+     "w": 1.2,
+     "bw": 1.8,
+     "hidden": [
+      [
+       2,
+       11.1
+      ]
+     ]
+    },
+    {
+     "floors": [
+      4
+     ],
+     "cols": [
+      3.6,
+      7.45,
+      11.1
+     ],
+     "k": "bd",
+     "w": 1.2,
+     "bw": 2.2,
+     "hidden": [
+      [
+       4,
+       3.6
+      ]
+     ]
+    },
+    {
+     "floors": [
+      2,
+      3,
+      4
+     ],
+     "cols": [
+      15.6
+     ],
+     "k": "g",
+     "w": 3.4
+    },
+    {
+     "floors": [
+      5
+     ],
+     "cols": [
+      5.5,
+      9.3,
+      13.3
+     ],
+     "k": "aw",
+     "w": 0.8
+    }
+   ],
+   "levels_m_photo": [
+    0,
+    5.6,
+    9.6,
+    13.4,
+    17.2,
+    21.2
+   ],
+   "top_m_photo": 24.5,
+   "opening_h": {
+    "window": [
+     0.4,
+     2.6
+    ],
+    "attic window": [
+     0.6,
+     2.3
+    ]
+   }
+  }
+ ],
+ "corrections": [
+  {
+   "when": "2026-12-03",
+   "by": "claude",
+   "what": "Redone from step 0 (user: corner building, three faces). The library front line lay on the back party wall, so only part of the Diagonal front was read (17,5 of 30 m). facade_corner.faces now takes the longest street face the captures stand in front of; faces = side street 27,64 + corner 8,67 + main front 19,39 m, each read on its own wall-plane photos (2-3 dates each)."
+  }
+ ]
+}

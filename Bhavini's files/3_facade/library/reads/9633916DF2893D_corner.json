@@ -1,0 +1,503 @@
+{
+ "ref": "9633916DF2893D",
+ "kind": "corner",
+ "faces": [
+  {
+   "name": "main front",
+   "source": "V6_2015-03",
+   "views_used": [],
+   "opening_h": {
+    "window": [
+     0.6,
+     3.6
+    ],
+    "gallery": [
+     0.6,
+     2.6
+    ],
+    "door": [
+     0,
+     3.9
+    ]
+   },
+   "ground": [
+    [
+     "d",
+     1.26,
+     2.52,
+     true
+    ],
+    [
+     "w",
+     5.4,
+     6.0,
+     true
+    ],
+    [
+     "d",
+     7.56,
+     10.32,
+     true
+    ],
+    [
+     "w",
+     11.76,
+     12.36,
+     true
+    ],
+    [
+     "d",
+     14.64,
+     15.96,
+     true
+    ],
+    [
+     "w",
+     18.24,
+     19.92,
+     true
+    ],
+    [
+     "w",
+     21.25,
+     22.93,
+     true
+    ],
+    [
+     "w",
+     24.25,
+     25.57,
+     true
+    ],
+    [
+     "w",
+     27.25,
+     28.93,
+     true
+    ],
+    [
+     "w",
+     30.25,
+     31.87,
+     true
+    ]
+   ],
+   "extra": [
+    [
+     "w",
+     1,
+     1.32,
+     2.52,
+     true
+    ],
+    [
+     "g",
+     2,
+     5.52,
+     12.36,
+     true
+    ],
+    [
+     "w",
+     1,
+     15.12,
+     15.6,
+     true
+    ],
+    [
+     "w",
+     2,
+     15.12,
+     15.6,
+     true
+    ]
+   ],
+   "long": [],
+   "typical": [
+    {
+     "floors": [
+      1,
+      2
+     ],
+     "cols": [
+      19.08,
+      22.09,
+      25.09,
+      28.09,
+      31.09
+     ],
+     "k": "w",
+     "w": 1.2,
+     "hidden": []
+    },
+    {
+     "floors": [
+      3
+     ],
+     "cols": [
+      18.12,
+      19.68,
+      21.25,
+      22.81,
+      24.37,
+      25.93,
+      27.49,
+      29.05,
+      30.61,
+      32.17
+     ],
+     "k": "g",
+     "w": 0.6,
+     "hidden": []
+    }
+   ],
+   "ground_head_m": 3.9,
+   "notes": "single-front reading moved onto the model's main face (32.33 m; offset -0.00 m along the old front line)",
+   "levels_m": [
+    0,
+    6.0,
+    12.5,
+    18.5
+   ],
+   "top_m": 22.5
+  },
+  {
+   "name": "corner",
+   "source": "F1_V1_2022-02",
+   "views_used": [
+    "F1_V2_2023-03",
+    "F1_V3_2014-01"
+   ],
+   "levels_m": [
+    0,
+    6.0,
+    12.5,
+    18.5
+   ],
+   "top_m": 22.5,
+   "ground": [
+    [
+     "w",
+     2.7,
+     4.1,
+     false
+    ],
+    [
+     "w",
+     5.8,
+     7.2,
+     false
+    ],
+    [
+     "w",
+     8.8,
+     10.0,
+     false
+    ]
+   ],
+   "long": [],
+   "extra": [
+    [
+     "g",
+     3,
+     5.0,
+     7.9,
+     true
+    ]
+   ],
+   "typical": [
+    {
+     "floors": [
+      1,
+      2
+     ],
+     "cols": [
+      3.4,
+      6.5,
+      9.5
+     ],
+     "k": "w",
+     "w": 1.2,
+     "hidden": []
+    }
+   ],
+   "notes": "brick gable on the corner: three window columns (3,4 / 6,5 / 9,5 m), one big arched window in the gable; ground hidden by a lorry (inferred from the columns).",
+   "opening_h": {
+    "window": [
+     0.6,
+     3.6
+    ],
+    "gallery": [
+     0.6,
+     2.6
+    ],
+    "door": [
+     0,
+     3.9
+    ]
+   },
+   "ground_head_m": 3.9
+  },
+  {
+   "name": "side street",
+   "source": "F2_V3_2022-01",
+   "views_used": [
+    "F2_V1_2019-02",
+    "F2_V2_2014-01"
+   ],
+   "photo_edges_m": [
+    -3.0,
+    53.5
+   ],
+   "opening_h": {
+    "window": [
+     0.6,
+     3.6
+    ],
+    "gallery": [
+     0.6,
+     2.6
+    ],
+    "door": [
+     0,
+     3.9
+    ]
+   },
+   "notes": "ONE building (user, 3 Dec 21:55): stone tower + brick wing + stone tower + brick wing, one height G+4 (16,5 m, as the corner and the main front's brick part; LiDAR 18 m continuous). Her red boundary -3..53,5 m on the morph = the whole face, scaled onto the model's 50,19 m. Openings from SAM 3 + her blue marks, put on even columns: brick wing 6 columns 4,6 m apart with the arcade on the half pitch; towers on their own axis; door (orange) under the middle tower's axis. The middle 19-28 m is blurred on every capture: same columns repeated (predicted). | 4 Dec: same floor rows and opening sizes on all three faces of this one building (photo levels 0/6/12,5/18,5 of the main front, scaled to the model): every face shares the ground head, the floor-1 and floor-2 window rows and the top gallery row; towers' windows put on those rows too.",
+   "levels_m": [
+    0,
+    6.0,
+    12.5,
+    18.5
+   ],
+   "top_m": 22.5,
+   "ground_head_m": 3.9,
+   "one_height_up": 5,
+   "ground": [
+    [
+     "w",
+     6.6,
+     8.6,
+     true
+    ],
+    [
+     "w",
+     11.2,
+     13.2,
+     true
+    ],
+    [
+     "w",
+     15.799999999999997,
+     17.799999999999997,
+     true
+    ],
+    [
+     "w",
+     20.4,
+     22.4,
+     true
+    ],
+    [
+     "w",
+     25.0,
+     27.0,
+     true
+    ],
+    [
+     "w",
+     29.6,
+     31.6,
+     true
+    ],
+    [
+     "d",
+     35.9,
+     36.9,
+     true
+    ],
+    [
+     "w",
+     41.3,
+     43.9,
+     true
+    ],
+    [
+     "w",
+     45.3,
+     47.9,
+     true
+    ]
+   ],
+   "typical": [
+    {
+     "floors": [
+      1,
+      2
+     ],
+     "cols": [
+      7.6,
+      12.2,
+      16.8,
+      21.4,
+      26.0
+     ],
+     "k": "w",
+     "w": 1.2,
+     "hidden": []
+    },
+    {
+     "floors": [
+      1,
+      2
+     ],
+     "cols": [
+      29.6,
+      30.6,
+      31.6
+     ],
+     "k": "w",
+     "w": 0.5,
+     "hidden": []
+    },
+    {
+     "floors": [
+      1,
+      2
+     ],
+     "cols": [
+      -0.6,
+      0.7,
+      2.0
+     ],
+     "k": "w",
+     "w": 0.7,
+     "hidden": []
+    },
+    {
+     "floors": [
+      1,
+      2
+     ],
+     "cols": [
+      35.9,
+      36.9
+     ],
+     "k": "w",
+     "w": 0.5,
+     "hidden": []
+    },
+    {
+     "floors": [
+      3
+     ],
+     "cols": [
+      7.6,
+      9.9,
+      12.2,
+      14.5,
+      16.8,
+      19.1,
+      21.4,
+      23.7,
+      26.0,
+      28.3,
+      30.6
+     ],
+     "k": "g",
+     "w": 1.7,
+     "hidden": []
+    },
+    {
+     "floors": [
+      3
+     ],
+     "cols": [
+      -1.1,
+      0.1,
+      1.3,
+      2.5
+     ],
+     "k": "g",
+     "w": 0.75,
+     "hidden": []
+    },
+    {
+     "floors": [
+      3
+     ],
+     "cols": [
+      35.6,
+      36.4,
+      37.2
+     ],
+     "k": "g",
+     "w": 0.55,
+     "hidden": []
+    },
+    {
+     "floors": [
+      3
+     ],
+     "cols": [
+      40.7,
+      42.35,
+      44.0,
+      45.65,
+      47.3,
+      48.95
+     ],
+     "k": "g",
+     "w": 1.1,
+     "hidden": []
+    }
+   ],
+   "extra": [
+    [
+     "w",
+     2,
+     42.0,
+     43.3,
+     true
+    ],
+    [
+     "w",
+     2,
+     45.9,
+     47.2,
+     true
+    ],
+    [
+     "w",
+     1,
+     42.6,
+     46.6,
+     true
+    ],
+    [
+     "w",
+     1,
+     40.5,
+     40.9,
+     true
+    ],
+    [
+     "w",
+     1,
+     48.3,
+     48.7,
+     true
+    ]
+   ],
+   "long": []
+  }
+ ],
+ "symmetry": "heritage corner; symmetric gable",
+ "corrections": [
+  {
+   "when": "2026-12-03",
+   "by": "claude",
+   "what": "Corner found by the City in 3D footprint (both ends checked): main front 32.33 m + corner 10.5 m + side street 50.19 m; each face read on its own wall-plane photos; main front from the earlier reading."
+  }
+ ]
+}

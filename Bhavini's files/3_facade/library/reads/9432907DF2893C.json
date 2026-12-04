@@ -1,0 +1,201 @@
+{
+ "source": "F1_2022-01",
+ "views_used": [
+  {
+   "tag": "F1_2022-01",
+   "for": "automatic SAM 3 read"
+  }
+ ],
+ "auto": true,
+ "weak": "",
+ "edges_m": [
+  0.0,
+  12.1
+ ],
+ "photo_edges_m": [
+  0.0,
+  12.1
+ ],
+ "ground": [
+  [
+   "s",
+   1.96,
+   4.84,
+   true
+  ],
+  [
+   "d",
+   6.36,
+   8.08,
+   true
+  ],
+  [
+   "s",
+   9.72,
+   12.1,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "cols": [
+    2.87
+   ],
+   "k": "bd",
+   "w": 1.4,
+   "hidden": []
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "cols": [
+    6.05
+   ],
+   "k": "bd",
+   "w": 1.4,
+   "hidden": []
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "cols": [
+    8.58
+   ],
+   "k": "bd",
+   "w": 1.44,
+   "hidden": []
+  },
+  {
+   "floors": [
+    4
+   ],
+   "cols": [
+    11.64
+   ],
+   "k": "bd",
+   "w": 0.94,
+   "hidden": []
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "cols": [
+    11.64
+   ],
+   "k": "w",
+   "w": 0.94,
+   "hidden": [
+    [
+     1,
+     11.64
+    ],
+    [
+     2,
+     11.64
+    ],
+    [
+     3,
+     11.64
+    ]
+   ]
+  }
+ ],
+ "extra": [
+  [
+   "b",
+   1,
+   4.96,
+   9.44,
+   true
+  ],
+  [
+   "b",
+   4,
+   4.88,
+   10.0,
+   true
+  ],
+  [
+   "b",
+   3,
+   1.79,
+   3.95,
+   true
+  ],
+  [
+   "b",
+   4,
+   1.79,
+   3.95,
+   true
+  ],
+  [
+   "b",
+   3,
+   4.88,
+   10.0,
+   true
+  ],
+  [
+   "b",
+   2,
+   4.88,
+   9.44,
+   true
+  ],
+  [
+   "b",
+   2,
+   1.79,
+   3.95,
+   true
+  ],
+  [
+   "b",
+   5,
+   5.04,
+   10.04,
+   true
+  ],
+  [
+   "b",
+   1,
+   1.79,
+   3.95,
+   true
+  ],
+  [
+   "b",
+   5,
+   1.79,
+   3.95,
+   true
+  ]
+ ],
+ "long": [],
+ "symmetry": "failed (axis 6.05 m, 4 columns)",
+ "floors_seen": "1+5 rows of openings on the photo, model G+5",
+ "boundary": "Catastro front ends (automatic draft: not yet checked by eye)",
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on F1_2022-01 (31 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet."
+}

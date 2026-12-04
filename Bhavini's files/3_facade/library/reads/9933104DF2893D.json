@@ -1,0 +1,133 @@
+{
+ "ref": "9933104DF2893D",
+ "source": "V4_2019-03",
+ "also_checked": [
+  "V3_2022-01 (thick plane tree trunk in front)",
+  "V1_2023-03",
+  "V5_2016-02 (failed: black tiles)",
+  "V3_2022-01 (checked: thick trunk over the middle; the current view (thin bare tree) is clearer; kept)"
+ ],
+ "edges_m": [
+  -0.8,
+  7.3
+ ],
+ "left_neighbour": "375",
+ "boundary": "Left -0,8 m: grey render with thin pilasters starts after 375's cream render. Right 7,3 m: ends at 379's darker stone with heavier stone balconies at other levels. Read 8,1 m = Catastro 7,8 m.",
+ "levels_m": [
+  0,
+  2.6,
+  6.0,
+  9.6,
+  13.2,
+  16.8,
+  20.3,
+  23.3
+ ],
+ "floors_seen": "G + 7 = 8 (= model). The ground floor reads low (2,6 m) on this view: the street rises or the camera height differs; to check",
+ "columns": [
+  0.9,
+  3.1,
+  5.4
+ ],
+ "symmetry": "axis 3,25 m, 0,9/5,4 within 0,2 m: PASSED.",
+ "inferred_by": "mirror (young plane tree branches over the left column; the trunk hides the ground floor middle)",
+ "ground": [
+  [
+   "s",
+   -0.05,
+   1.85,
+   true
+  ],
+  [
+   "d",
+   2.4,
+   3.9,
+   false
+  ],
+  [
+   "s",
+   4.65,
+   6.55,
+   true
+  ]
+ ],
+ "main_door_x": 3.1,
+ "long": [
+  [
+   1,
+   -0.45,
+   6.95,
+   true
+  ],
+  [
+   2,
+   -0.45,
+   6.95,
+   true
+  ],
+  [
+   5,
+   -0.45,
+   6.95,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    5
+   ],
+   "cols": [
+    0.9,
+    3.1,
+    5.4
+   ],
+   "k": "bd",
+   "w": 1.0
+  },
+  {
+   "floors": [
+    3,
+    4
+   ],
+   "cols": [
+    0.9,
+    3.1,
+    5.4
+   ],
+   "k": "bd",
+   "w": 1.0,
+   "bw": 1.6
+  },
+  {
+   "floors": [
+    6,
+    7
+   ],
+   "cols": [
+    0.9,
+    3.1,
+    5.4
+   ],
+   "k": "w",
+   "w": 1.0
+  }
+ ],
+ "notes": "Narrow 3-bay residential house: long iron balconies on floors 1, 2 and 5, a balcony per bay on floors 3-4, plain windows above the cornice on floors 6-7.",
+ "views_used": [
+  {
+   "tag": "V4_2019-03",
+   "for": "main view"
+  }
+ ],
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "ground s 0.00-1.80 and s 4.60-6.60 -> mirrored, 0.75 m from each edge, 1.90 m wide; floor 1 long balcony -0.50-6.90 -> 0.35 m from each edge; floor 2 long balcony -0.50-6.90 -> 0.35 m from each edge; floor 5 long balcony -0.50-6.90 -> 0.35 m from each edge",
+   "before": "3_facade/library/reads_backup_align/9933104DF2893D.json"
+  }
+ ]
+}

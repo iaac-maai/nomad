@@ -1,0 +1,166 @@
+{
+ "ref": "9934607DF2893D",
+ "source": "V3_2022-01",
+ "also_checked": [
+  "V5_2015-03 (BEFORE repainting: brown-pink render with cream trim, same openings)",
+  "V6_2014-03",
+  "V1_2023-03",
+  "V4_2019-03 (leaves)",
+  "V2/V7/V8 (holm oak / summer)"
+ ],
+ "edges_m": [
+  1.5,
+  16.2
+ ],
+ "left_neighbour": "9934608 (same style: the tiled eave and the balcony bands run on across both - one design over two parcels?)",
+ "boundary": "Left 0,6 m: no change of material; taken at a pilaster line between 9934608's right bay and this front's first bay. Right 16,2 m: the tiled eave and render end at a lower white block. Read 15,6 m = Catastro 15,82 m. NOTE: 9934607 and 9934608 look like one composition; the user should decide if the joint is right.",
+ "levels_m": [
+  0,
+  5.2,
+  10.2,
+  13.4,
+  16.6,
+  19.8,
+  22.8,
+  26.7,
+  30.2
+ ],
+ "floors_seen": "G + a tall entresol + 6 + a set-back roof tower = 9",
+ "columns": [
+  3.3,
+  7.3,
+  10.4,
+  14.4
+ ],
+ "symmetry": "axis 8,85 (front middle 8,4): 3,3/14,4 and 7,3/10,4 exact; the entrance arch at 9,0 and the tower 5,5-9,5 near the axis: PASSED (tower 1,3 m off: noted).",
+ "inferred_by": "mirror (a plane tree trunk crosses the right bay of floors 3-8; the middle of floors 1-2 behind a tree)",
+ "ground": [
+  [
+   "s",
+   2.0,
+   5.5,
+   true
+  ],
+  [
+   "d",
+   8.3,
+   9.8,
+   true
+  ],
+  [
+   "s",
+   12.4,
+   15.8,
+   true
+  ]
+ ],
+ "main_door_x": 9.0,
+ "long": [
+  [
+   3,
+   5.15,
+   12.55,
+   true
+  ],
+  [
+   6,
+   5.9,
+   11.8,
+   true
+  ],
+  [
+   7,
+   4.75,
+   12.95,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    3.3,
+    7.3,
+    10.4,
+    14.4
+   ],
+   "k": "w",
+   "w": 1.3
+  },
+  {
+   "floors": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "cols": [
+    3.3,
+    7.3,
+    10.4,
+    14.4
+   ],
+   "k": "bd",
+   "w": 0.9,
+   "bw": 2.0,
+   "hidden": [
+    [
+     2,
+     7.3
+    ],
+    [
+     2,
+     10.4
+    ],
+    [
+     4,
+     14.4
+    ],
+    [
+     5,
+     14.4
+    ]
+   ]
+  },
+  {
+   "floors": [
+    8
+   ],
+   "cols": [
+    7.3,
+    10.4
+   ],
+   "k": "w",
+   "w": 1.0
+  }
+ ],
+ "notes": "1940s apartment block (repainted from brown-pink to white between 2015 and 2022): a stone base with two shops and an arched entrance, a tall entresol, balconies per bay with long stone balconies on floors 3, 6 and 7, arched balcony doors on floor 6, a deep tiled eave and a small arched roof tower. User 3 Dec (find it yourself): left edge was 0,6 m, not mirrored with 16,2 about the column axis 8,85 -> 1,5 m; the model's tall middle part now sits on the column axis; nothing above the lower side roofs.",
+ "views_used": [
+  {
+   "tag": "V3_2022-01",
+   "for": "main view (2022, after the repaint): floors and columns"
+  },
+  {
+   "tag": "V6_2014-03",
+   "for": "checked (31 % hidden, no trunk over the middle; before the repaint, pink panels): same columns 3,3 / 7,35 / 10,35 / 14,4 and floor levels; shops and the arched portal confirmed"
+  }
+ ],
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: least hidden view + combine views",
+   "done": "checked on V6_2014-03: the reading matches it (columns, floors, ground); kept",
+   "before": "unchanged"
+  },
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "floor 3 long balcony 5.50-12.00 -> 4.55 m from each edge; floor 7 long balcony 5.00-12.30 -> 4.15 m from each edge",
+   "before": "3_facade/library/reads_backup_align/9934607DF2893D.json"
+  }
+ ]
+}

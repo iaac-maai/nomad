@@ -1974,6 +1974,8 @@ const SHOW_FACADE = true;                                    // only facades the
 const FACS = {};
 FAC.then(f => Object.assign(FACS, f));
 const FAC_COL = { window: "#2C5D8F", "balcony door": "#6E9BC6", door: "#C98A2B", shopfront: "#3F8F5A", balcony: "#C4473A" };
+let FACA = {};                                                 /* automatic facade drafts (Bhavini's files/3_facade): pale on the 3D city */
+const loadFACA = () => fetch("data/facades_auto.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(f => { FACA = f || {}; return FACA; });
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function facadeSolids(f, o) {                                /* the approved facade's openings on the building's street face, in 3D */
   const [L, R] = f.lr, len = Math.hypot(R[0] - L[0], R[1] - L[1]), u = [(R[0] - L[0]) / len, (R[1] - L[1]) / len];
@@ -3663,6 +3665,7 @@ function initCity() {
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(30000, 30000), new THREE.MeshLambertMaterial({ color: 0x8FB6CF }));
   sea.rotation.x = -Math.PI / 2; sea.position.y = -0.6; sea.receiveShadow = true; scene.add(sea);
   buildPanel();
+  Promise.all([FAC, loadFACA()]).then(cityFacades);
   fetch("data/city/layers.json").then(x => x.json()).then(L => { buildGround(L); }).catch(() => {});
   fetch("data/city/index.json").then(x => x.json()).then(ix => { city.index = ix; addShopBands(); cityView("tilt"); });
   const vis = onScreen(box); guardGL(cv, box);
@@ -3709,7 +3712,7 @@ function initCity() {
 let cityPick = 0;
 function buildPanel() {
   const today = new Date(), iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const lay = [["buildings", "buildings"], ["shops", "empty shops (ground floor)"], ["trees", "trees (222,918)"], ...Object.entries(GROUND).map(([k, [l]]) => [k, l]), ["zoning", "zoning tint: can it take housing?"]];
+  const lay = [["buildings", "buildings"], ["facades", "facades (approved solid, drafts pale)"], ["shops", "empty shops (ground floor)"], ["trees", "trees (222,918)"], ...Object.entries(GROUND).map(([k, [l]]) => [k, l]), ["zoning", "zoning tint: can it take housing?"]];
   lay.forEach(([k]) => { city.show[k] = k !== "zoning"; });
   const layHtml = `<fieldset><legend>Layers</legend>${lay.map(([k, l]) => `<label><input type="checkbox" data-l="${k}" ${city.show[k] ? "checked" : ""}>${l}</label>`).join("")}</fieldset>`;
   if ($("#citylayers")) { $("#citylayers").innerHTML = layHtml; $("#citylayers").addEventListener("change", e => { const l = e.target.dataset.l; if (l) { city.show[l] = e.target.checked; applyLayers(); } }); }
@@ -3748,6 +3751,37 @@ function setSun() {
   city.hemi.intensity = day ? 0.5 : 0.28;
   const sky = day ? 0xBFCBD5 : 0x39424D; city.scene.background.setHex(sky); city.scene.fog.color.setHex(sky);
   $("#sinfo").textContent = day ? `Sun ${Math.round(s.el * 180 / Math.PI)}° high, from ${Math.round(s.az * 180 / Math.PI)}° (0° = north) · ${s.summer ? "summer time" : "winter time"}` : "The sun is down at this time.";
+}
+function cityFacades() {                                        /* every facade on the 3D map: approved solid, automatic drafts pale */
+  if (!city || !window.THREE) return;
+  if (city.layers.facades) { city.scene.remove(city.layers.facades); city.layers.facades.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  const grp = new THREE.Group(), col = new THREE.Color();
+  [[FACS, 1], [FACA, 0.5]].forEach(([set, alpha]) => {
+    const pos = [], rgb = [];
+    Object.entries(set).forEach(([ref, f]) => {
+      if (alpha < 1 && FACS[ref]) return;
+      (f.faces || [f]).forEach(fc => {
+        if (!fc.lr) return;
+        const [L, R] = fc.lr, len = Math.hypot(R[0] - L[0], R[1] - L[1]); if (!len) return;
+        const u = [(R[0] - L[0]) / len, (R[1] - L[1]) / len], n = [u[1], -u[0]], top = (fc.h || f.h || 99) + 0.3;
+        const quad = (a, b, z0, z1, out, hex) => {
+          const P = (t, z) => { const w = city.W(L[0] + t * u[0] + out * n[0], L[1] + t * u[1] + out * n[1]); return [w[0], z, w[1]]; };
+          const A = P(a, z0), B = P(b, z0), C = P(b, z1), D = P(a, z1);
+          pos.push(...A, ...B, ...C, ...A, ...C, ...D); col.set(hex); for (let i = 0; i < 6; i++) rgb.push(col.r, col.g, col.b);
+        };
+        fc.ops.forEach(([fl, k, a, b, z0, z1]) => {
+          if (z0 > top) return;
+          if (k === "balcony") quad(a, b, z0, z0 + 0.9, 0.9, FAC_COL.balcony);
+          else quad(a, b, z0, Math.min(z1, top), 0.12, FAC_COL[k] || FAC_COL.window);
+        });
+      });
+    });
+    if (!pos.length) return;
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(rgb, 3));
+    grp.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: alpha < 1, opacity: alpha, depthWrite: alpha === 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })));
+  });
+  city.layers.facades = grp; grp.visible = city.show.facades !== false; city.scene.add(grp);
+  if (city.r) city.r.dirty = true;
 }
 function applyLayers() {
   if (city && city.r && city.r.isSoft) city.r.sig = "";

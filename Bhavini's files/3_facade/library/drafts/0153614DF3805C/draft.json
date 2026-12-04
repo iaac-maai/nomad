@@ -1,0 +1,98 @@
+{
+ "ref": "0153614DF3805C",
+ "address": "0153614DF3805C",
+ "status": "draft",
+ "facade_m": 18.45,
+ "floors": 2,
+ "height_m": 7.5,
+ "height_from": "model",
+ "lr": [
+  [
+   430075.94,
+   4585213.77
+  ],
+  [
+   430061.91,
+   4585201.8
+  ]
+ ],
+ "source": "F1_2023-03",
+ "ops": [
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 1.84,
+   "x1": 4.16,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 2.68,
+   "x1": 4.28,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 0,
+   "x0": 17.48,
+   "x1": 18.45,
+   "z0": 1.0,
+   "z1": 3.0,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 1.08,
+   "x1": 2.52,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 4.4,
+   "x1": 6.12,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 1,
+   "x0": 0.0,
+   "x1": 3.16,
+   "z0": 4.5,
+   "z1": 5.5,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [
+  0,
+  1
+ ],
+ "profile": [
+  [
+   -0.0,
+   9.85,
+   2
+  ],
+  [
+   9.85,
+   14.78,
+   0
+  ],
+  [
+   14.78,
+   18.46,
+   1
+  ]
+ ],
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on F1_2023-03 (15 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet. WEAK READ: fewer than 2 columns seen; needs reading by eye."
+}

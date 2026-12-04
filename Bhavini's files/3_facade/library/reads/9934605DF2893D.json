@@ -1,0 +1,81 @@
+{
+ "ref": "9934605DF2893D",
+ "source": "V6_2014-03",
+ "also_checked": [
+  "V5_2015-03 (holm oaks over the base)",
+  "V1_2023-03 (oak)",
+  "V4_2019-03 (a lorry and oaks)",
+  "V2/V3/V7/V8 (holm oak in front: unusable)"
+ ],
+ "edges_m": [
+  3.0,
+  16.5
+ ],
+ "left_neighbour": "9934606 (the brick block, its right stone pier at 3,0 m on this view)",
+ "boundary": "On this view the Catastro ends are shifted ~3 m: 9934606's brick front fills 0-3,0. The church starts at 3,0 (its low side wing in rough stone) and its main gabled front ends off the picture at ~16,5 m. Read 13,5 m = Catastro 13,44 m. The domed apse behind the wing is set back (not on the street line).",
+ "levels_m": [
+  0,
+  9.0
+ ],
+ "floors_seen": "A church: one tall volume (side wing eaves ~14,5 m, main gable ~21 m, bell gable 22,8 m, dome ~20,5 m set back). Model floors do not apply; drawn as G + 1 for the box.",
+ "columns": [
+  4.8,
+  14.3
+ ],
+ "symmetry": "main gabled front only partly on the photo; the side wing is plain: FAILED (not testable). Drawn as seen.",
+ "inferred_by": "nothing inferred; a holm oak hides most of the base (only the two doors and one grilled window are read)",
+ "ground": [
+  [
+   "w",
+   4.4,
+   5.2,
+   true
+  ],
+  [
+   "d",
+   10.8,
+   11.8,
+   false
+  ],
+  [
+   "d",
+   13.6,
+   15.0,
+   true
+  ]
+ ],
+ "main_door_x": 14.3,
+ "typical": [],
+ "extra": [
+  [
+   "w",
+   1,
+   13.1,
+   14.0,
+   true
+  ],
+  [
+   "w",
+   1,
+   4.35,
+   5.25,
+   true
+  ],
+  [
+   "w",
+   1,
+   6.9,
+   7.6,
+   true
+  ]
+ ],
+ "notes": "Neo-romanesque/byzantine church in rough stone: a low side wing with small arched windows, a domed apse behind, the main gabled front with a large arched window, an arched door and a bell gable. Religious use; not homes.",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "floor 1 w 4.10-5.00 -> 4.35-5.25 (column 4.80)",
+   "before": "3_facade/library/reads_backup_align/9934605DF2893D.json"
+  }
+ ]
+}

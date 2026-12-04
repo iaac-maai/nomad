@@ -1,0 +1,409 @@
+{
+ "ref": "9432909DF2893C",
+ "address": "Av. Diagonal 482",
+ "status": "draft",
+ "facade_m": 18.82,
+ "floors": 7,
+ "height_m": 22.5,
+ "height_from": "model",
+ "lr": [
+  [
+   429379.41,
+   4583027.14
+  ],
+  [
+   429397.35,
+   4583032.85
+  ]
+ ],
+ "source": "V4_2021-12",
+ "ops": [
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 7.05,
+   "x1": 10.62,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 11.01,
+   "x1": 13.71,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 14.82,
+   "x1": 16.32,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 2.94,
+   "x1": 4.95,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 2.94,
+   "x1": 4.95,
+   "z0": 10.5,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 2.94,
+   "x1": 4.95,
+   "z0": 13.5,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 2.94,
+   "x1": 4.95,
+   "z0": 16.5,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 2.94,
+   "x1": 4.95,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 2.94,
+   "x1": 4.95,
+   "z0": 20.4,
+   "z1": 21.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 7.21,
+   "x1": 9.13,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 7.21,
+   "x1": 9.13,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 7.21,
+   "x1": 9.13,
+   "z0": 10.5,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 7.21,
+   "x1": 9.13,
+   "z0": 13.5,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 7.21,
+   "x1": 9.13,
+   "z0": 16.5,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 6,
+   "x0": 7.21,
+   "x1": 9.13,
+   "z0": 19.5,
+   "z1": 21.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 11.31,
+   "x1": 13.29,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 11.31,
+   "x1": 13.29,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 11.31,
+   "x1": 13.29,
+   "z0": 10.5,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 11.31,
+   "x1": 13.29,
+   "z0": 13.5,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 11.31,
+   "x1": 13.29,
+   "z0": 16.5,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 11.31,
+   "x1": 13.29,
+   "z0": 20.4,
+   "z1": 21.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 15.54,
+   "x1": 17.52,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 15.54,
+   "x1": 17.52,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 15.54,
+   "x1": 17.52,
+   "z0": 10.5,
+   "z1": 12.9,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 15.54,
+   "x1": 17.52,
+   "z0": 13.5,
+   "z1": 15.9,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 15.54,
+   "x1": 17.52,
+   "z0": 16.5,
+   "z1": 18.9,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 15.54,
+   "x1": 17.52,
+   "z0": 20.4,
+   "z1": 21.9,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 17.1,
+   "x1": 17.61,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 5,
+   "x0": 2.2,
+   "x1": 5.68,
+   "z0": 16.5,
+   "z1": 17.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 2,
+   "x0": 10.67,
+   "x1": 13.94,
+   "z0": 7.5,
+   "z1": 8.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 2,
+   "x0": 6.54,
+   "x1": 9.8,
+   "z0": 7.5,
+   "z1": 8.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 10.67,
+   "x1": 13.94,
+   "z0": 10.5,
+   "z1": 11.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 6.54,
+   "x1": 9.8,
+   "z0": 10.5,
+   "z1": 11.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 5,
+   "x0": 6.54,
+   "x1": 9.8,
+   "z0": 16.5,
+   "z1": 17.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 6.54,
+   "x1": 9.8,
+   "z0": 13.5,
+   "z1": 14.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 5,
+   "x0": 10.67,
+   "x1": 13.94,
+   "z0": 16.5,
+   "z1": 17.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 1,
+   "x0": 6.42,
+   "x1": 14.52,
+   "z0": 4.5,
+   "z1": 5.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 10.67,
+   "x1": 13.94,
+   "z0": 13.5,
+   "z1": 14.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 2,
+   "x0": 2.2,
+   "x1": 5.68,
+   "z0": 7.5,
+   "z1": 8.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 2.2,
+   "x1": 5.68,
+   "z0": 13.5,
+   "z1": 14.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 6,
+   "x0": 6.54,
+   "x1": 9.8,
+   "z0": 19.5,
+   "z1": 20.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 2.2,
+   "x1": 5.68,
+   "z0": 10.5,
+   "z1": 11.5,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   -0.0,
+   18.82,
+   7
+  ]
+ ],
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on V4_2021-12 (38 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet."
+}

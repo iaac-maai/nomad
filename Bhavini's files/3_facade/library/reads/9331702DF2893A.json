@@ -1,0 +1,272 @@
+{
+ "ref": "9331702DF2893A",
+ "merged_with": [
+  "9331701DF2893A"
+ ],
+ "source": "M2022-01",
+ "also_checked": [
+  "M2019-03 (same front, 2019)",
+  "M2014-01 (palm hides the red part)",
+  "M2022-02 (closest, oblique)",
+  "V4_2019-03 (first reading, 419 only)",
+  "421's V2_2022-02 (first reading, 421 only)"
+ ],
+ "edges_m": [
+  -1.0,
+  37.8
+ ],
+ "left_neighbour": "417",
+ "boundary": "ONE building over two Catastro parcels (419 + 421), user 3 Dec: the grey rendered part (-1,0 to 14,7) and the brick-red part with continuous cantilevered balconies (14,7 to the rounded corner at 37,8) share one ground floor of shops, one roof line and one floor grid. Left -1,0 m: after 417's warm stone front. Right 37,8 m: the balconies wrap the rounded corner to the side street. Read on a straightened view of the whole merged front (both parcels, 37,5 m), rendered 34 m tall.",
+ "levels_m": [
+  0,
+  5.1,
+  8.9,
+  12.6,
+  16.4,
+  20.0,
+  23.7,
+  27.4
+ ],
+ "top_m": 31.0,
+ "floors_seen": "G + 6 + a set-back attic = 8 (= the model's count); roof line at 31,0 m (model 25,5 m). Drawn at the actual height.",
+ "columns": [
+  0.8,
+  4.05,
+  8.1,
+  12.2,
+  16.6,
+  20.65,
+  25.6,
+  30.7
+ ],
+ "symmetry": "no axis over the whole front (grey part + red corner block): FAILED; every floor repeats, so repetition.",
+ "inferred_by": "repetition of the floors (palm and plane trees hide parts of the red block on floors 1-4); attic windows behind the parapet",
+ "opening_h": {
+  "window": [
+   0.7,
+   2.2
+  ],
+  "attic window": [
+   0.2,
+   1.9
+  ]
+ },
+ "ground_head_m": 3.2,
+ "ground": [
+  [
+   "s",
+   -0.6,
+   2.0,
+   true
+  ],
+  [
+   "s",
+   2.7,
+   5.5,
+   true
+  ],
+  [
+   "s",
+   6.9,
+   10.1,
+   true
+  ],
+  [
+   "s",
+   11.6,
+   14.4,
+   true
+  ],
+  [
+   "s",
+   15.0,
+   17.7,
+   true
+  ],
+  [
+   "s",
+   19.7,
+   24.5,
+   true
+  ],
+  [
+   "s",
+   26.1,
+   28.3,
+   true
+  ],
+  [
+   "s",
+   29.7,
+   34.4,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    0.8
+   ],
+   "k": "w",
+   "w": 2.0
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    4.05,
+    8.1,
+    12.2
+   ],
+   "k": "w",
+   "w": 2.2
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    16.6,
+    20.65,
+    25.6,
+    30.7
+   ],
+   "k": "w",
+   "w": 1.8,
+   "hidden": [
+    [
+     2,
+     20.65
+    ],
+    [
+     3,
+     20.65
+    ],
+    [
+     4,
+     20.65
+    ],
+    [
+     2,
+     25.6
+    ],
+    [
+     3,
+     25.6
+    ],
+    [
+     4,
+     25.6
+    ],
+    [
+     3,
+     16.6
+    ],
+    [
+     4,
+     16.6
+    ]
+   ]
+  },
+  {
+   "floors": [
+    7
+   ],
+   "cols": [
+    0.95,
+    4.35,
+    8.25,
+    12.25,
+    16.7,
+    20.85,
+    24.65,
+    30.4
+   ],
+   "k": "aw",
+   "w": 2.9,
+   "hidden": [
+    [
+     7,
+     0.95
+    ],
+    [
+     7,
+     4.35
+    ]
+   ]
+  }
+ ],
+ "long": [
+  [
+   1,
+   14.8,
+   37.8,
+   true
+  ],
+  [
+   2,
+   14.8,
+   37.8,
+   true
+  ],
+  [
+   3,
+   14.8,
+   37.8,
+   true
+  ],
+  [
+   4,
+   14.8,
+   37.8,
+   true
+  ],
+  [
+   5,
+   14.8,
+   37.8,
+   true
+  ],
+  [
+   6,
+   14.8,
+   37.8,
+   true
+  ]
+ ],
+ "notes": "1950s block over two parcels (Diagonal 419 + 421): a grey rendered part with 4 columns of windows (the left column is the stair) and a brick-red corner part behind continuous cantilevered concrete balconies on every floor, wrapping the rounded corner; set-back attic. Ground: a dark stone band with shop fronts only (no door on the street front).",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "419 and 421 are ONE building: merge; column 1 right, columns 2-4 wrong; left 'door' is wall; 421's yellow door is not there; shop fronts only",
+   "done": "merged 419+421 into one front (37,5 m Catastro, read -1,0 to 37,8); re-read on M2022-01 of the whole front, 34 m tall; columns 2-4 re-read on that view; doors removed, shop fronts only; actual height 31,0 m",
+   "before": "copies in session scratchpad"
+  },
+  {
+   "t": "2026-12-03",
+   "by_user": "ground: every shop front has the same head; top floor windows are wider (all of the top floor)",
+   "done": "8 shop fronts re-read on M2022-01, all with one head 3,2 m (photo overlay now shows the same head as the draft); attic: 8 wide windows 2,9 m (6 read under their red awnings, 2 on the left behind the plane tree inferred), 27,6-29,3 m",
+   "before": "copies in session scratchpad"
+  }
+ ],
+ "height_from": "model (City in 3D size is always right, user 3 Dec); photo floors scaled to it"
+}

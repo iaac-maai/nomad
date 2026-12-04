@@ -1,0 +1,304 @@
+{
+ "ref": "9432911DF2893C",
+ "address": "Av. Diagonal 488",
+ "status": "draft",
+ "facade_m": 10.76,
+ "floors": 8,
+ "height_m": 25.5,
+ "height_from": "model",
+ "lr": [
+  [
+   429350.51,
+   4583018.04
+  ],
+  [
+   429360.76,
+   4583021.33
+  ]
+ ],
+ "source": "V5_2015-03",
+ "ops": [
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 2.3,
+   "x1": 3.9,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 5.99,
+   "x1": 9.19,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 0.4,
+   "x1": 1.4,
+   "z0": 5.0,
+   "z1": 7.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 3.8,
+   "x1": 4.79,
+   "z0": 5.0,
+   "z1": 7.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 0.4,
+   "x1": 1.4,
+   "z0": 8.0,
+   "z1": 10.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 3.8,
+   "x1": 4.79,
+   "z0": 8.0,
+   "z1": 10.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 0.4,
+   "x1": 1.4,
+   "z0": 11.0,
+   "z1": 13.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 3.8,
+   "x1": 4.79,
+   "z0": 11.0,
+   "z1": 13.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 0.4,
+   "x1": 1.4,
+   "z0": 14.0,
+   "z1": 16.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 3.8,
+   "x1": 4.79,
+   "z0": 14.0,
+   "z1": 16.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 5,
+   "x0": 0.4,
+   "x1": 1.4,
+   "z0": 17.0,
+   "z1": 19.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 5,
+   "x0": 3.8,
+   "x1": 4.79,
+   "z0": 17.0,
+   "z1": 19.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 0.4,
+   "x1": 1.4,
+   "z0": 20.0,
+   "z1": 22.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 3.8,
+   "x1": 4.79,
+   "z0": 20.0,
+   "z1": 22.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 7,
+   "x0": 0.4,
+   "x1": 1.4,
+   "z0": 23.0,
+   "z1": 25.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 7,
+   "x0": 3.8,
+   "x1": 4.79,
+   "z0": 23.0,
+   "z1": 25.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 1.95,
+   "x1": 3.25,
+   "z0": 5.0,
+   "z1": 7.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 1.95,
+   "x1": 3.25,
+   "z0": 8.0,
+   "z1": 10.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 1.95,
+   "x1": 3.25,
+   "z0": 11.0,
+   "z1": 13.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 1.95,
+   "x1": 3.25,
+   "z0": 14.0,
+   "z1": 16.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 5,
+   "x0": 1.95,
+   "x1": 3.25,
+   "z0": 17.0,
+   "z1": 19.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 1.95,
+   "x1": 3.25,
+   "z0": 20.0,
+   "z1": 22.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 7,
+   "x0": 1.95,
+   "x1": 3.25,
+   "z0": 23.0,
+   "z1": 25.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 6.89,
+   "x1": 8.89,
+   "z0": 5.0,
+   "z1": 7.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 6.89,
+   "x1": 8.89,
+   "z0": 8.0,
+   "z1": 10.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 6.89,
+   "x1": 8.89,
+   "z0": 11.0,
+   "z1": 13.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 6.89,
+   "x1": 8.89,
+   "z0": 14.0,
+   "z1": 16.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 5,
+   "x0": 6.89,
+   "x1": 8.89,
+   "z0": 17.0,
+   "z1": 19.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 6.89,
+   "x1": 8.89,
+   "z0": 20.0,
+   "z1": 22.0,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [
+  7
+ ],
+ "profile": [
+  [
+   -0.0,
+   0.32,
+   7
+  ],
+  [
+   0.32,
+   6.2,
+   8
+  ],
+  [
+   6.2,
+   10.76,
+   7
+  ]
+ ],
+ "notes": "1900s-10s stone apartment block: a round bay turret of three windows per floor rising to a domed tower stage, a straight part with one wide window per floor, the portal under the bay, a shop on the right."
+}

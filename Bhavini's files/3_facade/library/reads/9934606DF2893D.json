@@ -1,0 +1,173 @@
+{
+ "ref": "9934606DF2893D",
+ "source": "V5_2014-03",
+ "also_checked": [
+  "V4_2015-03 (equally clear)",
+  "V1_2023-03 / V2_2022-01 (repainted pale pink since 2019; same openings)",
+  "V7_2008-11",
+  "V8_2014-09",
+  "V3_2019-03 / V6_2014-02 (trees)"
+ ],
+ "edges_m": [
+  0.6,
+  19.4
+ ],
+ "left_neighbour": "9934607 (its pink-brown flank and balconies)",
+ "boundary": "Left 0,6 m: the stone frame of this brick front starts after 9934607's render. Right 19,4 m: the frame ends at the neo-romanesque church. Read 18,8 m = Catastro 19,0 m.",
+ "levels_m": [
+  0,
+  5.8,
+  9.0,
+  12.2,
+  15.4,
+  18.5,
+  21.7,
+  25.3
+ ],
+ "floors_seen": "G + 6 + a roof loggia floor = 8. Stone base over ground + floor 1, brick bays between stone piers above.",
+ "columns": [
+  2.85,
+  6.0,
+  9.225,
+  10.775,
+  14.0,
+  17.15
+ ],
+ "symmetry": "six columns 2,85 / 6,0 / 9,225 / 10,775 / 14,0 / 17,15 m mirrored about the front middle 10,0 m (door on the axis, under the middle pair): PASSED.",
+ "inferred_by": "mirror (a tree hides the middle of floor 1 and the ground floor windows at 5-9 m)",
+ "ground": [
+  [
+   "w",
+   2.25,
+   3.45,
+   true
+  ],
+  [
+   "w",
+   5.4,
+   6.6,
+   false
+  ],
+  [
+   "d",
+   9.0,
+   11.0,
+   true
+  ],
+  [
+   "w",
+   13.4,
+   14.6,
+   true
+  ],
+  [
+   "w",
+   16.55,
+   17.75,
+   true
+  ]
+ ],
+ "main_door_x": 10.4,
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    2.85,
+    6.0,
+    9.225,
+    10.775,
+    14.0,
+    17.15
+   ],
+   "k": "w",
+   "w": 1.2,
+   "hidden": [
+    [
+     1,
+     6.0
+    ],
+    [
+     1,
+     9.225
+    ],
+    [
+     1,
+     10.775
+    ],
+    [
+     1,
+     14.0
+    ]
+   ]
+  },
+  {
+   "floors": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    2.85,
+    6.0,
+    9.225,
+    10.775,
+    14.0,
+    17.15
+   ],
+   "k": "w",
+   "w": 1.2,
+   "hidden": [
+    [
+     2,
+     9.225
+    ],
+    [
+     2,
+     10.775
+    ],
+    [
+     2,
+     14.0
+    ]
+   ]
+  },
+  {
+   "floors": [
+    7
+   ],
+   "cols": [
+    2.85,
+    6.0,
+    10.0,
+    14.0,
+    17.15
+   ],
+   "k": "g",
+   "w": 1.8
+  }
+ ],
+ "notes": "1950s apartment block: brick infill between light stone piers, square framed windows in 6 bays (a pair in the middle), a stone base with the entrance on the axis, an open roof loggia under a flat frame. Repainted pale pink after 2019.",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "ground w 2.20-3.40 and w 16.40-17.60 -> mirrored, 1.70 m from each edge, 1.20 m wide; ground w 5.40-6.60 and w 13.30-14.50 -> mirrored, 4.85 m from each edge, 1.20 m wide",
+   "before": "3_facade/library/reads_backup_align/9934606DF2893D.json"
+  },
+  {
+   "when": "2026-12-03",
+   "by": "user (booklet) -> claude",
+   "what": "Floor 1: middle pair of windows added (all six columns like floors 2-6). Door centred on the axis under the middle pair; ground windows on their columns; columns mirrored about the front middle. Top-floor openings on the columns and smaller (1,8 m wide, sill 0,6, head 2,4)."
+  }
+ ],
+ "opening_h": {
+  "gallery": [
+   0.6,
+   2.4
+  ]
+ }
+}

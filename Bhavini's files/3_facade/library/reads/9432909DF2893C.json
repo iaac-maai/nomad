@@ -1,0 +1,273 @@
+{
+ "source": "V4_2021-12",
+ "views_used": [
+  {
+   "tag": "V4_2021-12",
+   "for": "automatic SAM 3 read"
+  }
+ ],
+ "auto": true,
+ "weak": "",
+ "edges_m": [
+  0.0,
+  18.82
+ ],
+ "photo_edges_m": [
+  0.0,
+  18.82
+ ],
+ "ground": [
+  [
+   "s",
+   7.05,
+   10.62,
+   true
+  ],
+  [
+   "s",
+   11.01,
+   13.71,
+   true
+  ],
+  [
+   "s",
+   14.82,
+   16.32,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "cols": [
+    3.94
+   ],
+   "k": "bd",
+   "w": 2.01,
+   "hidden": []
+  },
+  {
+   "floors": [
+    1,
+    6
+   ],
+   "cols": [
+    3.94
+   ],
+   "k": "w",
+   "w": 2.01,
+   "hidden": []
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    8.17
+   ],
+   "k": "bd",
+   "w": 1.92,
+   "hidden": []
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "cols": [
+    12.3
+   ],
+   "k": "bd",
+   "w": 1.98,
+   "hidden": []
+  },
+  {
+   "floors": [
+    6
+   ],
+   "cols": [
+    12.3
+   ],
+   "k": "w",
+   "w": 1.98,
+   "hidden": []
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "cols": [
+    16.53
+   ],
+   "k": "bd",
+   "w": 1.98,
+   "hidden": [
+    [
+     1,
+     16.53
+    ],
+    [
+     2,
+     16.53
+    ],
+    [
+     3,
+     16.53
+    ],
+    [
+     4,
+     16.53
+    ],
+    [
+     5,
+     16.53
+    ]
+   ]
+  },
+  {
+   "floors": [
+    6
+   ],
+   "cols": [
+    16.53
+   ],
+   "k": "w",
+   "w": 1.98,
+   "hidden": [
+    [
+     6,
+     16.53
+    ]
+   ]
+  }
+ ],
+ "extra": [
+  [
+   "w",
+   1,
+   17.1,
+   17.61,
+   true
+  ],
+  [
+   "b",
+   5,
+   2.2,
+   5.68,
+   true
+  ],
+  [
+   "b",
+   2,
+   10.67,
+   13.94,
+   true
+  ],
+  [
+   "b",
+   2,
+   6.54,
+   9.8,
+   true
+  ],
+  [
+   "b",
+   3,
+   10.67,
+   13.94,
+   true
+  ],
+  [
+   "b",
+   3,
+   6.54,
+   9.8,
+   true
+  ],
+  [
+   "b",
+   5,
+   6.54,
+   9.8,
+   true
+  ],
+  [
+   "b",
+   4,
+   6.54,
+   9.8,
+   true
+  ],
+  [
+   "b",
+   5,
+   10.67,
+   13.94,
+   true
+  ],
+  [
+   "b",
+   1,
+   6.42,
+   14.52,
+   true
+  ],
+  [
+   "b",
+   4,
+   10.67,
+   13.94,
+   true
+  ],
+  [
+   "b",
+   2,
+   2.2,
+   5.68,
+   true
+  ],
+  [
+   "b",
+   4,
+   2.2,
+   5.68,
+   true
+  ],
+  [
+   "b",
+   6,
+   6.54,
+   9.8,
+   true
+  ],
+  [
+   "b",
+   3,
+   2.2,
+   5.68,
+   true
+  ]
+ ],
+ "long": [],
+ "symmetry": "failed (axis 9.41 m, 4 columns)",
+ "floors_seen": "1+6 rows of openings on the photo, model G+6",
+ "boundary": "Catastro front ends (automatic draft: not yet checked by eye)",
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on V4_2021-12 (38 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet."
+}

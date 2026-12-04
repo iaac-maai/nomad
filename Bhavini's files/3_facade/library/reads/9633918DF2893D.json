@@ -1,0 +1,126 @@
+{
+ "ref": "9633918DF2893D",
+ "source": "V6_2015-03",
+ "also_checked": [
+  "V1_2023-03 (branches over the top)",
+  "V2/V3/V4 (bare trees over the middle; the same front)",
+  "V5_2019-03 (leaves)",
+  "V7/V8 (trunk)"
+ ],
+ "edges_m": [
+  0.0,
+  9.6
+ ],
+ "left_neighbour": "9633919",
+ "boundary": "Left 0,0 m: the white stone frame of this front starts after 9633919's iron balconies. Right 9,6 m: the frame ends at the curved glass corner building. Read 9,6 m vs Catastro 10,71 m: 1,1 m short; the curved glass may sit on part of this parcel. To check.",
+ "levels_m": [
+  0,
+  4.8,
+  8.4,
+  11.8,
+  15.0,
+  18.1,
+  21.2,
+  24.8
+ ],
+ "floors_seen": "G + a granite floor 1 + 5 curtain-wall floors + a set-back top floor = 8 (= model)",
+ "columns": [
+  1.4,
+  4.35,
+  8.3
+ ],
+ "symmetry": "axis 4,85 m: side strips 1,4/8,3 exact, the middle glazing 0,5 m off (5 % of the front, inside 8 %): PASSED.",
+ "inferred_by": "nothing hidden on this view",
+ "ground": [
+  [
+   "s",
+   0.35,
+   6.2,
+   true
+  ],
+  [
+   "d",
+   6.4,
+   7.6,
+   true
+  ],
+  [
+   "s",
+   7.8,
+   9.25,
+   true
+  ]
+ ],
+ "main_door_x": 7.0,
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    1.1,
+    7.8
+   ],
+   "k": "w",
+   "w": 0.8
+  },
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    4.35
+   ],
+   "k": "w",
+   "w": 3.9
+  },
+  {
+   "floors": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    1.4,
+    8.3
+   ],
+   "k": "g",
+   "w": 0.9
+  },
+  {
+   "floors": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    4.35
+   ],
+   "k": "g",
+   "w": 3.9
+  },
+  {
+   "floors": [
+    7
+   ],
+   "cols": [
+    4.35
+   ],
+   "k": "g",
+   "w": 4.0
+  }
+ ],
+ "notes": "1960s-70s office front: white stone frame, a grey granite floor 1, a central curtain-wall bay and two narrow full-height glazed strips on 5 floors, a set-back glazed top floor. Bank on the ground floor under a canopy.",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "ground outer edges 0.40 / 9.30 -> 0.35 m from each edge",
+   "before": "3_facade/library/reads_backup_align/9633918DF2893D.json"
+  }
+ ]
+}

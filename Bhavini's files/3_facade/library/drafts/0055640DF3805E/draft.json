@@ -1,0 +1,50 @@
+{
+ "ref": "0055640DF3805E",
+ "address": "0055640DF3805E",
+ "status": "draft",
+ "facade_m": 18.33,
+ "floors": 5,
+ "height_m": 16.5,
+ "height_from": "model",
+ "lr": [
+  [
+   430011.15,
+   4585351.98
+  ],
+  [
+   430004.05,
+   4585368.88
+  ]
+ ],
+ "source": "F1_2023-03",
+ "ops": [
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 7.88,
+   "x1": 17.56,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   0.0,
+   3.21,
+   4
+  ],
+  [
+   3.21,
+   17.21,
+   5
+  ],
+  [
+   17.21,
+   18.33,
+   1
+  ]
+ ],
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on F1_2023-03 (1 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet. WEAK READ: fewer than 2 columns seen; needs reading by eye."
+}

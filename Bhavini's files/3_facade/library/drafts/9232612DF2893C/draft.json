@@ -1,0 +1,777 @@
+{
+ "ref": "9232612DF2893C",
+ "kind": "corner",
+ "status": "draft",
+ "faces": [
+  {
+   "off_m": 0.03,
+   "name": "main front",
+   "facade_m": 11.0,
+   "lr": [
+    [
+     429280.84,
+     4582995.33
+    ],
+    [
+     429291.29,
+     4582998.76
+    ]
+   ],
+   "profile": [
+    [
+     0.0,
+     11.0,
+     4
+    ]
+   ],
+   "ops": [
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 4.23,
+     "x1": 7.46,
+     "z0": 1.25,
+     "z1": 2.4,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 1.5,
+     "x1": 2.74,
+     "z0": 4.28,
+     "z1": 6.75,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 7.34,
+     "x1": 8.58,
+     "z0": 4.28,
+     "z1": 6.75,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 3.55,
+     "x1": 6.53,
+     "z0": 4.28,
+     "z1": 7.13,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 2,
+     "x0": 2.59,
+     "x1": 7.49,
+     "z0": 8.9,
+     "z1": 10.4,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 1.08,
+     "x1": 2.17,
+     "z0": 10.25,
+     "z1": 12.9,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 7.91,
+     "x1": 9.0,
+     "z0": 10.25,
+     "z1": 12.9,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 3.27,
+     "x1": 4.02,
+     "z0": 10.25,
+     "z1": 13.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 6.06,
+     "x1": 6.81,
+     "z0": 10.25,
+     "z1": 13.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 4.27,
+     "x1": 5.82,
+     "z0": 10.25,
+     "z1": 13.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 1.16,
+     "x1": 1.74,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 2.06,
+     "x1": 2.63,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 2.95,
+     "x1": 3.53,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 3.85,
+     "x1": 4.43,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 4.75,
+     "x1": 5.33,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 5.65,
+     "x1": 6.23,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 6.55,
+     "x1": 7.13,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 7.45,
+     "x1": 8.03,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 8.35,
+     "x1": 8.92,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    }
+   ],
+   "floors_above_model": [],
+   "source": "F0_V2_2014-01",
+   "notes": "white Diagonal side of the palace: basement grille, three arched ground windows, a projecting bay with a balcony on floor 1 between two arched windows, a 9-arch arcade on floor 2 - SAM 3 on 2014 + 2022, mirrored on its axis 5,43 m (photo). Heights put on the corner's floor bands (one height across the faces; this render read ~15 % low). The 2014 render reads the wall 15 % short (cornice 17,6 m on the photo vs LiDAR 18,9-20,1 m; arcade 14,0 vs the corner's 16,1): the photo is scaled to the LiDAR height (photo_top_m)."
+  },
+  {
+   "off_m": 11.03,
+   "name": "corner",
+   "facade_m": 17.52,
+   "lr": [
+    [
+     429291.29,
+     4582998.76
+    ],
+    [
+     429295.5,
+     4583015.77
+    ]
+   ],
+   "profile": [
+    [
+     0.0,
+     17.52,
+     4
+    ]
+   ],
+   "ops": [
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 4.03,
+     "x1": 5.25,
+     "z0": 1.25,
+     "z1": 2.4,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 12.27,
+     "x1": 13.49,
+     "z0": 1.25,
+     "z1": 2.4,
+     "inferred": false
+    },
+    {
+     "kind": "door",
+     "floor": 0,
+     "x0": 7.07,
+     "x1": 10.45,
+     "z0": 0.0,
+     "z1": 2.9,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 0.75,
+     "x1": 1.5,
+     "z0": 4.25,
+     "z1": 7.8,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 16.02,
+     "x1": 16.77,
+     "z0": 4.25,
+     "z1": 7.8,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 1.71,
+     "x1": 2.56,
+     "z0": 4.25,
+     "z1": 7.8,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 14.96,
+     "x1": 15.81,
+     "z0": 4.25,
+     "z1": 7.8,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 4.17,
+     "x1": 5.2,
+     "z0": 4.28,
+     "z1": 6.75,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 12.32,
+     "x1": 13.35,
+     "z0": 4.28,
+     "z1": 6.75,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 0,
+     "x0": 4.08,
+     "x1": 5.2,
+     "z0": 3.25,
+     "z1": 4.25,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 0,
+     "x0": 12.32,
+     "x1": 13.44,
+     "z0": 3.25,
+     "z1": 4.25,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 7.54,
+     "x1": 8.62,
+     "z0": 4.28,
+     "z1": 7.13,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 8.9,
+     "x1": 9.98,
+     "z0": 4.28,
+     "z1": 7.13,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 2,
+     "x0": 0.0,
+     "x1": 3.93,
+     "z0": 8.9,
+     "z1": 10.4,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 2,
+     "x0": 13.59,
+     "x1": 17.52,
+     "z0": 8.9,
+     "z1": 10.4,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 2,
+     "x0": 6.79,
+     "x1": 10.73,
+     "z0": 8.9,
+     "z1": 10.4,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 0.75,
+     "x1": 1.5,
+     "z0": 10.5,
+     "z1": 14.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 16.02,
+     "x1": 16.77,
+     "z0": 10.5,
+     "z1": 14.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 1.71,
+     "x1": 2.56,
+     "z0": 10.5,
+     "z1": 14.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 14.96,
+     "x1": 15.81,
+     "z0": 10.5,
+     "z1": 14.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 4.22,
+     "x1": 5.2,
+     "z0": 10.25,
+     "z1": 12.9,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 12.32,
+     "x1": 13.3,
+     "z0": 10.25,
+     "z1": 12.9,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 2,
+     "x0": 7.73,
+     "x1": 8.71,
+     "z0": 10.25,
+     "z1": 13.55,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 2,
+     "x0": 8.81,
+     "x1": 9.79,
+     "z0": 10.25,
+     "z1": 13.55,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 0.84,
+     "x1": 1.41,
+     "z0": 15.7,
+     "z1": 19.3,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 16.11,
+     "x1": 16.68,
+     "z0": 15.7,
+     "z1": 19.3,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 1.83,
+     "x1": 2.53,
+     "z0": 15.7,
+     "z1": 19.3,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 14.99,
+     "x1": 15.69,
+     "z0": 15.7,
+     "z1": 19.3,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 4.23,
+     "x1": 4.89,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 5.28,
+     "x1": 5.94,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 6.33,
+     "x1": 6.99,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 7.38,
+     "x1": 8.04,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 8.43,
+     "x1": 9.09,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 9.48,
+     "x1": 10.14,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 10.53,
+     "x1": 11.19,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 11.58,
+     "x1": 12.24,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 12.63,
+     "x1": 13.29,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    }
+   ],
+   "floors_above_model": [],
+   "source": "F1_V2_2015-03",
+   "notes": "neo-Gothic palace front on the corner. Openings found by SAM 3 on 2015 + 2023 (agree within 0,5 m), checked by eye; mirrored on the gate axis (9,35 m on the photo). Round towers at both ends stand out of the chord, so the photo is mapped 0-18,7 m -> the 17,52 m face (axis on the face middle). Drawn 1:1 at the LiDAR height (no squashing)."
+  },
+  {
+   "off_m": 20.21,
+   "name": "side street",
+   "facade_m": 18.62,
+   "lr": [
+    [
+     429295.5,
+     4583015.77
+    ],
+    [
+     429282.69,
+     4583029.29
+    ]
+   ],
+   "profile": [
+    [
+     0.0,
+     11.33,
+     4
+    ],
+    [
+     11.33,
+     18.62,
+     2
+    ]
+   ],
+   "ops": [
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 0.5,
+     "x1": 1.8,
+     "z0": 1.25,
+     "z1": 2.4,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 4.0,
+     "x1": 5.1,
+     "z0": 1.25,
+     "z1": 2.4,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 8.6,
+     "x1": 9.9,
+     "z0": 1.25,
+     "z1": 2.4,
+     "inferred": true
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 0.5,
+     "x1": 1.9,
+     "z0": 4.28,
+     "z1": 6.75,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 3.9,
+     "x1": 6.6,
+     "z0": 4.28,
+     "z1": 7.13,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 8.6,
+     "x1": 10.0,
+     "z0": 4.28,
+     "z1": 6.75,
+     "inferred": true
+    },
+    {
+     "kind": "balcony",
+     "floor": 2,
+     "x0": 3.0,
+     "x1": 7.6,
+     "z0": 8.9,
+     "z1": 10.4,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 0.6,
+     "x1": 1.95,
+     "z0": 10.25,
+     "z1": 12.9,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 4.4,
+     "x1": 6.2,
+     "z0": 10.25,
+     "z1": 13.6,
+     "inferred": true
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 9.0,
+     "x1": 10.35,
+     "z0": 10.25,
+     "z1": 12.9,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 0.25,
+     "x1": 0.95,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 1.35,
+     "x1": 2.05,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 2.45,
+     "x1": 3.15,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 3.55,
+     "x1": 4.25,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 4.65,
+     "x1": 5.35,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 5.75,
+     "x1": 6.45,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 6.85,
+     "x1": 7.55,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 7.95,
+     "x1": 8.65,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 9.05,
+     "x1": 9.75,
+     "z0": 16.13,
+     "z1": 18.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 14.7,
+     "x1": 17.6,
+     "z0": 1.0,
+     "z1": 4.6,
+     "inferred": true
+    }
+   ],
+   "floors_above_model": [],
+   "source": "F2_V2_2014-02",
+   "notes": "palace side 0-11,33 m at 20,2 m (LiDAR 19,7-21,1): same language as the main front (arched ground windows, floor-1 balcony bay, 9-arch arcade at 1,1 m) read on the 2014 square view (11 m away); a plane tree hides the middle of floor 1. 11,33-18,62 m: the low annex, G+1 with a balustrade at 7,5 m (model and LiDAR 6-9 m agree); its ground opening is behind a van (inferred). The two oblique 2014 views were too skewed for SAM 3."
+  }
+ ]
+}

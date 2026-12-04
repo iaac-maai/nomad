@@ -1,0 +1,87 @@
+{
+ "source": "F1_2014-10",
+ "views_used": [
+  {
+   "tag": "F1_2014-10",
+   "for": "automatic SAM 3 read"
+  }
+ ],
+ "auto": true,
+ "weak": "fewer than 2 columns seen",
+ "edges_m": [
+  0.0,
+  22.74
+ ],
+ "photo_edges_m": [
+  0.0,
+  22.74
+ ],
+ "ground": [
+  [
+   "d",
+   0.0,
+   1.08,
+   true
+  ],
+  [
+   "d",
+   2.04,
+   3.96,
+   true
+  ],
+  [
+   "s",
+   7.88,
+   20.28,
+   true
+  ],
+  [
+   "s",
+   7.88,
+   12.84,
+   true
+  ],
+  [
+   "s",
+   13.16,
+   18.68,
+   true
+  ]
+ ],
+ "typical": [],
+ "extra": [
+  [
+   "w",
+   1,
+   15.0,
+   16.48,
+   true
+  ],
+  [
+   "w",
+   1,
+   14.04,
+   16.52,
+   true
+  ],
+  [
+   "b",
+   1,
+   0.76,
+   2.16,
+   true
+  ],
+  [
+   "b",
+   1,
+   14.88,
+   19.56,
+   true
+  ]
+ ],
+ "long": [],
+ "symmetry": "failed (axis 11.37 m, 0 columns)",
+ "floors_seen": "1+1 rows of openings on the photo, model G+5",
+ "boundary": "Catastro front ends (automatic draft: not yet checked by eye)",
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on F1_2014-10 (17 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet. WEAK READ: fewer than 2 columns seen; needs reading by eye."
+}

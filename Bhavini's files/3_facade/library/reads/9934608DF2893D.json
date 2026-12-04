@@ -1,0 +1,196 @@
+{
+ "ref": "9934608DF2893D",
+ "source": "V6_2019-02",
+ "also_checked": [
+  "V6_2019-02 (top only, very oblique)",
+  "V7_2014-05 (BEFORE repainting: ochre/brown, the same openings)",
+  "V1/V3/V4/V5/V8 (holm oaks in front: unusable)"
+ ],
+ "edges_m": [
+  0.4,
+  13.6
+ ],
+ "left_neighbour": "9934609",
+ "boundary": "Whole building (user 3 Dec: 'a larger building'): left 0,4 m (after 9934609's balconies), right 13,6 m (where the next building's own roof tower starts). Symmetric about the roof tower axis 7,0 m. 13,2 m on the photo stretched onto the 9,83 m City in 3D front (model is always right).",
+ "levels_m": [
+  0,
+  5.0,
+  8.6,
+  12.0,
+  15.4,
+  18.8,
+  22.0,
+  26.4,
+  30.2
+ ],
+ "floors_seen": "G + 6 balcony floors + the top floor under the eave (window in the middle, balconies either side) + the roof tower (one arched window on the axis). The tower window falls on the model notch (4,16-4,8 m, one floor lower): not drawn.",
+ "columns": [
+  2.6,
+  7.0,
+  11.4
+ ],
+ "symmetry": "three columns 2,6 / 7,0 / 11,4 m on the roof-tower axis 7,0 = front middle: PASSED; mirrored.",
+ "inferred_by": "repetition: a plane tree covers floors 1-4 on the clearer views",
+ "ground": [
+  [
+   "d",
+   1.9,
+   3.3,
+   true
+  ],
+  [
+   "s",
+   5.3,
+   8.7,
+   true
+  ],
+  [
+   "s",
+   10.2,
+   12.6,
+   true
+  ]
+ ],
+ "main_door_x": 2.6,
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    2.6,
+    7.0,
+    11.4
+   ],
+   "k": "bd",
+   "w": 1.0,
+   "bw": 2.2,
+   "hidden": [
+    [
+     1,
+     2.6
+    ],
+    [
+     1,
+     7.0
+    ],
+    [
+     1,
+     11.4
+    ],
+    [
+     2,
+     2.6
+    ],
+    [
+     2,
+     7.0
+    ],
+    [
+     2,
+     11.4
+    ],
+    [
+     3,
+     2.6
+    ],
+    [
+     3,
+     7.0
+    ],
+    [
+     3,
+     11.4
+    ],
+    [
+     4,
+     2.6
+    ],
+    [
+     4,
+     7.0
+    ],
+    [
+     4,
+     11.4
+    ]
+   ]
+  },
+  {
+   "floors": [
+    7
+   ],
+   "cols": [
+    2.6,
+    11.4
+   ],
+   "k": "bd",
+   "w": 1.0,
+   "bw": 2.2
+  },
+  {
+   "floors": [
+    7
+   ],
+   "cols": [
+    7.0
+   ],
+   "k": "w",
+   "w": 1.4
+  },
+  {
+   "floors": [
+    8
+   ],
+   "cols": [
+    3.19,
+    9.73
+   ],
+   "k": "bd",
+   "w": 1.0,
+   "bw": 2.2
+  }
+ ],
+ "notes": "1940s-50s apartment block (ochre before 2019, now white): THREE columns of balcony doors with balconies on floors 1-7; top floor: a window in the middle with a balcony door + balcony either side; roof tower on the axis. Ground: arched portal under the left column, two shops. Top floor (the two roof boxes, floor 8, user 3 Dec): a balcony door with its balcony centred in each box and a balcony along the full front of each box.",
+ "views_used": [
+  {
+   "tag": "V6_2019-02",
+   "for": "least hidden (40,8 %): balconies per column, ground (arched portal on the left, shops)"
+  },
+  {
+   "tag": "V2_2022-02",
+   "for": "46,3 % hidden: whole front at once: three columns, roof tower on the axis, the right column at ~11,3 m"
+  },
+  {
+   "tag": "V7_2014-05",
+   "for": "before repainting: top floors sharp: three columns 2,7 / 7,0 / 11,9, loggia window in the middle of the top floor with balconies either side"
+  }
+ ],
+ "extra": [],
+ "long": [
+  [
+   8,
+   0.4,
+   5.99,
+   true
+  ],
+  [
+   8,
+   6.85,
+   12.61,
+   true
+  ]
+ ],
+ "corrections": [
+  {
+   "when": "2026-12-03",
+   "by": "user (booklet) -> claude",
+   "what": "Redone from the start on V6 + V2 + V7: whole building 0,4-13,6 m (was 0,4-10,0), three columns (was two), top floor window in the middle with balconies either side, symmetric about the tower axis."
+  }
+ ]
+}

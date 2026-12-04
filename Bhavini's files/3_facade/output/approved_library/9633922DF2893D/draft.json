@@ -1,0 +1,144 @@
+{
+ "ref": "9633922DF2893D",
+ "address": "Av. Diagonal 464",
+ "status": "draft",
+ "facade_m": 14.06,
+ "floors": 3,
+ "height_m": 10.5,
+ "height_from": "model; photo floors scaled to it",
+ "lr": [
+  [
+   429518.6,
+   4583072.75
+  ],
+  [
+   429531.98,
+   4583077.06
+  ]
+ ],
+ "source": "V1_2023-03",
+ "ops": [
+  {
+   "kind": "window",
+   "floor": 0,
+   "x0": 0.46,
+   "x1": 1.14,
+   "z0": 0.75,
+   "z1": 2.25,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 0,
+   "x0": 5.83,
+   "x1": 8.34,
+   "z0": 0.75,
+   "z1": 2.25,
+   "inferred": false
+  },
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 11.08,
+   "x1": 13.37,
+   "z0": 0.0,
+   "z1": 2.55,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 5.49,
+   "x1": 6.28,
+   "z0": 4.05,
+   "z1": 6.23,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 8.34,
+   "x1": 9.14,
+   "z0": 4.05,
+   "z1": 6.23,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 6.51,
+   "x1": 8.11,
+   "z0": 4.05,
+   "z1": 6.23,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 0.0,
+   "x1": 1.26,
+   "z0": 3.97,
+   "z1": 5.93,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 2,
+   "x0": 5.49,
+   "x1": 6.28,
+   "z0": 7.8,
+   "z1": 9.98,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 2,
+   "x0": 6.91,
+   "x1": 7.71,
+   "z0": 7.8,
+   "z1": 9.98,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 2,
+   "x0": 8.34,
+   "x1": 9.14,
+   "z0": 7.8,
+   "z1": 9.98,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 1,
+   "x0": 0.0,
+   "x1": 3.09,
+   "z0": 3.97,
+   "z1": 4.72,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 2,
+   "x0": 4.69,
+   "x1": 9.6,
+   "z0": 7.73,
+   "z1": 8.48,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   0.0,
+   9.64,
+   3
+  ],
+  [
+   9.64,
+   14.05,
+   1
+  ]
+ ],
+ "notes": "Early 1900s white stone town house (one of the few left on this part of Diagonal): round corner turret with an iron balcony, a stone bay window with three arched lights on floor 1 and a slate turret above, a tall arched iron gate in the ochre right bay. Bank use on the ground floor. Model box height (10,5 m to the 2nd floor) is below the real eaves (~13,6 m). Curved on the left (user 3 Dec): the floor-1 balcony and its door reach the left edge where the front turns; the floor-2 balcony runs to the right edge; floor-2 windows are full length."
+}

@@ -1,0 +1,533 @@
+{
+ "streets": {
+  "93317": "Street 1 · Diagonal 409-421 (south side)",
+  "99331": "Street 2 · Diagonal 371-383 (south side)",
+  "95316": "Street 3 · Diagonal 401-407 (south side)",
+  "96339": "Street 4 · Diagonal 450-464 (north side)",
+  "99346": "Street 5 · Diagonal 424-438 (north side)",
+  "96327": "Extra · Diagonal 389-391 (south side)",
+  "99333": "Extra · Diagonal 440-444 (north side)",
+  "92326": "Extra · Diagonal 506-514 (north side)",
+  "94329": "Extra · Diagonal 488-490 (north side)"
+ },
+ "buildings": [
+  {
+   "block": "93317",
+   "street": "Street 1 · Diagonal 409-421 (south side)",
+   "ref": "9331707DF2893A",
+   "number": "409",
+   "approved": false
+  },
+  {
+   "block": "93317",
+   "street": "Street 1 · Diagonal 409-421 (south side)",
+   "ref": "9331706DF2893A",
+   "number": "411",
+   "approved": false
+  },
+  {
+   "block": "93317",
+   "street": "Street 1 · Diagonal 409-421 (south side)",
+   "ref": "9331705DF2893A",
+   "number": "413",
+   "approved": true
+  },
+  {
+   "block": "93317",
+   "street": "Street 1 · Diagonal 409-421 (south side)",
+   "ref": "9331704DF2893A",
+   "number": "415",
+   "approved": false
+  },
+  {
+   "block": "93317",
+   "street": "Street 1 · Diagonal 409-421 (south side)",
+   "ref": "9331703DF2893A",
+   "number": "417",
+   "approved": false
+  },
+  {
+   "block": "93317",
+   "street": "Street 1 · Diagonal 409-421 (south side)",
+   "ref": "9331702DF2893A",
+   "number": "419",
+   "approved": false
+  },
+  {
+   "block": "93317",
+   "street": "Street 1 · Diagonal 409-421 (south side)",
+   "ref": "9331701DF2893A",
+   "number": "421",
+   "approved": false
+  },
+  {
+   "block": "99331",
+   "street": "Street 2 · Diagonal 371-383 (south side)",
+   "ref": "9933107DF2893D",
+   "number": "371",
+   "approved": false
+  },
+  {
+   "block": "99331",
+   "street": "Street 2 · Diagonal 371-383 (south side)",
+   "ref": "9933106DF2893D",
+   "number": "373",
+   "approved": false
+  },
+  {
+   "block": "99331",
+   "street": "Street 2 · Diagonal 371-383 (south side)",
+   "ref": "9933105DF2893D",
+   "number": "375",
+   "approved": false
+  },
+  {
+   "block": "99331",
+   "street": "Street 2 · Diagonal 371-383 (south side)",
+   "ref": "9933104DF2893D",
+   "number": "377",
+   "approved": false
+  },
+  {
+   "block": "99331",
+   "street": "Street 2 · Diagonal 371-383 (south side)",
+   "ref": "9933103DF2893D",
+   "number": "379",
+   "approved": false
+  },
+  {
+   "block": "99331",
+   "street": "Street 2 · Diagonal 371-383 (south side)",
+   "ref": "9933102DF2893D",
+   "number": "",
+   "approved": true
+  },
+  {
+   "block": "99331",
+   "street": "Street 2 · Diagonal 371-383 (south side)",
+   "ref": "9933101DF2893D",
+   "number": "",
+   "approved": false
+  },
+  {
+   "block": "95316",
+   "street": "Street 3 · Diagonal 401-407 (south side)",
+   "ref": "9531607DF2893B",
+   "number": "",
+   "approved": false
+  },
+  {
+   "block": "95316",
+   "street": "Street 3 · Diagonal 401-407 (south side)",
+   "ref": "9531606DF2893B",
+   "number": "401",
+   "approved": false
+  },
+  {
+   "block": "95316",
+   "street": "Street 3 · Diagonal 401-407 (south side)",
+   "ref": "9531605DF2893B",
+   "number": "403",
+   "approved": false
+  },
+  {
+   "block": "95316",
+   "street": "Street 3 · Diagonal 401-407 (south side)",
+   "ref": "9531604DF2893B",
+   "number": "405",
+   "approved": false
+  },
+  {
+   "block": "95316",
+   "street": "Street 3 · Diagonal 401-407 (south side)",
+   "ref": "9531603DF2893B",
+   "number": "",
+   "approved": false
+  },
+  {
+   "block": "95316",
+   "street": "Street 3 · Diagonal 401-407 (south side)",
+   "ref": "9531602DF2893B",
+   "number": "407",
+   "approved": false
+  },
+  {
+   "block": "96339",
+   "street": "Street 4 · Diagonal 450-464 (north side)",
+   "ref": "9633922DF2893D",
+   "number": "464",
+   "approved": false
+  },
+  {
+   "block": "96339",
+   "street": "Street 4 · Diagonal 450-464 (north side)",
+   "ref": "9633921DF2893D",
+   "number": "462",
+   "approved": false
+  },
+  {
+   "block": "96339",
+   "street": "Street 4 · Diagonal 450-464 (north side)",
+   "ref": "9633920DF2893D",
+   "number": "460",
+   "approved": false
+  },
+  {
+   "block": "96339",
+   "street": "Street 4 · Diagonal 450-464 (north side)",
+   "ref": "9633919DF2893D",
+   "number": "458",
+   "approved": false
+  },
+  {
+   "block": "96339",
+   "street": "Street 4 · Diagonal 450-464 (north side)",
+   "ref": "9633918DF2893D",
+   "number": "456",
+   "approved": false
+  },
+  {
+   "block": "96339",
+   "street": "Street 4 · Diagonal 450-464 (north side)",
+   "ref": "9633917DF2893D",
+   "number": "",
+   "approved": false
+  },
+  {
+   "block": "96339",
+   "street": "Street 4 · Diagonal 450-464 (north side)",
+   "ref": "9633916DF2893D",
+   "number": "450",
+   "approved": false
+  },
+  {
+   "block": "99346",
+   "street": "Street 5 · Diagonal 424-438 (north side)",
+   "ref": "9934613DF2893D",
+   "number": "438",
+   "approved": false
+  },
+  {
+   "block": "99346",
+   "street": "Street 5 · Diagonal 424-438 (north side)",
+   "ref": "9934612DF2893D",
+   "number": "436",
+   "approved": false
+  },
+  {
+   "block": "99346",
+   "street": "Street 5 · Diagonal 424-438 (north side)",
+   "ref": "9934611DF2893D",
+   "number": "434",
+   "approved": false
+  },
+  {
+   "block": "99346",
+   "street": "Street 5 · Diagonal 424-438 (north side)",
+   "ref": "9934610DF2893D",
+   "number": "432",
+   "approved": false
+  },
+  {
+   "block": "99346",
+   "street": "Street 5 · Diagonal 424-438 (north side)",
+   "ref": "9934609DF2893D",
+   "number": "430",
+   "approved": false
+  },
+  {
+   "block": "99346",
+   "street": "Street 5 · Diagonal 424-438 (north side)",
+   "ref": "9934608DF2893D",
+   "number": "428",
+   "approved": false
+  },
+  {
+   "block": "99346",
+   "street": "Street 5 · Diagonal 424-438 (north side)",
+   "ref": "9934607DF2893D",
+   "number": "426",
+   "approved": false
+  },
+  {
+   "block": "99346",
+   "street": "Street 5 · Diagonal 424-438 (north side)",
+   "ref": "9934606DF2893D",
+   "number": "424",
+   "approved": false
+  },
+  {
+   "block": "99346",
+   "street": "Street 5 · Diagonal 424-438 (north side)",
+   "ref": "9934605DF2893D",
+   "number": "",
+   "approved": false
+  },
+  {
+   "block": "96327",
+   "street": "Extra · Diagonal 389-391 (south side)",
+   "ref": "9632704DF2893B",
+   "number": "389",
+   "approved": false
+  },
+  {
+   "block": "96327",
+   "street": "Extra · Diagonal 389-391 (south side)",
+   "ref": "9632703DF2893B",
+   "number": "",
+   "approved": false
+  },
+  {
+   "block": "96327",
+   "street": "Extra · Diagonal 389-391 (south side)",
+   "ref": "9632707DF2893B",
+   "number": "",
+   "approved": false
+  },
+  {
+   "block": "99333",
+   "street": "Extra · Diagonal 440-444 (north side)",
+   "ref": "9933301DF2893D",
+   "number": "444",
+   "approved": false
+  },
+  {
+   "block": "99333",
+   "street": "Extra · Diagonal 440-444 (north side)",
+   "ref": "9933302DF2893D",
+   "number": "",
+   "approved": false
+  },
+  {
+   "block": "99333",
+   "street": "Extra · Diagonal 440-444 (north side)",
+   "ref": "9933303DF2893D",
+   "number": "442",
+   "approved": false
+  },
+  {
+   "block": "99333",
+   "street": "Extra · Diagonal 440-444 (north side)",
+   "ref": "9933304DF2893D",
+   "number": "440",
+   "approved": false
+  },
+  {
+   "block": "92326",
+   "street": "Extra · Diagonal 506-514 (north side)",
+   "ref": "9232616DF2893C",
+   "number": "514",
+   "approved": false
+  },
+  {
+   "block": "92326",
+   "street": "Extra · Diagonal 506-514 (north side)",
+   "ref": "9232615DF2893C",
+   "number": "512",
+   "approved": false
+  },
+  {
+   "block": "92326",
+   "street": "Extra · Diagonal 506-514 (north side)",
+   "ref": "9232614DF2893C",
+   "number": "",
+   "approved": false
+  },
+  {
+   "block": "92326",
+   "street": "Extra · Diagonal 506-514 (north side)",
+   "ref": "9232613DF2893C",
+   "number": "506",
+   "approved": false
+  },
+  {
+   "block": "92326",
+   "street": "Extra · Diagonal 506-514 (north side)",
+   "ref": "9232612DF2893C",
+   "number": "",
+   "approved": false
+  },
+  {
+   "block": "94329",
+   "street": "Extra · Diagonal 488-490 (north side)",
+   "ref": "9432914DF2893C",
+   "number": "",
+   "approved": false
+  },
+  {
+   "block": "94329",
+   "street": "Extra · Diagonal 488-490 (north side)",
+   "ref": "9432911DF2893C",
+   "number": "488",
+   "approved": false
+  },
+  {
+   "block": "94329",
+   "street": "From the 3D map · automatic draft",
+   "ref": "9432909DF2893C",
+   "number": "482",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "01331",
+   "street": "From the 3D map · automatic draft",
+   "ref": "0133101DF3803C",
+   "number": "190",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "98348",
+   "street": "From the 3D map · automatic draft",
+   "ref": "9834814DF2893D",
+   "number": "112",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "94329",
+   "street": "From the 3D map · automatic draft",
+   "ref": "9432903DF2893C",
+   "number": "6",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "94329",
+   "street": "From the 3D map · automatic draft",
+   "ref": "9432905DF2893C",
+   "number": "10",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "94329",
+   "street": "From the 3D map · automatic draft",
+   "ref": "9432902DF2893C",
+   "number": "4",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "94329",
+   "street": "From the 3D map · automatic draft",
+   "ref": "9432901DF2893C",
+   "number": "176",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "94329",
+   "street": "From the 3D map · automatic draft",
+   "ref": "9432907DF2893C",
+   "number": "7",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "94329",
+   "street": "From the 3D map · automatic draft",
+   "ref": "9432904DF2893C",
+   "number": "8",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "00525",
+   "street": "From the 3D map · automatic draft",
+   "ref": "0052510DF3805C",
+   "number": "20",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "00525",
+   "street": "From the 3D map · automatic draft",
+   "ref": "0052511DF3805C",
+   "number": "",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "00556",
+   "street": "From the 3D map · automatic draft",
+   "ref": "0055640DF3805E",
+   "number": "",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "00525",
+   "street": "From the 3D map · automatic draft",
+   "ref": "0052512DF3805C",
+   "number": "37",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "01536",
+   "street": "From the 3D map · automatic draft",
+   "ref": "0153604DF3805C",
+   "number": "30",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "00556",
+   "street": "From the 3D map · automatic draft",
+   "ref": "0055636DF3805E",
+   "number": "",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "00556",
+   "street": "From the 3D map · automatic draft",
+   "ref": "0055633DF3805E",
+   "number": "60",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "01536",
+   "street": "From the 3D map · automatic draft",
+   "ref": "0153614DF3805C",
+   "number": "",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "01536",
+   "street": "From the 3D map · automatic draft",
+   "ref": "0153613DF3805C",
+   "number": "32",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "01536",
+   "street": "From the 3D map · automatic draft",
+   "ref": "0153603DF3805C",
+   "number": "28",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "94329",
+   "street": "From the 3D map · automatic draft",
+   "ref": "9432906DF2893C",
+   "number": "9",
+   "approved": false,
+   "auto": true
+  },
+  {
+   "block": "94329",
+   "street": "From the 3D map · automatic draft",
+   "ref": "9432908DF2893C",
+   "number": "5",
+   "approved": false,
+   "auto": true
+  }
+ ]
+}

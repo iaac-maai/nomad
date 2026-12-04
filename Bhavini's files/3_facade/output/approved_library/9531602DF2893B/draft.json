@@ -1,0 +1,611 @@
+{
+ "ref": "9531602DF2893B",
+ "kind": "corner",
+ "status": "draft",
+ "faces": [
+  {
+   "off_m": 0.03,
+   "name": "main front",
+   "facade_m": 12.81,
+   "lr": [
+    [
+     429427.75,
+     4582990.86
+    ],
+    [
+     429415.57,
+     4582986.88
+    ]
+   ],
+   "profile": [
+    [
+     0.0,
+     5.59,
+     8
+    ],
+    [
+     5.59,
+     12.81,
+     7
+    ]
+   ],
+   "ops": [
+    {
+     "kind": "shopfront",
+     "floor": 0,
+     "x0": 1.75,
+     "x1": 3.95,
+     "z0": 0.0,
+     "z1": 3.3,
+     "inferred": false
+    },
+    {
+     "kind": "shopfront",
+     "floor": 0,
+     "x0": 5.36,
+     "x1": 8.76,
+     "z0": 0.0,
+     "z1": 3.3,
+     "inferred": false
+    },
+    {
+     "kind": "door",
+     "floor": 0,
+     "x0": 10.13,
+     "x1": 12.13,
+     "z0": 0.0,
+     "z1": 3.3,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 1,
+     "x0": 1.85,
+     "x1": 3.85,
+     "z0": 5.3,
+     "z1": 7.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 1,
+     "x0": 6.06,
+     "x1": 8.06,
+     "z0": 5.3,
+     "z1": 7.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 1,
+     "x0": 10.13,
+     "x1": 12.13,
+     "z0": 5.3,
+     "z1": 7.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 1.85,
+     "x1": 3.85,
+     "z0": 8.3,
+     "z1": 10.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 6.06,
+     "x1": 8.06,
+     "z0": 8.3,
+     "z1": 10.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 10.13,
+     "x1": 12.13,
+     "z0": 8.3,
+     "z1": 10.1,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 3,
+     "x0": 1.85,
+     "x1": 3.85,
+     "z0": 10.6,
+     "z1": 13.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 5.36,
+     "x1": 8.76,
+     "z0": 11.3,
+     "z1": 13.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 10.13,
+     "x1": 12.13,
+     "z0": 11.3,
+     "z1": 13.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 1.85,
+     "x1": 3.85,
+     "z0": 14.3,
+     "z1": 16.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 5.36,
+     "x1": 8.76,
+     "z0": 14.3,
+     "z1": 16.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 10.13,
+     "x1": 12.13,
+     "z0": 14.3,
+     "z1": 16.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 5,
+     "x0": 1.85,
+     "x1": 3.85,
+     "z0": 17.3,
+     "z1": 19.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 5,
+     "x0": 5.36,
+     "x1": 8.76,
+     "z0": 17.3,
+     "z1": 19.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 5,
+     "x0": 10.13,
+     "x1": 12.13,
+     "z0": 17.3,
+     "z1": 19.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 6,
+     "x0": 1.85,
+     "x1": 3.85,
+     "z0": 20.3,
+     "z1": 22.1,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 6,
+     "x0": 6.06,
+     "x1": 8.06,
+     "z0": 19.6,
+     "z1": 22.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 6,
+     "x0": 10.13,
+     "x1": 12.13,
+     "z0": 20.3,
+     "z1": 22.1,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 3,
+     "x0": 0.85,
+     "x1": 4.85,
+     "z0": 10.5,
+     "z1": 11.5,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 6,
+     "x0": 5.16,
+     "x1": 8.96,
+     "z0": 19.5,
+     "z1": 20.5,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 7,
+     "x0": 1.85,
+     "x1": 3.85,
+     "z0": 23.3,
+     "z1": 25.1,
+     "inferred": false
+    }
+   ],
+   "floors_above_model": [],
+   "source": "V4_2021-12",
+   "notes": "Her drawing (3 Dec, red boundary): the building = -0,9 to 12,8 m on the F0 photo = the whole model front. THREE window columns floors 1-6 (left plain, middle bay on floors 3-5, right plain), balconies floor 3 left and floor 6 middle (windows behind = balcony doors), ground: two shop fronts + a door under the right column. One set of sizes: plain 2,0 m, bay 3,4 m. Drawn on the model's own floors (4,5 + 3 m): every row inside its floor, nothing above the roof; the tower floor 7 holds the tower window."
+  },
+  {
+   "off_m": 12.85,
+   "name": "corner",
+   "facade_m": 4.28,
+   "lr": [
+    [
+     429415.57,
+     4582986.88
+    ],
+    [
+     429411.9,
+     4582984.68
+    ]
+   ],
+   "profile": [
+    [
+     0.0,
+     4.28,
+     7
+    ]
+   ],
+   "ops": [
+    {
+     "kind": "door",
+     "floor": 0,
+     "x0": 1.14,
+     "x1": 3.14,
+     "z0": 0.0,
+     "z1": 3.3,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 3,
+     "x0": 0.0,
+     "x1": 4.28,
+     "z0": 10.5,
+     "z1": 11.5,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 6,
+     "x0": 0.0,
+     "x1": 4.28,
+     "z0": 19.5,
+     "z1": 20.5,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 1,
+     "x0": 1.14,
+     "x1": 3.14,
+     "z0": 5.3,
+     "z1": 7.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 1.14,
+     "x1": 3.14,
+     "z0": 8.3,
+     "z1": 10.1,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 3,
+     "x0": 1.14,
+     "x1": 3.14,
+     "z0": 10.6,
+     "z1": 13.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 1.14,
+     "x1": 3.14,
+     "z0": 14.3,
+     "z1": 16.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 5,
+     "x0": 1.14,
+     "x1": 3.14,
+     "z0": 17.3,
+     "z1": 19.1,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 6,
+     "x0": 1.14,
+     "x1": 3.14,
+     "z0": 19.6,
+     "z1": 22.1,
+     "inferred": false
+    }
+   ],
+   "floors_above_model": [],
+   "source": "F1_V1_2022-02",
+   "notes": "Middle elevation (chamfer): one single column of windows floors 1-6 (her red column), a door on the ground, the floor-3 and floor-6 balconies run round the corner. Drawn on the model's own floors (4,5 + 3 m): every row inside its floor, nothing above the roof; the tower floor 7 holds the tower window."
+  },
+  {
+   "off_m": 17.02,
+   "name": "side street",
+   "facade_m": 12.94,
+   "lr": [
+    [
+     429411.9,
+     4582984.68
+    ],
+    [
+     429402.74,
+     4582975.54
+    ]
+   ],
+   "profile": [
+    [
+     0.0,
+     6.87,
+     7
+    ],
+    [
+     6.87,
+     12.94,
+     8
+    ]
+   ],
+   "ops": [
+    {
+     "kind": "shopfront",
+     "floor": 0,
+     "x0": 8.95,
+     "x1": 11.17,
+     "z0": 0.0,
+     "z1": 3.3,
+     "inferred": false
+    },
+    {
+     "kind": "shopfront",
+     "floor": 0,
+     "x0": 4.09,
+     "x1": 7.53,
+     "z0": 0.0,
+     "z1": 3.3,
+     "inferred": false
+    },
+    {
+     "kind": "door",
+     "floor": 0,
+     "x0": 0.69,
+     "x1": 2.71,
+     "z0": 0.0,
+     "z1": 3.3,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 1,
+     "x0": 9.05,
+     "x1": 11.07,
+     "z0": 5.3,
+     "z1": 7.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 1,
+     "x0": 4.8,
+     "x1": 6.82,
+     "z0": 5.3,
+     "z1": 7.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 1,
+     "x0": 0.69,
+     "x1": 2.71,
+     "z0": 5.3,
+     "z1": 7.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 9.05,
+     "x1": 11.07,
+     "z0": 8.3,
+     "z1": 10.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 4.8,
+     "x1": 6.82,
+     "z0": 8.3,
+     "z1": 10.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 0.69,
+     "x1": 2.71,
+     "z0": 8.3,
+     "z1": 10.1,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 3,
+     "x0": 9.05,
+     "x1": 11.07,
+     "z0": 10.6,
+     "z1": 13.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 4.09,
+     "x1": 7.53,
+     "z0": 11.3,
+     "z1": 13.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 0.69,
+     "x1": 2.71,
+     "z0": 11.3,
+     "z1": 13.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 9.05,
+     "x1": 11.07,
+     "z0": 14.3,
+     "z1": 16.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 4.09,
+     "x1": 7.53,
+     "z0": 14.3,
+     "z1": 16.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 0.69,
+     "x1": 2.71,
+     "z0": 14.3,
+     "z1": 16.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 5,
+     "x0": 9.05,
+     "x1": 11.07,
+     "z0": 17.3,
+     "z1": 19.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 5,
+     "x0": 4.09,
+     "x1": 7.53,
+     "z0": 17.3,
+     "z1": 19.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 5,
+     "x0": 0.69,
+     "x1": 2.71,
+     "z0": 17.3,
+     "z1": 19.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 6,
+     "x0": 9.05,
+     "x1": 11.07,
+     "z0": 20.3,
+     "z1": 22.1,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 6,
+     "x0": 4.8,
+     "x1": 6.82,
+     "z0": 19.6,
+     "z1": 22.1,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 6,
+     "x0": 0.69,
+     "x1": 2.71,
+     "z0": 20.3,
+     "z1": 22.1,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 3,
+     "x0": 8.04,
+     "x1": 12.08,
+     "z0": 10.5,
+     "z1": 11.5,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 6,
+     "x0": 3.89,
+     "x1": 7.73,
+     "z0": 19.5,
+     "z1": 20.5,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 7,
+     "x0": 9.05,
+     "x1": 11.07,
+     "z0": 23.3,
+     "z1": 25.1,
+     "inferred": false
+    }
+   ],
+   "floors_above_model": [],
+   "source": "F2_V1_2019-03",
+   "notes": "Right elevation = the exact mirror of the left (main front) elevation in model metres: three columns, balconies, ground. Photo boundary -1,75 to 11,95 m on F2 (from the curved corner to the glass building), the same 13,7 m as the main front; its columns land on the mirrored ones within 0,4 m. Drawn on the model's own floors (4,5 + 3 m): every row inside its floor, nothing above the roof; the tower floor 7 holds the tower window."
+  }
+ ]
+}

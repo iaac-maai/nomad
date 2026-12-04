@@ -1,0 +1,319 @@
+{
+ "ref": "9232613DF2893C",
+ "address": "Av. Diagonal 506",
+ "status": "draft",
+ "facade_m": 14.94,
+ "floors": 8,
+ "height_m": 25.5,
+ "height_from": "model",
+ "lr": [
+  [
+   429266.62,
+   4582990.76
+  ],
+  [
+   429280.85,
+   4582995.3
+  ]
+ ],
+ "source": "V1_2023-03",
+ "ops": [
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 0.89,
+   "x1": 4.24,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 6.8,
+   "x1": 8.81,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 10.7,
+   "x1": 14.05,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 0.84,
+   "x1": 2.95,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 4.52,
+   "x1": 6.63,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 8.08,
+   "x1": 10.2,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 11.76,
+   "x1": 13.88,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 0.84,
+   "x1": 2.95,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 4.52,
+   "x1": 6.63,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 8.08,
+   "x1": 10.2,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 11.76,
+   "x1": 13.88,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 0.84,
+   "x1": 2.95,
+   "z0": 11.4,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 4.52,
+   "x1": 6.63,
+   "z0": 11.4,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 8.08,
+   "x1": 10.2,
+   "z0": 11.4,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 11.76,
+   "x1": 13.88,
+   "z0": 11.4,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 0.84,
+   "x1": 2.95,
+   "z0": 14.4,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 4.52,
+   "x1": 6.63,
+   "z0": 14.4,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 8.08,
+   "x1": 10.2,
+   "z0": 14.4,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 11.76,
+   "x1": 13.88,
+   "z0": 14.4,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 5,
+   "x0": 0.84,
+   "x1": 2.95,
+   "z0": 17.4,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 5,
+   "x0": 4.52,
+   "x1": 6.63,
+   "z0": 17.4,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 5,
+   "x0": 8.08,
+   "x1": 10.2,
+   "z0": 17.4,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 5,
+   "x0": 11.76,
+   "x1": 13.88,
+   "z0": 17.4,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 0.84,
+   "x1": 2.95,
+   "z0": 20.4,
+   "z1": 21.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 4.52,
+   "x1": 6.63,
+   "z0": 20.4,
+   "z1": 21.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 8.08,
+   "x1": 10.2,
+   "z0": 20.4,
+   "z1": 21.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 11.76,
+   "x1": 13.88,
+   "z0": 20.4,
+   "z1": 21.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 7,
+   "x0": 0.84,
+   "x1": 2.95,
+   "z0": 23.4,
+   "z1": 24.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 7,
+   "x0": 11.76,
+   "x1": 13.88,
+   "z0": 23.4,
+   "z1": 24.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 2,
+   "x0": 4.68,
+   "x1": 10.26,
+   "z0": 7.5,
+   "z1": 8.5,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 7,
+   "x0": 4.52,
+   "x1": 6.63,
+   "z0": 23.4,
+   "z1": 24.9,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 7,
+   "x0": 8.08,
+   "x1": 10.2,
+   "z0": 23.4,
+   "z1": 24.9,
+   "inferred": true
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   0.0,
+   14.94,
+   8
+  ]
+ ],
+ "notes": "1950s-60s plain cream apartment block: a polished grey marble base over ground floor and floor 1 (with carved panels), plain framed windows in 4 columns, a long iron balcony on floor 2, two side towers with a terrace between them on top. Bakery and shops below."
+}

@@ -1,0 +1,166 @@
+{
+ "ref": "9933105DF2893D",
+ "source": "V4_2019-03",
+ "also_checked": [
+  "V1_2023-03",
+  "V3_2022-01 (branches heavier)",
+  "V5_2016-02 (failed: black tiles)"
+ ],
+ "edges_m": [
+  -1.5,
+  11.0
+ ],
+ "left_neighbour": "373",
+ "boundary": "Left -1,5 m: smooth cream render with moulded window surrounds starts after 373's rough red-brown stone. Right 11,0 m: ends at 377's darker grey render with its own balconies at other levels. Read 12,5 m vs Catastro 11,75 m (6 %: the tree hides the left edge, to check).",
+ "levels_m": [
+  0,
+  4.6,
+  8.3,
+  11.9,
+  15.5,
+  19.0,
+  22.4,
+  25.6,
+  28.0
+ ],
+ "floors_seen": "G + 6 + an attic under a triangular pediment; the model's 9th floor would be set back (not seen)",
+ "columns": [
+  1.3,
+  4.9,
+  8.4
+ ],
+ "symmetry": "axis 4,75 m. 1,3/8,4 within 0,1 m, middle 4,9 on the axis: PASSED. Used for the parts behind branches on floors 5-7.",
+ "inferred_by": "mirror and repetition (plane tree branches); middle shop and attic windows inferred",
+ "ground": [
+  [
+   "d",
+   0.6,
+   2.0,
+   true
+  ],
+  [
+   "s",
+   3.6,
+   6.0,
+   false
+  ],
+  [
+   "s",
+   7.7,
+   8.9,
+   true
+  ]
+ ],
+ "main_door_x": 1.4,
+ "long": [
+  [
+   1,
+   -0.9,
+   10.4,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    1.3,
+    4.9,
+    8.4
+   ],
+   "k": "bd",
+   "w": 1.2
+  },
+  {
+   "floors": [
+    2,
+    3
+   ],
+   "cols": [
+    1.3,
+    4.9,
+    8.4
+   ],
+   "k": "bd",
+   "w": 1.2,
+   "bw": 2.6
+  },
+  {
+   "floors": [
+    5,
+    6
+   ],
+   "cols": [
+    1.3,
+    4.9,
+    8.4
+   ],
+   "k": "w",
+   "w": 1.2,
+   "hidden": [
+    [
+     6,
+     4.9
+    ],
+    [
+     6,
+     8.4
+    ]
+   ]
+  },
+  {
+   "floors": [
+    7
+   ],
+   "cols": [
+    1.3,
+    4.9,
+    8.4
+   ],
+   "k": "w",
+   "w": 1.0,
+   "all_hidden": true
+  }
+ ],
+ "extra": [
+  [
+   "w",
+   4,
+   0.7,
+   1.9,
+   true
+  ],
+  [
+   "b",
+   4,
+   3.6,
+   6.2,
+   true
+  ],
+  [
+   "bd",
+   4,
+   4.3,
+   5.5,
+   true
+  ],
+  [
+   "w",
+   4,
+   7.85,
+   8.95,
+   true
+  ]
+ ],
+ "notes": "Late 1800s-early 1900s residential, symmetric on 3 bays: long balcony on floor 1, a balcony at each bay on floors 2-3, only the middle balcony on floor 4, windows above, an attic behind a triangular pediment. Ground: entrance left (375), shops.",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "floor 4 b 3.60-6.40 -> 3.60-6.20 (column 4.90, one balcony width); floor 4 w 7.80-8.90 -> 7.85-8.95 (column 8.40); ground door 0.70-2.10 -> on column 1.30; ground outer edges 0.60 / 9.50 -> 2.10 m from each edge; floor 1 long balcony -0.80-10.50 -> 0.60 m from each edge",
+   "before": "3_facade/library/reads_backup_align/9933105DF2893D.json"
+  }
+ ]
+}

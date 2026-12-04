@@ -1,0 +1,123 @@
+{
+ "ref": "9934610DF2893D",
+ "source": "V5_2019-03",
+ "also_checked": [
+  "V6_2019-02 (holm oak hides the top, ground clear: three ground openings)",
+  "V2_2022-02 (bare branches: top floors, cornice, penthouse)",
+  "V3_2022-01",
+  "V1/V4/V7/V8 (trees)"
+ ],
+ "edges_m": [
+  1.0,
+  9.0
+ ],
+ "left_neighbour": "9934611",
+ "boundary": "Left 1,0 m: after the neighbour's stacked iron balconies and bay window. Right 9,0 m: a pilaster, then the next shop front (Exotic) and its balconies. Read 8,0 m vs Catastro 8,63 m. Two views disagree on heights: KNOWN PROBLEM, levels are V5's.",
+ "levels_m": [
+  0,
+  5.1,
+  8.2,
+  11.3,
+  14.4,
+  17.5,
+  20.8,
+  23.8
+ ],
+ "floors_seen": "G + 7 = 8 under a cornice at ~25 m, plus a roof balustrade and a set-back penthouse (seen on V2). Floors 1-5 are behind the holm oak: estimated from the 3,1 m rhythm.",
+ "columns": [
+  2.69,
+  5.0,
+  7.31
+ ],
+ "symmetry": "three bays on one axis at the front middle (5,0 m photo = 4,32 m model): side bays 2,31 m either side. PASSED; mirrored.",
+ "inferred_by": "repetition: a holm oak hides floors 1-5 on every view; they repeat floor 6 (balcony door + balcony in all three columns). Floor 7: the model is G+7 only in its middle part (2,07-6,58 m), so floor 7 is the middle column only.",
+ "ground": [
+  [
+   "s",
+   1.74,
+   3.64,
+   true
+  ],
+  [
+   "d",
+   4.3,
+   5.7,
+   true
+  ],
+  [
+   "s",
+   6.36,
+   8.26,
+   true
+  ]
+ ],
+ "main_door_x": 5.0,
+ "long": [],
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "cols": [
+    2.69,
+    5.0,
+    7.31
+   ],
+   "k": "bd",
+   "w": 0.9,
+   "bw": 1.6,
+   "all_hidden": true
+  },
+  {
+   "floors": [
+    6
+   ],
+   "cols": [
+    2.69,
+    5.0,
+    7.31
+   ],
+   "k": "bd",
+   "w": 0.9,
+   "bw": 1.6
+  },
+  {
+   "floors": [
+    7
+   ],
+   "cols": [
+    5.0
+   ],
+   "k": "w",
+   "w": 0.9,
+   "all_hidden": true
+  }
+ ],
+ "extra": [],
+ "notes": "Early 1900s cream apartment block, THREE bays (user 3 Dec: the middle column was missed): balcony doors with curved stone balconies on floors 1-6 in all three columns (arched on floor 6), floor 7 in the model's taller middle part, cornice and roof balustrade. Ground: shop, arched entrance in the middle, shop.",
+ "views_used": [
+  {
+   "tag": "V5_2019-03",
+   "for": "floor 6: THREE arched balcony doors with curved balconies (2,9 / 5,1 / 7,6 m), ground shop - arched door - shop"
+  },
+  {
+   "tag": "V6_2019-02",
+   "for": "ground openings (shop, arched entrance, red-framed shop) on the same three axes"
+  },
+  {
+   "tag": "V2_2022-02",
+   "for": "top floors and cornice"
+  }
+ ],
+ "corrections": [
+  {
+   "when": "2026-12-03",
+   "by": "user (booklet) -> claude",
+   "what": "Redone from the start on several views (V5 floor 6 + ground, V6 ground, V2 top): three columns (middle one missed before), symmetric about the front middle; ground on the same axes."
+  }
+ ]
+}

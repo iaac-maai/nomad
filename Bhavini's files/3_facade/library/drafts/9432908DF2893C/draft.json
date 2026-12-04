@@ -1,0 +1,103 @@
+{
+ "ref": "9432908DF2893C",
+ "address": "No. 5 (9432908)",
+ "status": "draft",
+ "facade_m": 19.78,
+ "floors": 8,
+ "height_m": 25.5,
+ "height_from": "model",
+ "lr": [
+  [
+   429381.81,
+   4583071.63
+  ],
+  [
+   429373.17,
+   4583089.43
+  ]
+ ],
+ "source": "F1_2023-03",
+ "ops": [
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 13.2,
+   "x1": 17.24,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 1.16,
+   "x1": 19.2,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 1.16,
+   "x1": 19.2,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 1.16,
+   "x1": 19.2,
+   "z0": 11.4,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 1.16,
+   "x1": 19.2,
+   "z0": 14.4,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 5,
+   "x0": 1.16,
+   "x1": 19.2,
+   "z0": 17.4,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 1.16,
+   "x1": 19.2,
+   "z0": 20.4,
+   "z1": 21.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 7,
+   "x0": 1.16,
+   "x1": 19.2,
+   "z0": 23.4,
+   "z1": 24.9,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   -0.0,
+   19.78,
+   8
+  ]
+ ],
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on F1_2023-03 (39 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet."
+}

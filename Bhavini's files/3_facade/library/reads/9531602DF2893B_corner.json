@@ -1,0 +1,529 @@
+{
+ "ref": "9531602DF2893B",
+ "kind": "corner",
+ "faces": [
+  {
+   "name": "main front",
+   "source": "V4_2021-12",
+   "views_used": [],
+   "opening_h": {
+    "window": [
+     0.8,
+     2.6
+    ],
+    "balcony door": [
+     0.1,
+     2.6
+    ]
+   },
+   "ground": [
+    [
+     "s",
+     1.75,
+     3.95,
+     true
+    ],
+    [
+     "s",
+     5.36,
+     8.76,
+     true
+    ],
+    [
+     "d",
+     10.13,
+     12.13,
+     true
+    ]
+   ],
+   "extra": [
+    [
+     "w",
+     1,
+     1.85,
+     3.85,
+     true
+    ],
+    [
+     "w",
+     1,
+     6.06,
+     8.06,
+     true
+    ],
+    [
+     "w",
+     1,
+     10.13,
+     12.13,
+     true
+    ],
+    [
+     "w",
+     2,
+     1.85,
+     3.85,
+     true
+    ],
+    [
+     "w",
+     2,
+     6.06,
+     8.06,
+     true
+    ],
+    [
+     "w",
+     2,
+     10.13,
+     12.13,
+     true
+    ],
+    [
+     "w",
+     3,
+     1.85,
+     3.85,
+     true
+    ],
+    [
+     "w",
+     3,
+     5.36,
+     8.76,
+     true
+    ],
+    [
+     "w",
+     3,
+     10.13,
+     12.13,
+     true
+    ],
+    [
+     "w",
+     4,
+     1.85,
+     3.85,
+     true
+    ],
+    [
+     "w",
+     4,
+     5.36,
+     8.76,
+     true
+    ],
+    [
+     "w",
+     4,
+     10.13,
+     12.13,
+     true
+    ],
+    [
+     "w",
+     5,
+     1.85,
+     3.85,
+     true
+    ],
+    [
+     "w",
+     5,
+     5.36,
+     8.76,
+     true
+    ],
+    [
+     "w",
+     5,
+     10.13,
+     12.13,
+     true
+    ],
+    [
+     "w",
+     6,
+     1.85,
+     3.85,
+     true
+    ],
+    [
+     "w",
+     6,
+     6.06,
+     8.06,
+     true
+    ],
+    [
+     "w",
+     6,
+     10.13,
+     12.13,
+     true
+    ],
+    [
+     "b",
+     3,
+     0.85,
+     4.85,
+     true
+    ],
+    [
+     "b",
+     6,
+     5.16,
+     8.96,
+     true
+    ],
+    [
+     "w",
+     7,
+     1.85,
+     3.85,
+     true
+    ]
+   ],
+   "long": [],
+   "typical": [],
+   "ground_head_m": 3.3,
+   "notes": "Her drawing (3 Dec, red boundary): the building = -0,9 to 12,8 m on the F0 photo = the whole model front. THREE window columns floors 1-6 (left plain, middle bay on floors 3-5, right plain), balconies floor 3 left and floor 6 middle (windows behind = balcony doors), ground: two shop fronts + a door under the right column. One set of sizes: plain 2,0 m, bay 3,4 m. Drawn on the model's own floors (4,5 + 3 m): every row inside its floor, nothing above the roof; the tower floor 7 holds the tower window.",
+   "top_model_m": 25.5,
+   "uniform_sizes": true,
+   "photo_edges_m": [
+    -0.9,
+    12.8
+   ],
+   "levels_m_photo": [
+    0,
+    4.2,
+    7.6,
+    11.3,
+    15.6,
+    19.8,
+    24.0
+   ],
+   "top_m_photo": 28.4
+  },
+  {
+   "name": "corner",
+   "source": "F1_V1_2022-02",
+   "views_used": [
+    "F1_V2_2019-03",
+    "F1_V3_2015-03"
+   ],
+   "ground": [
+    [
+     "d",
+     1.14,
+     3.14,
+     true
+    ]
+   ],
+   "long": [
+    [
+     3,
+     0.0,
+     4.28,
+     true
+    ],
+    [
+     6,
+     0.0,
+     4.28,
+     true
+    ]
+   ],
+   "extra": [
+    [
+     "w",
+     1,
+     1.14,
+     3.14,
+     true
+    ],
+    [
+     "w",
+     2,
+     1.14,
+     3.14,
+     true
+    ],
+    [
+     "w",
+     3,
+     1.14,
+     3.14,
+     true
+    ],
+    [
+     "w",
+     4,
+     1.14,
+     3.14,
+     true
+    ],
+    [
+     "w",
+     5,
+     1.14,
+     3.14,
+     true
+    ],
+    [
+     "w",
+     6,
+     1.14,
+     3.14,
+     true
+    ]
+   ],
+   "typical": [],
+   "notes": "Middle elevation (chamfer): one single column of windows floors 1-6 (her red column), a door on the ground, the floor-3 and floor-6 balconies run round the corner. Drawn on the model's own floors (4,5 + 3 m): every row inside its floor, nothing above the roof; the tower floor 7 holds the tower window.",
+   "top_model_m": 22.5,
+   "opening_h": {
+    "window": [
+     0.8,
+     2.6
+    ],
+    "balcony door": [
+     0.1,
+     2.6
+    ]
+   },
+   "uniform_sizes": true,
+   "ground_head_m": 3.3,
+   "levels_m_photo": [
+    0,
+    4.2,
+    7.6,
+    11.3,
+    15.6,
+    19.8,
+    24.0
+   ],
+   "top_m_photo": 28.4
+  },
+  {
+   "name": "side street",
+   "source": "F2_V1_2019-03",
+   "views_used": [
+    "F2_V2_2014-01",
+    "F2_V3_2022-02"
+   ],
+   "ground": [
+    [
+     "s",
+     8.95,
+     11.17,
+     true
+    ],
+    [
+     "s",
+     4.09,
+     7.53,
+     true
+    ],
+    [
+     "d",
+     0.69,
+     2.71,
+     true
+    ]
+   ],
+   "long": [],
+   "extra": [
+    [
+     "w",
+     1,
+     9.05,
+     11.07,
+     true
+    ],
+    [
+     "w",
+     1,
+     4.8,
+     6.82,
+     true
+    ],
+    [
+     "w",
+     1,
+     0.69,
+     2.71,
+     true
+    ],
+    [
+     "w",
+     2,
+     9.05,
+     11.07,
+     true
+    ],
+    [
+     "w",
+     2,
+     4.8,
+     6.82,
+     true
+    ],
+    [
+     "w",
+     2,
+     0.69,
+     2.71,
+     true
+    ],
+    [
+     "w",
+     3,
+     9.05,
+     11.07,
+     true
+    ],
+    [
+     "w",
+     3,
+     4.09,
+     7.53,
+     true
+    ],
+    [
+     "w",
+     3,
+     0.69,
+     2.71,
+     true
+    ],
+    [
+     "w",
+     4,
+     9.05,
+     11.07,
+     true
+    ],
+    [
+     "w",
+     4,
+     4.09,
+     7.53,
+     true
+    ],
+    [
+     "w",
+     4,
+     0.69,
+     2.71,
+     true
+    ],
+    [
+     "w",
+     5,
+     9.05,
+     11.07,
+     true
+    ],
+    [
+     "w",
+     5,
+     4.09,
+     7.53,
+     true
+    ],
+    [
+     "w",
+     5,
+     0.69,
+     2.71,
+     true
+    ],
+    [
+     "w",
+     6,
+     9.05,
+     11.07,
+     true
+    ],
+    [
+     "w",
+     6,
+     4.8,
+     6.82,
+     true
+    ],
+    [
+     "w",
+     6,
+     0.69,
+     2.71,
+     true
+    ],
+    [
+     "b",
+     3,
+     8.04,
+     12.08,
+     true
+    ],
+    [
+     "b",
+     6,
+     3.89,
+     7.73,
+     true
+    ],
+    [
+     "w",
+     7,
+     9.05,
+     11.07,
+     true
+    ]
+   ],
+   "typical": [],
+   "notes": "Right elevation = the exact mirror of the left (main front) elevation in model metres: three columns, balconies, ground. Photo boundary -1,75 to 11,95 m on F2 (from the curved corner to the glass building), the same 13,7 m as the main front; its columns land on the mirrored ones within 0,4 m. Drawn on the model's own floors (4,5 + 3 m): every row inside its floor, nothing above the roof; the tower floor 7 holds the tower window.",
+   "top_model_m": 25.5,
+   "opening_h": {
+    "window": [
+     0.8,
+     2.6
+    ],
+    "balcony door": [
+     0.1,
+     2.6
+    ]
+   },
+   "uniform_sizes": true,
+   "ground_head_m": 3.3,
+   "photo_edges_m": [
+    -1.75,
+    11.95
+   ],
+   "levels_m_photo": [
+    0,
+    4.2,
+    7.6,
+    11.3,
+    15.6,
+    19.8,
+    24.0
+   ],
+   "top_m_photo": 28.4
+  }
+ ],
+ "symmetry": "left elevation as drawn by the user; right elevation its mirror; middle one centred column; one window size (2,4 m; bay windows 3,6 m), one height everywhere",
+ "corrections": [
+  {
+   "when": "2026-12-03",
+   "by": "claude",
+   "what": "Corner found by the City in 3D footprint (both ends checked): main front 12.81 m + corner 4.28 m + side street 12.94 m; each face read on its own wall-plane photos; main front from the earlier reading."
+  },
+  {
+   "when": "2026-12-03 19:19",
+   "by": "user (booklet) -> claude",
+   "what": "Boundaries redone from her drawing: left elevation -0,9 to 9,1 m on the photo with two window columns; middle = one column of windows over a door; right = mirror of the left; balconies kept (floor 3 and 6); uniform sizes."
+  }
+ ]
+}

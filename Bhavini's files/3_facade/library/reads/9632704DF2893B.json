@@ -1,0 +1,182 @@
+{
+ "ref": "9632704DF2893B",
+ "source": "V4_2021-12",
+ "also_checked": [
+  "V1_2023-03 / V2_2022-02 / V3_2022-01 (plane trunks over the middle)",
+  "V5_2019-03 (young leaves)",
+  "V6_2019-02 (lamp post over the middle)",
+  "V7/V8 (summer)"
+ ],
+ "edges_m": [
+  -0.8,
+  22.2
+ ],
+ "left_neighbour": "none: block corner (a round corner tower of stacked bay windows turns into the side street)",
+ "boundary": "Left -0,8 m: the round corner tower, drawn flat from -0,8 to 1,5. Right 22,2 m: the stone base and the rusticated render stop at the cream neighbour with its own bay windows and the shop FARGA. Read 23,0 m = Catastro 22,99 m.",
+ "levels_m": [
+  0,
+  5.0,
+  9.0,
+  13.2,
+  17.6,
+  21.6,
+  26.1,
+  30.3
+ ],
+ "floors_seen": "G + entresol (stone base) + 5 tall floors + an attic of small arched windows under the cornice = 8. Floors are ~4,2 m (much taller than the model's 3 m).",
+ "columns": [
+  0.3,
+  6.8,
+  11.8,
+  15.5,
+  18.7
+ ],
+ "symmetry": "corner tower on the left, a balcony bay on the left of the straight front, three window columns on the right: no axis, FAILED. Repetition per floor.",
+ "inferred_by": "nothing large hidden (bare branches over the right columns)",
+ "ground": [
+  [
+   "d",
+   -0.7,
+   0.6,
+   true
+  ],
+  [
+   "s",
+   4.0,
+   9.6,
+   true
+  ],
+  [
+   "d",
+   14.3,
+   16.7,
+   true
+  ],
+  [
+   "w",
+   17.8,
+   19.6,
+   true
+  ]
+ ],
+ "main_door_x": 15.0,
+ "long": [
+  [
+   1,
+   10.4,
+   21.6,
+   true
+  ],
+  [
+   2,
+   10.4,
+   21.6,
+   true
+  ],
+  [
+   3,
+   10.4,
+   21.6,
+   true
+  ],
+  [
+   6,
+   10.4,
+   21.6,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    11.8,
+    15.5,
+    18.7
+   ],
+   "k": "bd",
+   "w": 1.2
+  },
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    6.8
+   ],
+   "k": "bd",
+   "w": 1.4,
+   "bw": 4.2
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    0.6
+   ],
+   "k": "g",
+   "w": 2.6
+  },
+  {
+   "floors": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    6.8
+   ],
+   "k": "bd",
+   "w": 1.4,
+   "bw": 4.2
+  },
+  {
+   "floors": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    11.8,
+    15.5,
+    18.7
+   ],
+   "k": "bd",
+   "w": 1.2
+  },
+  {
+   "floors": [
+    7
+   ],
+   "cols": [
+    2.4,
+    4.0,
+    5.6,
+    7.2,
+    8.8,
+    10.4,
+    12.0,
+    13.6,
+    15.2,
+    16.8,
+    18.4,
+    20.0
+   ],
+   "k": "w",
+   "w": 0.7
+  }
+ ],
+ "notes": "1910s-20s stone corner block (bank use): a rusticated stone base with an arched iron-gated entrance, a round corner tower of stacked curved bay windows, stone balustrade balconies on floor 2, iron balconies above (one wide bay on the left, long ones on floors 3 and 6, a curved balcony in the middle of floor 6), a row of small arched attic windows under a heavy cornice. User 3 Dec (find the errors yourself): corner-tower gallery and left door kept inside the outline; floor 1 = balcony doors on the columns above with the balustrade balcony (as floor 2); portal centred on its column 15,5."
+}

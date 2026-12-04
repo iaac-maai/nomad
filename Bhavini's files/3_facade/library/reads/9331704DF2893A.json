@@ -1,0 +1,107 @@
+{
+ "ref": "9331704DF2893A",
+ "source": "V3_2022-01",
+ "also_checked": [
+  "V2_2022-02 (oblique, same grid)",
+  "V4_2019-03"
+ ],
+ "edges_m": [
+  -1.4,
+  11.1
+ ],
+ "left_neighbour": "413",
+ "boundary": "Left -1,4 m: the white stone frame of this modern block starts where 413's ornate grey stone ends (party wall line). Right 11,1 m: the frame ends at 417's cream render with stone balconies. Read 12,5 m vs Catastro 12,9 m.",
+ "levels_m": [
+  0,
+  4.4,
+  7.7,
+  11.1,
+  14.5,
+  17.9,
+  21.2,
+  24.6
+ ],
+ "floors_seen": "G + 7 (= model), floors ~3,4 m; flat roof with a plant room set back",
+ "columns": [
+  0.8,
+  4.55,
+  8.55
+ ],
+ "symmetry": "axis 4,85 m. The left glazed bay (0-1,6) and the right one (7,3-9,8) differ in width by 0,9 m: FAILED, no mirror. Seven identical floors: repetition.",
+ "inferred_by": "nothing hidden (bare branches)",
+ "ground": [
+  [
+   "s",
+   0.0,
+   9.8,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "cols": [
+    0.8
+   ],
+   "k": "g",
+   "w": 1.6
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "cols": [
+    4.55
+   ],
+   "k": "g",
+   "w": 4.7
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "cols": [
+    8.55
+   ],
+   "k": "g",
+   "w": 2.5
+  }
+ ],
+ "notes": "1960s-70s office block: a white stone frame (2 slim piers + floor bands) holding full-height glazing on every floor (drawn as 'gallery' = full-height glazing, no balconies). Ground: one wide shop window (fashion shop) with the entrance doors at the ends (415 signs). Correction 3 Dec (user, with screenshot): the building goes up to the top of the white stone frame (29,2 m on the photo), so the draft uses the photo's height and floor levels, not the model's 25,5 m; the right end of the ground floor is wall, not a door. Correction 3 Dec (user, 2nd): the City in 3D height is always right; the photo top (29,2 m) is fitted to the model top (25,5 m) and the photo floors and openings are scaled with it.",
+ "top_m": 29.2,
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "height to the top of the white frame (orange box); right ground-floor 'door' is wall",
+   "images": [
+    "private/facade_corrections_PRIVATE/9331704DF2893A/20261203_075711_152.png"
+   ],
+   "done": "top_m 29,2 + photo levels; removed ground d 9,9-10,9"
+  },
+  {
+   "t": "2026-12-03",
+   "by_user": "the 3D model height is always correct; fit to it",
+   "done": "keep top_m 29,2 as the photo top; draft height = model 25,5; photo levels and openings scaled x0,873"
+  }
+ ]
+}

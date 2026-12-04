@@ -1,0 +1,116 @@
+{
+ "ref": "9232613DF2893C",
+ "source": "V1_2023-03",
+ "also_checked": [
+  "V4_2019-03 (a palm trunk over the left)",
+  "V2_2022-02 / V3_2022-01 (palm)",
+  "V5_2014-03 (whole front, a lamp)",
+  "V6/V7/V8 (trees)"
+ ],
+ "edges_m": [
+  1.5,
+  14.9
+ ],
+ "left_neighbour": "9232614 (its cream stone pilaster and curved balconies)",
+ "boundary": "Left 1,5 m: the smooth cream render and the grey marble base start after 9232614's carved stone. Right 14,9 m: ends at the carved neo-gothic neighbour. Read 13,4 m vs Catastro 14,94 m.",
+ "levels_m": [
+  0,
+  5.4,
+  9.6,
+  12.7,
+  15.8,
+  19.0,
+  22.1,
+  25.4
+ ],
+ "floors_seen": "G + floor 1 in a grey marble base + 5 + a top floor in two side towers = 8 (set-back middle with a terrace at ~25,5 m). The two middle window columns sit about half a floor lower than the side columns (split levels or a stair behind them): drawn on the side columns' levels, noted.",
+ "columns": [
+  3.2,
+  6.5,
+  9.7,
+  13.0
+ ],
+ "symmetry": "axis 8,1 (front middle 8,2): 3,2/13,0 and 6,5/9,7 within 0,05 m; two side towers: PASSED.",
+ "inferred_by": "nothing hidden (bare branches over the left column only); the middle columns' half-level offset is drawn on the floor lines",
+ "ground": [
+  [
+   "s",
+   2.3,
+   5.3,
+   true
+  ],
+  [
+   "d",
+   7.6,
+   9.4,
+   true
+  ],
+  [
+   "s",
+   11.1,
+   14.1,
+   true
+  ]
+ ],
+ "main_door_x": 8.5,
+ "long": [
+  [
+   2,
+   5.7,
+   10.7,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    3.2,
+    6.5,
+    9.7,
+    13.0
+   ],
+   "k": "w",
+   "w": 1.9
+  },
+  {
+   "floors": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    3.2,
+    6.5,
+    9.7,
+    13.0
+   ],
+   "k": "w",
+   "w": 1.9
+  },
+  {
+   "floors": [
+    7
+   ],
+   "cols": [
+    3.2,
+    13.0
+   ],
+   "k": "w",
+   "w": 1.9
+  }
+ ],
+ "notes": "1950s-60s plain cream apartment block: a polished grey marble base over ground floor and floor 1 (with carved panels), plain framed windows in 4 columns, a long iron balcony on floor 2, two side towers with a terrace between them on top. Bakery and shops below.",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "ground s 2.40-5.60 and s 11.40-14.20 -> mirrored, 0.80 m from each edge, 3.00 m wide; floor 2 long balcony 5.80-10.80 -> 4.20 m from each edge",
+   "before": "3_facade/library/reads_backup_align/9232613DF2893C.json"
+  }
+ ]
+}

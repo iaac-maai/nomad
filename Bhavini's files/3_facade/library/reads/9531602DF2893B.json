@@ -1,0 +1,24 @@
+{
+ "ref": "9531602DF2893B",
+ "source": "V4_2021-12",
+ "also_checked": ["V1_2023-03", "V3_2022-01", "V5_2019-03"],
+ "edges_m": [-1.0, 17.3],
+ "left_neighbour": "9531603 (glass)",
+ "boundary": "Left -1,0 m: the brown-ochre stone starts at 9531603's grey aluminium and glass. Right: the front curves round the block corner from ~15,5 m; cut at 17,3 m (= Catastro 18,1 m read from -1,0); the curve continues into the side street.",
+ "levels_m": [0, 4.2, 7.6, 11.3, 15.6, 19.8, 24.0, 28.4],
+ "floors_seen": "G + 2 commercial floors with wide windows + 4 residential floors + a set-back attic = 8 (= model)",
+ "columns": [1.5, 6.0, 10.4, 13.8, 16.6],
+ "symmetry": "no axis (rounded corner at the right end): FAILED; repetition per floor type.",
+ "inferred_by": "repetition (traffic light and street lamp over the middle; attic windows mostly hidden by the parapet)",
+ "ground": [["s", 0.2, 2.6, true], ["s", 3.7, 7.2, true], ["s", 9.4, 11.0, true], ["d", 12.4, 14.2, true], ["s", 15.5, 17.2, true]],
+ "main_door_x": 13.3,
+ "long": [[3, -0.5, 3.6, true], [3, 8.3, 12.7, true]],
+ "typical": [
+  {"floors": [1, 2], "cols": [1.5, 6.0, 10.4, 13.8], "k": "w", "w": 2.5},
+  {"floors": [3, 4, 5, 6], "cols": [1.5, 10.4, 13.8, 16.6], "k": "w", "w": 1.9},
+  {"floors": [3, 4, 5, 6], "cols": [6.0], "k": "w", "w": 3.1},
+  {"floors": [7], "cols": [1.5, 6.0, 10.4, 13.8], "k": "w", "w": 1.8, "hidden": [[7, 6.0], [7, 10.4], [7, 13.8]]}
+ ],
+ "extra": [["b", 6, 4.0, 7.6, true]],
+ "notes": "1930s-40s corner block in brown-ochre stone: two lower floors with wide shop/office windows, a shallow bow window in the second bay on floors 3-6, plain rectangular windows, a rounded corner on the right, an attic set back. Ground: shops and the entrance."
+}

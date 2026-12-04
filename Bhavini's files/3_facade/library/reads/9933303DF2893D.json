@@ -1,0 +1,159 @@
+{
+ "ref": "9933303DF2893D",
+ "source": "V3_2021-12",
+ "also_checked": [
+  "V2_2022-01 (a bus over the ground)",
+  "V1_2023-03 (oblique)",
+  "V6_2014-02 (warmer light, the same front)",
+  "V4_2019-03 (a white trunk over the left)",
+  "V5/V7/V8 (leaves, trunk)",
+  "V6_2014-02 (checked: same bays and floors (sharper, but rendered ~1,5 m higher and ~0,3 m right: a different camera height); kept)"
+ ],
+ "edges_m": [
+  0.9,
+  15.4
+ ],
+ "left_neighbour": "9933302",
+ "boundary": "Left 0,9 m: the curved carved stone of this front starts after 9933302's straight balconies and bay. Right 15,4 m: ends at the next block's straight cream front (balconies at other levels). Read 14,5 m vs Catastro 15,43 m.",
+ "levels_m": [
+  0,
+  5.6,
+  9.6,
+  13.4,
+  17.0,
+  20.6,
+  24.2
+ ],
+ "floors_seen": "G + 5 + a floor inside the curved gable = 7 (gable top ~31 m)",
+ "columns": [
+  2.5,
+  6.0,
+  8.45,
+  11.0,
+  14.3
+ ],
+ "symmetry": "axis 8,45 on the arched main door: 2,5/14,3 and 6,0/11,0 within 0,1 m; the curved gable and its three arched windows centred: PASSED.",
+ "inferred_by": "mirror (bare plane trees over the whole front; the right half of floors 1-3 behind a holm oak)",
+ "ground": [
+  [
+   "s",
+   2.05,
+   4.9,
+   true
+  ],
+  [
+   "d",
+   7.3,
+   9.6,
+   true
+  ],
+  [
+   "s",
+   11.4,
+   14.25,
+   true
+  ]
+ ],
+ "main_door_x": 8.45,
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    2.5,
+    14.3
+   ],
+   "k": "g",
+   "w": 1.8
+  },
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    8.45
+   ],
+   "k": "w",
+   "w": 1.4
+  },
+  {
+   "floors": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "cols": [
+    2.5,
+    6.0,
+    11.0,
+    14.3
+   ],
+   "k": "bd",
+   "w": 1.0,
+   "bw": 1.8,
+   "hidden": [
+    [
+     2,
+     11.0
+    ],
+    [
+     2,
+     14.3
+    ],
+    [
+     3,
+     11.0
+    ],
+    [
+     3,
+     14.3
+    ]
+   ]
+  },
+  {
+   "floors": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "cols": [
+    8.45
+   ],
+   "k": "bd",
+   "w": 1.0,
+   "bw": 1.6
+  },
+  {
+   "floors": [
+    6
+   ],
+   "cols": [
+    8.45
+   ],
+   "k": "g",
+   "w": 2.6
+  }
+ ],
+ "notes": "1910s modernista apartment block: an undulating carved stone front, curved stone and iron balconies per bay, oriel bay windows on floor 1, a big arched carved wooden main door on the axis, a curved gable with three arched windows. Shops either side of the door.",
+ "views_used": [
+  {
+   "tag": "V3_2021-12",
+   "for": "main view: floors and columns"
+  },
+  {
+   "tag": "V6_2014-02",
+   "for": "the crown, the ornament and the ground floor (sharper; same bays)"
+  }
+ ],
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "ground s 1.80-4.50 and s 11.00-14.00 -> mirrored, 1.15 m from each edge, 2.85 m wide",
+   "before": "3_facade/library/reads_backup_align/9933303DF2893D.json"
+  }
+ ]
+}

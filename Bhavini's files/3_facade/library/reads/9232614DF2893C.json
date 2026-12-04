@@ -1,0 +1,198 @@
+{
+ "ref": "9232614DF2893C",
+ "source": "V1_2023-03",
+ "also_checked": [
+  "V6_2014-03 (whole front, warmer, a lamp)",
+  "V2_2022-02 / V3_2022-01 (palms, a trunk)",
+  "V4_2019-03 / V5_2015-03 (a plane tree over the middle)",
+  "V7/V8 (summer)"
+ ],
+ "edges_m": [
+  1.4,
+  24.4
+ ],
+ "left_neighbour": "9232615 (its stone balustrade and iron balconies)",
+ "boundary": "Left 1,4 m: this front's own stone pilaster after 9232615's balconies (different levels). Right 24,4 m: ends at the plain cream modern block. Read 23,0 m vs Catastro 24,54 m.",
+ "levels_m": [
+  0,
+  5.2,
+  9.5,
+  13.3,
+  17.0,
+  20.6,
+  23.8
+ ],
+ "floors_seen": "G + 5 + an attic floor with balconies under the cornice (~28 m) = 7",
+ "columns": [
+  4.3,
+  8.8,
+  12.7,
+  16.6,
+  21.2
+ ],
+ "symmetry": "axis 12,7 (front middle 12,9): side bays 4,3/21,2 (bay windows on floor 1, curved balconies above) and 8,8/16,6 within 0,1 m, the middle arched column on the axis: PASSED. Rules test (user, 3 Dec): ground mirrored on the axis (shop fronts 2,0-6,2 / 19,2-23,4 and 7,4-10,4 / 15,0-18,0); floor 4 = five arched doors at equal 1,95 m on the axis (the 14,6 one behind the trunk, inferred); floors 4, 5, 6 long middle balconies 7,9-17,5 (one width, on the axis); floors 5-6 doors on the three middle columns (repetition).",
+ "inferred_by": "mirror (a plane tree trunk over the middle-right column; terrace umbrellas over the ground floor)",
+ "ground": [
+  [
+   "s",
+   2.0,
+   6.2,
+   false
+  ],
+  [
+   "s",
+   7.4,
+   10.4,
+   false
+  ],
+  [
+   "d",
+   11.2,
+   14.2,
+   true
+  ],
+  [
+   "s",
+   15.0,
+   18.0,
+   false
+  ],
+  [
+   "s",
+   19.2,
+   23.4,
+   false
+  ]
+ ],
+ "main_door_x": 12.7,
+ "long": [
+  [
+   4,
+   7.9,
+   17.5,
+   true
+  ],
+  [
+   5,
+   7.9,
+   17.5,
+   true
+  ],
+  [
+   6,
+   7.9,
+   17.5,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    4.3,
+    21.2
+   ],
+   "k": "g",
+   "w": 3.0
+  },
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    8.8,
+    12.7,
+    16.6
+   ],
+   "k": "bd",
+   "w": 1.2,
+   "bw": 1.6
+  },
+  {
+   "floors": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    4.3,
+    21.2
+   ],
+   "k": "bd",
+   "w": 1.2,
+   "bw": 3.0
+  },
+  {
+   "floors": [
+    2,
+    3
+   ],
+   "cols": [
+    8.8,
+    12.7,
+    16.6
+   ],
+   "k": "bd",
+   "w": 1.1,
+   "bw": 2.2
+  },
+  {
+   "floors": [
+    4
+   ],
+   "cols": [
+    8.75,
+    10.7,
+    12.65,
+    14.6,
+    16.55
+   ],
+   "k": "bd",
+   "w": 0.9,
+   "hidden": [
+    [
+     4,
+     14.6
+    ]
+   ]
+  },
+  {
+   "floors": [
+    5,
+    6
+   ],
+   "cols": [
+    8.8,
+    12.7,
+    16.6
+   ],
+   "k": "bd",
+   "w": 1.1,
+   "hidden": [
+    [
+     5,
+     16.6
+    ]
+   ]
+  }
+ ],
+ "notes": "1910s-20s cream stone apartment block: two side bays with stone bay windows on floor 1 and curved balconies above, three arched middle bays with iron balconies, a curved stone balcony with four arched doors on floor 4, a heavy cornice. A restaurant terrace on the ground floor.",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "floor 4 long balcony 8.00-17.40 -> 6.80 m from each edge; floor 6 long balcony 7.50-17.50 -> 6.50 m from each edge",
+   "before": "3_facade/library/reads_backup_align/9232614DF2893C.json"
+  },
+  {
+   "t": "2026-12-03",
+   "by_user": "9232614: find the errors yourself from earlier notes",
+   "done": "ground mirrored; floor 4 five arched doors on the axis (was 4, off-axis 0,65 m); floor 5 long balcony (was 3 separate); floor 6 doors on the 3 middle columns (was 1); one long-balcony width for floors 4-6",
+   "before": "scratchpad 9232614_before_rules_test.json"
+  }
+ ]
+}

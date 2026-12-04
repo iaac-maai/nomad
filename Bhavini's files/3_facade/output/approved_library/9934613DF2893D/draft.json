@@ -1,0 +1,807 @@
+{
+ "ref": "9934613DF2893D",
+ "kind": "corner",
+ "status": "draft",
+ "faces": [
+  {
+   "off_m": -6.19,
+   "name": "side street",
+   "facade_m": 14.4,
+   "lr": [
+    [
+     429882.8,
+     4583203.12
+    ],
+    [
+     429892.86,
+     4583192.82
+    ]
+   ],
+   "profile": [
+    [
+     0.0,
+     3.59,
+     10
+    ],
+    [
+     3.59,
+     7.13,
+     9
+    ],
+    [
+     7.13,
+     10.44,
+     10
+    ],
+    [
+     10.44,
+     14.4,
+     9
+    ]
+   ],
+   "ops": [
+    {
+     "kind": "shopfront",
+     "floor": 0,
+     "x0": 0.2,
+     "x1": 3.4,
+     "z0": 0.0,
+     "z1": 3.25,
+     "inferred": false
+    },
+    {
+     "kind": "shopfront",
+     "floor": 0,
+     "x0": 3.86,
+     "x1": 6.86,
+     "z0": 0.0,
+     "z1": 3.25,
+     "inferred": false
+    },
+    {
+     "kind": "door",
+     "floor": 0,
+     "x0": 7.69,
+     "x1": 9.89,
+     "z0": 0.0,
+     "z1": 3.25,
+     "inferred": false
+    },
+    {
+     "kind": "shopfront",
+     "floor": 0,
+     "x0": 10.3,
+     "x1": 12.4,
+     "z0": 0.0,
+     "z1": 3.25,
+     "inferred": false
+    },
+    {
+     "kind": "shopfront",
+     "floor": 0,
+     "x0": 12.5,
+     "x1": 14.3,
+     "z0": 0.0,
+     "z1": 3.25,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 1,
+     "x0": 1.2,
+     "x1": 2.4,
+     "z0": 5.06,
+     "z1": 7.54,
+     "inferred": true
+    },
+    {
+     "kind": "balcony",
+     "floor": 1,
+     "x0": 0.9,
+     "x1": 2.7,
+     "z0": 5.06,
+     "z1": 6.01,
+     "inferred": true
+    },
+    {
+     "kind": "balcony door",
+     "floor": 1,
+     "x0": 8.19,
+     "x1": 9.39,
+     "z0": 5.06,
+     "z1": 7.54,
+     "inferred": true
+    },
+    {
+     "kind": "balcony",
+     "floor": 1,
+     "x0": 7.89,
+     "x1": 9.69,
+     "z0": 5.06,
+     "z1": 6.01,
+     "inferred": true
+    },
+    {
+     "kind": "balcony door",
+     "floor": 2,
+     "x0": 1.2,
+     "x1": 2.4,
+     "z0": 7.73,
+     "z1": 10.02,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 2,
+     "x0": 0.9,
+     "x1": 2.7,
+     "z0": 7.73,
+     "z1": 8.69,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 2,
+     "x0": 8.19,
+     "x1": 9.39,
+     "z0": 7.73,
+     "z1": 10.02,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 2,
+     "x0": 7.89,
+     "x1": 9.69,
+     "z0": 7.73,
+     "z1": 8.69,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 3,
+     "x0": 1.2,
+     "x1": 2.4,
+     "z0": 10.6,
+     "z1": 12.89,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 3,
+     "x0": 0.9,
+     "x1": 2.7,
+     "z0": 10.6,
+     "z1": 11.55,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 3,
+     "x0": 8.19,
+     "x1": 9.39,
+     "z0": 10.6,
+     "z1": 12.89,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 3,
+     "x0": 7.89,
+     "x1": 9.69,
+     "z0": 10.6,
+     "z1": 11.55,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 4,
+     "x0": 1.2,
+     "x1": 2.4,
+     "z0": 13.46,
+     "z1": 15.75,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 4,
+     "x0": 0.9,
+     "x1": 2.7,
+     "z0": 13.46,
+     "z1": 14.41,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 4,
+     "x0": 8.19,
+     "x1": 9.39,
+     "z0": 13.46,
+     "z1": 15.75,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 4,
+     "x0": 7.89,
+     "x1": 9.69,
+     "z0": 13.46,
+     "z1": 14.41,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 5,
+     "x0": 1.2,
+     "x1": 2.4,
+     "z0": 16.32,
+     "z1": 18.61,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 5,
+     "x0": 0.9,
+     "x1": 2.7,
+     "z0": 16.32,
+     "z1": 17.28,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 5,
+     "x0": 8.19,
+     "x1": 9.39,
+     "z0": 16.32,
+     "z1": 18.61,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 5,
+     "x0": 7.89,
+     "x1": 9.69,
+     "z0": 16.32,
+     "z1": 17.28,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 6,
+     "x0": 1.2,
+     "x1": 2.4,
+     "z0": 19.19,
+     "z1": 21.48,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 6,
+     "x0": 0.9,
+     "x1": 2.7,
+     "z0": 19.19,
+     "z1": 20.14,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 6,
+     "x0": 8.19,
+     "x1": 9.39,
+     "z0": 19.19,
+     "z1": 21.48,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 6,
+     "x0": 7.89,
+     "x1": 9.69,
+     "z0": 19.19,
+     "z1": 20.14,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 7,
+     "x0": 1.2,
+     "x1": 2.4,
+     "z0": 22.05,
+     "z1": 24.34,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 7,
+     "x0": 0.9,
+     "x1": 2.7,
+     "z0": 22.05,
+     "z1": 23.0,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 7,
+     "x0": 8.19,
+     "x1": 9.39,
+     "z0": 22.05,
+     "z1": 24.34,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 7,
+     "x0": 7.89,
+     "x1": 9.69,
+     "z0": 22.05,
+     "z1": 23.0,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 8,
+     "x0": 1.2,
+     "x1": 2.4,
+     "z0": 24.91,
+     "z1": 27.2,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 8,
+     "x0": 0.9,
+     "x1": 2.7,
+     "z0": 24.91,
+     "z1": 25.87,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 8,
+     "x0": 8.19,
+     "x1": 9.39,
+     "z0": 24.91,
+     "z1": 27.2,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 8,
+     "x0": 7.89,
+     "x1": 9.69,
+     "z0": 24.91,
+     "z1": 25.87,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 9,
+     "x0": 1.35,
+     "x1": 2.25,
+     "z0": 28.83,
+     "z1": 30.26,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 9,
+     "x0": 8.34,
+     "x1": 9.24,
+     "z0": 28.83,
+     "z1": 30.26,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 1,
+     "x0": 4.71,
+     "x1": 6.01,
+     "z0": 5.06,
+     "z1": 7.54,
+     "inferred": true
+    },
+    {
+     "kind": "balcony",
+     "floor": 1,
+     "x0": 4.36,
+     "x1": 6.36,
+     "z0": 5.06,
+     "z1": 6.01,
+     "inferred": true
+    },
+    {
+     "kind": "balcony door",
+     "floor": 2,
+     "x0": 4.71,
+     "x1": 6.01,
+     "z0": 7.73,
+     "z1": 10.02,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 2,
+     "x0": 4.36,
+     "x1": 6.36,
+     "z0": 7.73,
+     "z1": 8.69,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 3,
+     "x0": 4.71,
+     "x1": 6.01,
+     "z0": 10.6,
+     "z1": 12.89,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 3,
+     "x0": 4.36,
+     "x1": 6.36,
+     "z0": 10.6,
+     "z1": 11.55,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 4,
+     "x0": 4.71,
+     "x1": 6.01,
+     "z0": 13.46,
+     "z1": 15.75,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 4,
+     "x0": 4.36,
+     "x1": 6.36,
+     "z0": 13.46,
+     "z1": 14.41,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 5,
+     "x0": 4.71,
+     "x1": 6.01,
+     "z0": 16.32,
+     "z1": 18.61,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 5,
+     "x0": 4.36,
+     "x1": 6.36,
+     "z0": 16.32,
+     "z1": 17.28,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 6,
+     "x0": 4.71,
+     "x1": 6.01,
+     "z0": 19.19,
+     "z1": 21.48,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 6,
+     "x0": 4.36,
+     "x1": 6.36,
+     "z0": 19.19,
+     "z1": 20.14,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 7,
+     "x0": 4.71,
+     "x1": 6.01,
+     "z0": 22.05,
+     "z1": 24.34,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 7,
+     "x0": 4.36,
+     "x1": 6.36,
+     "z0": 22.05,
+     "z1": 23.0,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 8,
+     "x0": 4.56,
+     "x1": 6.16,
+     "z0": 25.77,
+     "z1": 27.2,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 1,
+     "x0": 10.98,
+     "x1": 11.88,
+     "z0": 5.92,
+     "z1": 7.35,
+     "inferred": true
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 10.98,
+     "x1": 11.88,
+     "z0": 8.59,
+     "z1": 10.02,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 10.98,
+     "x1": 11.88,
+     "z0": 11.45,
+     "z1": 12.89,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 10.98,
+     "x1": 11.88,
+     "z0": 14.32,
+     "z1": 15.75,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 5,
+     "x0": 10.98,
+     "x1": 11.88,
+     "z0": 17.18,
+     "z1": 18.61,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 6,
+     "x0": 10.98,
+     "x1": 11.88,
+     "z0": 20.05,
+     "z1": 21.48,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 7,
+     "x0": 10.98,
+     "x1": 11.88,
+     "z0": 22.91,
+     "z1": 24.34,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 8,
+     "x0": 10.98,
+     "x1": 11.88,
+     "z0": 25.77,
+     "z1": 27.2,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 1,
+     "x0": 12.61,
+     "x1": 14.21,
+     "z0": 5.92,
+     "z1": 7.35,
+     "inferred": true
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 12.61,
+     "x1": 14.21,
+     "z0": 8.59,
+     "z1": 10.02,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 12.61,
+     "x1": 14.21,
+     "z0": 11.45,
+     "z1": 12.89,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 12.61,
+     "x1": 14.21,
+     "z0": 14.32,
+     "z1": 15.75,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 5,
+     "x0": 12.61,
+     "x1": 14.21,
+     "z0": 17.18,
+     "z1": 18.61,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 6,
+     "x0": 12.61,
+     "x1": 14.21,
+     "z0": 20.05,
+     "z1": 21.48,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 7,
+     "x0": 12.61,
+     "x1": 14.21,
+     "z0": 22.91,
+     "z1": 24.34,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 8,
+     "x0": 12.61,
+     "x1": 14.21,
+     "z0": 24.91,
+     "z1": 27.2,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 8,
+     "x0": 12.2,
+     "x1": 14.4,
+     "z0": 24.91,
+     "z1": 25.87,
+     "inferred": false
+    }
+   ],
+   "floors_above_model": [
+    9
+   ],
+   "source": "F0_V2_2014-03",
+   "notes": "Modernista corner (2014 view). Columns centred on the model: towers 0-3,59 and 7,13-10,44 m carry columns 1 and 3 at their centres (1,8 / 8,79 m: balcony doors + balconies floors 1-8, window floor 9 on the tower), column 2 at the middle of the 3,59-7,13 block (5,36 m: balcony doors floors 1-7, window floor 8), columns 4-5 share the last block evenly (11,43 / 13,41 m: windows). Floor 1 = balcony doors + balconies like every floor above (user 3 Dec)."
+  },
+  {
+   "off_m": 1.85,
+   "name": "main front",
+   "facade_m": 4.05,
+   "lr": [
+    [
+     429894.77,
+     4583192.31
+    ],
+    [
+     429898.63,
+     4583193.53
+    ]
+   ],
+   "profile": [
+    [
+     0.0,
+     4.05,
+     9
+    ]
+   ],
+   "ops": [
+    {
+     "kind": "door",
+     "floor": 0,
+     "x0": 1.52,
+     "x1": 2.52,
+     "z0": 0.0,
+     "z1": 3.25,
+     "inferred": false
+    },
+    {
+     "kind": "balcony door",
+     "floor": 1,
+     "x0": 1.67,
+     "x1": 2.38,
+     "z0": 5.06,
+     "z1": 7.54,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 1.67,
+     "x1": 2.38,
+     "z0": 8.59,
+     "z1": 10.02,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 1.67,
+     "x1": 2.38,
+     "z0": 11.45,
+     "z1": 12.89,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 4,
+     "x0": 1.67,
+     "x1": 2.38,
+     "z0": 14.32,
+     "z1": 15.75,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 5,
+     "x0": 1.67,
+     "x1": 2.38,
+     "z0": 17.18,
+     "z1": 18.61,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 6,
+     "x0": 1.67,
+     "x1": 2.38,
+     "z0": 20.05,
+     "z1": 21.48,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 7,
+     "x0": 1.67,
+     "x1": 2.38,
+     "z0": 22.91,
+     "z1": 24.34,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 8,
+     "x0": 1.67,
+     "x1": 2.38,
+     "z0": 25.77,
+     "z1": 27.2,
+     "inferred": false
+    },
+    {
+     "kind": "balcony",
+     "floor": 1,
+     "x0": 1.22,
+     "x1": 2.83,
+     "z0": 5.06,
+     "z1": 6.01,
+     "inferred": false
+    }
+   ],
+   "floors_above_model": [],
+   "source": "V5_2019-03",
+   "notes": "Rounded corner on Diagonal (model main face 4,05 m): one column centred on the face (2,03 m): door, floor-1 balcony door + balcony, windows floors 2-8. No right-hand elevation: the right side of this footprint is a party wall with 9934612 (City in 3D plan)."
+  }
+ ]
+}

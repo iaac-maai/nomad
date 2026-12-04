@@ -1,0 +1,255 @@
+{
+ "ref": "0055633DF3805E",
+ "address": "No. 60 (0055633)",
+ "status": "draft",
+ "facade_m": 18.74,
+ "floors": 3,
+ "height_m": 10.5,
+ "height_from": "model",
+ "lr": [
+  [
+   430001.09,
+   4585375.91
+  ],
+  [
+   429993.83,
+   4585393.19
+  ]
+ ],
+ "source": "F1_2023-03",
+ "ops": [
+  {
+   "kind": "window",
+   "floor": 0,
+   "x0": 5.4,
+   "x1": 6.36,
+   "z0": 1.0,
+   "z1": 3.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 0,
+   "x0": 7.96,
+   "x1": 9.0,
+   "z0": 1.0,
+   "z1": 3.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 0,
+   "x0": 10.0,
+   "x1": 10.72,
+   "z0": 1.0,
+   "z1": 3.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 0,
+   "x0": 15.64,
+   "x1": 16.12,
+   "z0": 1.0,
+   "z1": 3.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 0,
+   "x0": 16.72,
+   "x1": 18.08,
+   "z0": 1.0,
+   "z1": 3.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 0,
+   "x0": 18.4,
+   "x1": 18.72,
+   "z0": 1.0,
+   "z1": 3.0,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 14.99,
+   "x1": 15.59,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 14.99,
+   "x1": 15.59,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 17.1,
+   "x1": 17.9,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 17.1,
+   "x1": 17.9,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 12.78,
+   "x1": 13.38,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 12.78,
+   "x1": 13.38,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 10.57,
+   "x1": 11.17,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 10.57,
+   "x1": 11.17,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 8.36,
+   "x1": 8.96,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 8.36,
+   "x1": 8.96,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 6.15,
+   "x1": 6.75,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 6.15,
+   "x1": 6.75,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 9.16,
+   "x1": 9.84,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 15.96,
+   "x1": 16.48,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 9.12,
+   "x1": 11.56,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 2,
+   "x0": 8.8,
+   "x1": 10.96,
+   "z0": 7.5,
+   "z1": 8.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 1,
+   "x0": 15.12,
+   "x1": 15.6,
+   "z0": 4.5,
+   "z1": 5.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 1,
+   "x0": 16.08,
+   "x1": 16.48,
+   "z0": 4.5,
+   "z1": 5.5,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [
+  1,
+  2
+ ],
+ "profile": [
+  [
+   0.0,
+   4.27,
+   1
+  ],
+  [
+   4.27,
+   18.74,
+   3
+  ]
+ ],
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on F1_2023-03 (19 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet."
+}

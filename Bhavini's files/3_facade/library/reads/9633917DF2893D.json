@@ -1,0 +1,218 @@
+{
+ "ref": "9633917DF2893D",
+ "source": "V1_2023-03",
+ "also_checked": [
+  "V2_2022-02",
+  "V5_2019-03 (leaves)",
+  "V6_2014-02 (before the Cambra re-signing)",
+  "V1_2023-03 (angled, new grey cladding on the base)",
+  "V4 (trunk)",
+  "V7/V8 (summer)"
+ ],
+ "edges_m": [
+  -5.9,
+  24.6
+ ],
+ "left_neighbour": "outside the photo, left of the beige wing",
+ "boundary": "Her red box (3 Dec, 19:33): ONE building from the left end of the V1 photo (-5,9 m: the beige stone wing with its horizontal window bands) to the neo-gothic church (24,6 m). Beige wing + glazed strip + grey frame with the curtain wall = one building, one design language, different depths. 30,5 m on the photo stretched onto the 24,78 m City in 3D front (the model is always right).",
+ "levels_m": [
+  0,
+  3.55,
+  6.55,
+  9.0,
+  11.5,
+  14.25,
+  17.0,
+  19.75,
+  22.5
+ ],
+ "floors_seen": "G (shops + red entrance) + floor 1 (glazed, behind the grey parapet band) + floors 2-3 (solid aluminium band with the Cambra sign) + 5 curtain-wall floors = 9 = model G+8; frame top 26,9 m; the set-back sign floor behind is not on the street plane.",
+ "columns": [
+  13.3
+ ],
+ "symmetry": "curtain wall 3,15-23,7 centred 13,4 vs frame middle 13,7: PASSED; base asymmetric (steel fin 8,8-10,4 + red entrance), drawn as seen",
+ "inferred_by": "nothing inferred; floors 2-3 have no openings on the street (solid band) - drawn blank, not hidden",
+ "ground": [
+  [
+   "s",
+   -5.4,
+   -0.3,
+   true
+  ],
+  [
+   "s",
+   -0.3,
+   2.8,
+   true
+  ],
+  [
+   "s",
+   2.95,
+   8.7,
+   true
+  ],
+  [
+   "d",
+   8.7,
+   13.8,
+   true
+  ],
+  [
+   "s",
+   13.8,
+   22.6,
+   true
+  ],
+  [
+   "d",
+   22.6,
+   24.4,
+   true
+  ]
+ ],
+ "main_door_x": 11.25,
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    5.8
+   ],
+   "k": "g",
+   "w": 5.9
+  },
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    17.5
+   ],
+   "k": "g",
+   "w": 14.1
+  },
+  {
+   "floors": [
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "cols": [
+    13.4
+   ],
+   "k": "fw",
+   "w": 20.5
+  },
+  {
+   "floors": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "cols": [
+    0.25
+   ],
+   "k": "fw",
+   "w": 1.1
+  },
+  {
+   "floors": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "cols": [
+    -2.85
+   ],
+   "k": "fw",
+   "w": 3.9
+  },
+  {
+   "floors": [
+    2
+   ],
+   "cols": [
+    -2.85
+   ],
+   "k": "w",
+   "w": 3.9
+  },
+  {
+   "floors": [
+    2
+   ],
+   "cols": [
+    0.3
+   ],
+   "k": "w",
+   "w": 0.8
+  }
+ ],
+ "notes": "1970s-80s office block of the Chamber of Commerce: a grey stone frame round a 5-floor curtain wall, a solid aluminium band over floors 2-3, a glazed floor 1 under a canopy, a bank and shops on the ground floor, a sign floor on the roof. Office use; no homes. Curtain wall drawn as one full-height glazed band per floor (floor to floor), 3,15-23,7 m on the photo.",
+ "views_used": [
+  {
+   "tag": "V1_2023-03",
+   "for": "everything: the whole building in one view (user: 'the image at the beginning is right')"
+  }
+ ],
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: least hidden view + combine views",
+   "done": "checked on V1_2023-03 (31 % hidden; V3 50 %): the curtain wall and floors agree; the entrance re-read on V1 (glass door 9,9-12,0 inside the red portal; 9,0-9,7 is a red wall with a plate, not a door)",
+   "before": "copies in session scratchpad"
+  },
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "ground outer edges 1.00 / 24.00 -> 0.75 m from each edge",
+   "before": "3_facade/library/reads_backup_align/9633917DF2893D.json"
+  },
+  {
+   "when": "2026-12-03",
+   "by": "user (booklet) -> claude",
+   "what": "Whole building re-read on V1_2023-03 (the first view): the stone frame 2,85-24,6 m on the photo, ground to 26,9 m, stretched onto the model front, instead of the old crop on V3; floor levels, ground openings, floor-1 glazing and the 5-floor curtain wall re-measured on V1."
+  },
+  {
+   "when": "2026-12-03",
+   "by": "user (booklet) -> claude",
+   "what": "Whole front, not only the grey frame: edges -0,35-24,6 m (was 2,85), the left glazed strip (floors 3-8), its floor-2 window and the ground bay under the canopy added."
+  },
+  {
+   "when": "2026-12-03",
+   "by": "user (booklet) -> claude",
+   "what": "Whole building = her red box: edges -5,9-24,6 m (beige wing included). Beige wing: window bands floors 3-7 (x -4,8 to -0,9), a floor-2 window band, the Sabadell shop front on the ground."
+  }
+ ],
+ "top_m": 26.9,
+ "opening_h": {
+  "gallery": [
+   1.5,
+   2.95
+  ],
+  "shopfront": [
+   0,
+   3.4
+  ],
+  "door": [
+   0,
+   3.4
+  ],
+  "full-height window": [
+   0.05,
+   2.7
+  ],
+  "window": [
+   0.6,
+   2.0
+  ]
+ }
+}

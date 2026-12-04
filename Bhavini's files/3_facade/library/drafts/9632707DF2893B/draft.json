@@ -1,0 +1,300 @@
+{
+ "ref": "9632707DF2893B",
+ "kind": "corner",
+ "status": "draft",
+ "faces": [
+  {
+   "off_m": 0.77,
+   "name": "main front",
+   "facade_m": 30.92,
+   "lr": [
+    [
+     429595.83,
+     4583045.18
+    ],
+    [
+     429566.41,
+     4583035.67
+    ]
+   ],
+   "profile": [
+    [
+     0.0,
+     30.92,
+     8
+    ]
+   ],
+   "ops": [
+    {
+     "kind": "shopfront",
+     "floor": 0,
+     "x0": 0.69,
+     "x1": 14.82,
+     "z0": 0.0,
+     "z1": 2.84,
+     "inferred": false
+    },
+    {
+     "kind": "door",
+     "floor": 0,
+     "x0": 14.82,
+     "x1": 17.25,
+     "z0": 0.0,
+     "z1": 2.84,
+     "inferred": false
+    },
+    {
+     "kind": "shopfront",
+     "floor": 0,
+     "x0": 17.25,
+     "x1": 30.92,
+     "z0": 0.0,
+     "z1": 2.84,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 1,
+     "x0": 0.0,
+     "x1": 27.55,
+     "z0": 4.26,
+     "z1": 6.6,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 2,
+     "x0": 0.0,
+     "x1": 27.55,
+     "z0": 6.94,
+     "z1": 9.28,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 3,
+     "x0": 0.0,
+     "x1": 27.55,
+     "z0": 9.61,
+     "z1": 11.96,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 4,
+     "x0": 0.0,
+     "x1": 27.55,
+     "z0": 12.29,
+     "z1": 14.63,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 5,
+     "x0": 0.0,
+     "x1": 27.55,
+     "z0": 14.97,
+     "z1": 17.31,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 6,
+     "x0": 0.0,
+     "x1": 27.55,
+     "z0": 17.64,
+     "z1": 19.98,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 7,
+     "x0": 0.0,
+     "x1": 27.55,
+     "z0": 20.32,
+     "z1": 22.66,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 1,
+     "x0": 27.76,
+     "x1": 30.92,
+     "z0": 4.26,
+     "z1": 6.6,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 2,
+     "x0": 27.76,
+     "x1": 30.92,
+     "z0": 6.94,
+     "z1": 9.28,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 3,
+     "x0": 27.76,
+     "x1": 30.92,
+     "z0": 9.61,
+     "z1": 11.96,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 4,
+     "x0": 27.76,
+     "x1": 30.92,
+     "z0": 12.29,
+     "z1": 14.63,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 5,
+     "x0": 27.76,
+     "x1": 30.92,
+     "z0": 14.97,
+     "z1": 17.31,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 6,
+     "x0": 27.76,
+     "x1": 30.92,
+     "z0": 17.64,
+     "z1": 19.98,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 7,
+     "x0": 27.76,
+     "x1": 30.92,
+     "z0": 20.32,
+     "z1": 22.66,
+     "inferred": false
+    }
+   ],
+   "floors_above_model": [
+    8
+   ],
+   "source": "V4_2019-03",
+   "notes": "single-front reading moved onto the model's main face (30.92 m; offset 0.77 m along the old front line)"
+  },
+  {
+   "off_m": 31.69,
+   "name": "corner",
+   "facade_m": 16.56,
+   "lr": [
+    [
+     429566.41,
+     4583035.67
+    ],
+    [
+     429573.17,
+     4583020.55
+    ]
+   ],
+   "profile": [
+    [
+     0.0,
+     8.19,
+     8
+    ],
+    [
+     8.19,
+     12.42,
+     0
+    ],
+    [
+     12.42,
+     16.56,
+     5
+    ]
+   ],
+   "ops": [
+    {
+     "kind": "shopfront",
+     "floor": 0,
+     "x0": 0.2,
+     "x1": 8.0,
+     "z0": 0.0,
+     "z1": 2.84,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 1,
+     "x0": 0.2,
+     "x1": 8.0,
+     "z0": 4.26,
+     "z1": 6.6,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 2,
+     "x0": 0.2,
+     "x1": 8.0,
+     "z0": 6.94,
+     "z1": 9.28,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 3,
+     "x0": 0.2,
+     "x1": 8.0,
+     "z0": 9.61,
+     "z1": 11.96,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 4,
+     "x0": 0.2,
+     "x1": 8.0,
+     "z0": 12.29,
+     "z1": 14.63,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 5,
+     "x0": 0.2,
+     "x1": 8.0,
+     "z0": 14.97,
+     "z1": 17.31,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 6,
+     "x0": 0.2,
+     "x1": 8.0,
+     "z0": 17.64,
+     "z1": 19.98,
+     "inferred": false
+    },
+    {
+     "kind": "gallery",
+     "floor": 7,
+     "x0": 0.2,
+     "x1": 8.0,
+     "z0": 20.32,
+     "z1": 22.66,
+     "inferred": false
+    }
+   ],
+   "floors_above_model": [
+    8
+   ],
+   "source": "F1_V1_2015-03",
+   "notes": "Same glass building as the main front (user 3 Dec): the same glazed floor bands, the same shop-front head and the same height as the main front, read on the same floor levels. The stone tower at 12,4-16,6 m is the neighbour, not this building: removed."
+  }
+ ]
+}

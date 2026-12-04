@@ -1,0 +1,117 @@
+{
+ "ref": "0052510DF3805C",
+ "address": "No. 20 (0052510)",
+ "status": "draft",
+ "facade_m": 22.74,
+ "floors": 6,
+ "height_m": 19.5,
+ "height_from": "model",
+ "lr": [
+  [
+   430001.95,
+   4585151.05
+  ],
+  [
+   430009.99,
+   4585129.78
+  ]
+ ],
+ "source": "F1_2014-10",
+ "ops": [
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 0.0,
+   "x1": 1.08,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 2.04,
+   "x1": 3.96,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 7.88,
+   "x1": 20.28,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 7.88,
+   "x1": 12.84,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 13.16,
+   "x1": 18.68,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 15.0,
+   "x1": 16.48,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 14.04,
+   "x1": 16.52,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 1,
+   "x0": 0.76,
+   "x1": 2.16,
+   "z0": 4.5,
+   "z1": 5.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 1,
+   "x0": 14.88,
+   "x1": 19.56,
+   "z0": 4.5,
+   "z1": 5.5,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   -0.0,
+   0.66,
+   5
+  ],
+  [
+   0.66,
+   22.74,
+   6
+  ]
+ ],
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on F1_2014-10 (17 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet. WEAK READ: fewer than 2 columns seen; needs reading by eye."
+}

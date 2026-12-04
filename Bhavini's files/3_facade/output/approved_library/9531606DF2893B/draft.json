@@ -1,0 +1,275 @@
+{
+ "ref": "9531606DF2893B",
+ "address": "Av. Diagonal 401",
+ "status": "draft",
+ "facade_m": 16.4,
+ "floors": 9,
+ "height_m": 28.5,
+ "height_from": "model; photo floors scaled to it",
+ "lr": [
+  [
+   429494.24,
+   4583012.73
+  ],
+  [
+   429478.66,
+   4583007.6
+  ]
+ ],
+ "source": "V3_2022-01",
+ "ops": [
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 1.74,
+   "x1": 3.67,
+   "z0": 0.0,
+   "z1": 2.64,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 7.33,
+   "x1": 9.07,
+   "z0": 0.0,
+   "z1": 2.64,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 12.83,
+   "x1": 14.57,
+   "z0": 0.0,
+   "z1": 2.64,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 1.35,
+   "x1": 15.05,
+   "z0": 14.74,
+   "z1": 15.52,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 1,
+   "x0": 1.35,
+   "x1": 4.05,
+   "z0": 3.88,
+   "z1": 4.66,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 2.07,
+   "x1": 3.33,
+   "z0": 3.96,
+   "z1": 6.52,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 1,
+   "x0": 5.6,
+   "x1": 10.81,
+   "z0": 3.88,
+   "z1": 4.66,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 7.53,
+   "x1": 8.88,
+   "z0": 3.96,
+   "z1": 6.52,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 1,
+   "x0": 12.35,
+   "x1": 15.05,
+   "z0": 3.88,
+   "z1": 4.66,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 13.07,
+   "x1": 14.33,
+   "z0": 3.96,
+   "z1": 6.52,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 2.07,
+   "x1": 3.33,
+   "z0": 7.76,
+   "z1": 9.93,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 2,
+   "x0": 6.47,
+   "x1": 9.94,
+   "z0": 7.29,
+   "z1": 8.07,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 7.53,
+   "x1": 8.88,
+   "z0": 7.37,
+   "z1": 9.93,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 13.07,
+   "x1": 14.33,
+   "z0": 7.76,
+   "z1": 9.93,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 2.07,
+   "x1": 3.33,
+   "z0": 11.17,
+   "z1": 13.34,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 6.47,
+   "x1": 9.94,
+   "z0": 10.71,
+   "z1": 11.48,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 7.53,
+   "x1": 8.88,
+   "z0": 10.78,
+   "z1": 13.34,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 13.07,
+   "x1": 14.33,
+   "z0": 11.17,
+   "z1": 13.34,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 2.07,
+   "x1": 3.33,
+   "z0": 14.82,
+   "z1": 17.38,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 7.53,
+   "x1": 8.88,
+   "z0": 14.82,
+   "z1": 17.38,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 13.07,
+   "x1": 14.33,
+   "z0": 14.82,
+   "z1": 17.38,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 5,
+   "x0": 2.07,
+   "x1": 3.33,
+   "z0": 18.62,
+   "z1": 20.79,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 5,
+   "x0": 6.47,
+   "x1": 9.94,
+   "z0": 18.16,
+   "z1": 18.93,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 7.53,
+   "x1": 8.88,
+   "z0": 18.23,
+   "z1": 20.79,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 5,
+   "x0": 13.07,
+   "x1": 14.33,
+   "z0": 18.62,
+   "z1": 20.79,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 7.82,
+   "x1": 8.59,
+   "z0": 21.8,
+   "z1": 23.97,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   0.0,
+   5.46,
+   7
+  ],
+  [
+   5.46,
+   10.72,
+   9
+  ],
+  [
+   10.72,
+   16.4,
+   7
+  ]
+ ],
+ "notes": "Modernista house with a central tower and dome: ochre stone quoins, arched windows, balconies on the middle bay, a long balustrade on floor 4, a crenellated cornice. Ground: arched entrance (offices) and two arched shops."
+}

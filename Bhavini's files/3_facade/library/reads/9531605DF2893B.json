@@ -1,0 +1,70 @@
+{
+ "ref": "9531605DF2893B",
+ "source": "V2_2022-02",
+ "also_checked": [
+  "V1_2023-03",
+  "V5_2019-03",
+  "V6_2015-03 (checked: 39 % hidden but blurred, lamp posts over the glass front; the current view is clearer; kept)"
+ ],
+ "edges_m": [
+  -1.5,
+  23.4
+ ],
+ "left_neighbour": "401",
+ "boundary": "Left -1,5 m and right 23,4 m: the dark grey steel frame of the curtain wall; beyond it 401's light stone (left) and 405's cream ornate render with iron balconies (right). Read 24,9 m vs Catastro 24,4 m.",
+ "levels_m": [
+  0,
+  5.3,
+  8.4,
+  11.4,
+  14.6,
+  17.8,
+  21.0
+ ],
+ "floors_seen": "a double-height glazed ground floor (5,3 m) + 6 office floors = 7 seen; the model's 8th is probably the ground mezzanine. A sign frame (Pikolinos-type lettering) stands on the roof, not a floor",
+ "columns": [
+  5.0,
+  17.05
+ ],
+ "symmetry": "axis 10,95 m = the middle steel pier (11,1): PASSED. Two identical glazed bays per floor.",
+ "inferred_by": "nothing: the plane tree is bare, every floor seen through it",
+ "ground": [
+  [
+   "s",
+   -0.6,
+   10.6,
+   true
+  ],
+  [
+   "s",
+   11.6,
+   22.5,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    5.0,
+    17.05
+   ],
+   "k": "g",
+   "w": 11.0
+  }
+ ],
+ "notes": "1970s-2000s office/retail block: a steel frame with a full glass curtain wall in two bays per floor, double-height shop on the ground floor, a rooftop sign frame.",
+ "views_used": [
+  {
+   "tag": "V2_2022-02",
+   "for": "main view"
+  }
+ ]
+}

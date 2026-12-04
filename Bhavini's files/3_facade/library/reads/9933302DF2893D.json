@@ -1,0 +1,153 @@
+{
+ "ref": "9933302DF2893D",
+ "source": "V4_2019-03",
+ "also_checked": [
+  "V6_2014-01 (BEFORE repainting: pink-orange; upper floors clear, same openings)",
+  "V1_2023-03",
+  "V3_2021-12 / V7 / V8 (a thick trunk)",
+  "V2_2022-01 / V5_2014-02 (holm oak, bus)",
+  "V5_2014-02 (checked: an evergreen tree hides the left two thirds; kept the current view)"
+ ],
+ "edges_m": [
+  -1.6,
+  15.6
+ ],
+ "left_neighbour": "9933301 (the white corner block with the dome)",
+ "boundary": "Right 15,6 m: clear - the carved modernista neighbour with stone balconies starts. Left: NOT CLEAR. The cornice runs on unbroken into 9933301; the narrow bay at -0,6 m (one window per floor, small balconies) is taken as this building's (9933301's read ended its mansard at 25,7 m = its Catastro width). Read 17,2 m vs Catastro 15,66 m: 1,5 m long. ALTERNATIVE for the user: without that bay the front is 1,4-15,6 m (14,2 m) and exactly symmetric about the middle column 8,5.",
+ "levels_m": [
+  0,
+  5.3,
+  9.6,
+  13.5,
+  17.5,
+  21.4
+ ],
+ "floors_seen": "G + 5 = 6 under a cornice at ~25,5 m (tall floors, ~4 m)",
+ "columns": [
+  -0.6,
+  3.6,
+  8.5,
+  13.4
+ ],
+ "symmetry": "the three wide bays 3,6 / 8,5 / 13,4 are symmetric about 8,5, but the narrow left bay and the entrance under 3,6 break it for the whole front: FAILED (see the boundary note). Repetition per floor.",
+ "inferred_by": "repetition (a plane tree over the middle, a holm oak over the right half of floors 1-2; a van over the ground floor)",
+ "ground": [
+  [
+   "w",
+   -1.0,
+   -0.2,
+   true
+  ],
+  [
+   "d",
+   2.4,
+   5.0,
+   true
+  ],
+  [
+   "w",
+   8.0,
+   9.0,
+   false
+  ],
+  [
+   "s",
+   12.4,
+   14.4,
+   true
+  ]
+ ],
+ "main_door_x": 3.7,
+ "long": [
+  [
+   4,
+   2.0,
+   14.8,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "cols": [
+    -0.6
+   ],
+   "k": "bd",
+   "w": 0.8,
+   "bw": 1.3
+  },
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    3.6
+   ],
+   "k": "bd",
+   "w": 1.1,
+   "bw": 3.8
+  },
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    8.5,
+    13.4
+   ],
+   "k": "bd",
+   "w": 1.1,
+   "bw": 2.4
+  },
+  {
+   "floors": [
+    2,
+    3,
+    5
+   ],
+   "cols": [
+    3.6,
+    8.5,
+    13.4
+   ],
+   "k": "bd",
+   "w": 1.1,
+   "bw": 2.4,
+   "hidden": [
+    [
+     2,
+     13.4
+    ],
+    [
+     2,
+     8.5
+    ]
+   ]
+  },
+  {
+   "floors": [
+    4
+   ],
+   "cols": [
+    3.6,
+    8.5,
+    13.4
+   ],
+   "k": "bd",
+   "w": 1.1
+  }
+ ],
+ "notes": "Late 1800s apartment block (repainted from pink-orange to white between 2014 and 2019): three wide bays with arched balcony doors and iron balconies, a stone balustrade balcony on floor 1 over the arched entrance, a long balcony on floor 4, a narrow side bay, a carved cornice.",
+ "views_used": [
+  {
+   "tag": "V4_2019-03",
+   "for": "main view"
+  }
+ ]
+}

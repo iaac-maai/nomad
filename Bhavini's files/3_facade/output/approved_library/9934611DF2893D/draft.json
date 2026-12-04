@@ -1,0 +1,274 @@
+{
+ "ref": "9934611DF2893D",
+ "address": "Av. Diagonal 434",
+ "status": "draft",
+ "facade_m": 10.55,
+ "floors": 6,
+ "height_m": 19.5,
+ "height_from": "model; photo floors scaled to it",
+ "lr": [
+  [
+   429915.66,
+   4583199.07
+  ],
+  [
+   429925.69,
+   4583202.34
+  ]
+ ],
+ "source": "V3_2022-01",
+ "ops": [
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 0.6,
+   "x1": 3.96,
+   "z0": 0.0,
+   "z1": 2.81,
+   "inferred": true
+  },
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 4.56,
+   "x1": 6.11,
+   "z0": 0.0,
+   "z1": 2.81,
+   "inferred": true
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 6.59,
+   "x1": 9.95,
+   "z0": 0.0,
+   "z1": 2.81,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 1.8,
+   "x1": 3.0,
+   "z0": 4.13,
+   "z1": 6.28,
+   "inferred": true
+  },
+  {
+   "kind": "balcony",
+   "floor": 1,
+   "x0": 1.08,
+   "x1": 3.72,
+   "z0": 4.13,
+   "z1": 4.96,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 7.67,
+   "x1": 8.87,
+   "z0": 4.13,
+   "z1": 6.28,
+   "inferred": true
+  },
+  {
+   "kind": "balcony",
+   "floor": 1,
+   "x0": 6.95,
+   "x1": 9.59,
+   "z0": 4.13,
+   "z1": 4.96,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 1.8,
+   "x1": 3.0,
+   "z0": 6.78,
+   "z1": 8.76,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 2,
+   "x0": 1.08,
+   "x1": 3.72,
+   "z0": 6.78,
+   "z1": 7.6,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 7.67,
+   "x1": 8.87,
+   "z0": 6.78,
+   "z1": 8.76,
+   "inferred": true
+  },
+  {
+   "kind": "balcony",
+   "floor": 2,
+   "x0": 6.95,
+   "x1": 9.59,
+   "z0": 6.78,
+   "z1": 7.6,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 1.8,
+   "x1": 3.0,
+   "z0": 9.34,
+   "z1": 11.32,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 1.08,
+   "x1": 3.72,
+   "z0": 9.34,
+   "z1": 10.16,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 7.67,
+   "x1": 8.87,
+   "z0": 9.34,
+   "z1": 11.32,
+   "inferred": true
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 6.95,
+   "x1": 9.59,
+   "z0": 9.34,
+   "z1": 10.16,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 1.8,
+   "x1": 3.0,
+   "z0": 11.9,
+   "z1": 13.88,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 1.08,
+   "x1": 3.72,
+   "z0": 11.9,
+   "z1": 12.72,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 7.67,
+   "x1": 8.87,
+   "z0": 11.9,
+   "z1": 13.88,
+   "inferred": true
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 6.95,
+   "x1": 9.59,
+   "z0": 11.9,
+   "z1": 12.72,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 1.8,
+   "x1": 3.0,
+   "z0": 14.38,
+   "z1": 16.36,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 5,
+   "x0": 1.08,
+   "x1": 3.72,
+   "z0": 14.38,
+   "z1": 15.2,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 7.67,
+   "x1": 8.87,
+   "z0": 14.38,
+   "z1": 16.36,
+   "inferred": true
+  },
+  {
+   "kind": "balcony",
+   "floor": 5,
+   "x0": 6.95,
+   "x1": 9.59,
+   "z0": 14.38,
+   "z1": 15.2,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 6,
+   "x0": 1.8,
+   "x1": 3.0,
+   "z0": 16.94,
+   "z1": 18.92,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 6,
+   "x0": 1.08,
+   "x1": 3.72,
+   "z0": 16.94,
+   "z1": 17.76,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 6,
+   "x0": 7.67,
+   "x1": 8.87,
+   "z0": 16.94,
+   "z1": 18.92,
+   "inferred": true
+  },
+  {
+   "kind": "balcony",
+   "floor": 6,
+   "x0": 6.95,
+   "x1": 9.59,
+   "z0": 16.94,
+   "z1": 17.76,
+   "inferred": true
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   0.0,
+   10.55,
+   6
+  ]
+ ],
+ "notes": "Early 1900s cream apartment block, two wide bays with carved window heads and a balcony per bay, a balustraded cornice at ~24,6 m. Shops below."
+}

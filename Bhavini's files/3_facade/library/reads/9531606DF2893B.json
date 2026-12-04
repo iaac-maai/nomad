@@ -1,0 +1,248 @@
+{
+ "ref": "9531606DF2893B",
+ "source": "V3_2022-01",
+ "also_checked": [
+  "V1_2023-03",
+  "V4_2021-12",
+  "V5_2019-03"
+ ],
+ "edges_m": [
+  -1.6,
+  15.4
+ ],
+ "left_neighbour": "the corner block 9531607",
+ "boundary": "Left -1,6 m: this building's cream render with ochre stone quoins starts after the corner block's pale stone balconies. Right 15,4 m: ends at 403's glass curtain wall (unmistakable). Read 17,0 m vs Catastro 16,4 m.",
+ "levels_m": [
+  0,
+  5.0,
+  9.4,
+  13.8,
+  19.0,
+  23.4,
+  27.5
+ ],
+ "floors_seen": "G + 5 + a central tower with 1-2 more floors and a dome; side parts end with a crenellated cornice at 29 m. Model 9 floors: the tower carries the extra ones",
+ "columns": [
+  1.2,
+  6.9,
+  12.6
+ ],
+ "symmetry": "axis 6,9 m (the middle of the front and the tower): side columns 1,2 / 12,6 mirrored, centre 6,9 on the axis; every floor's side openings identical left and right",
+ "inferred_by": "mirror (the palm hides the right column on floor 3)",
+ "ground": [
+  [
+   "d",
+   0.19999999999999996,
+   2.2,
+   true
+  ],
+  [
+   "s",
+   6.0,
+   7.800000000000001,
+   true
+  ],
+  [
+   "s",
+   11.7,
+   13.5,
+   true
+  ]
+ ],
+ "main_door_x": 0.8,
+ "long": [
+  [
+   4,
+   -0.19999999999999996,
+   14.0,
+   true
+  ]
+ ],
+ "extra": [
+  [
+   "b",
+   1,
+   -0.19999999999999996,
+   2.5999999999999996,
+   true
+  ],
+  [
+   "bd",
+   1,
+   0.5499999999999999,
+   1.85,
+   true
+  ],
+  [
+   "b",
+   1,
+   4.2,
+   9.600000000000001,
+   true
+  ],
+  [
+   "bd",
+   1,
+   6.2,
+   7.6000000000000005,
+   true
+  ],
+  [
+   "b",
+   1,
+   11.2,
+   14.0,
+   true
+  ],
+  [
+   "bd",
+   1,
+   11.95,
+   13.25,
+   true
+  ],
+  [
+   "w",
+   2,
+   0.5499999999999999,
+   1.85,
+   true
+  ],
+  [
+   "b",
+   2,
+   5.1000000000000005,
+   8.700000000000001,
+   true
+  ],
+  [
+   "bd",
+   2,
+   6.2,
+   7.6000000000000005,
+   true
+  ],
+  [
+   "w",
+   2,
+   11.95,
+   13.25,
+   true
+  ],
+  [
+   "w",
+   3,
+   0.5499999999999999,
+   1.85,
+   true
+  ],
+  [
+   "b",
+   3,
+   5.1000000000000005,
+   8.700000000000001,
+   true
+  ],
+  [
+   "bd",
+   3,
+   6.2,
+   7.6000000000000005,
+   true
+  ],
+  [
+   "w",
+   3,
+   11.95,
+   13.25,
+   false
+  ],
+  [
+   "bd",
+   4,
+   0.5499999999999999,
+   1.85,
+   true
+  ],
+  [
+   "bd",
+   4,
+   6.2,
+   7.6000000000000005,
+   true
+  ],
+  [
+   "bd",
+   4,
+   11.95,
+   13.25,
+   true
+  ],
+  [
+   "w",
+   5,
+   0.5499999999999999,
+   1.85,
+   true
+  ],
+  [
+   "b",
+   5,
+   5.1000000000000005,
+   8.700000000000001,
+   true
+  ],
+  [
+   "bd",
+   5,
+   6.2,
+   7.6000000000000005,
+   true
+  ],
+  [
+   "w",
+   5,
+   11.95,
+   13.25,
+   true
+  ],
+  [
+   "w",
+   6,
+   6.5,
+   7.300000000000001,
+   true
+  ]
+ ],
+ "notes": "Modernista house with a central tower and dome: ochre stone quoins, arched windows, balconies on the middle bay, a long balustrade on floor 4, a crenellated cornice. Ground: arched entrance (offices) and two arched shops.",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "floor 1 b -0.80-2.00 -> -0.40-2.40 (column 1.00, one balcony width); floor 1 bd 0.50-1.60 -> 0.45-1.55 (column 1.00); floor 1 bd 5.80-7.40 -> 5.90-7.50 (column 6.70); floor 1 b 10.70-13.90 -> 10.50-13.70 (column 12.10, one balcony width); floor 1 bd 11.50-12.60 -> 11.55-12.65 (column 12.10); floor 2 b 4.60-8.50 -> 4.75-8.65 (column 6.70, one balcony width); floor 2 bd 5.70-7.40 -> 5.85-7.55 (column 6.70); floor 2 w 11.50-12.60 -> 11.55-12.65 (column 12.10); floor 3 b 5.00-8.20 -> 5.10-8.30 (column 6.70, one balcony width); floor 3 bd 5.90-7.30 -> 6.00-7.40 (column 6.70); floor 3 w 11.50-12.60 -> 11.55-12.65 (column 12.10); floor 4 bd 5.80-7.40 -> 5.90-7.50 (column 6.70); floor 4 bd 11.50-12.60 -> 11.55-12.65 (column 12.10); floor 5 w 0.30-1.60 -> 0.35-1.65 (column 1.00); floor 5 b 4.80-8.50 -> 4.85-8.55 (column 6.70, one balcony width); floor 5 bd 5.90-7.20 -> 6.05-7.35 (column 6.70); floor 5 w 11.70-12.80 -> 11.55-12.65 (column 12.10); ground door -0.30-1.80 -> on column 1.00; floor 4 long balcony 0.00-13.90 -> 1.55 m from each edge",
+   "before": "3_facade/library/reads_backup_align/9531606DF2893B.json"
+  },
+  {
+   "when": "2026-12-03",
+   "by": "claude",
+   "what": "Own error found: photo floors (4,4-5 m each, top 29 m) were drawn raw on the model's 3 m floors, so openings sat too high/low and the model's top floors were empty; the main draft also ignored the stepped model outline. Now the side parts' photo top 29 m is fitted to the model side height 22,5 m (top_model_m), the tower floors continue on the model's 3 m, and the draft is drawn on the City in 3D silhouette."
+  },
+  {
+   "when": "2026-12-03 19:07",
+   "by": "user (booklet) -> claude",
+   "what": "Mirrored on the axis 6,9 m (side columns 1,2 / 12,6, centre 6,9). Centre balconies of floors 2, 3 and 5 the same size (3,6 m). Side windows of floors 2, 3 and 5 re-measured larger (tall French windows: 1,3 m wide, 0,6-3,4 m above the floor on the photo); all doors the same height."
+  }
+ ],
+ "top_m": 29.0,
+ "top_model_m": 22.5,
+ "opening_h": {
+  "window": [
+   0.6,
+   3.4
+  ],
+  "balcony door": [
+   0.1,
+   3.4
+  ]
+ }
+}
