@@ -942,8 +942,36 @@ def sheet(ref):
     print("record:", dr / "record_PRIVATE.jpg")
 
 
+def elevations(out=None):
+    """Drawing-only elevations (no photo) of every facade on the map: approved (app/data/facades.json) and drafts
+    (facades_auto.json), drawn from the numbers alone. For the team: the outcome without the Street View pictures."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import matplotlib.lines as ml
+    out = Path(out or ROOT / "3_facade/output/elevations"); out.mkdir(parents=True, exist_ok=True)
+    n_ = 0
+    for fn, st in (("facades.json", "approved"), ("facades_auto.json", "draft, not yet approved")):
+        p = ROOT / "app/data" / fn
+        if not p.exists():
+            continue
+        for key, f in json.load(open(p, encoding="utf-8")).items():
+            ops = [{"kind": o[1], "x0": o[2], "x1": o[3], "z0": o[4], "z1": o[5], "inferred": bool(o[6])} for o in f["ops"]]
+            W, H, lines = f["w"], f["h"], f.get("lines") or [0.0]
+            fig, ax = plt.subplots(figsize=(max(4, W / 3), max(5, H / 3) + 1.2))
+            draw_box(ax, ops, W, len(lines), "", H=H, lines=[z for z in lines if 0 < z < H])
+            ax.set_xlim(-1.5, W + 1.5); ax.set_ylim(-1.5, H + 1); ax.set_aspect("equal"); ax.axis("off")
+            ax.set_title(f"{f.get('address') or key} · {key}" + chr(10) + f"{W:.2f} m × {H:.1f} m · {st}", fontsize=9, loc="left")
+            kinds = sorted({o["kind"] for o in ops})
+            ax.legend([ml.Line2D([], [], color=COL.get(k, "#2C5D8F"), lw=2) for k in kinds], kinds, fontsize=7,
+                      loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=3, frameon=False)
+            fig.text(0.01, 0.005, "Drawn by NOMAD from its own measurements (no photo). Dashed = inferred from repetition.", fontsize=6)
+            fig.savefig(out / f"{key}.png", dpi=130, bbox_inches="tight"); plt.close(fig); n_ += 1
+    print(n_, "elevations ->", out)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     arg = sys.argv[2] if len(sys.argv) > 2 else None
     {"street": street, "panos": panos, "ortho": ortho, "catastro": catastro, "merge": merge, "select": select,
-     "draw": draw, "sheet": sheet}[cmd](arg)
+     "draw": draw, "sheet": sheet, "elevations": elevations}[cmd](arg)

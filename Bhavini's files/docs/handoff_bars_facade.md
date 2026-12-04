@@ -1,6 +1,6 @@
 # Facades: handover for Bars (daylight) and Alvaro (web page)
 
-4 Dec 2026. Code, docs and the facade data: 50 approved facades (`app/data/facades.json`), 20 drafts (`app/data/facades_auto.json`), every reading (`3_facade/library/reads/`), every drawing's numbers (`3_facade/library/drafts/<ref>/draft.json`, `3_facade/output/approved_library/`). 48 of the approved facades are read from Google Street View, so this data is here for the team for now and will be taken down later; no photos are in the repo.
+4 Dec 2026. Code, docs and the facade data: 50 approved facades (`app/data/facades.json`), 20 drafts (`app/data/facades_auto.json`), every reading (`3_facade/library/reads/`), every drawing's numbers (`3_facade/library/drafts/<ref>/draft.json`, `3_facade/output/approved_library/`). 48 of the approved facades are read from Google Street View, so this data is here for the team for now and will be taken down later; no photos are in the repo. The drawings: `3_facade/output/elevations/<ref>.png`, one clean elevation per facade drawn from the numbers only (rebuild: `.venv/Scripts/python 3_facade/code/facade_library.py elevations`).
 
 ## What is here
 | File | What it does |
