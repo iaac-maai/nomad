@@ -1,0 +1,139 @@
+{
+ "ref": "0153604DF3805C",
+ "address": "No. 30 (0153604)",
+ "status": "draft",
+ "facade_m": 10.59,
+ "floors": 4,
+ "height_m": 13.5,
+ "height_from": "model",
+ "lr": [
+  [
+   430052.26,
+   4585193.56
+  ],
+  [
+   430044.2,
+   4585186.68
+  ]
+ ],
+ "source": "F1_2023-03",
+ "ops": [
+  {
+   "kind": "window",
+   "floor": 0,
+   "x0": 0.72,
+   "x1": 2.04,
+   "z0": 1.0,
+   "z1": 3.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 0,
+   "x0": 3.72,
+   "x1": 5.08,
+   "z0": 1.0,
+   "z1": 3.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 0,
+   "x0": 6.36,
+   "x1": 8.04,
+   "z0": 1.0,
+   "z1": 3.0,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 0.7,
+   "x1": 2.3,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 0.7,
+   "x1": 2.3,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 0.7,
+   "x1": 2.3,
+   "z0": 11.4,
+   "z1": 12.9,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 3.72,
+   "x1": 5.08,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 3.72,
+   "x1": 5.08,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 3.72,
+   "x1": 5.08,
+   "z0": 11.4,
+   "z1": 12.9,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 6.29,
+   "x1": 7.97,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 6.29,
+   "x1": 7.97,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 6.29,
+   "x1": 7.97,
+   "z0": 11.4,
+   "z1": 12.9,
+   "inferred": true
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   0.0,
+   10.59,
+   4
+  ]
+ ],
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on F1_2023-03 (9 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet."
+}

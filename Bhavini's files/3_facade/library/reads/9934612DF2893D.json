@@ -1,0 +1,232 @@
+{
+ "ref": "9934612DF2893D",
+ "source": "V3_2022-01",
+ "also_checked": [
+  "V2_2022-02 (same, a little more oblique)",
+  "V6_2015-03 (BEFORE repainting: cream; same openings)",
+  "V7/V8 (summer, the same front in cream)",
+  "V1_2023-03 (angled)",
+  "V4/V5 (holm oak in front: unusable)"
+ ],
+ "edges_m": [
+  1.0,
+  19.0
+ ],
+ "left_neighbour": "9934613 (the corner block; on this view wrapped/whitewashed on the upper floors)",
+ "boundary": "Left 1,0 m: the cream left tower bay (stacked iron balconies) starts after the white smooth corner block. Right 19,0 m: the right tower bay ends at the next block (lower cornice at 25 m). Read 18,0 m vs Catastro 18,49 m.",
+ "levels_m": [
+  0,
+  4.8,
+  9.6,
+  12.8,
+  15.9,
+  18.9,
+  22.0,
+  25.2,
+  28.4,
+  32.0
+ ],
+ "floors_seen": "G + entresol + 7 + a tower floor in the two side towers = 10 (middle part 9 under its crested cornice at 32 m). The lower floors are behind trees: levels below 12,8 m are estimated.",
+ "columns": [
+  2.8,
+  5.8,
+  8.4,
+  11.9,
+  14.6,
+  17.1
+ ],
+ "symmetry": "axis 9,95-10,2 (front middle 10,0): 2,8/17,1, 5,8/14,6, 8,4/11,9 all within 0,25 m; both towers alike: PASSED.",
+ "inferred_by": "mirror + repetition (two plane trees and a holm oak hide the ground floor and floors 1-3; the ground floor is inferred from the shop line seen in the 2015 view)",
+ "ground": [
+  [
+   "s",
+   1.45,
+   4.45,
+   false
+  ],
+  [
+   "s",
+   5.2,
+   8.2,
+   false
+  ],
+  [
+   "d",
+   9.1,
+   10.9,
+   false
+  ],
+  [
+   "s",
+   11.8,
+   14.8,
+   false
+  ],
+  [
+   "s",
+   15.55,
+   18.55,
+   false
+  ]
+ ],
+ "main_door_x": 10.0,
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "cols": [
+    2.8,
+    17.1
+   ],
+   "k": "bd",
+   "w": 0.9,
+   "bw": 2.0,
+   "hidden": [
+    [
+     1,
+     2.8
+    ],
+    [
+     2,
+     2.8
+    ],
+    [
+     1,
+     17.1
+    ],
+    [
+     2,
+     17.1
+    ],
+    [
+     3,
+     17.1
+    ]
+   ]
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "cols": [
+    5.8,
+    14.6
+   ],
+   "k": "bd",
+   "w": 0.9,
+   "bw": 1.2,
+   "hidden": [
+    [
+     1,
+     5.8
+    ],
+    [
+     2,
+     5.8
+    ],
+    [
+     1,
+     14.6
+    ],
+    [
+     2,
+     14.6
+    ],
+    [
+     3,
+     14.6
+    ]
+   ]
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "cols": [
+    8.4,
+    11.9
+   ],
+   "k": "w",
+   "w": 0.8,
+   "hidden": [
+    [
+     1,
+     8.4
+    ],
+    [
+     2,
+     8.4
+    ],
+    [
+     1,
+     11.9
+    ],
+    [
+     2,
+     11.9
+    ],
+    [
+     3,
+     11.9
+    ]
+   ]
+  },
+  {
+   "floors": [
+    8
+   ],
+   "cols": [
+    5.9,
+    7.15,
+    8.4,
+    9.65,
+    10.9,
+    12.15,
+    13.4,
+    14.6
+   ],
+   "k": "w",
+   "w": 0.7
+  },
+  {
+   "floors": [
+    9
+   ],
+   "cols": [
+    2.8,
+    17.1
+   ],
+   "k": "w",
+   "w": 0.8
+  }
+ ],
+ "notes": "1900s-10s modernista apartment block: two tower bays with stacked iron balconies rising to pinnacles, a middle part with carved window frames, a row of small arched windows under a crested cornice. Repainted from cream to white between 2019 and 2022 (same openings).",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "ground s 1.50-4.50 and s 15.60-18.60 -> mirrored, 0.45 m from each edge, 3.00 m wide",
+   "before": "3_facade/library/reads_backup_align/9934612DF2893D.json"
+  }
+ ]
+}

@@ -1,0 +1,220 @@
+{
+ "ref": "9633921DF2893D",
+ "source": "V1_2023-03",
+ "also_checked": [
+  "V1_2023-03 (a plane tree trunk over the right third)",
+  "V3_2022-01",
+  "V5_2019-03 (young leaves)",
+  "V2/V6 (a thick trunk in front: unusable)",
+  "V7/V8 (summer: hidden)"
+ ],
+ "edges_m": [
+  1.2,
+  11.7
+ ],
+ "left_neighbour": "9633922 (the white town house, its arched gate)",
+ "boundary": "Left 1,2 m: the cream ashlar starts after the ANDBANK neighbour's arched gate. Right 11,7 m: the next block's stone. Read 10,5 m vs Catastro 10,77 m (V1 sits ~0,9 m right of V4 on the wall plane).",
+ "levels_m": [
+  0,
+  5.0,
+  8.7,
+  12.5,
+  16.4,
+  20.2,
+  23.8,
+  27.0
+ ],
+ "floors_seen": "G + 6 + a set-back attic tower = 8; top 30,3 m (model 9 floors). Drawn at the actual height.",
+ "columns": [
+  3.35,
+  6.1,
+  9.45
+ ],
+ "symmetry": "axis 6,1 m: side columns 2,9 / 9,35 within 0,1 m, central glazed bay on the axis: PASSED",
+ "inferred_by": "mirror on axis 6,1 m (the branch hides the right column on floors 4-5)",
+ "ground": [
+  [
+   "s",
+   2.4,
+   4.4,
+   true
+  ],
+  [
+   "s",
+   5.5,
+   7.6,
+   true
+  ],
+  [
+   "d",
+   8.6,
+   10.5,
+   true
+  ]
+ ],
+ "main_door_x": 9.5,
+ "long": [
+  [
+   1,
+   2.0,
+   4.4,
+   true
+  ],
+  [
+   1,
+   8.4,
+   10.8,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    3.4,
+    9.45
+   ],
+   "k": "w",
+   "w": 0.9
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3
+   ],
+   "cols": [
+    6.1
+   ],
+   "k": "g",
+   "w": 2.8
+  },
+  {
+   "floors": [
+    2,
+    3,
+    4
+   ],
+   "cols": [
+    3.35,
+    9.45
+   ],
+   "k": "bd",
+   "w": 1.0,
+   "bw": 2.3,
+   "hidden": [
+    [
+     4,
+     9.45
+    ]
+   ]
+  },
+  {
+   "floors": [
+    4
+   ],
+   "cols": [
+    6.1
+   ],
+   "k": "w",
+   "w": 2.0,
+   "bw": 2.3
+  },
+  {
+   "floors": [
+    5
+   ],
+   "cols": [
+    3.35,
+    6.1,
+    9.45
+   ],
+   "k": "w",
+   "w": 1.0,
+   "hidden": [
+    [
+     5,
+     6.1
+    ],
+    [
+     5,
+     9.45
+    ]
+   ]
+  },
+  {
+   "floors": [
+    6
+   ],
+   "cols": [
+    3.3,
+    9.45
+   ],
+   "k": "w",
+   "w": 0.9
+  },
+  {
+   "floors": [
+    6
+   ],
+   "cols": [
+    6.25
+   ],
+   "k": "w",
+   "w": 2.7
+  },
+  {
+   "floors": [
+    7
+   ],
+   "cols": [
+    6.35
+   ],
+   "k": "aw",
+   "w": 2.5
+  }
+ ],
+ "notes": "Early-1900s cream ashlar house: grey stone ground (TASCÓN and Alcampo shops, an iron-gated portal on the right), a central glazed bay on floors 1-3 with a balcony above, side columns of balcony doors with iron balconies, a cornice under floor 6 and a set-back attic tower with three openings.",
+ "views_used": [
+  {
+   "tag": "V1_2023-03",
+   "for": "main view: whole front sharp, 22 % hidden (one plane-tree branch over floors 5-6 on the right)"
+  },
+  {
+   "tag": "V4_2021-12",
+   "for": "floors 5-7 on the right, behind V1's branch (leafy tree, used only as a hint)"
+  }
+ ],
+ "top_m": 30.3,
+ "opening_h": {
+  "balcony door": [
+   0.2,
+   2.3
+  ],
+  "window": [
+   0.6,
+   2.4
+  ],
+  "gallery": [
+   0.5,
+   3.0
+  ],
+  "attic window": [
+   0.3,
+   1.7
+  ]
+ },
+ "ground_head_m": 3.0,
+ "extra": [],
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: least hidden view + combine views",
+   "done": "re-read on V1_2023-03 (22 % hidden; was V4_2021-12, 72 % hidden, leafy); V4_2021-12 kept as a hint for floors 5-7 right; floors re-read (8 not 9), central bay = glazed gallery, portal gate on the right seen",
+   "before": "copies in session scratchpad"
+  }
+ ],
+ "height_from": "model (City in 3D size is always right, user 3 Dec); photo floors scaled to it"
+}

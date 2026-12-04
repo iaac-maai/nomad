@@ -1,0 +1,349 @@
+{
+ "ref": "9934605DF2893D",
+ "kind": "corner",
+ "status": "draft",
+ "faces": [
+  {
+   "off_m": 1.21,
+   "name": "main front",
+   "facade_m": 5.55,
+   "lr": [
+    [
+     429988.03,
+     4583222.46
+    ],
+    [
+     429993.32,
+     4583224.14
+    ]
+   ],
+   "profile": [
+    [
+     0.0,
+     5.55,
+     2
+    ]
+   ],
+   "ops": [
+    {
+     "kind": "window",
+     "floor": 1,
+     "x0": 0.2,
+     "x1": 1.0,
+     "z0": 4.6,
+     "z1": 6.6,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 2.6,
+     "x1": 3.4,
+     "z0": 11.0,
+     "z1": 14.0,
+     "inferred": true
+    }
+   ],
+   "floors_above_model": [],
+   "source": "V6_2014-03",
+   "notes": "church tower front, mostly hidden by a tree: stone wall, one window seen low, one high (inferred). Drawn at its real height (no storeys)."
+  },
+  {
+   "off_m": 6.76,
+   "name": "corner",
+   "facade_m": 20.07,
+   "lr": [
+    [
+     429993.32,
+     4583224.14
+    ],
+    [
+     430004.95,
+     4583240.5
+    ]
+   ],
+   "profile": [
+    [
+     0.0,
+     20.07,
+     2
+    ]
+   ],
+   "ops": [
+    {
+     "kind": "door",
+     "floor": 0,
+     "x0": 8.94,
+     "x1": 11.13,
+     "z0": 0.0,
+     "z1": 4.0,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 5.83,
+     "x1": 7.04,
+     "z0": 1.0,
+     "z1": 4.0,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 12.54,
+     "x1": 13.94,
+     "z0": 1.0,
+     "z1": 4.0,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 0.17,
+     "x1": 0.87,
+     "z0": 10.5,
+     "z1": 12.5,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 1.17,
+     "x1": 1.87,
+     "z0": 10.5,
+     "z1": 12.5,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 2.07,
+     "x1": 2.87,
+     "z0": 10.5,
+     "z1": 12.5,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 3.07,
+     "x1": 3.87,
+     "z0": 10.5,
+     "z1": 12.5,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 16.2,
+     "x1": 17.0,
+     "z0": 10.5,
+     "z1": 12.5,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 17.2,
+     "x1": 18.0,
+     "z0": 10.5,
+     "z1": 12.5,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 18.2,
+     "x1": 18.9,
+     "z0": 10.5,
+     "z1": 12.5,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 19.2,
+     "x1": 19.9,
+     "z0": 10.5,
+     "z1": 12.5,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 7.34,
+     "x1": 8.54,
+     "z0": 11.2,
+     "z1": 16.0,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 11.84,
+     "x1": 13.04,
+     "z0": 11.2,
+     "z1": 16.0,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 9.44,
+     "x1": 10.84,
+     "z0": 11.3,
+     "z1": 18.1,
+     "inferred": false
+    }
+   ],
+   "floors_above_model": [],
+   "source": "F1_V1_2011-03",
+   "notes": "church front on the corner, true height ~21 m, symmetric about the face middle (10,0 m, user 3 Dec): one main door under the gable with a window either side, three tall arched windows above (middle tallest), four small arcade windows on the right mirrored on the left (left ones inferred)."
+  },
+  {
+   "off_m": 22.88,
+   "name": "side street",
+   "facade_m": 28.11,
+   "lr": [
+    [
+     430004.95,
+     4583240.5
+    ],
+    [
+     429985.18,
+     4583260.49
+    ]
+   ],
+   "profile": [
+    [
+     0.0,
+     28.11,
+     2
+    ]
+   ],
+   "ops": [
+    {
+     "kind": "door",
+     "floor": 0,
+     "x0": 16.0,
+     "x1": 18.0,
+     "z0": 0.0,
+     "z1": 6.0,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 4.4,
+     "x1": 5.4,
+     "z0": 4.0,
+     "z1": 6.8,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 5.9,
+     "x1": 6.9,
+     "z0": 4.0,
+     "z1": 6.8,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 25.9,
+     "x1": 26.9,
+     "z0": 4.0,
+     "z1": 6.8,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 0,
+     "x0": 27.1,
+     "x1": 28.0,
+     "z0": 4.0,
+     "z1": 6.8,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 3.4,
+     "x1": 4.2,
+     "z0": 10.0,
+     "z1": 13.3,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 4.7,
+     "x1": 5.4,
+     "z0": 10.0,
+     "z1": 13.3,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 5.8,
+     "x1": 6.6,
+     "z0": 10.0,
+     "z1": 13.3,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 7.0,
+     "x1": 7.8,
+     "z0": 10.0,
+     "z1": 13.3,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 25.2,
+     "x1": 25.9,
+     "z0": 10.0,
+     "z1": 13.3,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 26.4,
+     "x1": 27.1,
+     "z0": 10.0,
+     "z1": 13.3,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 2,
+     "x0": 27.6,
+     "x1": 28.1,
+     "z0": 10.0,
+     "z1": 13.3,
+     "inferred": false
+    },
+    {
+     "kind": "window",
+     "floor": 3,
+     "x0": 16.3,
+     "x1": 17.7,
+     "z0": 11.3,
+     "z1": 18.1,
+     "inferred": true
+    }
+   ],
+   "floors_above_model": [],
+   "source": "F2_V1_2019-02",
+   "notes": "church nave side, true wall height ~15,2 m: paired arched windows low and a row of tall arched windows high at both ends, side door 2 m wide. No stretching."
+  }
+ ]
+}

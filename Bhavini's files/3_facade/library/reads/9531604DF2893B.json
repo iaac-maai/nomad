@@ -1,0 +1,166 @@
+{
+ "ref": "9531604DF2893B",
+ "source": "V4_2021-12",
+ "also_checked": [
+  "V3_2022-01",
+  "V5_2019-03",
+  "V1_2023-03 (the whole facade under an advertising banner: unusable)"
+ ],
+ "edges_m": [
+  -1.3,
+  16.9
+ ],
+ "left_neighbour": "403",
+ "boundary": "Left -1,3 m: the cream render with carved window surrounds starts after 403's grey steel and glass. Right 16,9 m: ends at 9531603's glass curtain wall. Read 18,2 m vs Catastro 17,9 m.",
+ "levels_m": [
+  0,
+  4.4,
+  7.8,
+  11.5,
+  15.0,
+  18.3,
+  21.6,
+  25.2
+ ],
+ "floors_seen": "G + entresol + 6 = 8 (= model); a stone balustrade on the roof",
+ "columns": [
+  1.3,
+  5.7,
+  10.0,
+  14.2
+ ],
+ "symmetry": "axis 7,8 m. 1,3/14,2 within 0,1 m, 5,7/10,0 within 0,1 m: PASSED. Left column floors 1-6 (behind the plane tree) from the mirror.",
+ "inferred_by": "mirror (the plane tree hides the left column) and repetition (entresol windows)",
+ "ground": [
+  [
+   "s",
+   0.2,
+   2.8,
+   false
+  ],
+  [
+   "d",
+   6.6,
+   8.6,
+   true
+  ],
+  [
+   "s",
+   10.6,
+   13.4,
+   true
+  ]
+ ],
+ "main_door_x": 7.6,
+ "long": [
+  [
+   2,
+   -1.1,
+   16.7,
+   true
+  ],
+  [
+   7,
+   -0.95,
+   16.55,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    1.3,
+    5.7,
+    10.0,
+    14.2
+   ],
+   "k": "w",
+   "w": 1.2,
+   "hidden": [
+    [
+     1,
+     1.3
+    ],
+    [
+     1,
+     5.7
+    ]
+   ]
+  },
+  {
+   "floors": [
+    2,
+    7
+   ],
+   "cols": [
+    1.3,
+    5.7,
+    10.0,
+    14.2
+   ],
+   "k": "bd",
+   "w": 1.2,
+   "hidden": [
+    [
+     2,
+     1.3
+    ]
+   ]
+  },
+  {
+   "floors": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    1.3,
+    14.2
+   ],
+   "k": "bd",
+   "w": 1.2,
+   "bw": 2.4,
+   "hidden": [
+    [
+     3,
+     1.3
+    ],
+    [
+     4,
+     1.3
+    ],
+    [
+     5,
+     1.3
+    ]
+   ]
+  },
+  {
+   "floors": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    5.7,
+    10.0
+   ],
+   "k": "w",
+   "w": 1.3
+  }
+ ],
+ "notes": "Early 1900s residential, symmetric on 4 bays: granite ground floor with a pedimented entrance in the middle, an entresol, a long balustrade on floor 2 and again on the top floor (arched doors), balconies only on the outer bays of floors 3-6, carved panels between the inner windows, a roof balustrade.",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "floor 2 long balcony -1.00-16.80 -> 0.20 m from each edge; floor 7 long balcony -1.00-16.50 -> 0.35 m from each edge",
+   "before": "3_facade/library/reads_backup_align/9531604DF2893B.json"
+  }
+ ]
+}

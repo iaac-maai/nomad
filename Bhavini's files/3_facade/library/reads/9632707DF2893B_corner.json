@@ -1,0 +1,151 @@
+{
+ "ref": "9632707DF2893B",
+ "kind": "corner",
+ "faces": [
+  {
+   "name": "main front",
+   "source": "V4_2019-03",
+   "views_used": [],
+   "opening_h": {},
+   "ground": [
+    [
+     "s",
+     0.69,
+     14.82,
+     true
+    ],
+    [
+     "d",
+     14.82,
+     17.25,
+     true
+    ],
+    [
+     "s",
+     17.25,
+     30.92,
+     true
+    ]
+   ],
+   "extra": [],
+   "long": [],
+   "typical": [
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "cols": [
+      13.45
+     ],
+     "k": "g",
+     "w": 28.2,
+     "hidden": []
+    },
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "cols": [
+      29.86
+     ],
+     "k": "g",
+     "w": 4.2,
+     "hidden": []
+    }
+   ],
+   "ground_head_m": null,
+   "notes": "single-front reading moved onto the model's main face (30.92 m; offset 0.77 m along the old front line)",
+   "levels_m": [
+    0,
+    5.0,
+    8.2,
+    11.4,
+    14.6,
+    17.8,
+    21.0,
+    24.2
+   ],
+   "top_m": 30.5,
+   "top_model_m": 25.5
+  },
+  {
+   "name": "corner",
+   "source": "F1_V1_2015-03",
+   "views_used": [
+    "F1_V2_2022-02",
+    "F1_V3_2014-01"
+   ],
+   "ground": [
+    [
+     "s",
+     0.2,
+     8.0,
+     true
+    ]
+   ],
+   "long": [],
+   "extra": [],
+   "typical": [
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "cols": [
+      4.1
+     ],
+     "k": "g",
+     "w": 7.8,
+     "hidden": []
+    }
+   ],
+   "notes": "Same glass building as the main front (user 3 Dec): the same glazed floor bands, the same shop-front head and the same height as the main front, read on the same floor levels. The stone tower at 12,4-16,6 m is the neighbour, not this building: removed.",
+   "levels_m": [
+    0,
+    5.0,
+    8.2,
+    11.4,
+    14.6,
+    17.8,
+    21.0,
+    24.2
+   ],
+   "top_m": 30.5,
+   "top_model_m": 25.5,
+   "not_ours_m": [
+    [
+     12.42,
+     16.56
+    ]
+   ]
+  }
+ ],
+ "symmetry": "glass corner",
+ "corrections": [
+  {
+   "when": "2026-12-03",
+   "by": "claude",
+   "what": "Corner found by the City in 3D footprint (both ends checked): main front 30.92 m + corner 16.56 m; each face read on its own wall-plane photos; main front from the earlier reading."
+  }
+ ]
+}

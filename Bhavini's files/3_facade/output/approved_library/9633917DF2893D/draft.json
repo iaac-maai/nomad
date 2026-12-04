@@ -1,0 +1,265 @@
+{
+ "ref": "9633917DF2893D",
+ "address": "9633917DF2893D",
+ "status": "draft",
+ "facade_m": 24.78,
+ "floors": 9,
+ "height_m": 28.5,
+ "height_from": "model; photo floors scaled to it",
+ "lr": [
+  [
+   429580.0,
+   4583092.53
+  ],
+  [
+   429603.59,
+   4583100.14
+  ]
+ ],
+ "source": "V1_2023-03",
+ "ops": [
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 0.41,
+   "x1": 4.55,
+   "z0": 0.0,
+   "z1": 3.6,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 4.55,
+   "x1": 7.07,
+   "z0": 0.0,
+   "z1": 3.6,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 7.19,
+   "x1": 11.86,
+   "z0": 0.0,
+   "z1": 3.6,
+   "inferred": false
+  },
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 11.86,
+   "x1": 16.01,
+   "z0": 0.0,
+   "z1": 3.6,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 16.01,
+   "x1": 23.16,
+   "z0": 0.0,
+   "z1": 3.6,
+   "inferred": false
+  },
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 23.16,
+   "x1": 24.62,
+   "z0": 0.0,
+   "z1": 3.6,
+   "inferred": false
+  },
+  {
+   "kind": "gallery",
+   "floor": 1,
+   "x0": 7.11,
+   "x1": 11.9,
+   "z0": 5.35,
+   "z1": 6.89,
+   "inferred": false
+  },
+  {
+   "kind": "gallery",
+   "floor": 1,
+   "x0": 13.29,
+   "x1": 24.74,
+   "z0": 5.35,
+   "z1": 6.89,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 4,
+   "x0": 7.35,
+   "x1": 24.01,
+   "z0": 12.24,
+   "z1": 15.04,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 5,
+   "x0": 7.35,
+   "x1": 24.01,
+   "z0": 15.15,
+   "z1": 17.96,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 6,
+   "x0": 7.35,
+   "x1": 24.01,
+   "z0": 18.06,
+   "z1": 20.87,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 7,
+   "x0": 7.35,
+   "x1": 24.01,
+   "z0": 20.98,
+   "z1": 23.79,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 8,
+   "x0": 7.35,
+   "x1": 24.01,
+   "z0": 23.89,
+   "z1": 26.7,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 3,
+   "x0": 4.55,
+   "x1": 5.44,
+   "z0": 9.59,
+   "z1": 12.4,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 4,
+   "x0": 4.55,
+   "x1": 5.44,
+   "z0": 12.24,
+   "z1": 15.04,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 5,
+   "x0": 4.55,
+   "x1": 5.44,
+   "z0": 15.15,
+   "z1": 17.96,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 6,
+   "x0": 4.55,
+   "x1": 5.44,
+   "z0": 18.06,
+   "z1": 20.87,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 7,
+   "x0": 4.55,
+   "x1": 5.44,
+   "z0": 20.98,
+   "z1": 23.79,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 8,
+   "x0": 4.55,
+   "x1": 5.44,
+   "z0": 23.89,
+   "z1": 26.7,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 3,
+   "x0": 0.89,
+   "x1": 4.06,
+   "z0": 9.59,
+   "z1": 12.4,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 4,
+   "x0": 0.89,
+   "x1": 4.06,
+   "z0": 12.24,
+   "z1": 15.04,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 5,
+   "x0": 0.89,
+   "x1": 4.06,
+   "z0": 15.15,
+   "z1": 17.96,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 6,
+   "x0": 0.89,
+   "x1": 4.06,
+   "z0": 18.06,
+   "z1": 20.87,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 7,
+   "x0": 0.89,
+   "x1": 4.06,
+   "z0": 20.98,
+   "z1": 23.79,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 0.89,
+   "x1": 4.06,
+   "z0": 7.58,
+   "z1": 9.06,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 4.71,
+   "x1": 5.36,
+   "z0": 7.58,
+   "z1": 9.06,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   -0.0,
+   24.79,
+   9
+  ]
+ ],
+ "notes": "1970s-80s office block of the Chamber of Commerce: a grey stone frame round a 5-floor curtain wall, a solid aluminium band over floors 2-3, a glazed floor 1 under a canopy, a bank and shops on the ground floor, a sign floor on the roof. Office use; no homes. Curtain wall drawn as one full-height glazed band per floor (floor to floor), 3,15-23,7 m on the photo."
+}

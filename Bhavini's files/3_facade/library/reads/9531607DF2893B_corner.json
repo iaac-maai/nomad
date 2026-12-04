@@ -1,0 +1,433 @@
+{
+ "ref": "9531607DF2893B",
+ "kind": "corner",
+ "faces": [
+  {
+   "name": "side street",
+   "source": "F0_V1_2021-12",
+   "views_used": [
+    "F0_V2_2022-02 (floors)",
+    "F0_V3_2019-03 (scaffold, not used)"
+   ],
+   "levels_m": [
+    0,
+    5.4,
+    10.0,
+    13.9,
+    18.2,
+    22.4,
+    26.8
+   ],
+   "top_m": 30.5,
+   "opening_h": {
+    "balcony door": [
+     0.1,
+     2.5
+    ],
+    "window": [
+     0.1,
+     2.5
+    ],
+    "full-height window": [
+     0.1,
+     2.5
+    ],
+    "gallery": [
+     0.1,
+     2.5
+    ]
+   },
+   "ground": [
+    [
+     "s",
+     0.65,
+     2.65,
+     true
+    ],
+    [
+     "d",
+     6.2,
+     8.2,
+     true
+    ]
+   ],
+   "long": [
+    [
+     1,
+     0.0,
+     10.87,
+     true
+    ],
+    [
+     2,
+     0.0,
+     10.87,
+     true
+    ],
+    [
+     6,
+     0.0,
+     10.87,
+     true
+    ]
+   ],
+   "extra": [],
+   "typical": [
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "cols": [
+      1.65,
+      7.2
+     ],
+     "k": "bd",
+     "w": 2.0,
+     "hidden": [
+      [
+       2,
+       1.65
+      ]
+     ]
+    },
+    {
+     "floors": [
+      3,
+      4,
+      5
+     ],
+     "cols": [
+      1.65,
+      7.2
+     ],
+     "k": "b",
+     "w": 2.6
+    }
+   ],
+   "notes": "Same style as the main front: long walkable balconies on floors 1, 2 and 6 round the corner; floor 1 glazed galleries; two bays (1,65 and 7,2 m), the middle one wider with stone balconies. Left of 0 the same style continues on the neighbour's parcel (model edge kept). Floor 1 drawn as windows like the corner (user 3 Dec); every opening the same height as floor 6.",
+   "uniform_sizes": true,
+   "ground_head_m": 3.3
+  },
+  {
+   "name": "corner",
+   "source": "F1_V2_2014-01",
+   "views_used": [
+    "F1_V1_2014-02",
+    "F1_V3_2022-02"
+   ],
+   "levels_m": [
+    0,
+    5.6,
+    10.0,
+    13.6,
+    17.9,
+    22.3,
+    26.8
+   ],
+   "top_m": 30.5,
+   "opening_h": {
+    "balcony door": [
+     0.1,
+     2.5
+    ],
+    "window": [
+     0.1,
+     2.5
+    ],
+    "full-height window": [
+     0.1,
+     2.5
+    ],
+    "gallery": [
+     0.1,
+     2.5
+    ]
+   },
+   "ground": [
+    [
+     "d",
+     0.15,
+     1.35,
+     true
+    ],
+    [
+     "s",
+     2.35,
+     4.35,
+     true
+    ],
+    [
+     "s",
+     5.34,
+     6.54,
+     true
+    ]
+   ],
+   "long": [
+    [
+     1,
+     0.0,
+     6.69,
+     true
+    ],
+    [
+     2,
+     0.0,
+     6.69,
+     true
+    ]
+   ],
+   "extra": [],
+   "typical": [
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "cols": [
+      3.345
+     ],
+     "k": "bd",
+     "w": 2.0
+    },
+    {
+     "floors": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "cols": [
+      3.345
+     ],
+     "k": "b",
+     "w": 2.6
+    },
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "cols": [
+      0.75,
+      5.94
+     ],
+     "k": "w",
+     "w": 0.8
+    }
+   ],
+   "notes": "Round corner tower read on its chord, mirrored on its middle 3,35 m (user 3 Dec): a centre bay of balcony doors with balconies (floors 3-6 own balcony; floor 6 is NOT a continuous balcony, only the centre one) between two narrow windows, one each side, inside the tower; floor 1 = windows (not galleries); every opening as tall as the floor-6 ones; ground: door left, shop centre, shop right.",
+   "uniform_sizes": true,
+   "ground_head_m": 3.3
+  },
+  {
+   "name": "main front",
+   "source": "F2_V1_2023-03",
+   "views_used": [
+    "F2_V2_2015-03",
+    "F2_V3_2022-02",
+    "V4_2021-12 (her marked view)"
+   ],
+   "levels_m": [
+    0,
+    5.4,
+    9.9,
+    13.9,
+    18.6,
+    23.4,
+    27.6
+   ],
+   "top_m": 30.5,
+   "opening_h": {
+    "balcony door": [
+     0.1,
+     2.5
+    ],
+    "window": [
+     0.1,
+     2.5
+    ],
+    "full-height window": [
+     0.1,
+     2.5
+    ],
+    "gallery": [
+     0.1,
+     2.5
+    ]
+   },
+   "ground": [
+    [
+     "s",
+     0.2,
+     2.2,
+     true
+    ],
+    [
+     "s",
+     4.35,
+     6.35,
+     true
+    ],
+    [
+     "d",
+     8.51,
+     10.51,
+     true
+    ],
+    [
+     "s",
+     12.66,
+     14.66,
+     true
+    ],
+    [
+     "s",
+     16.82,
+     18.82,
+     true
+    ],
+    [
+     "s",
+     20.97,
+     22.97,
+     true
+    ]
+   ],
+   "extra": [],
+   "long": [
+    [
+     1,
+     0.0,
+     24.89,
+     true
+    ],
+    [
+     2,
+     0.0,
+     24.89,
+     true
+    ],
+    [
+     6,
+     0.0,
+     24.89,
+     true
+    ]
+   ],
+   "typical": [
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "cols": [
+      1.2,
+      5.35,
+      9.51,
+      13.66,
+      17.82,
+      21.97
+     ],
+     "k": "bd",
+     "w": 2.0,
+     "hidden": [
+      [
+       1,
+       13.66
+      ],
+      [
+       2,
+       13.66
+      ],
+      [
+       3,
+       13.66
+      ],
+      [
+       4,
+       13.66
+      ],
+      [
+       5,
+       13.66
+      ],
+      [
+       6,
+       13.66
+      ]
+     ]
+    },
+    {
+     "floors": [
+      3,
+      4,
+      5
+     ],
+     "cols": [
+      1.2,
+      5.35,
+      9.51,
+      13.66,
+      17.82,
+      21.97
+     ],
+     "k": "b",
+     "w": 2.6,
+     "hidden": [
+      [
+       3,
+       13.66
+      ],
+      [
+       4,
+       13.66
+      ],
+      [
+       5,
+       13.66
+      ]
+     ]
+    }
+   ],
+   "notes": "Her marks (3 Dec) moved from the old 29,6 m front onto the model's main face (24,89 m): the first 4,7 m of the old front was the rounded corner seen flat; its column 1,7 is now on the corner face.",
+   "uniform_sizes": true,
+   "ground_head_m": 3.3
+  }
+ ],
+ "symmetry": "one building, one set of sizes on all three faces (user 3 Dec): every window and door 2,5 m high (narrow tower windows 0,8 m wide, all others 2,0 m), every own balcony 2,6 m, every ground opening 3,3 m high; columns evenly spaced; floors 1-6 the same on each face; the corner mirrored on its middle",
+ "corrections": [
+  {
+   "when": "2026-12-03",
+   "by": "claude",
+   "what": "Corner found on the LEFT end (detection now checks both ends): side street 10,87 + rounded corner 6,69 + main front 24,89 m from the City in 3D; her marks kept on the main front; photo top 29 m fitted to the model 22,5 m."
+  },
+  {
+   "when": "2026-12-03 19:03",
+   "by": "user (booklet) -> claude",
+   "what": "Corner face: 3 columns mirrored on the middle (narrow window, balcony doors, narrow window), floor 1 purple galleries -> windows, floor 6 balcony only at the centre, all windows as tall as floor 6, ground door added on the left. Side street floor 1 -> windows, same heights. Morph panels now show the whole facade with 3 m context either side and the roof."
+  },
+  {
+   "when": "2026-12-03 19:11",
+   "by": "user (booklet) -> claude",
+   "what": "All windows, doors, shop fronts and balconies the same height and size on all three faces; main front 6 columns evenly spaced and identical floors 1-6 (floor 1 galleries -> the same doors); side street both columns the same; ground openings one height."
+  }
+ ]
+}

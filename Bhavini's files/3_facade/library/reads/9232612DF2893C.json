@@ -1,0 +1,115 @@
+{
+ "ref": "9232612DF2893C",
+ "source": "V1_2023-03",
+ "also_checked": [
+  "V4_2019-03 (a palm over the left)",
+  "V2_2022-02 (a bus, a palm)",
+  "V6_2014-03 / V8_2013-10 (trees, a lamp)",
+  "V3/V5/V7 (palms, traffic lights)"
+ ],
+ "edges_m": [
+  1.4,
+  14.6
+ ],
+ "left_neighbour": "9232613 (plain cream render, marble base)",
+ "boundary": "Left 1,4 m: the carved white stone starts after 9232613's cream render. Right 14,6 m: the round corner tower ends at the block corner. Read 13,2 m vs Catastro 14,37 m.",
+ "levels_m": [
+  0,
+  7.6,
+  12.8
+ ],
+ "floors_seen": "a raised ground floor (stone plinth + a huge oval window) + a main floor + a top floor with an arcade = 3 floors of 4-7 m (a town house, not an apartment block), parapet at ~17,5 m; a corner turret to ~19 m. Compare with the model floors on the draft label.",
+ "columns": [
+  3.0,
+  6.2,
+  9.4,
+  12.8
+ ],
+ "symmetry": "main part (1,4-11,0): axis 6,2 on the oval window and the big main-floor window, side windows 3,0/9,4 exact: PASSED. The corner tower on the right is asymmetric (drawn as seen).",
+ "inferred_by": "nothing hidden",
+ "ground": [
+  [
+   "w",
+   2.6,
+   9.6,
+   true
+  ],
+  [
+   "w",
+   12.0,
+   13.4,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    3.0,
+    9.4
+   ],
+   "k": "w",
+   "w": 0.8
+  },
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    6.2
+   ],
+   "k": "g",
+   "w": 1.8
+  },
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    12.8
+   ],
+   "k": "bd",
+   "w": 1.2,
+   "bw": 3.6
+  },
+  {
+   "floors": [
+    2
+   ],
+   "cols": [
+    2.6,
+    3.5,
+    4.4,
+    5.3,
+    6.2,
+    7.1,
+    8.0,
+    8.9,
+    9.8
+   ],
+   "k": "w",
+   "w": 0.6
+  },
+  {
+   "floors": [
+    2
+   ],
+   "cols": [
+    12.8
+   ],
+   "k": "w",
+   "w": 0.8
+  }
+ ],
+ "notes": "1910 modernista town house in carved white stone: a huge oval window with columns over a rusticated plinth, a tall arched main-floor window with carved frames, an arcade of nine small arches on the top floor under a pinnacled parapet, a round corner tower with a stone balcony and a turret. Club / institutional use; not homes.",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "ground outer edges 2.80 / 13.60 -> 1.20 m from each edge",
+   "before": "3_facade/library/reads_backup_align/9232612DF2893C.json"
+  }
+ ]
+}

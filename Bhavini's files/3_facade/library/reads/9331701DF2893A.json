@@ -1,0 +1,166 @@
+{
+ "ref": "9331701DF2893A",
+ "source": "V2_2022-02",
+ "also_checked": [
+  "V1_2023-03",
+  "V3_2022-01",
+  "V8_2014-10 (attic)"
+ ],
+ "edges_m": [
+  -4.0,
+  19.5
+ ],
+ "left_neighbour": "419",
+ "boundary": "Left -4,0 m: brick-red walls with continuous concrete balconies start after 419's plain beige render. Right 19,5 m: the balconies wrap round the rounded corner to the side street. CONFLICT TO CHECK: the red block runs 4 m into what Catastro calls 419 (419's read agrees: its render stops 4,6 m before its Catastro end). One building design over two parcels, or a Catastro offset. Drawn on the red block, scaled to 421's Catastro width.",
+ "levels_m": [
+  0,
+  5.0,
+  8.6,
+  12.2,
+  15.8,
+  19.4,
+  23.0,
+  26.6
+ ],
+ "floors_seen": "G + 6 + attic set back = 8 (= model)",
+ "columns": [
+  -2.9,
+  1.1,
+  4.7,
+  7.3,
+  11.0
+ ],
+ "symmetry": "no axis: the rounded corner on the right only. FAILED; every floor repeats (horizontal bands).",
+ "inferred_by": "repetition of the band floors (palm and plane tree hide parts of floors 1-4); attic windows hidden",
+ "ground": [
+  [
+   "s",
+   -4.0,
+   -2.0,
+   true
+  ],
+  [
+   "d",
+   -1.6,
+   -0.2,
+   false
+  ],
+  [
+   "s",
+   0.0,
+   4.6,
+   true
+  ],
+  [
+   "s",
+   6.0,
+   8.6,
+   true
+  ],
+  [
+   "s",
+   10.5,
+   15.5,
+   true
+  ]
+ ],
+ "main_door_x": -0.9,
+ "long": [
+  [
+   1,
+   -4.0,
+   19.5,
+   true
+  ],
+  [
+   2,
+   -4.0,
+   19.5,
+   true
+  ],
+  [
+   3,
+   -4.0,
+   19.5,
+   true
+  ],
+  [
+   4,
+   -4.0,
+   19.5,
+   true
+  ],
+  [
+   5,
+   -4.0,
+   19.5,
+   true
+  ],
+  [
+   6,
+   -4.0,
+   19.5,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    -2.9,
+    1.1,
+    4.7,
+    7.3,
+    11.0
+   ],
+   "k": "w",
+   "w": 1.6,
+   "hidden": [
+    [
+     1,
+     4.7
+    ],
+    [
+     2,
+     4.7
+    ],
+    [
+     3,
+     4.7
+    ],
+    [
+     4,
+     4.7
+    ],
+    [
+     1,
+     1.1
+    ]
+   ]
+  },
+  {
+   "floors": [
+    7
+   ],
+   "cols": [
+    -2.9,
+    1.1,
+    4.7,
+    7.3,
+    11.0
+   ],
+   "k": "w",
+   "w": 1.6,
+   "all_hidden": true
+  }
+ ],
+ "notes": "1950s-60s corner block: brick-red walls behind continuous cantilevered concrete balconies on every floor, wrapping a rounded corner; attic set back. Ground: shops (Vivari at the corner). MERGED 3 Dec (user): this front is part of one building with 419; the reading lives in 9331702DF2893A.json.",
+ "merged_into": "9331702DF2893A"
+}

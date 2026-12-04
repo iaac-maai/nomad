@@ -1,0 +1,18 @@
+{
+ "ref": "9531603DF2893B",
+ "source": "V3_2022-01",
+ "also_checked": ["V2_2022-02", "V5_2019-03 (new glass just fitted)", "V6_2015-03 (BEFORE the re-cladding: punched windows in a grey wall)"],
+ "edges_m": [-1.5, 10.3],
+ "left_neighbour": "405",
+ "boundary": "Left -1,5 m and right 10,3 m: the light grey aluminium frame of the glass front; beyond it 405's cream render (left) and 407's brown stone (right). Read 11,8 m vs Catastro 11,4 m.",
+ "levels_m": [0, 4.8, 7.9, 11.0, 14.1, 17.2, 20.3, 23.4, 26.5],
+ "floors_seen": "G + 8 = 9 (= model); plant on the roof",
+ "columns": [4.4],
+ "symmetry": "one glazed bay per floor, centred: trivially symmetric. Repetition of 8 identical floors.",
+ "inferred_by": "nothing hidden",
+ "ground": [["s", -0.8, 9.6, true]],
+ "typical": [
+  {"floors": [1, 2, 3, 4, 5, 6, 7, 8], "cols": [4.4], "k": "g", "w": 10.4}
+ ],
+ "notes": "Office block re-clad between 2015 and 2018 (the 2015 photo shows punched windows): now a full glass front with a grid of mullions on every floor, shop (Maisons du Monde) on the ground floor. Public services use (Catastro)."
+}

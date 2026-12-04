@@ -1,0 +1,189 @@
+{
+ "ref": "9331703DF2893A",
+ "source": "V1_2023-03",
+ "also_checked": [
+  "V2_2022-02 (closest, 7,7 deg off: right bay stretched; first reading)",
+  "V6_2014-03 (straight on, 0,9 deg)",
+  "V4_2019-03 (top floor clear)"
+ ],
+ "edges_m": [
+  -1.0,
+  11.2
+ ],
+ "left_neighbour": "415",
+ "boundary": "Left -1,0 m: the warm beige stone front starts after 415's white frame. Right 11,2 m: the beige front and its pilaster end at 419's plain render with strip windows (Catastro's 13,4 m front includes a strip of 419). Top: the cornice at 25,4 m (a set-back roof structure above is not the front). Re-read on V1 (straight on, 4,5 deg) rendered 34 m tall, after the user's correction: V2 cut the top and stretched the right bay.",
+ "levels_m": [
+  0,
+  4.4,
+  8.5,
+  12.4,
+  16.3,
+  20.9
+ ],
+ "top_m": 25.4,
+ "floors_seen": "G + 5 = 6 floors (= the model's count), but floors are ~4 m: the front is 25,4 m to the cornice, the model's 4,5 + 3 m gives 19,5 m. Drawn at the actual height (user: 'I want the actual height').",
+ "columns": [
+  0.9,
+  4.75,
+  9.15
+ ],
+ "symmetry": "axis 5,1 m. Outer columns 0,9 / 9,15 mirror within 0,15 m; middle 4,75 (0,35 off): PASSED.",
+ "inferred_by": "nothing left to infer: the left column behind the plane tree was confirmed by the user's marking and by V6",
+ "opening_h": {
+  "balcony door": [
+   0.15,
+   3.0
+  ],
+  "full-height window": [
+   0.3,
+   3.3
+  ],
+  "balcony": [
+   -0.1,
+   0.9
+  ]
+ },
+ "ground": [
+  [
+   "d",
+   -0.25,
+   2.05,
+   true
+  ],
+  [
+   "s",
+   3.5,
+   10.45,
+   true
+  ]
+ ],
+ "main_door_x": 0.9,
+ "extra": [
+  [
+   "bd",
+   1,
+   0.3,
+   1.5,
+   true
+  ],
+  [
+   "fw",
+   1,
+   3.9,
+   5.6,
+   true
+  ],
+  [
+   "bd",
+   1,
+   8.55,
+   9.75,
+   true
+  ],
+  [
+   "bd",
+   5,
+   0.3,
+   1.5,
+   true
+  ],
+  [
+   "bd",
+   5,
+   4.15,
+   5.35,
+   true
+  ],
+  [
+   "bd",
+   5,
+   8.55,
+   9.75,
+   true
+  ],
+  [
+   "b",
+   1,
+   -0.35,
+   2.15,
+   true
+  ],
+  [
+   "b",
+   1,
+   7.9,
+   10.4,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    2,
+    3,
+    4
+   ],
+   "cols": [
+    0.9,
+    4.75,
+    9.15
+   ],
+   "k": "bd",
+   "w": 1.2,
+   "bw": 2.5
+  }
+ ],
+ "long": [
+  [
+   5,
+   -0.75,
+   10.95,
+   true
+  ]
+ ],
+ "notes": "Early 1900s residential, symmetric on 3 bays. Ground: arched entrance at the left, shop on the rest. Floor 1: full-height balcony doors on stone balustrade balconies at the sides, a full-height arched window in the middle (no balcony). Floors 2-4: three full-height balcony doors, each on its own iron balcony. Floor 5: three arched balcony doors on one stone balustrade along the whole front; cornice at 25,4 m.",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "actual height (two more views: straight-on V1 and the wide raw); all openings full-height doors with balconies except the centre floor-1 full-height window; balconies behind the tree predicted; marked in orange/purple",
+   "images": [
+    "private/facade_corrections_PRIVATE/9331703DF2893A/20261203_080813_222.png",
+    "private/facade_corrections_PRIVATE/9331703DF2893A/20261203_080911_910.png",
+    "private/facade_corrections_PRIVATE/9331703DF2893A/20261203_081054_587.png"
+   ],
+   "done": "re-read on V1 rendered 34 m tall; top 25,4 m drawn at the actual height; floor levels from the photo; floor 1 sides = balcony doors, centre = full-height window; floors 2-4 = 3 balcony doors with own balconies; floor 5 = 3 doors on a long balustrade; right edge 11,2 m",
+   "before": "copy in session scratchpad"
+  },
+  {
+   "t": "2026-12-03",
+   "by_user": "door and shop front literally the same height",
+   "done": "ground_head_m 3,3 (both tops at 3,3 m on the photo)"
+  },
+  {
+   "t": "2026-12-03",
+   "by_user": "Why isn't it aligned? (purple line along the left side)",
+   "images": [
+    "private/facade_corrections_PRIVATE/9331703DF2893A/20261203_123258_990.png"
+   ],
+   "done": "aligned: the door, the floor-1 balcony and the top balcony now start on one line (-0,8 m); the right ends mirror it on the outer columns' axis (10,85 m); every balcony door is 1,2 m wide and centred exactly on its column (0,9 / 4,75 / 9,15) on every floor; the floor-1 window centred on the middle column",
+   "before": "session scratchpad 9331703_before_align.json"
+  },
+  {
+   "t": "2026-12-03",
+   "by_user": "Again the balconies are not aligned; alignment matters for balconies, windows, doors, shop fronts. Chat answer: all balconies one width",
+   "images": [
+    "private/facade_corrections_PRIVATE/9331703DF2893A/20261203_143828_447.png"
+   ],
+   "done": "floors 1-4: every side balcony 2.5 m wide, centred on its window column (0.90 / 9.15 m), so left and right edges line up top to bottom; floor-1 stone balconies narrowed to match; balcony doors already one width on their columns; top balustrade unchanged",
+   "before": "session scratchpad 9331703_before_onewidth.json"
+  },
+  {
+   "t": "2026-12-03",
+   "by_user": "the door also needs to keep symmetry: equal distances from both edges of the building",
+   "done": "door centred under the left column (-0.25-2.05 m, 0.75 m from the left edge); shop front ends 0.75 m from the right edge; top balustrade 0,25 m from both edges",
+   "before": "session scratchpad 9331703_before_doorsym.json"
+  }
+ ],
+ "ground_head_m": 3.3,
+ "height_from": "model (City in 3D size is always right, user 3 Dec); photo floors scaled to it"
+}

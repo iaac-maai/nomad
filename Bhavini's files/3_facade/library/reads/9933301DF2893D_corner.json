@@ -1,0 +1,408 @@
+{
+ "ref": "9933301DF2893D",
+ "kind": "corner",
+ "faces": [
+  {
+   "name": "side street",
+   "source": "F0_V3_2014-01",
+   "views_used": [
+    "F0_V1_2022-01 (too close, not used)",
+    "F0_V2_2023-03"
+   ],
+   "ground": [
+    [
+     "d",
+     -0.8,
+     0.1,
+     true
+    ],
+    [
+     "d",
+     3.6,
+     5.7,
+     true
+    ],
+    [
+     "w",
+     8.7,
+     9.6,
+     true
+    ],
+    [
+     "w",
+     11.9,
+     13.3,
+     true
+    ],
+    [
+     "w",
+     18.5,
+     19.9,
+     true
+    ],
+    [
+     "s",
+     26.9,
+     28.7,
+     true
+    ]
+   ],
+   "long": [
+    [
+     4,
+     7.3,
+     24.6,
+     true
+    ],
+    [
+     5,
+     7.3,
+     24.6,
+     true
+    ]
+   ],
+   "extra": [],
+   "typical": [
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "cols": [
+      4.35,
+      27.6
+     ],
+     "k": "bd",
+     "w": 0.9,
+     "bw": 1.6,
+     "hidden": []
+    },
+    {
+     "floors": [
+      1,
+      2,
+      3
+     ],
+     "cols": [
+      12.55,
+      19.35
+     ],
+     "k": "bd",
+     "w": 0.9,
+     "bw": 2.6,
+     "hidden": []
+    },
+    {
+     "floors": [
+      1,
+      2,
+      3
+     ],
+     "cols": [
+      9.15,
+      15.95,
+      22.75
+     ],
+     "k": "w",
+     "w": 0.9,
+     "hidden": []
+    },
+    {
+     "floors": [
+      4,
+      5,
+      6
+     ],
+     "cols": [
+      9.15,
+      12.55,
+      15.95,
+      19.35,
+      22.75
+     ],
+     "k": "bd",
+     "w": 0.9,
+     "hidden": []
+    },
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "cols": [
+      -0.35
+     ],
+     "k": "w",
+     "w": 0.7,
+     "hidden": []
+    }
+   ],
+   "notes": "Building starts at -2,2 m on the photo (colour change, user 3 Dec): the narrow left bay with a door and one window per floor belongs to it. Ground: doors at the left bay and 3,6-5,7, windows on the columns, storefront on the right.",
+   "levels_m": [
+    0,
+    5.0,
+    9.4,
+    13.5,
+    17.6,
+    21.8,
+    25.6
+   ],
+   "top_m": 25.6,
+   "top_model_m": 19.5,
+   "photo_edges_m": [
+    -2.2,
+    32.37
+   ]
+  },
+  {
+   "name": "corner",
+   "source": "F1_V2_2019-03",
+   "views_used": [
+    "F1_V1_2014-01",
+    "F1_V3_2022-01"
+   ],
+   "ground": [
+    [
+     "d",
+     1.1,
+     3.4,
+     true
+    ],
+    [
+     "w",
+     6.0,
+     6.8,
+     true
+    ],
+    [
+     "w",
+     7.1,
+     7.9,
+     true
+    ],
+    [
+     "w",
+     8.2,
+     9.0,
+     true
+    ]
+   ],
+   "long": [],
+   "extra": [],
+   "typical": [
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "cols": [
+      2.7
+     ],
+     "k": "bd",
+     "w": 0.8,
+     "bw": 1.8,
+     "hidden": []
+    },
+    {
+     "floors": [
+      5
+     ],
+     "cols": [
+      1.8,
+      2.9,
+      4.0
+     ],
+     "k": "w",
+     "w": 0.7,
+     "hidden": []
+    },
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "cols": [
+      6.4,
+      7.5,
+      8.6
+     ],
+     "k": "w",
+     "w": 0.8,
+     "hidden": []
+    }
+   ],
+   "notes": "Corner read on the morph (model metres; the photo floors sit on the model's 4,5 + 3 m floors): tower = arched gate, a balcony door + balcony on floors 1-4, three windows in the dome (floor 5); the round corner = three windows on the ground and on floors 1-4 (user 3 Dec 21:35).",
+   "top_model_m": 19.5,
+   "levels_m_photo": [
+    0,
+    5.0,
+    9.4,
+    13.5,
+    17.6,
+    21.8,
+    25.6
+   ],
+   "top_m_photo": 25.6
+  },
+  {
+   "name": "main front",
+   "source": "V2_2022-01",
+   "views_used": [
+    "V2_2022-01"
+   ],
+   "opening_h": {},
+   "ground": [
+    [
+     "w",
+     4.97,
+     6.37,
+     false
+    ],
+    [
+     "w",
+     10.360000000000001,
+     11.76,
+     false
+    ],
+    [
+     "w",
+     15.75,
+     17.15,
+     false
+    ],
+    [
+     "w",
+     21.14,
+     22.54,
+     false
+    ],
+    [
+     "d",
+     7.85,
+     9.51,
+     false
+    ]
+   ],
+   "extra": [],
+   "long": [
+    [
+     4,
+     2.88,
+     19.14,
+     true
+    ],
+    [
+     5,
+     2.88,
+     19.14,
+     true
+    ]
+   ],
+   "typical": [
+    {
+     "floors": [
+      1
+     ],
+     "cols": [
+      5.67,
+      11.06,
+      16.45
+     ],
+     "k": "bd",
+     "w": 1.1,
+     "bw": 2.6,
+     "hidden": []
+    },
+    {
+     "floors": [
+      2,
+      3
+     ],
+     "cols": [
+      5.67,
+      11.06,
+      16.45
+     ],
+     "k": "bd",
+     "w": 1.1,
+     "bw": 2.6,
+     "hidden": []
+    },
+    {
+     "floors": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "cols": [
+      21.84
+     ],
+     "k": "bd",
+     "w": 0.9,
+     "bw": 1.3,
+     "hidden": []
+    },
+    {
+     "floors": [
+      4,
+      5
+     ],
+     "cols": [
+      5.67,
+      11.06,
+      16.45
+     ],
+     "k": "bd",
+     "w": 1.1,
+     "hidden": []
+    },
+    {
+     "floors": [
+      6
+     ],
+     "cols": [
+      8.26,
+      18.94
+     ],
+     "k": "w",
+     "w": 0.9,
+     "hidden": []
+    }
+   ],
+   "ground_head_m": null,
+   "notes": "single-front reading moved onto the model's main face (23.48 m; offset 2.31 m along the old front line) User 3 Dec: floor 1 balcony doors on the columns above (no big window), 4th column balcony door + balcony also on floor 1; ground = windows on the columns, not shopfronts.",
+   "levels_m": [
+    0,
+    5.0,
+    9.4,
+    13.5,
+    17.6,
+    21.8,
+    25.6
+   ],
+   "top_m": 25.6,
+   "top_model_m": 19.5
+  }
+ ],
+ "symmetry": "side street symmetric on 15,95 m",
+ "corrections": [
+  {
+   "when": "2026-12-03",
+   "by": "claude",
+   "what": "Corner found by the City in 3D footprint (both ends checked): side street 32.37 m + corner 9.32 m + main front 23.48 m; each face read on its own wall-plane photos; main front from the earlier reading."
+  }
+ ]
+}

@@ -1,0 +1,238 @@
+{
+ "ref": "9432902DF2893C",
+ "address": "Comte De Salvatierra 4",
+ "status": "draft",
+ "facade_m": 9.19,
+ "floors": 7,
+ "height_m": 22.5,
+ "height_from": "model",
+ "lr": [
+  [
+   429305.3,
+   4583090.39
+  ],
+  [
+   429298.26,
+   4583084.49
+  ]
+ ],
+ "source": "F1_2022-01",
+ "ops": [
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 2.16,
+   "x1": 3.68,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 5.08,
+   "x1": 6.88,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 2.21,
+   "x1": 3.93,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 2.21,
+   "x1": 3.93,
+   "z0": 10.5,
+   "z1": 12.9,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 2.21,
+   "x1": 3.93,
+   "z0": 13.5,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 2.21,
+   "x1": 3.93,
+   "z0": 16.5,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 2.21,
+   "x1": 3.93,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 2.21,
+   "x1": 3.93,
+   "z0": 20.4,
+   "z1": 21.9,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 5.26,
+   "x1": 6.98,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 5.26,
+   "x1": 6.98,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 5.26,
+   "x1": 6.98,
+   "z0": 10.5,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 5.26,
+   "x1": 6.98,
+   "z0": 13.5,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 5.26,
+   "x1": 6.98,
+   "z0": 16.5,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 6,
+   "x0": 5.26,
+   "x1": 6.98,
+   "z0": 19.5,
+   "z1": 21.9,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 2.0,
+   "x1": 2.48,
+   "z0": 5.4,
+   "z1": 6.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 5,
+   "x0": 1.73,
+   "x1": 4.41,
+   "z0": 16.5,
+   "z1": 17.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 2,
+   "x0": 1.73,
+   "x1": 4.41,
+   "z0": 7.5,
+   "z1": 8.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 4.98,
+   "x1": 7.26,
+   "z0": 13.5,
+   "z1": 14.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 4.98,
+   "x1": 7.26,
+   "z0": 10.5,
+   "z1": 11.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 5,
+   "x0": 4.98,
+   "x1": 7.26,
+   "z0": 16.5,
+   "z1": 17.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 1.73,
+   "x1": 4.41,
+   "z0": 13.5,
+   "z1": 14.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 2,
+   "x0": 4.98,
+   "x1": 7.26,
+   "z0": 7.5,
+   "z1": 8.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 1.73,
+   "x1": 4.41,
+   "z0": 10.5,
+   "z1": 11.5,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   -0.0,
+   9.19,
+   7
+  ]
+ ],
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on F1_2022-01 (24 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet."
+}

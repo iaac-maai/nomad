@@ -1,0 +1,102 @@
+{
+ "ref": "9232616DF2893C",
+ "source": "V3_2022-01",
+ "also_checked": [
+  "V4_2019-03 (a palm over the right)",
+  "V2_2022-02 (a lamp post)",
+  "V1_2023-03 (BEFORE/AFTER? the cladding reads darker purple: light)",
+  "V5/V6/V7/V8 (traffic lights, leaves)"
+ ],
+ "edges_m": [
+  -0.6,
+  18.4
+ ],
+ "left_neighbour": "none: block corner (a round corner tower turns into the side street)",
+ "boundary": "Left -0,6 m: the round corner tower, drawn flat to 4,0 m. Right 18,4 m: the red cladding ends at the white stone neighbour with balustrade balconies. Read 19,0 m vs Catastro 18,6 m.",
+ "levels_m": [
+  0,
+  6.2,
+  9.4,
+  12.5,
+  15.6,
+  18.6,
+  21.6,
+  24.6
+ ],
+ "floors_seen": "a tall shop floor + 7 office floors = 8, under a projecting cornice at ~27,5 m",
+ "columns": [
+  1.7,
+  11.05
+ ],
+ "symmetry": "corner tower + ribbon windows: no axis, FAILED. Every floor the same: repetition.",
+ "inferred_by": "repetition (a bus over the ground floor, a palm over the right of floors 1-4)",
+ "ground": [
+  [
+   "s",
+   6.0,
+   11.0,
+   true
+  ],
+  [
+   "d",
+   11.4,
+   16.0,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "cols": [
+    1.7
+   ],
+   "k": "g",
+   "w": 4.2
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "cols": [
+    11.05
+   ],
+   "k": "w",
+   "w": 13.4
+  }
+ ],
+ "notes": "1970s-80s office corner block clad in red-purple panels: a round corner tower of stacked glazed bays and ribbon windows of ten lights per floor, a projecting cornice; a furniture shop (Habitat) on the ground floor. Office use; not homes.",
+ "views_used": [
+  {
+   "tag": "V3_2022-01",
+   "for": "upper floors: ribbon windows and the curved corner bay (sharp, no trunk)"
+  },
+  {
+   "tag": "V1_2023-03",
+   "for": "ground floor (a bus and vans hide it on V3): habitat shop 6,0-11,0, glazed entrance of no. 514 at 11,4-16,0, open porch on the left; ribbon rows checked (same heights)"
+  }
+ ],
+ "ground_head_m": 3.5,
+ "main_door_x": 13.7,
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: least hidden view + combine views",
+   "done": "ground re-read on V1_2023-03 (was inferred as one shop front behind the bus on V3): habitat shop + the glazed entrance of no. 514; upper floors stay on V3 (V1 has the trunk over the corner bay)",
+   "before": "copies in session scratchpad"
+  }
+ ]
+}

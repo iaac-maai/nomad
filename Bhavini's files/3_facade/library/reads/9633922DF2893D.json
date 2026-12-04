@@ -1,0 +1,143 @@
+{
+ "ref": "9633922DF2893D",
+ "source": "V1_2023-03",
+ "also_checked": [
+  "V6_2015-03 (bus + lamp post in front, the same house)",
+  "V2/V3/V4 (plane trees in leaf-free winter but the trunk and a palm hide the middle)",
+  "V7/V8 (summer: hidden)"
+ ],
+ "edges_m": [
+  1.9,
+  14.2
+ ],
+ "left_neighbour": "the taller cream block on the corner (balconies at 5 and 8,5 m)",
+ "boundary": "Left 1,9 m: the round corner turret of the white stone house starts where the cream neighbour's render stops (the house stands lower and set slightly back). Right 14,2 m: the ochre gate bay ends at the tall cream block with the TASCON shop. Read 12,3 m vs Catastro 14,1 m: CONFLICT; the Catastro front includes ~1,8 m on the left behind the turret (garden wall line). Check on the morning review.",
+ "levels_m": [
+  0,
+  5.3,
+  10.3,
+  13.6
+ ],
+ "floors_seen": "G + 1 + a turret/mansard floor = 3 (= model). The ground is taller than 4,5 m (5,3 m).",
+ "columns": [
+  2.6,
+  3.3,
+  7.05,
+  8.3,
+  9.55,
+  12.6
+ ],
+ "symmetry": "no axis: round turret on the left, bay window in the middle, gate bay on the right: FAILED. Each opening drawn as seen (no repetition either).",
+ "inferred_by": "nothing inferred",
+ "ground": [
+  [
+   "w",
+   2.3,
+   2.9,
+   true
+  ],
+  [
+   "w",
+   7.0,
+   9.2,
+   true
+  ],
+  [
+   "d",
+   11.6,
+   13.6,
+   true
+  ]
+ ],
+ "main_door_x": 12.6,
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    7.05,
+    9.55
+   ],
+   "k": "fw",
+   "w": 0.7
+  },
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    8.3
+   ],
+   "k": "fw",
+   "w": 1.4
+  },
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    2.45
+   ],
+   "k": "bd",
+   "w": 1.1
+  },
+  {
+   "floors": [
+    2
+   ],
+   "cols": [
+    7.05,
+    8.3,
+    9.55
+   ],
+   "k": "fw",
+   "w": 0.7
+  }
+ ],
+ "extra": [
+  [
+   "b",
+   1,
+   1.9,
+   4.6,
+   true
+  ],
+  [
+   "b",
+   2,
+   6.0,
+   10.3,
+   true
+  ]
+ ],
+ "notes": "Early 1900s white stone town house (one of the few left on this part of Diagonal): round corner turret with an iron balcony, a stone bay window with three arched lights on floor 1 and a slate turret above, a tall arched iron gate in the ochre right bay. Bank use on the ground floor. Model box height (10,5 m to the 2nd floor) is below the real eaves (~13,6 m). Curved on the left (user 3 Dec): the floor-1 balcony and its door reach the left edge where the front turns; the floor-2 balcony runs to the right edge; floor-2 windows are full length.",
+ "top_m": 14.0,
+ "opening_h": {
+  "full-height window": [
+   0.1,
+   3.0
+  ],
+  "window": [
+   0.5,
+   2.5
+  ]
+ },
+ "corrections": [
+  {
+   "when": "2026-12-03",
+   "by": "user (booklet) -> claude",
+   "what": "Floor 2: three smaller windows (two added beside the middle one). Floor 1: the bay's three arched windows were far too small: now their real size (side 0,7 m, middle 1,4 m wide, 1,6-4,5 m above the floor on the photo), on one axis with floor 2 (7,05 / 8,3 / 9,55 m); floor 1 = three windows + the balcony and its door (the hidden window behind the road sign removed). Ground kept. Photo top 14 m fitted to the model."
+  },
+  {
+   "when": "2026-12-03 19:21",
+   "by": "user (booklet) -> claude",
+   "what": "Curved left edge: floor-1 balcony door and balcony moved to the left edge; floor-2 three windows full length; floor-2 balcony extended to the right edge."
+  },
+  {
+   "when": "2026-12-03",
+   "by": "user (booklet) -> claude",
+   "what": "Floor-2 balcony ends at the nearest building edge (end of the G+2 part, 10,3 m on the photo = 9,64 m on the model), not at the far right."
+  }
+ ]
+}

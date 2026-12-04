@@ -1,0 +1,117 @@
+{
+ "ref": "9934613DF2893D",
+ "source": "V5_2019-03",
+ "also_checked": [
+  "V1_2023-03 (from the side street, very oblique)",
+  "V2_2022-02 (shows the next white block: wrong spot)",
+  "V3/V6/V7/V8 (camera against a wall: unusable)",
+  "V4_2021-12 (a tree in leaf)",
+  "V6_2015-03 (checked: shows a reflection in a glass building, not this front (0 % \"hidden\" is false); kept)"
+ ],
+ "edges_m": [
+  0.0,
+  5.9
+ ],
+ "left_neighbour": "none: this is the block corner (the rounded corner turns into the side street)",
+ "boundary": "Left 0,0 m: the rounded corner (glazed galleries on every floor, a domed turret on top) - its curve is drawn flat on the Diagonal line from 0 to 3,0 m. Right 5,9 m: the straight cream face ends at the next block's iron balconies. Read 5,9 m = Catastro 5,92 m.",
+ "levels_m": [
+  0,
+  5.3,
+  8.1,
+  11.1,
+  14.1,
+  17.1,
+  20.1,
+  23.1,
+  26.1
+ ],
+ "floors_seen": "G + 8 = 9, plus a domed corner turret (~30-35 m). Check against the model floors on the draft label.",
+ "columns": [
+  1.5,
+  4.6
+ ],
+ "symmetry": "corner front (curved gallery + one straight window column): no axis, FAILED. Repetition: the same gallery and window on floors 1-8.",
+ "inferred_by": "repetition (nothing large hidden; the oblique view squeezes the curve)",
+ "ground": [
+  [
+   "s",
+   0.3,
+   2.8,
+   true
+  ],
+  [
+   "d",
+   4.0,
+   5.0,
+   true
+  ]
+ ],
+ "main_door_x": 4.5,
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "cols": [
+    1.5
+   ],
+   "k": "g",
+   "w": 2.6
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "cols": [
+    4.6
+   ],
+   "k": "w",
+   "w": 0.7
+  }
+ ],
+ "extra": [
+  [
+   "b",
+   8,
+   0.1,
+   2.9,
+   true
+  ],
+  [
+   "b",
+   1,
+   3.8,
+   5.4,
+   true
+  ]
+ ],
+ "notes": "1900s-10s modernista corner block: stacked curved glazed galleries round the corner with columns, a domed lookout turret, carved window heads on the straight face, arched mezzanine windows, a stone balcony at the top of the curve. Shops below.",
+ "views_used": [
+  {
+   "tag": "V5_2019-03",
+   "for": "main view"
+  }
+ ],
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "floor 8 b 0.20-3.00 -> 0.10-2.90 (column 1.50, one balcony width)",
+   "before": "3_facade/library/reads_backup_align/9934613DF2893D.json"
+  }
+ ]
+}

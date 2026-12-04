@@ -1,0 +1,24 @@
+{
+ "ref": "9432914DF2893C",
+ "source": "V4_2019-03",
+ "also_checked": ["V5_2015-03 / V6_2014-03 (palms, darker)", "V1_2023-03 / V3_2022-01 (a palm over the right part)", "V2_2022-02 (traffic lights, a lamp)", "V7/V8 (lamp, summer)"],
+ "edges_m": [3.8, 21.3],
+ "left_neighbour": "none: block corner. Left of 3,8 m on this view is the side-street face seen in perspective (not on the Diagonal plane)",
+ "boundary": "Left 3,8 m: the round corner tower with the slate dome, drawn flat to 13,3 m. Right 21,3 m: the darker cream stone ends at a lighter cream block with stacked bay windows (different floor levels). Read 17,5 m vs Catastro 30,0 m: 12,5 m SHORT. CONFLICT: the Catastro front most likely wraps round the corner (the side-street face). To check with the footprint.",
+ "levels_m": [0, 5.6, 10.4, 15.3, 20.1, 24.6],
+ "floors_seen": "G + 4 + a slate mansard with oval dormers = 6, plus the dome (~32 m). The view is oblique (corner): the straight part's window rows read ~0,5 m off the tower's - tower levels used.",
+ "columns": [6.0, 8.1, 11.1, 15.0, 18.6],
+ "symmetry": "round corner tower + two straight bays: no axis, FAILED. Repetition per floor.",
+ "inferred_by": "nothing large hidden (a lamp post over the ground floor)",
+ "ground": [["s", 4.6, 7.0, true], ["s", 7.4, 10.2, true], ["s", 10.6, 12.8, true], ["s", 14.5, 16.6, true], ["d", 17.5, 19.6, true]],
+ "main_door_x": 18.5,
+ "long": [[1, 3.6, 21.3, true]],
+ "typical": [
+  {"floors": [1, 2, 3, 4], "cols": [6.0, 8.1, 11.1], "k": "bd", "w": 1.3},
+  {"floors": [2, 3, 4], "cols": [15.0, 18.6], "k": "bd", "w": 0.9, "bw": 2.2},
+  {"floors": [1], "cols": [15.0, 18.6], "k": "bd", "w": 0.9},
+  {"floors": [5], "cols": [5.8, 15.0, 18.6], "k": "w", "w": 0.7}
+ ],
+ "extra": [["b", 2, 3.8, 13.3, true], ["b", 3, 3.8, 13.3, true], ["b", 4, 3.8, 13.3, true]],
+ "notes": "1900s-10s corner apartment block: a round corner tower with curved iron balconies on every floor crowned by a slate onion dome, a long iron balcony on floor 1, balconies per bay on the straight part, a slate mansard with oval dormers. Shops (Zara Home) on the ground floor."
+}

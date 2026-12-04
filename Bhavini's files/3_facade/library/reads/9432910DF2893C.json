@@ -1,0 +1,26 @@
+{
+ "source": "V8_2014-10",
+ "views_used": [
+  {
+   "tag": "V8_2014-10",
+   "for": "automatic SAM 3 read"
+  }
+ ],
+ "auto": true,
+ "edges_m": [
+  0.0,
+  39.19
+ ],
+ "photo_edges_m": [
+  0.0,
+  39.19
+ ],
+ "ground": [],
+ "typical": [],
+ "extra": [],
+ "long": [],
+ "symmetry": "failed (axis 19.59 m, 0 columns)",
+ "floors_seen": "0+0 rows of openings on the photo, model G+6",
+ "boundary": "Catastro front ends (automatic draft: not yet checked by eye)",
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on V8_2014-10 (3 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet."
+}

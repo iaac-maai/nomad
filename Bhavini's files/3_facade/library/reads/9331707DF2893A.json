@@ -1,0 +1,143 @@
+{
+ "ref": "9331707DF2893A",
+ "source": "V4_2019-03",
+ "also_checked": [
+  "V1_2023-03 (same front, traffic lights over the top floors)"
+ ],
+ "edges_m": [
+  -1.0,
+  26.7
+ ],
+ "left_neighbour": "the chamfered corner (side street)",
+ "boundary": "Left -1,0 m: the corner where the facade turns into the chamfer (balconies seen at an angle beyond). Right 26,7 m: the smooth grey stone ends where 411's cream ornate render and tiled pilaster begin. Read width 27,7 m vs Catastro 28,2 m (1,8 %).",
+ "levels_m": [
+  0,
+  4.3,
+  7.6,
+  12.0,
+  16.4,
+  20.6,
+  25.0,
+  29.4
+ ],
+ "floors_seen": "G + entresol + 6 = 8 floors (= model); floors are ~4,4 m, so the real building is ~33 m, not the model's 25,5 m; a top floor above 31 m is cut off the photo",
+ "columns": [
+  1.3,
+  5.6,
+  9.2,
+  12.8,
+  16.4,
+  19.9,
+  23.8
+ ],
+ "symmetry": "axis 12,85 m. Pairs 1,3/23,8 (0,6 m off), 5,6/19,9 (0,2), 9,2/16,4 (0,1), 12,8 on the axis: PASSED.",
+ "inferred_by": "nothing hidden for long: the young tree and the traffic lights are see-through; every opening was seen",
+ "ground": [
+  [
+   "s",
+   0.2,
+   2.4,
+   true
+  ],
+  [
+   "s",
+   4.6,
+   10.1,
+   true
+  ],
+  [
+   "d",
+   11.85,
+   13.85,
+   true
+  ],
+  [
+   "s",
+   15.3,
+   20.4,
+   true
+  ],
+  [
+   "d",
+   23.0,
+   25.0,
+   true
+  ]
+ ],
+ "main_door_x": [
+  12.85,
+  24.0
+ ],
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3
+   ],
+   "cols": [
+    1.3,
+    5.6,
+    9.2,
+    12.8,
+    16.4,
+    19.9,
+    23.8
+   ],
+   "k": "w",
+   "w": 1.3
+  },
+  {
+   "floors": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "cols": [
+    1.3,
+    5.6,
+    9.2,
+    12.8,
+    16.4,
+    19.9,
+    23.8
+   ],
+   "k": "bd",
+   "w": 1.3,
+   "bw": 2.2
+  }
+ ],
+ "long": [
+  [
+   2,
+   -1.0,
+   26.5,
+   true
+  ]
+ ],
+ "extra": [
+  [
+   "b",
+   3,
+   0.3,
+   2.4,
+   true
+  ],
+  [
+   "b",
+   3,
+   22.8,
+   24.9,
+   true
+  ]
+ ],
+ "notes": "1940s-50s stone office block, 7 equal bays, symmetric. Ground: shops and the entrance (D409) at the right. Entresol of square windows; a stone balustrade along the whole front at floor 2; floor 3 balconies only at the two end bays; floors 4-7 a balcony at every bay. Real floors ~4,4 m: the model's 3 m floors make it 8 m too low. Correction 3 Dec (user): the centre opening is a door, the same as the entrance door at the right (2,0 m), not a shop front; drawn on the axis 12,85.",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "centre ground opening = door, same as the right door",
+   "done": "ground[2] s 12,4-13,8 -> d 11,85-13,85; main_door_x [12,85, 24,0] so both doors are the same height"
+  }
+ ]
+}

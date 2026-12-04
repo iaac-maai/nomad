@@ -1,0 +1,112 @@
+{
+ "ref": "9531603DF2893B",
+ "address": "9531603DF2893B",
+ "status": "draft",
+ "facade_m": 11.43,
+ "floors": 9,
+ "height_m": 28.5,
+ "height_from": "model",
+ "lr": [
+  [
+   429438.61,
+   4582994.4
+  ],
+  [
+   429427.76,
+   4582990.83
+  ]
+ ],
+ "source": "V3_2022-01",
+ "ops": [
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 0.68,
+   "x1": 10.75,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "gallery",
+   "floor": 1,
+   "x0": 0.68,
+   "x1": 10.75,
+   "z0": 4.6,
+   "z1": 7.4,
+   "inferred": false
+  },
+  {
+   "kind": "gallery",
+   "floor": 2,
+   "x0": 0.68,
+   "x1": 10.75,
+   "z0": 7.6,
+   "z1": 10.4,
+   "inferred": false
+  },
+  {
+   "kind": "gallery",
+   "floor": 3,
+   "x0": 0.68,
+   "x1": 10.75,
+   "z0": 10.6,
+   "z1": 13.4,
+   "inferred": false
+  },
+  {
+   "kind": "gallery",
+   "floor": 4,
+   "x0": 0.68,
+   "x1": 10.75,
+   "z0": 13.6,
+   "z1": 16.4,
+   "inferred": false
+  },
+  {
+   "kind": "gallery",
+   "floor": 5,
+   "x0": 0.68,
+   "x1": 10.75,
+   "z0": 16.6,
+   "z1": 19.4,
+   "inferred": false
+  },
+  {
+   "kind": "gallery",
+   "floor": 6,
+   "x0": 0.68,
+   "x1": 10.75,
+   "z0": 19.6,
+   "z1": 22.4,
+   "inferred": false
+  },
+  {
+   "kind": "gallery",
+   "floor": 7,
+   "x0": 0.68,
+   "x1": 10.75,
+   "z0": 22.6,
+   "z1": 25.4,
+   "inferred": false
+  },
+  {
+   "kind": "gallery",
+   "floor": 8,
+   "x0": 0.68,
+   "x1": 10.75,
+   "z0": 25.6,
+   "z1": 28.4,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   0.0,
+   11.42,
+   9
+  ]
+ ],
+ "notes": "Office block re-clad between 2015 and 2018 (the 2015 photo shows punched windows): now a full glass front with a grid of mullions on every floor, shop (Maisons du Monde) on the ground floor. Public services use (Catastro)."
+}

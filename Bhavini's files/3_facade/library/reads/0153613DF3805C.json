@@ -1,0 +1,167 @@
+{
+ "source": "F1_2023-03",
+ "views_used": [
+  {
+   "tag": "F1_2023-03",
+   "for": "automatic SAM 3 read"
+  }
+ ],
+ "auto": true,
+ "weak": "",
+ "edges_m": [
+  0.0,
+  10.44
+ ],
+ "photo_edges_m": [
+  0.0,
+  10.44
+ ],
+ "ground": [
+  [
+   "w",
+   1.88,
+   3.0,
+   true
+  ],
+  [
+   "w",
+   4.44,
+   5.44,
+   true
+  ],
+  [
+   "w",
+   7.0,
+   7.92,
+   true
+  ],
+  [
+   "w",
+   9.52,
+   9.88,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3
+   ],
+   "cols": [
+    2.44
+   ],
+   "k": "bd",
+   "w": 1.12,
+   "hidden": [
+    [
+     1,
+     2.44
+    ]
+   ]
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3
+   ],
+   "cols": [
+    7.34
+   ],
+   "k": "bd",
+   "w": 1.16,
+   "hidden": [
+    [
+     1,
+     7.34
+    ]
+   ]
+  },
+  {
+   "floors": [
+    2
+   ],
+   "cols": [
+    9.64
+   ],
+   "k": "bd",
+   "w": 0.4,
+   "hidden": []
+  },
+  {
+   "floors": [
+    1,
+    3
+   ],
+   "cols": [
+    9.64
+   ],
+   "k": "w",
+   "w": 0.4,
+   "hidden": [
+    [
+     3,
+     9.64
+    ]
+   ]
+  }
+ ],
+ "extra": [
+  [
+   "w",
+   1,
+   4.68,
+   5.32,
+   true
+  ],
+  [
+   "b",
+   2,
+   1.84,
+   3.04,
+   true
+  ],
+  [
+   "b",
+   3,
+   1.84,
+   3.04,
+   true
+  ],
+  [
+   "b",
+   3,
+   6.76,
+   7.92,
+   true
+  ],
+  [
+   "b",
+   2,
+   6.76,
+   7.92,
+   true
+  ],
+  [
+   "b",
+   1,
+   1.84,
+   3.04,
+   true
+  ],
+  [
+   "b",
+   2,
+   9.44,
+   9.84,
+   true
+  ]
+ ],
+ "long": [],
+ "symmetry": "failed (axis 5.22 m, 3 columns)",
+ "floors_seen": "1+4 rows of openings on the photo, model G+3",
+ "boundary": "Catastro front ends (automatic draft: not yet checked by eye)",
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on F1_2023-03 (23 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet."
+}

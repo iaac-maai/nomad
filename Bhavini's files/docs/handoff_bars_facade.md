@@ -1,6 +1,6 @@
 # Facades: handover for Bars (daylight) and Alvaro (web page)
 
-4 Dec 2026. Code and docs only. The facade data itself is built from Google Street View photos, so it stays on the NOMAD computer and is not in this public repo. If you need it, ask us for a private copy.
+4 Dec 2026. Code, docs and the facade data: 50 approved facades (`app/data/facades.json`), 20 drafts (`app/data/facades_auto.json`), every reading (`3_facade/library/reads/`), every drawing's numbers (`3_facade/library/drafts/<ref>/draft.json`, `3_facade/output/approved_library/`). 48 of the approved facades are read from Google Street View, so this data is here for the team for now and will be taken down later; no photos are in the repo.
 
 ## What is here
 | File | What it does |
@@ -44,7 +44,7 @@ The diagram is in the booklet, Learnings → Workflow. For the web page: copy th
 ```
 For daylight: each opening is a rectangle on the front line, so it sits in 3D at `lr[0] + x · unit(lr[1] − lr[0])`, between `street_z + sill` and `street_z + head`. Use `inferred` = 1 (drawn by repetition, not seen) as a lower-confidence flag.
 
-In this repo the two files are empty. Code that reads them must handle `{}`.
+Code that reads them must also handle `{}` (an empty file).
 
 ## Running it (only on a machine with the private Street View cache)
 ```

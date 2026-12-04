@@ -1,0 +1,373 @@
+{
+ "ref": "9232615DF2893C",
+ "address": "Av. Diagonal 512",
+ "status": "draft",
+ "facade_m": 16.55,
+ "floors": 7,
+ "height_m": 22.5,
+ "height_from": "model",
+ "lr": [
+  [
+   429227.48,
+   4582978.29
+  ],
+  [
+   429243.24,
+   4582983.32
+  ]
+ ],
+ "source": "V1_2023-03",
+ "ops": [
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 0.67,
+   "x1": 2.91,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 6.37,
+   "x1": 15.21,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 15.43,
+   "x1": 15.88,
+   "z0": 0.0,
+   "z1": 3.4,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 0.89,
+   "x1": 2.68,
+   "z0": 4.6,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 5.48,
+   "x1": 7.27,
+   "z0": 4.6,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 9.84,
+   "x1": 11.63,
+   "z0": 4.6,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 13.86,
+   "x1": 15.65,
+   "z0": 4.6,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 1.29,
+   "x1": 2.29,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 5.87,
+   "x1": 6.88,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 10.23,
+   "x1": 11.24,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 2,
+   "x0": 14.25,
+   "x1": 15.26,
+   "z0": 7.5,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 1.29,
+   "x1": 2.29,
+   "z0": 16.5,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 5.87,
+   "x1": 6.88,
+   "z0": 16.5,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 10.23,
+   "x1": 11.24,
+   "z0": 16.5,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 14.25,
+   "x1": 15.26,
+   "z0": 16.5,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 1.29,
+   "x1": 2.29,
+   "z0": 10.5,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 0.22,
+   "x1": 3.35,
+   "z0": 10.5,
+   "z1": 11.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 5.87,
+   "x1": 6.88,
+   "z0": 10.5,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 4.81,
+   "x1": 7.94,
+   "z0": 10.5,
+   "z1": 11.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 10.23,
+   "x1": 11.24,
+   "z0": 10.5,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 9.17,
+   "x1": 12.3,
+   "z0": 10.5,
+   "z1": 11.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 14.25,
+   "x1": 15.26,
+   "z0": 10.5,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 13.19,
+   "x1": 16.32,
+   "z0": 10.5,
+   "z1": 11.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 1.29,
+   "x1": 2.29,
+   "z0": 13.5,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 0.22,
+   "x1": 3.35,
+   "z0": 13.5,
+   "z1": 14.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 5.87,
+   "x1": 6.88,
+   "z0": 13.5,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 4.81,
+   "x1": 7.94,
+   "z0": 13.5,
+   "z1": 14.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 10.23,
+   "x1": 11.24,
+   "z0": 13.5,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 9.17,
+   "x1": 12.3,
+   "z0": 13.5,
+   "z1": 14.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 14.25,
+   "x1": 15.26,
+   "z0": 13.5,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 13.19,
+   "x1": 16.32,
+   "z0": 13.5,
+   "z1": 14.5,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 5.81,
+   "x1": 6.93,
+   "z0": 20.4,
+   "z1": 21.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 10.17,
+   "x1": 11.29,
+   "z0": 20.4,
+   "z1": 21.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 2,
+   "x0": 0.11,
+   "x1": 16.43,
+   "z0": 7.5,
+   "z1": 8.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 5,
+   "x0": 0.11,
+   "x1": 16.43,
+   "z0": 16.5,
+   "z1": 17.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 8.61,
+   "x1": 12.86,
+   "z0": 10.5,
+   "z1": 11.5,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 1.23,
+   "x1": 2.35,
+   "z0": 20.4,
+   "z1": 21.9,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 6,
+   "x0": 14.2,
+   "x1": 15.31,
+   "z0": 20.4,
+   "z1": 21.9,
+   "inferred": true
+  }
+ ],
+ "floors_above_model": [],
+ "profile": [
+  [
+   0.0,
+   16.55,
+   7
+  ]
+ ],
+ "notes": "Early 1900s carved stone apartment block: a tall main floor framed by paired columns, stone balustrade balconies on floors 2 and 5, iron balconies per bay on floors 3-4, arched window heads, a roof terrace with a small set-back floor. Travel shops on the ground floor."
+}

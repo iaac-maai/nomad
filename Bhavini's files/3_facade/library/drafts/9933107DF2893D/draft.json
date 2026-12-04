@@ -1,0 +1,267 @@
+{
+ "ref": "9933107DF2893D",
+ "address": "Av. Diagonal 371",
+ "status": "draft",
+ "facade_m": 15.44,
+ "floors": 8,
+ "height_m": 25.5,
+ "height_from": "model; photo floors scaled to it",
+ "lr": [
+  [
+   429910.13,
+   4583147.63
+  ],
+  [
+   429895.42,
+   4583142.93
+  ]
+ ],
+ "source": "V2_2022-02",
+ "ops": [
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 1.36,
+   "x1": 3.01,
+   "z0": 0.0,
+   "z1": 3.93,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 4.86,
+   "x1": 7.77,
+   "z0": 0.0,
+   "z1": 3.93,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 8.35,
+   "x1": 10.39,
+   "z0": 0.0,
+   "z1": 3.93,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 12.24,
+   "x1": 13.79,
+   "z0": 0.0,
+   "z1": 3.93,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 1.94,
+   "x1": 3.01,
+   "z0": 4.77,
+   "z1": 7.75,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 4.81,
+   "x1": 5.88,
+   "z0": 4.77,
+   "z1": 7.75,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 7.24,
+   "x1": 8.31,
+   "z0": 4.77,
+   "z1": 7.75,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 9.67,
+   "x1": 10.73,
+   "z0": 4.77,
+   "z1": 7.75,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 1,
+   "x0": 12.48,
+   "x1": 13.55,
+   "z0": 4.77,
+   "z1": 7.75,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 1.94,
+   "x1": 3.01,
+   "z0": 8.64,
+   "z1": 11.62,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 4.81,
+   "x1": 5.88,
+   "z0": 8.64,
+   "z1": 11.62,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 7.24,
+   "x1": 8.31,
+   "z0": 8.64,
+   "z1": 11.62,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 9.67,
+   "x1": 10.73,
+   "z0": 8.64,
+   "z1": 11.62,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 12.48,
+   "x1": 13.55,
+   "z0": 8.64,
+   "z1": 11.62,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 1.94,
+   "x1": 3.01,
+   "z0": 12.51,
+   "z1": 15.49,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 4.81,
+   "x1": 5.88,
+   "z0": 12.51,
+   "z1": 15.49,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 7.24,
+   "x1": 8.31,
+   "z0": 12.51,
+   "z1": 15.49,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 9.67,
+   "x1": 10.73,
+   "z0": 12.51,
+   "z1": 15.49,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 12.48,
+   "x1": 13.55,
+   "z0": 12.51,
+   "z1": 15.49,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 1.94,
+   "x1": 3.01,
+   "z0": 16.21,
+   "z1": 19.18,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 4.81,
+   "x1": 5.88,
+   "z0": 16.21,
+   "z1": 19.18,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 7.24,
+   "x1": 8.31,
+   "z0": 16.21,
+   "z1": 19.18,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 9.67,
+   "x1": 10.73,
+   "z0": 16.21,
+   "z1": 19.18,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 4,
+   "x0": 12.48,
+   "x1": 13.55,
+   "z0": 16.21,
+   "z1": 19.18,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 5,
+   "x0": 1.94,
+   "x1": 3.01,
+   "z0": 20.14,
+   "z1": 23.12,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 5,
+   "x0": 12.48,
+   "x1": 13.55,
+   "z0": 20.14,
+   "z1": 23.12,
+   "inferred": false
+  },
+  {
+   "kind": "gallery",
+   "floor": 5,
+   "x0": 4.86,
+   "x1": 10.78,
+   "z0": 20.2,
+   "z1": 23.06,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [],
+ "notes": "1980s-90s office block: brown brick cladding, 5 even bays of tall narrow windows, one wide glazed opening across the 3 middle bays on floor 5, brick parapet at 21,4 m. Ground: 4 shop fronts (bank and shops), no street door. Behind and above: the glass corner building's glazed band and curved penthouse (not this front)."
+}

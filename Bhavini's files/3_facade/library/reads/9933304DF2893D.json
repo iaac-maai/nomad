@@ -1,0 +1,146 @@
+{
+ "ref": "9933304DF2893D",
+ "source": "V3_2022-01",
+ "also_checked": [
+  "V2_2022-02 (from further left: shows the corner)",
+  "V5_2019-03 (young leaves)",
+  "V7_2026-08 (summer)",
+  "V1/V4/V6/V8 (holm oaks: unusable)",
+  "V5_2019-03 (checked: a lorry and a leafy plane tree; not clearer; kept)"
+ ],
+ "edges_m": [
+  1.2,
+  14.2
+ ],
+ "left_neighbour": "9933303 (its carved curved bays)",
+ "boundary": "Left 1,2 m: the straight cream front starts after 9933303's carved curved stone. Right 14,2 m: the front turns into the block corner (chamfer with stacked balconies, not drawn). Read 13,0 m vs Catastro 14,2 m (the Catastro front includes part of the chamfer).",
+ "levels_m": [
+  0,
+  5.2,
+  9.4,
+  12.9,
+  16.4,
+  19.8,
+  22.9,
+  26.2
+ ],
+ "floors_seen": "G + 6 + an attic above the cornice = 8 (eaves ~29,5 m)",
+ "columns": [
+  3.2,
+  5.9,
+  8.6,
+  11.4
+ ],
+ "symmetry": "axis 7,3 (front middle 7,7): 3,2/11,4 and 5,9/8,6 within 0,1 m; the two arched doors 5,5 and 8,2 mirror: PASSED.",
+ "inferred_by": "mirror (bare plane trees over all floors; the right half of floors 1-3 behind a holm oak)",
+ "ground": [
+  [
+   "s",
+   1.6,
+   3.8,
+   true
+  ],
+  [
+   "d",
+   5.0,
+   6.8,
+   true
+  ],
+  [
+   "d",
+   7.4,
+   9.0,
+   true
+  ],
+  [
+   "s",
+   10.4,
+   12.8,
+   true
+  ]
+ ],
+ "main_door_x": 8.2,
+ "long": [
+  [
+   5,
+   2.5,
+   12.9,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "cols": [
+    3.2,
+    5.9,
+    8.6,
+    11.4
+   ],
+   "k": "bd",
+   "w": 1.0,
+   "bw": 1.6,
+   "hidden": [
+    [
+     1,
+     11.4
+    ],
+    [
+     2,
+     11.4
+    ],
+    [
+     3,
+     11.4
+    ]
+   ]
+  },
+  {
+   "floors": [
+    5,
+    6
+   ],
+   "cols": [
+    3.2,
+    5.9,
+    8.6,
+    11.4
+   ],
+   "k": "bd",
+   "w": 1.0
+  },
+  {
+   "floors": [
+    7
+   ],
+   "cols": [
+    3.2,
+    5.9,
+    8.6,
+    11.4
+   ],
+   "k": "w",
+   "w": 0.9
+  }
+ ],
+ "notes": "Early 1900s cream corner block: four bays with iron balconies per bay, a long balcony on floor 5, carved window heads, a cornice at ~25,6 m and an attic floor under a tiled eave; two arched doors and shops below; the corner chamfer has its own stacked balconies.",
+ "views_used": [
+  {
+   "tag": "V3_2022-01",
+   "for": "main view"
+  }
+ ],
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "ground door 4.60-6.40 -> on column 5.90; floor 5 long balcony 2.20-12.60 -> 1.30 m from each edge",
+   "before": "3_facade/library/reads_backup_align/9933304DF2893D.json"
+  }
+ ]
+}

@@ -1,0 +1,230 @@
+{
+ "ref": "9933101DF2893D",
+ "source": "V4_2019-03",
+ "also_checked": [
+  "V2_2022-02 (holm oaks over the lower floors)",
+  "V5_2019-02",
+  "V1/V3 (holm oak in front: unusable)"
+ ],
+ "edges_m": [
+  -0.9,
+  18.2
+ ],
+ "left_neighbour": "381 (approved)",
+ "boundary": "Left -0,9 m: a stone pilaster where 381's cream render and its own balcony levels stop. Right: the straight front ends at 15,2 m where the corner tower of stacked glazed bays turns into the chamfer; cut at 18,2 m so the first tower bay is in (Catastro's 19,1 m front includes part of the chamfer). The chamfer itself is a separate face, not drawn.",
+ "levels_m": [
+  0,
+  4.4,
+  7.9,
+  11.6,
+  15.3,
+  18.9,
+  22.2,
+  25.2
+ ],
+ "floors_seen": "G + 7 = 8 (= model); roof balustrade at 28,6 m",
+ "columns": [
+  0.9,
+  4.5,
+  8.7,
+  12.5
+ ],
+ "symmetry": "the straight front (-0,9 to 15,2) has its axis at 7,15: 0,9/12,5 (0,9 m off) and 4,5/8,7 (1,1 m off): FAILED. Repetition per floor.",
+ "inferred_by": "repetition (young plane trees over the middle; parts of floors 1-3 behind branches)",
+ "ground": [
+  [
+   "s",
+   -0.3,
+   1.6,
+   true
+  ],
+  [
+   "s",
+   3.5,
+   5.5,
+   true
+  ],
+  [
+   "s",
+   7.1,
+   9.7,
+   true
+  ],
+  [
+   "s",
+   11.0,
+   13.2,
+   true
+  ],
+  [
+   "s",
+   15.4,
+   18.2,
+   true
+  ]
+ ],
+ "long": [
+  [
+   1,
+   -0.9,
+   14.5,
+   true
+  ],
+  [
+   5,
+   -0.9,
+   14.5,
+   true
+  ],
+  [
+   6,
+   -0.9,
+   14.5,
+   true
+  ]
+ ],
+ "typical": [
+  {
+   "floors": [
+    1
+   ],
+   "cols": [
+    0.9,
+    4.5,
+    8.7,
+    12.5
+   ],
+   "k": "w",
+   "w": 1.1,
+   "hidden": [
+    [
+     1,
+     4.5
+    ]
+   ]
+  },
+  {
+   "floors": [
+    2,
+    3
+   ],
+   "cols": [
+    0.9,
+    4.5,
+    8.7,
+    12.5
+   ],
+   "k": "bd",
+   "w": 1.1,
+   "hidden": [
+    [
+     2,
+     0.9
+    ],
+    [
+     3,
+     0.9
+    ]
+   ]
+  },
+  {
+   "floors": [
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    0.9,
+    4.5,
+    8.7,
+    12.5
+   ],
+   "k": "bd",
+   "w": 1.1
+  },
+  {
+   "floors": [
+    7
+   ],
+   "cols": [
+    0.85,
+    2.6,
+    5.0,
+    6.5,
+    8.5,
+    10.3,
+    12.4
+   ],
+   "k": "w",
+   "w": 1.0
+  },
+  {
+   "floors": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cols": [
+    16.8
+   ],
+   "k": "g",
+   "w": 2.8
+  }
+ ],
+ "extra": [
+  [
+   "b",
+   2,
+   3.8,
+   9.6,
+   true
+  ],
+  [
+   "b",
+   2,
+   11.05,
+   13.95,
+   true
+  ],
+  [
+   "b",
+   3,
+   3.6,
+   9.6,
+   true
+  ],
+  [
+   "b",
+   3,
+   11.1,
+   13.9,
+   true
+  ],
+  [
+   "b",
+   4,
+   1.2,
+   9.6,
+   true
+  ],
+  [
+   "b",
+   4,
+   11.1,
+   13.9,
+   true
+  ]
+ ],
+ "notes": "Early 1900s corner block: pale stone with long iron balconies (floors 1, 5, 6) and grouped balconies (2-4), a top floor of 7 small windows under the roof balustrade, and a corner tower of stacked glazed bay windows turning into the chamfer. Ground: shops (Silbon on the 381 side, Camper-type shop on the corner).",
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "rule: symmetry + alignment on every draft (417)",
+   "done": "floor 2 b 10.90-13.80 -> 11.05-13.95 (column 12.50, one balcony width); floor 3 b 11.00-13.80 -> 11.10-13.90 (column 12.50, one balcony width); floor 4 b 11.00-13.80 -> 11.10-13.90 (column 12.50, one balcony width)",
+   "before": "3_facade/library/reads_backup_align/9933101DF2893D.json"
+  }
+ ]
+}

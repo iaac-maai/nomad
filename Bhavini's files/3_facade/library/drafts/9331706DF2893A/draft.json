@@ -1,0 +1,366 @@
+{
+ "ref": "9331706DF2893A",
+ "address": "Av. Diagonal 411",
+ "status": "draft",
+ "facade_m": 10.73,
+ "floors": 8,
+ "height_m": 25.5,
+ "height_from": "model",
+ "lr": [
+  [
+   429319.44,
+   4582955.3
+  ],
+  [
+   429309.22,
+   4582951.99
+  ]
+ ],
+ "source": "V4_2019-03",
+ "ops": [
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 1.11,
+   "x1": 4.96,
+   "z0": 0,
+   "z1": 3.7,
+   "inferred": false
+  },
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 6.18,
+   "x1": 9.42,
+   "z0": 0,
+   "z1": 3.7,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 1,
+   "x0": 0.81,
+   "x1": 9.82,
+   "z0": 4.5,
+   "z1": 5.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 3,
+   "x0": 0.71,
+   "x1": 10.03,
+   "z0": 10.5,
+   "z1": 11.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 1.62,
+   "x1": 2.94,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 5.06,
+   "x1": 6.18,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 1,
+   "x0": 7.7,
+   "x1": 9.01,
+   "z0": 4.5,
+   "z1": 7.1,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 1.72,
+   "x1": 2.33,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 2.43,
+   "x1": 2.94,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 3.75,
+   "x1": 4.25,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 4.76,
+   "x1": 6.18,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 6.68,
+   "x1": 7.19,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 8.0,
+   "x1": 8.51,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 8.81,
+   "x1": 9.42,
+   "z0": 8.4,
+   "z1": 9.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 1.72,
+   "x1": 2.94,
+   "z0": 10.5,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 4.76,
+   "x1": 6.28,
+   "z0": 10.5,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 3,
+   "x0": 7.7,
+   "x1": 9.01,
+   "z0": 10.5,
+   "z1": 12.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 0.91,
+   "x1": 3.54,
+   "z0": 13.5,
+   "z1": 14.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 1.72,
+   "x1": 2.94,
+   "z0": 13.5,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 4.05,
+   "x1": 6.89,
+   "z0": 13.5,
+   "z1": 14.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 5.16,
+   "x1": 6.28,
+   "z0": 13.5,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 4,
+   "x0": 7.29,
+   "x1": 9.82,
+   "z0": 13.5,
+   "z1": 14.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 4,
+   "x0": 7.8,
+   "x1": 9.01,
+   "z0": 13.5,
+   "z1": 15.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 5,
+   "x0": 0.91,
+   "x1": 3.54,
+   "z0": 16.5,
+   "z1": 17.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 1.72,
+   "x1": 2.94,
+   "z0": 16.5,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 5,
+   "x0": 4.05,
+   "x1": 6.89,
+   "z0": 16.5,
+   "z1": 17.5,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 5.06,
+   "x1": 6.28,
+   "z0": 16.5,
+   "z1": 18.9,
+   "inferred": true
+  },
+  {
+   "kind": "balcony",
+   "floor": 5,
+   "x0": 7.29,
+   "x1": 9.82,
+   "z0": 16.5,
+   "z1": 17.5,
+   "inferred": false
+  },
+  {
+   "kind": "balcony door",
+   "floor": 5,
+   "x0": 7.8,
+   "x1": 9.01,
+   "z0": 16.5,
+   "z1": 18.9,
+   "inferred": false
+  },
+  {
+   "kind": "balcony",
+   "floor": 6,
+   "x0": 0.91,
+   "x1": 3.54,
+   "z0": 19.5,
+   "z1": 20.5,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 6,
+   "x0": 1.72,
+   "x1": 2.94,
+   "z0": 19.5,
+   "z1": 21.9,
+   "inferred": true
+  },
+  {
+   "kind": "balcony",
+   "floor": 6,
+   "x0": 4.05,
+   "x1": 6.89,
+   "z0": 19.5,
+   "z1": 20.5,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 6,
+   "x0": 5.06,
+   "x1": 6.28,
+   "z0": 19.5,
+   "z1": 21.9,
+   "inferred": true
+  },
+  {
+   "kind": "balcony",
+   "floor": 6,
+   "x0": 7.29,
+   "x1": 9.82,
+   "z0": 19.5,
+   "z1": 20.5,
+   "inferred": true
+  },
+  {
+   "kind": "balcony door",
+   "floor": 6,
+   "x0": 7.8,
+   "x1": 9.01,
+   "z0": 19.5,
+   "z1": 21.9,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 7,
+   "x0": 1.72,
+   "x1": 2.94,
+   "z0": 23.4,
+   "z1": 24.9,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 7,
+   "x0": 5.06,
+   "x1": 6.28,
+   "z0": 23.4,
+   "z1": 24.9,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 7,
+   "x0": 7.8,
+   "x1": 9.01,
+   "z0": 23.4,
+   "z1": 24.9,
+   "inferred": true
+  }
+ ],
+ "floors_above_model": [],
+ "notes": "Modernista facade, symmetric on 3 bays: an entresol with a long balustrade, a tribune floor of arched windows, a long balcony on floor 3, a curved middle balcony on floor 4. Ground: arched entrance left, arched shop (el Fornet) right; the middle is behind the palm. Floors 6-7 are behind the palm in every photo: repeated from floor 5 and drawn dashed; the attic may differ, check on site. Correction 3 Dec (user, with screenshots): floors 1 and 3 have three balcony doors (the middle one too, not a window); the ground-floor door and the hidden opening next to it are one big entrance door. Correction 3 Dec (user, 2nd): the entrance door and the shop front arches are the same height (3,7 m on the model box)."
+}

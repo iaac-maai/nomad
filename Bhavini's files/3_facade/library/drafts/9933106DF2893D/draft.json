@@ -1,0 +1,267 @@
+{
+ "ref": "9933106DF2893D",
+ "address": "Av. Diagonal 373",
+ "status": "draft",
+ "facade_m": 12.0,
+ "floors": 6,
+ "height_m": 19.5,
+ "height_from": "model; photo floors scaled to it",
+ "lr": [
+  [
+   429895.95,
+   4583143.1
+  ],
+  [
+   429884.53,
+   4583139.44
+  ]
+ ],
+ "source": "V4_2019-03",
+ "ops": [
+  {
+   "kind": "shopfront",
+   "floor": 0,
+   "x0": 1.01,
+   "x1": 2.92,
+   "z0": 0.0,
+   "z1": 2.61,
+   "inferred": false
+  },
+  {
+   "kind": "door",
+   "floor": 0,
+   "x0": 3.03,
+   "x1": 4.54,
+   "z0": 0.0,
+   "z1": 2.61,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 0,
+   "x0": 9.63,
+   "x1": 10.49,
+   "z0": 0.93,
+   "z1": 2.8,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 0.5,
+   "x1": 1.51,
+   "z0": 4.11,
+   "z1": 6.34,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 1.71,
+   "x1": 2.72,
+   "z0": 4.11,
+   "z1": 6.34,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 3.03,
+   "x1": 4.03,
+   "z0": 4.11,
+   "z1": 6.34,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 4.24,
+   "x1": 5.04,
+   "z0": 4.11,
+   "z1": 6.34,
+   "inferred": true
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 5.95,
+   "x1": 6.86,
+   "z0": 4.11,
+   "z1": 6.34,
+   "inferred": true
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 6.96,
+   "x1": 7.87,
+   "z0": 4.11,
+   "z1": 6.34,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 8.17,
+   "x1": 9.08,
+   "z0": 4.11,
+   "z1": 6.34,
+   "inferred": false
+  },
+  {
+   "kind": "full-height window",
+   "floor": 1,
+   "x0": 9.38,
+   "x1": 10.39,
+   "z0": 4.11,
+   "z1": 6.34,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 1.41,
+   "x1": 2.42,
+   "z0": 9.38,
+   "z1": 10.82,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 4.13,
+   "x1": 5.04,
+   "z0": 9.38,
+   "z1": 10.82,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 6.66,
+   "x1": 7.56,
+   "z0": 9.38,
+   "z1": 10.82,
+   "inferred": true
+  },
+  {
+   "kind": "window",
+   "floor": 2,
+   "x0": 8.97,
+   "x1": 9.98,
+   "z0": 9.38,
+   "z1": 10.82,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 2.02,
+   "x1": 2.72,
+   "z0": 12.36,
+   "z1": 13.81,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 2.92,
+   "x1": 3.53,
+   "z0": 12.36,
+   "z1": 13.81,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 3.83,
+   "x1": 4.54,
+   "z0": 12.36,
+   "z1": 13.81,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 5.34,
+   "x1": 6.05,
+   "z0": 12.36,
+   "z1": 13.81,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 6.35,
+   "x1": 7.06,
+   "z0": 12.36,
+   "z1": 13.81,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 7.26,
+   "x1": 7.87,
+   "z0": 12.36,
+   "z1": 13.81,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 8.27,
+   "x1": 8.97,
+   "z0": 12.36,
+   "z1": 13.81,
+   "inferred": false
+  },
+  {
+   "kind": "window",
+   "floor": 3,
+   "x0": 9.38,
+   "x1": 10.08,
+   "z0": 12.36,
+   "z1": 13.81,
+   "inferred": false
+  },
+  {
+   "kind": "attic window",
+   "floor": 4,
+   "x0": 2.02,
+   "x1": 2.92,
+   "z0": 16.05,
+   "z1": 17.54,
+   "inferred": false
+  },
+  {
+   "kind": "attic window",
+   "floor": 4,
+   "x0": 4.13,
+   "x1": 4.94,
+   "z0": 16.05,
+   "z1": 17.54,
+   "inferred": false
+  },
+  {
+   "kind": "attic window",
+   "floor": 4,
+   "x0": 6.55,
+   "x1": 7.36,
+   "z0": 16.05,
+   "z1": 17.54,
+   "inferred": false
+  },
+  {
+   "kind": "attic window",
+   "floor": 4,
+   "x0": 8.77,
+   "x1": 9.58,
+   "z0": 16.05,
+   "z1": 17.54,
+   "inferred": false
+  }
+ ],
+ "floors_above_model": [],
+ "notes": "Neo-gothic stone house (modernista era): ground with a carved arched main door, a dark opening on its left and one barred window; a tall carved main floor with a gallery of 8 arched windows; floor 2 with 4 framed windows; an arcade of 8 small arched windows on floor 3; a steep tiled roof with 4 pointed dormers."
+}

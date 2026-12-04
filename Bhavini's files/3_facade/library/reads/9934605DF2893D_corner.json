@@ -1,0 +1,309 @@
+{
+ "ref": "9934605DF2893D",
+ "kind": "corner",
+ "faces": [
+  {
+   "name": "main front",
+   "source": "V6_2014-03",
+   "views_used": [],
+   "opening_h": {},
+   "ground_head_m": null,
+   "notes": "church tower front, mostly hidden by a tree: stone wall, one window seen low, one high (inferred). Drawn at its real height (no storeys).",
+   "ground": [],
+   "extra": [],
+   "long": [],
+   "typical": [],
+   "height_source": "photo",
+   "true_height_m": 21.0,
+   "abs": [
+    [
+     "w",
+     0.2,
+     1.0,
+     4.6,
+     6.6,
+     true
+    ],
+    [
+     "w",
+     2.6,
+     3.4,
+     11.0,
+     14.0,
+     false
+    ]
+   ],
+   "photo_edges_m": [
+    0.0,
+    5.55
+   ]
+  },
+  {
+   "name": "corner",
+   "source": "F1_V1_2011-03",
+   "views_used": [
+    "F1_V2_2015-03",
+    "F1_V3_2014-02"
+   ],
+   "notes": "church front on the corner, true height ~21 m, symmetric about the face middle (10,0 m, user 3 Dec): one main door under the gable with a window either side, three tall arched windows above (middle tallest), four small arcade windows on the right mirrored on the left (left ones inferred).",
+   "ground": [],
+   "extra": [],
+   "long": [],
+   "typical": [],
+   "height_source": "photo",
+   "true_height_m": 21.0,
+   "abs": [
+    [
+     "d",
+     8.94,
+     11.13,
+     0,
+     4.0,
+     true
+    ],
+    [
+     "w",
+     5.83,
+     7.04,
+     1.0,
+     4.0,
+     true
+    ],
+    [
+     "w",
+     12.54,
+     13.94,
+     1.0,
+     4.0,
+     true
+    ],
+    [
+     "w",
+     0.17,
+     0.87,
+     10.5,
+     12.5,
+     true
+    ],
+    [
+     "w",
+     1.17,
+     1.87,
+     10.5,
+     12.5,
+     true
+    ],
+    [
+     "w",
+     2.07,
+     2.87,
+     10.5,
+     12.5,
+     true
+    ],
+    [
+     "w",
+     3.07,
+     3.87,
+     10.5,
+     12.5,
+     true
+    ],
+    [
+     "w",
+     16.2,
+     17.0,
+     10.5,
+     12.5,
+     true
+    ],
+    [
+     "w",
+     17.2,
+     18.0,
+     10.5,
+     12.5,
+     true
+    ],
+    [
+     "w",
+     18.2,
+     18.9,
+     10.5,
+     12.5,
+     true
+    ],
+    [
+     "w",
+     19.2,
+     19.9,
+     10.5,
+     12.5,
+     true
+    ],
+    [
+     "w",
+     7.34,
+     8.54,
+     11.2,
+     16.0,
+     true
+    ],
+    [
+     "w",
+     11.84,
+     13.04,
+     11.2,
+     16.0,
+     true
+    ],
+    [
+     "w",
+     9.44,
+     10.84,
+     11.3,
+     18.1,
+     true
+    ]
+   ],
+   "photo_edges_m": [
+    0.0,
+    20.07
+   ]
+  },
+  {
+   "name": "side street",
+   "source": "F2_V1_2019-02",
+   "views_used": [
+    "F2_V2_2015-03",
+    "F2_V3_2023-03"
+   ],
+   "notes": "church nave side, true wall height ~15,2 m: paired arched windows low and a row of tall arched windows high at both ends, side door 2 m wide. No stretching.",
+   "ground": [],
+   "extra": [],
+   "long": [],
+   "typical": [],
+   "height_source": "photo",
+   "true_height_m": 21.0,
+   "abs": [
+    [
+     "d",
+     16.0,
+     18.0,
+     0,
+     6.0,
+     true
+    ],
+    [
+     "w",
+     4.4,
+     5.4,
+     4.0,
+     6.8,
+     true
+    ],
+    [
+     "w",
+     5.9,
+     6.9,
+     4.0,
+     6.8,
+     true
+    ],
+    [
+     "w",
+     25.9,
+     26.9,
+     4.0,
+     6.8,
+     true
+    ],
+    [
+     "w",
+     27.1,
+     28.0,
+     4.0,
+     6.8,
+     true
+    ],
+    [
+     "w",
+     3.4,
+     4.2,
+     10.0,
+     13.3,
+     true
+    ],
+    [
+     "w",
+     4.7,
+     5.4,
+     10.0,
+     13.3,
+     true
+    ],
+    [
+     "w",
+     5.8,
+     6.6,
+     10.0,
+     13.3,
+     true
+    ],
+    [
+     "w",
+     7.0,
+     7.8,
+     10.0,
+     13.3,
+     true
+    ],
+    [
+     "w",
+     25.2,
+     25.9,
+     10.0,
+     13.3,
+     true
+    ],
+    [
+     "w",
+     26.4,
+     27.1,
+     10.0,
+     13.3,
+     true
+    ],
+    [
+     "w",
+     27.6,
+     28.1,
+     10.0,
+     13.3,
+     true
+    ],
+    [
+     "w",
+     16.3,
+     17.7,
+     11.3,
+     18.1,
+     false
+    ]
+   ],
+   "photo_edges_m": [
+    0.0,
+    28.11
+   ]
+  }
+ ],
+ "symmetry": "corner front mirrored about the model face middle (10,04 m): portal, side windows, arched windows, arcade windows both sides.",
+ "corrections": [
+  {
+   "when": "2026-12-03",
+   "by": "claude",
+   "what": "Corner found by the City in 3D footprint (both ends checked): main front 5.55 m + corner 20.07 m + side street 28.11 m; each face read on its own wall-plane photos; main front from the earlier reading."
+  }
+ ],
+ "notes_height": "one building: every face drawn at the corner's 21 m (user 3 Dec 21:41)"
+}

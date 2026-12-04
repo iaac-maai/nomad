@@ -1,0 +1,30 @@
+{
+ "ref": "9432910DF2893C",
+ "address": "9432910DF2893C",
+ "status": "draft",
+ "facade_m": 19.67,
+ "floors": 7,
+ "height_m": 22.5,
+ "height_from": "model",
+ "lr": [
+  [
+   429360.71,
+   4583021.19
+  ],
+  [
+   429379.46,
+   4583027.15
+  ]
+ ],
+ "source": "V8_2014-10",
+ "ops": [],
+ "floors_above_model": [],
+ "profile": [
+  [
+   0.0,
+   19.67,
+   7
+  ]
+ ],
+ "notes": "AUTOMATIC DRAFT from the 3D map: SAM 3 boxes on V8_2014-10 (3 found, score >= 0.4), rulebook R04-R14 applied in code. Waits for review in the booklet."
+}

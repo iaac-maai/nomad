@@ -1,0 +1,264 @@
+{
+ "ref": "9933106DF2893D",
+ "source": "V4_2019-03",
+ "also_checked": [
+  "V3_2022-01 (roof and dormers: clearest there; holm oak + lorry hide floors 0-2, 85 % hidden)",
+  "V2_2022-02 (traffic sign over the middle)",
+  "V1_2023-03 (Google privacy blur on the top floors)"
+ ],
+ "edges_m": [
+  -0.9,
+  11.0
+ ],
+ "left_neighbour": "371",
+ "boundary": "Left -0,9 m: rough red-brown stone starts where 371's smooth brown brick cladding ends. Right 11,0 m: the stone ends at 375's cream render with iron balconies. Read 11,9 m = Catastro 12,0 m.",
+ "levels_m": [
+  0,
+  3.9,
+  9.6,
+  12.8,
+  16.2
+ ],
+ "floors_seen": "G + a tall carved main floor + 2 floors + a steep tiled roof with 4 dormers; roof ridge 20,9 m (model 19,5 m, 6 floors). Drawn at the actual height.",
+ "columns": [
+  1.55,
+  3.6,
+  6.0,
+  8.2
+ ],
+ "symmetry": "dormers at 1,55 / 3,6 / 6,0 / 8,2: axis 4,9 m, pairs within 0,3 m: PASSED. Used to rebuild the left half of floors 1-2 (behind the tree).",
+ "inferred_by": "combined: V4 for the lower floors, V3 for the roof and arcade; where both see a part the clearer one wins; the plane tree trunk hides 2 gallery windows and 1 floor-2 window on both: mirrored on axis 4,9 m",
+ "ground": [
+  [
+   "s",
+   0.1,
+   2.0,
+   true
+  ],
+  [
+   "d",
+   2.1,
+   3.6,
+   true
+  ],
+  [
+   "w",
+   8.65,
+   9.5,
+   true
+  ]
+ ],
+ "main_door_x": 2.85,
+ "extra": [
+  [
+   "fw",
+   1,
+   -0.4,
+   0.6,
+   true
+  ],
+  [
+   "fw",
+   1,
+   0.8,
+   1.8,
+   true
+  ],
+  [
+   "fw",
+   1,
+   2.1,
+   3.1,
+   true
+  ],
+  [
+   "fw",
+   1,
+   3.3,
+   4.1,
+   false
+  ],
+  [
+   "fw",
+   1,
+   5.0,
+   5.9,
+   false
+  ],
+  [
+   "fw",
+   1,
+   6.0,
+   6.9,
+   true
+  ],
+  [
+   "fw",
+   1,
+   7.2,
+   8.1,
+   true
+  ],
+  [
+   "fw",
+   1,
+   8.4,
+   9.4,
+   true
+  ],
+  [
+   "w",
+   2,
+   0.5,
+   1.5,
+   true
+  ],
+  [
+   "w",
+   2,
+   3.2,
+   4.1,
+   true
+  ],
+  [
+   "w",
+   2,
+   5.7,
+   6.6,
+   false
+  ],
+  [
+   "w",
+   2,
+   8.0,
+   9.0,
+   true
+  ],
+  [
+   "w",
+   3,
+   1.1,
+   1.8,
+   true
+  ],
+  [
+   "w",
+   3,
+   2.0,
+   2.6,
+   true
+  ],
+  [
+   "w",
+   3,
+   2.9,
+   3.6,
+   true
+  ],
+  [
+   "w",
+   3,
+   4.4,
+   5.1,
+   true
+  ],
+  [
+   "w",
+   3,
+   5.4,
+   6.1,
+   true
+  ],
+  [
+   "w",
+   3,
+   6.3,
+   6.9,
+   true
+  ],
+  [
+   "w",
+   3,
+   7.3,
+   8.0,
+   true
+  ],
+  [
+   "w",
+   3,
+   8.4,
+   9.1,
+   true
+  ],
+  [
+   "aw",
+   4,
+   1.1,
+   2.0,
+   true
+  ],
+  [
+   "aw",
+   4,
+   3.2,
+   4.0,
+   true
+  ],
+  [
+   "aw",
+   4,
+   5.6,
+   6.4,
+   true
+  ],
+  [
+   "aw",
+   4,
+   7.8,
+   8.6,
+   true
+  ]
+ ],
+ "notes": "Neo-gothic stone house (modernista era): ground with a carved arched main door, a dark opening on its left and one barred window; a tall carved main floor with a gallery of 8 arched windows; floor 2 with 4 framed windows; an arcade of 8 small arched windows on floor 3; a steep tiled roof with 4 pointed dormers.",
+ "top_m": 20.9,
+ "opening_h": {
+  "full-height window": [
+   0.5,
+   2.9
+  ],
+  "window": [
+   0.45,
+   2.0
+  ],
+  "attic window": [
+   1.0,
+   2.6
+  ]
+ },
+ "ground_head_m": 2.8,
+ "corrections": [
+  {
+   "t": "2026-12-03",
+   "by_user": "wrong photo: use the SAM 3 pick V4_2019-03 (40,6 % hidden), not V3 (85 % hidden); draft is wrong, fix it on the right image",
+   "done": "re-read on V4_2019-03: ground (arched door, dark opening, barred window), main floor gallery of 8 arched windows 4,4-6,8 m, floor 2 four windows; floor 3 arcade + dormers kept (seen on both); floor levels 0 / 3,9 / 9,6 / 12,8 / 16,2, roof 20,9 m actual height",
+   "before": "copies in session scratchpad"
+  },
+  {
+   "t": "2026-12-03",
+   "by_user": "combine the readings of several images; the clearer image wins per part; then predict",
+   "done": "read on V4 + V3 together (views_used): dormers re-placed on V3 (1,1 / 3,2 / 5,6 / 7,8 m), arcade and floor 2 checked on both (agree within 0,2 m); the draft sheet now shows both photos side by side, contrast raised",
+   "before": "copies in session scratchpad"
+  }
+ ],
+ "views_used": [
+  {
+   "tag": "V4_2019-03",
+   "for": "ground, main floor gallery, floor 2 (the bare plane tree is see-through)"
+  },
+  {
+   "tag": "V3_2022-01",
+   "for": "roof, the 4 dormers and the floor-3 arcade (sharpest there); right half of the gallery and floor 2 (agree with V4 within 0,2 m); the arched left opening with a lit hall behind"
+  }
+ ],
+ "height_from": "model (City in 3D size is always right, user 3 Dec); photo floors scaled to it"
+}
