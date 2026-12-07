@@ -20,4 +20,4 @@ one-person household's income in its barri. Rent is the barri mean of all new co
 would likely rent for less (an upper bound). 30 % is a common affordability line, shown as a reference.
 
 **Licence.** The Generalitat price files are "not checked" in Alvaro's README; until they are, `housing.json` is
-not added to `sustainability.json` or the public site.
+not added to `sustainability.json` or the public site.s
