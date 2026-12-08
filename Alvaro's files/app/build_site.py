@@ -10,6 +10,10 @@
   .venv/Scripts/python "Alvaro's files/app/build_site.py" footprints  the 2D map's buildings: data/footprints/f_<x>_<y>.json,
                                                    one outline per building (its parts merged, light wells filled), from
                                                    the 3D city's tiles; needs shapely
+  .venv/Scripts/python "Alvaro's files/app/build_site.py" cities      Research, 'Working on': data/cities.json, the plans of five
+                                                   cities inside a circle as a 400 x 400 grid of built / not built: Barcelona from
+                                                   the 3D city's tiles, the others from OpenStreetMap (ODbL), downloaded once into
+                                                   Alvaro's files/0_shared_input/osm_cities/ (local, never committed); needs shapely
 
 Alvaro's folder is the app's only source (Alvaro, 3 Dec 2026): Bhavini and Bars push their data to their own folders,
 Alvaro runs `sync`, checks the app, and commits the copies. Only files tracked in git are copied (nothing local or private).
@@ -290,6 +294,56 @@ def footprints():
     print(f"{nb} buildings, {npts} points, {size / 1e6:.1f} MB in {out_dir.relative_to(ROOT)}")
 
 
+def cities():
+    import base64, time, urllib.parse, urllib.request
+    import numpy as np, shapely
+    raw = AL / "0_shared_input" / "osm_cities"; raw.mkdir(parents=True, exist_ok=True)
+    G, out = 400, []
+    def grid(polys, r):                                    # polys in metres from the centre; cell centres inside any of them
+        m = np.zeros((G, G), bool); c = 2 * r / G; at = (np.arange(G) + 0.5) * c - r
+        for p in polys:
+            if len(p) < 3: continue
+            g = shapely.Polygon(p)
+            if not g.is_valid: g = g.buffer(0)
+            x0, y0, x1, y1 = g.bounds if not g.is_empty else (0, 0, 0, 0)
+            i0, i1 = np.searchsorted(at, [x0, x1]); j0, j1 = np.searchsorted(at, [y0, y1])
+            if i1 <= i0 or j1 <= j0: continue
+            X, Y = np.meshgrid(at[i0:i1], at[j0:j1]); m[j0:j1, i0:i1] |= shapely.contains_xy(g, X, Y)
+        X, Y = np.meshgrid(at, at); m &= X * X + Y * Y < r * r
+        return m
+    cx, cy, r = 429560.0, 4582780.0, 800                   # Barcelona: the Eixample and the Diagonal (ETRS89 UTM 31N)
+    polys = []
+    for path in sorted((APP / "data" / "city").glob("t_*.json")):
+        t = json.load(open(path, encoding="utf-8"))
+        if abs(t["x0"] + 500 - cx) > r + 600 or abs(t["y0"] + 500 - cy) > r + 600: continue
+        xy = np.frombuffer(base64.b64decode(t["xy"]), "<i2").reshape(-1, 2) / 10.0; k = 0
+        for n, up in zip(t["n"], t["up"]):
+            if up >= 3: polys.append([(t["x0"] + x - cx, t["y0"] + y - cy) for x, y in xy[k:k + n]])   # low patio buildings left out: the courtyards show
+            k += n
+    out.append({"id": "barcelona", "r": r, "x": cx, "y": cy, "m": grid(polys, r)})
+    for cid, lat, lon, r in [("paris", 48.8738, 2.2950, 800), ("newyork", 40.7668, -73.9805, 950), ("mumbai", 18.9330, 72.8290, 1200), ("tokyo", 35.6593, 139.7006, 650)]:
+        f = raw / f"{cid}.json"
+        for _ in range(5):
+            if f.exists() and f.stat().st_size > 20000: break
+            q = f'[out:json][timeout:110];way["building"](around:{r + 120},{lat},{lon});out geom;'
+            try:
+                rq = urllib.request.Request("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data": q}).encode(), {"User-Agent": "research-script/1.0"})
+                f.write_bytes(urllib.request.urlopen(rq, timeout=150).read())
+            except Exception as e:
+                print(cid, e); time.sleep(20)
+        kx, ky = 111320 * math.cos(math.radians(lat)), 110574
+        polys = []
+        for e in json.load(open(f, encoding="utf-8"))["elements"]:
+            if "building" not in e.get("tags", {}): continue
+            for g in [e["geometry"]] if "geometry" in e else [m["geometry"] for m in e.get("members", []) if m.get("role") == "outer" and "geometry" in m]:
+                polys.append([((p["lon"] - lon) * kx, (p["lat"] - lat) * ky) for p in g if p])
+        out.append({"id": cid, "r": r, "m": grid(polys, r)})
+    for c in out:
+        print(c["id"], c["r"], int(c["m"].sum()), "cells built"); c["bits"] = base64.b64encode(np.packbits(c.pop("m"), axis=None).tobytes()).decode()
+    json.dump({"source": "Barcelona: Catastro buildings (the app's 3D city); the others: (c) OpenStreetMap contributors, ODbL 1.0", "grid": G,
+               "cols": "rows south to north, west to east, 1 = built", "cities": out}, open(APP / "data" / "cities.json", "w", encoding="utf-8"), separators=(",", ":"))
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "site"
-    {"sync": sync, "site": site, "provinces": provinces, "footprints": footprints}.get(cmd, lambda: sys.exit("commands: sync, site, provinces, footprints"))()
+    {"sync": sync, "site": site, "provinces": provinces, "footprints": footprints, "cities": cities}.get(cmd, lambda: sys.exit("commands: sync, site, provinces, footprints, cities"))()
