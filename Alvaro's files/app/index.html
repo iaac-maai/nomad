@@ -1426,7 +1426,16 @@ h1, h2, h3, h4, .acc-h .at b, .rp-t, .rpw-a, .rp-sec > .rp-t, .answer .addr { le
 /* sentences, names and inputs: Inter */
 .answer .meta, .shopcard .meta, .cityhud .meta, .search input, .sugg li button, .reqtype b, .upload summary, .rule summary, .cards .c, .rule .src, .legend, .rp .more summary, .cs-more summary, .land-src, footer .wrap, .fb-foot, .bk-marks h3, .viewer .hint, .bk-pg .wait, .planc .lab, .rule .chk, .rule .scope { font-family: var(--body); letter-spacing: 0 }
 .mapctl .chip, .chip.rp-x { font-size: 16px } .mapctl #to3d { font-size: 13px }
-body[data-view="research"] nav.main { gap: 0 4px } body[data-view="research"] nav.main a.ptab { padding-inline: 8px; letter-spacing: 0 }
+body[data-view="research"] nav.main { gap: 0 } body[data-view="research"] header.bar .logo small { display: none } body[data-view="research"] nav.main a.ptab { padding-inline: 7px; letter-spacing: 0 }
+/* ===== Research, 'Working on' (Alvaro, 8 Dec): four animations drawn with melting dots, one per screen ===== */
+.wo { min-height: calc(100dvh - 90px); display: flex; flex-direction: column; justify-content: center; padding-block: 32px }
+.wo-stage { position: relative; width: 100%; height: clamp(230px, calc(100dvh - 330px), 640px); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #0E0F0E }
+.wo-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+.wo-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 14px 0 0; padding: 0; min-height: 18px; font: 500 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
+.wo-steps li { transition: color 240ms ease } .wo-steps li.on { color: var(--neon) }
+.wo h3 { margin: 18px 0 0; font-size: 28px; line-height: 1.15 } .wo > p { margin: 8px 0 0; max-width: 68ch; font-size: 16px; line-height: 1.55; color: var(--slate) }
+.wo-join { align-self: flex-start; margin-top: 18px; background: var(--neon); color: #111211; border: 0; border-radius: 10px; text-decoration: none }
+@media (max-width: 900px) { .wo { min-height: 0; padding-block: 28px } .wo-stage { height: auto; aspect-ratio: 4 / 3 } .wo h3 { font-size: 22px } }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1451,6 +1460,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <a class="ptab" data-view="research" href="#rulecards">Rule cards</a>
     <a class="ptab" data-view="research" href="#experiments">Experiments</a>
     <a class="ptab" data-view="research" href="#precedents">Precedents</a>
+    <a class="ptab" data-view="research" href="#workingon">Working on</a>
     <a class="ptab" data-view="research" href="#rules">The laws</a>
     <a class="ptab" data-view="research" href="#citydata">3D city</a>
     <a class="ptab" data-view="research" href="#sources">Sources</a>
@@ -1725,6 +1735,37 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <tr><td>Barcelona</td><td>APROP temporary homes (recycled containers) for families at risk, in their neighbourhood</td><td>54 homes; Glòries: 42 homes, 26 weeks, €5.77 M</td><td>Ajuntament de Barcelona, Drets Socials · <a href="https://ajuntament.barcelona.cat/dretssocials/es/innovacion-social/aprop" target="_blank" rel="noopener">official</a> · <a href="https://www.barcelona.cat/infobarcelona/ca/tema/habitatge/enllestit-el-segon-bloc-dallotjaments-industrialitzats-aprop-a-les-glories_1239068.html" target="_blank" rel="noopener">official</a></td></tr>
     </tbody></table></div>
   <p class="hint2">What it means: Barcelona turns about 70 to 100 shops a year into homes (secondary figures) while 6,149 stand empty. The bottleneck is the process, not the stock: NOMAD says quickly which ones are worth starting, and which to avoid.</p>
+</div></section>
+
+<section class="sheet" id="workingon" data-view="research"><div class="wrap">
+  <p class="eyebrow">Research · working on</p>
+  <h2>Where NOMAD goes next</h2>
+  <p class="lede">Four things we are building now, from one facade to every city.</p>
+  <article class="wo" data-wo="facade">
+    <div class="wo-stage"><canvas aria-hidden="true"></canvas></div>
+    <ol class="wo-steps" aria-hidden="true"><li>Photo</li><li>Detect</li><li>Draw</li><li>3D</li></ol>
+    <h3>Facade detection</h3>
+    <p>A photo of the street becomes a measured drawing. NOMAD finds the windows, doors and balconies, draws the elevation in metres, and places it on the 3D model of the same address and cadastral reference.</p>
+  </article>
+  <article class="wo" data-wo="plans">
+    <div class="wo-stage"><canvas aria-hidden="true"></canvas></div>
+    <ol class="wo-steps" aria-hidden="true"><li>Address</li><li>Outline</li><li>Rooms</li><li>3D</li><li>Every culture</li></ol>
+    <h3>Floor plan generation</h3>
+    <p>One address is enough to generate homes in 3D. Next, you will be able to add your own floor plan models. A home is culture, not only taste, and we want every way of living to be drawn, kept and shared.</p>
+  </article>
+  <article class="wo" data-wo="cities">
+    <div class="wo-stage"><canvas aria-hidden="true"></canvas></div>
+    <ol class="wo-steps" aria-hidden="true"><li>Barcelona</li><li>Grid city</li><li>Ring city</li><li>Canal city</li><li>One network</li></ol>
+    <h3>We invite every city to join</h3>
+    <p>NOMAD starts in Barcelona, and the method can travel. Bring your open data and your housing laws, and find the homes hidden in your own empty buildings.</p>
+  </article>
+  <article class="wo" data-wo="data">
+    <div class="wo-stage"><canvas aria-hidden="true"></canvas></div>
+    <ol class="wo-steps" aria-hidden="true"><li>Empty shops</li><li>+ Zoning</li><li>+ Daylight</li><li>= Candidates</li></ol>
+    <h3>More data, more help</h3>
+    <p>Each new layer makes the answer sharper: which empty shop can become a good home, and why. The more data we have, the more people we can help.</p>
+    <a class="go wo-join" id="wojoin">Join us</a>
+  </article>
 </div></section>
 
 <section class="sheet" id="rules" data-view="research"><div class="wrap">
@@ -5232,4 +5273,171 @@ function initShell() {
   else if (t && t.closest("section[data-view='research']")) { /* initViews shows Research */ }
   else landing(true);
 }
+/* ---------- Research, 'Working on': four drawings made of melting dots (Alvaro, 8 Dec). Each scene draws small, bold shapes on a
+   160 x 90 sheet; every dot of the field takes its size and colour from the sheet under it, and near dots melt together (one
+   WebGL canvas for the four). Real data: the facade is an approved NOMAD drawing, the shops are the 2024 census. ---------- */
+const JOIN_EMAIL = "";                                           // the team's public address (empty: the email opens without a recipient)
+(function workingOn() {
+  const root = $("#workingon"); if (!root) return;
+  $("#wojoin").href = `mailto:${JOIN_EMAIL}?subject=${encodeURIComponent("Joining NOMAD")}`;
+  const Y = "#E5FF00", Q = "#4FD6C9", W = "#ECEDE8", TAU = Math.PI * 2;
+  const cl = v => Math.max(0, Math.min(1, v)), io = v => { v = cl(v); return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; }, out = v => 1 - Math.pow(1 - cl(v), 4), mix = (a, b, k) => a + (b - a) * k;
+  const path = (g, pts, shut = true) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (shut) g.closePath(); };
+  const A = (g, a, f) => { const o = g.globalAlpha; g.globalAlpha = o * cl(a); f(); g.globalAlpha = o; };
+  const shade = { G: "#8C8E88" };
+
+  /* 1. facade: the photo, the detection, the drawing and the 3D, side by side */
+  const facadeScene = () => {
+    const D = [3, 4, 4, 6], fb = { w: 18, h: 27, lines: [0, 4.5, 8.3, 12, 15.8, 19.5, 23.3], ops: [] };
+    return { D, w: 202, step(g, t, st, u) {
+      const F = FACS["9331703DF2893A"] || fb, k = Math.min(52 / F.w, 72 / F.h), w = F.w * k, h = F.h * k, base = 82;
+      const X = m => m * k, Z = z => base - z * k;
+      const type = o => o[1], open = F.ops.filter(o => type(o) !== "balcony"), balc = F.ops.filter(o => type(o) === "balcony");
+      const x1 = 16 - w / 2, x2 = 78 - w / 2, x3 = 138 - w / 2, at = n => st > n ? 1 : st === n ? u : 0;
+      // the photo: tones, seen a little from the side
+      A(g, at(0) * 3, () => { g.save(); g.transform(1, -.07, 0, 1, x1, 27 * .07 + 1);
+        const gr = g.createLinearGradient(0, base - h, w, base); gr.addColorStop(0, "rgba(236,237,232,.75)"); gr.addColorStop(1, "rgba(150,152,146,.45)"); g.fillStyle = gr; g.fillRect(0, base - h, w, h);
+        open.forEach(o => { g.clearRect(X(o[2]), Z(o[5]), X(o[3] - o[2]), X(o[5] - o[4])); });
+        g.fillStyle = "rgba(236,237,232,.95)"; balc.forEach(o => g.fillRect(X(o[2]), Z(o[5]), X(o[3] - o[2]), Math.max(1, X(o[5] - o[4]))));
+        const sc = io(at(1)) * (w + 4) - 2;                                     // the detection: a line passes and the openings light up
+        g.fillStyle = Q; F.ops.forEach(o => { if (X((o[2] + o[3]) / 2) < sc) g.fillRect(X(o[2]), Z(o[5]), X(o[3] - o[2]), X(o[5] - o[4])); });
+        if (st === 1) { g.fillRect(sc - 1, base - h - 4, 2.2, h + 8); }
+        g.restore(); });
+      // dots travel from one to the next
+      const flow = (a, b, on) => { if (on <= 0) return; g.fillStyle = Q; for (let i = 0; i < 3; i++) { const f = (t * .45 + i / 3) % 1; A(g, on * Math.sin(f * Math.PI) * 1.4, () => { g.beginPath(); g.arc(mix(a, b, f), 46, 1.7, 0, TAU); g.fill(); }); } };
+      flow(x1 + w + 3, x2 - 3, at(2) * 4);
+      // the drawing, from the street up
+      if (st >= 2) { const up = io(at(2)); g.save(); g.translate(x2, 0); g.beginPath(); g.rect(-3, base + 2 - up * (h + 5), w + 6, up * (h + 5) + 2); g.clip();
+        g.strokeStyle = Y; g.lineWidth = 1.6; g.strokeRect(0, base - h, w, h); g.lineWidth = .7; F.lines.slice(1).forEach(z => { g.globalAlpha = .55; path(g, [[0, Z(z)], [w, Z(z)]], false); g.stroke(); g.globalAlpha = 1; });
+        g.fillStyle = Y; open.forEach(o => g.fillRect(X(o[2]), Z(o[5]), X(o[3] - o[2]), X(o[5] - o[4]))); balc.forEach(o => g.fillRect(X(o[2]), Z(o[4]) - 1, X(o[3] - o[2]), 1.4)); g.restore(); }
+      flow(x2 + w + 3, x3 - 3, at(3) * 4);
+      // the same facade on the 3D of its building
+      if (st >= 3) { const r = out(at(3) * 2.2), dx = 17 + 2 * Math.sin(t * .8), dy = -9, kk = .86, b = base, hh = h * kk * r, ww = w * kk;
+        g.save(); g.translate(x3, 0);
+        g.fillStyle = "rgba(79,214,201,.42)"; path(g, [[ww, b], [ww + dx, b + dy], [ww + dx, b + dy - hh], [ww, b - hh]]); g.fill();
+        g.fillStyle = "rgba(79,214,201,.8)"; path(g, [[0, b - hh], [ww, b - hh], [ww + dx, b + dy - hh], [dx, b + dy - hh]]); g.fill();
+        g.strokeStyle = W; g.lineWidth = 1.4; path(g, [[0, b], [ww, b], [ww, b - hh], [0, b - hh]]); g.stroke(); path(g, [[ww, b], [ww + dx, b + dy], [ww + dx, b + dy - hh], [dx, b + dy - hh], [0, b - hh]], false); g.stroke(); path(g, [[ww, b - hh], [ww + dx, b + dy - hh]], false); g.stroke();
+        g.fillStyle = Y; open.forEach(o => g.fillRect(X(o[2]) * kk, b - X(o[5]) * kk * r, X(o[3] - o[2]) * kk, X(o[5] - o[4]) * kk * r)); g.restore(); }
+    }, label: st => st === 3 && FACS["9331703DF2893A"] ? "3D · " + FACS["9331703DF2893A"].address + " · 9331703DF2893A" : null };
+  };
+
+  /* 2. floor plans: an address, its outline, its rooms, its 3D; then homes of other cultures (our own simplified drawings) */
+  const R = (x, y, w, h, c) => ({ c, p: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]] });
+  const ring = (cx, cy, r, c, n = 18) => ({ c, p: Array.from({ length: n }, (_, i) => [cx + r * Math.cos(i / n * TAU), cy + r * Math.sin(i / n * TAU)]) });
+  const PLANS = [
+    { n: "3D", r: [R(-46, -24, 40, 48, Y), R(-6, -24, 22, 22, W), R(16, -24, 14, 22, Q), R(-6, -2, 36, 10, 0), R(-6, 8, 26, 16, Q), R(20, 8, 26, 16, Y), R(30, -24, 16, 32, Y)] },
+    { n: "Courtyard house", r: [R(-32, -32, 64, 14, Y), R(-32, 18, 64, 14, Y), R(-32, -18, 14, 36, Q), R(18, -18, 14, 36, Q), R(-18, -18, 36, 36, 0), ring(0, 0, 6, W)] },
+    { n: "Tatami room", r: [[0, 0, 2, 1, Y], [2, 0, 1, 2, Q], [1, 2, 2, 1, Y], [0, 1, 1, 2, Q], [1, 1, 1, 1, W]].map(q => R(q[0] * 20 - 30, q[1] * 20 - 30, q[2] * 20, q[3] * 20, q[4])) },
+    { n: "Round houses", r: [ring(-34, 6, 18, Y), ring(34, 6, 18, Y), ring(0, -14, 15, Q), ring(0, 22, 6, W)] },
+    { n: "Eixample flat", r: [R(-62, -15, 26, 30, Y), R(-36, -15, 16, 18, W), R(-20, -15, 16, 18, Q), R(-4, -15, 12, 18, 0), R(8, -15, 16, 18, Q), R(24, -15, 16, 18, W), R(-36, 3, 76, 12, 0), R(40, -15, 24, 30, Y)] } ];
+  const plansScene = () => {
+    const plan = (g, P, o) => {                                  // o: grow 0..1 (rooms one by one), tilt 0..1 (plan to 3D), spin, rooms
+      const sq = 1 - .42 * o.tilt, H = 13 * o.tilt, cs = Math.cos(o.spin), sn = Math.sin(o.spin), sc = o.s || 1;
+      const pr = ([x, y], z = 0) => [80 + (x * cs - y * sn) * sc, 47 + (x * sn + y * cs) * sq * sc - z + H / 2];
+      if (o.rooms !== false) P.r.forEach((r, i) => { const a = cl(o.grow * (P.r.length + 1) - i); if (!r.c || a <= 0) return; g.fillStyle = r.c; A(g, a * (.75 - .2 * o.tilt), () => { path(g, r.p.map(q => pr(q))); g.fill(); }); });
+      const walls = []; P.r.forEach((r, i) => { if (cl(o.grow * (P.r.length + 1) - i) <= 0) return; r.p.forEach((q, j) => { const c = r.p[(j + 1) % r.p.length]; walls.push([q, c, pr(q)[1] + pr(c)[1]]); }); });
+      walls.sort((a, b) => a[2] - b[2]).forEach(([a, c]) => { const p = pr(a), q = pr(c), pz = pr(a, H), qz = pr(c, H);
+        if (H > .5) { g.fillStyle = "rgba(236,237,232,.16)"; path(g, [p, q, qz, pz]); g.fill(); }
+        g.strokeStyle = W; g.lineWidth = 1.3; path(g, [pz, qz], false); g.stroke(); if (H > .5) { path(g, [p, pz], false); g.stroke(); } });
+    };
+    return { D: [2.6, 2.6, 3.4, 4, 14], step(g, t, st, u) {
+      const sh = PLANS[0];
+      if (st === 0) {                                            // a map pin drops on a street
+        const d = out(u * 1.8), y = mix(-10, 40, d), b = 1 + .12 * Math.sin(t * 5) * (u > .5 ? 1 : 0);
+        g.strokeStyle = shade.G; g.lineWidth = 1.4; [[10, 72, 150, 72], [10, 84, 150, 84], [50, 72, 34, 58], [110, 72, 126, 58]].forEach(q => { path(g, [[q[0], q[1]], [q[2], q[3]]], false); g.stroke(); });
+        g.strokeStyle = Q; g.lineWidth = 1.3; A(g, cl((u - .4) * 4), () => { g.beginPath(); g.ellipse(80, 72, 16 * b, 5 * b, 0, 0, TAU); g.stroke(); });
+        g.fillStyle = Y; g.beginPath(); g.arc(80, y, 18, Math.PI * .86, Math.PI * 2.14); g.lineTo(80, y + 32); g.closePath(); g.fill(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(80, y, 7.5, 0, TAU); g.fill(); g.globalCompositeOperation = "source-over";
+      } else if (st === 1) {                                     // the shop's outline is drawn around it
+        const p = [[-46, -24], [46, -24], [46, 24], [-46, 24], [-46, -24]].map(q => [80 + q[0] * 1.35, 47 + q[1] * 1.35]), L = p.slice(1).map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1])), tot = L.reduce((a, b) => a + b, 0);
+        let m = io(u * 1.25) * tot; g.strokeStyle = Y; g.lineWidth = 2.6; g.beginPath(); g.moveTo(...p[0]); for (let i = 0; i < L.length && m > 0; i++) { const f = Math.min(1, m / L[i]); g.lineTo(mix(p[i][0], p[i + 1][0], f), mix(p[i][1], p[i + 1][1], f)); m -= L[i]; } g.stroke();
+      } else if (st === 2) plan(g, sh, { grow: io(u * 1.2), tilt: 0, spin: 0, s: 1.35 });
+      else if (st === 3) { const k = io(u * 2); plan(g, sh, { grow: 1, tilt: k, spin: -.5 * k + .12 * Math.sin(t * .6) * k, s: mix(1.35, 1.2, k) }); }
+      else { const n = PLANS.length - 1, q = Math.min(n - 1, Math.floor(u * n)), v = u * n - q, P = PLANS[q + 1], k = io((v - .42) * 3); plan(g, P, { grow: out(v * 3), tilt: k, spin: -.45 * k, s: 1.15 }); }
+    }, label: (st, u) => st === 4 ? "Every culture · " + PLANS[1 + Math.min(3, Math.floor(u * 4))].n : null };
+  };
+
+  /* 3. cities: how four kinds of city are drawn, then joined */
+  const fabric = (g, kind, t) => {                               // centred on 0,0; fills about 170 x 100
+    if (kind === 0) { g.save(); g.rotate(-Math.PI / 4); const B = 17, r = 6.6, c = 2.6;                  // Eixample: chamfered blocks round a patio, and the Diagonal
+      for (let i = -10; i <= 10; i++) for (let j = -10; j <= 10; j++) { const x = i * B, y = j * B; if (Math.abs((x - y * .42)) < 7) continue;
+        g.fillStyle = Y; path(g, [[x - r + c, y - r], [x + r - c, y - r], [x + r, y - r + c], [x + r, y + r - c], [x + r - c, y + r], [x - r + c, y + r], [x - r, y + r - c], [x - r, y - r + c]]); g.fill(); g.clearRect(x - 2.6, y - 2.6, 5.2, 5.2); } g.restore(); }
+    if (kind === 1) { g.save(); g.rotate(.12); g.fillStyle = W; for (let i = -7; i <= 7; i++) for (let j = -9; j <= 9; j++) { const x = i * 24, y = j * 9.5; if (Math.abs(x * .55 - y) < 4.5) continue; if (i >= -1 && i <= 0 && j >= -3 && j <= 1) { g.fillStyle = Q; } g.fillRect(x - 10, y - 3, 20, 6); g.fillStyle = W; } g.restore(); }
+    if (kind === 2) { g.fillStyle = Q; for (let n = 0; n < 7; n++) { const r0 = 14 + n * 19, r1 = r0 + 13, K = 12; for (let i = 0; i < K; i++) { const pad = 2.4, a0 = i / K * TAU + pad / r0, a1 = (i + 1) / K * TAU - pad / r0; g.beginPath(); g.arc(0, 0, r1, a0, a1); g.arc(0, 0, r0, a1, a0, true); g.closePath(); g.fill(); } } g.fillStyle = W; g.beginPath(); g.arc(0, 0, 5, 0, TAU); g.fill(); }
+    if (kind === 3) { g.save(); g.translate(0, -36); for (let n = 0; n < 10; n++) { const r0 = 10 + n * 14, r1 = r0 + 9, K = 5 + n * 2; g.fillStyle = n % 2 ? Q : W; for (let i = 0; i < K; i++) { const a0 = i / K * Math.PI + 1.1 / r0, a1 = (i + 1) / K * Math.PI - 1.1 / r0; g.beginPath(); g.arc(0, 0, r1, a0, a1); g.arc(0, 0, r0, a1, a0, true); g.closePath(); g.fill(); } } g.restore(); }
+  };
+  const citiesScene = () => ({ D: [4, 3.2, 3.2, 3.2, 6], step(g, t, st, u) {
+    if (st < 4) { g.save(); g.translate(80, 45); g.beginPath(); g.arc(0, 0, out(u * 1.2) * 150, 0, TAU); g.clip(); g.scale(mix(1.25, 1, out(u)), mix(1.25, 1, out(u))); fabric(g, st, t); g.restore(); return; }
+    const C = [[24, 30], [62, 60], [100, 30], [138, 60]], r = 21;
+    g.strokeStyle = W; g.lineWidth = 1.6; C.slice(1).forEach((c, i) => { const f = io((u - .12 * (i + 1)) * 6); if (f <= 0) return; path(g, [C[i], [mix(C[i][0], c[0], f), mix(C[i][1], c[1], f)]], false); g.stroke(); });
+    C.forEach((c, i) => { const f = out((u - .05 * i) * 6); if (f <= 0) return; g.save(); g.translate(...c); g.beginPath(); g.arc(0, 0, r * f, 0, TAU); g.clip(); g.clearRect(-30, -30, 60, 60); g.scale(.62, .62); fabric(g, i, t); g.restore(); g.strokeStyle = i ? W : Y; g.lineWidth = 1.5; g.beginPath(); g.arc(c[0], c[1], r * f + 1, 0, TAU); g.stroke(); });
+    if (u > .3) { g.fillStyle = Y; const f = (t * .5) % 3, i = Math.floor(f), a = C[i], b = C[i + 1], k = io(f - i); g.beginPath(); g.arc(mix(a[0], b[0], k), mix(a[1], b[1], k), 3, 0, TAU); g.fill(); }
+  } });
+
+  /* 4. data: the city's real empty shops, one layer after another, until only the candidates stay lit */
+  const dataScene = () => {
+    let pts = null, tiny = null;
+    const prep = () => { if (pts || !P || !P.length) return; const a = 44 * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), q = P.filter(r => r.x && r.y).map(r => ({ x: r.x * c + r.y * n, y: -(-r.x * n + r.y * c), r }));
+      const xs = q.map(o => o.x).sort((a, b) => a - b), ys = q.map(o => o.y).sort((a, b) => a - b), lo = v => v[Math.floor(v.length * .004)], hi = v => v[Math.floor(v.length * .996)], cx = (lo(xs) + hi(xs)) / 2, cy = (lo(ys) + hi(ys)) / 2, k = Math.max((hi(xs) - lo(xs)) / 136, (hi(ys) - lo(ys)) / 80);
+      pts = q.map(o => { const r = o.r; return { x: (o.x - cx) / k, y: (o.y - cy) / k, zone: r.housing === "YES", day: r.housing === "YES" && r.dl && (r.dl.cls === "G" || r.dl.cls === "B"), yes: ansKey(r) === "candidate" }; });
+      tiny = [pts, pts.filter(o => o.zone), pts.filter(o => o.day), pts.filter(o => o.yes)]; };
+    const COL = [W, Q, "#A6F0E6", Y];
+    return { D: [3, 3, 3, 6], prep, step(g, t, st, u) {
+      prep(); if (!tiny) return;
+      const col = st === 3 ? io((u - .1) * 3) : 0;               // at the end the sheets fall into one map
+      for (let i = 0; i <= st; i++) { const inn = i === st ? out(u * 1.8) : 1, gap = 20 * (1 - col), y = mix(76 - i * gap, 45, col) - (1 - inn) * 16, sq = mix(.3, 1, col), sx = mix(.82, 1, col);
+        const a = inn * (i === 3 ? 1 : 1 - col) * (i === st ? 1 : .75); if (a <= .01) continue;
+        A(g, a * (1 - col), () => { g.globalCompositeOperation = "destination-out"; path(g, [[80 - 68 * sx, y + 8], [80 - 50 * sx, y - 10], [80 + 68 * sx, y - 10], [80 + 50 * sx, y + 8]]); g.globalAlpha *= .75; g.fill(); g.globalCompositeOperation = "source-over"; g.globalAlpha /= .75; g.strokeStyle = shade.G; g.lineWidth = 1; g.stroke(); });
+        g.fillStyle = COL[i]; A(g, a * mix(.3, .62, col), () => tiny[i].forEach(o => g.fillRect(80 + o.x * sx - o.y * .25 * (1 - col) - .6, y + o.y * sq * mix(.75, 1, col) - .6, 1.3, 1.3))); }
+    }, label: st => { if (!tiny) return null; const f = n => n.toLocaleString("en-GB"); return st === 0 ? f(P.length) + " empty shops" : st === 3 ? "= " + f(tiny[3].length) + " candidates" : null; } };
+  };
+
+  /* the field of dots */
+  const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+  const FS = `precision highp float;uniform vec2 R,G,M;uniform float p,t,mf,sp;uniform sampler2D T;
+    float hs(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+    void main(){vec2 x=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec2 c=floor(x/p);float S=0.;vec3 C=vec3(0.);
+      for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){vec2 g=c+vec2(float(i),float(j));if(mod(g.x+g.y,2.)>.5)continue;
+        vec2 q=(g+.5)*p;vec4 v=texture2D(T,(g+.5)/G);float h=hs(g);vec2 d=q-M;float L=length(d)+.01;float f=mf*exp(-L*L/(sp*sp));q+=d/L*f*p*1.1;
+        float r=p*(.1+v.a*(.63+.17*h+.05*sin(t*1.6+h*6.28)))*(1.-.35*f);float w=exp(-(length(x-q)-r)/(p*.19));
+        S+=w;C+=w*mix(vec3(.17,.175,.165),v.rgb/max(v.a,.01),smoothstep(.04,.22,v.a));}
+      float d=-log(S+1e-9)*p*.19;float al=smoothstep(.8,-.8,d);gl_FragColor=vec4(C/(S+1e-9)*al,al);}`;
+  const glc = document.createElement("canvas"); let gl = null, U = {};
+  const initGL = () => { gl = glc.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true }); if (!gl) return false;
+    const sh = (k, src) => { const o = gl.createShader(k); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg); gl.useProgram(pg);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pg, 0, "a"); const l = gl.getAttribLocation(pg, "a"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+    ["R", "G", "M", "p", "t", "mf", "sp"].forEach(k => { U[k] = gl.getUniformLocation(pg, k); });
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); return true; };
+  glc.addEventListener("webglcontextlost", e => { e.preventDefault(); gl = null; }); glc.addEventListener("webglcontextrestored", () => { try { initGL(); } catch (e) { gl = null; } });
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const items = [...root.querySelectorAll(".wo")].map(el => {
+    const sc = { facade: facadeScene, plans: plansScene, cities: citiesScene, data: dataScene }[el.dataset.wo](), cv = el.querySelector("canvas"), sheet = document.createElement("canvas");
+    const steps = [...el.querySelectorAll(".wo-steps li")], names = steps.map(x => x.textContent), it = { el, sc, cv, c2: cv.getContext("2d"), sheet, g: sheet.getContext("2d", { willReadFrequently: true }), steps, names, T: 0, cur: null, on: false, m: [-1e4, -1e4], mf: 0, over: 0, cols: 0, rows: 0 };
+    cv.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const b = cv.getBoundingClientRect(); it.m = [e.clientX - b.left, e.clientY - b.top]; it.over = 1; }); cv.addEventListener("pointerleave", () => { it.over = 0; });
+    return it;
+  });
+  const size = it => { const W0 = it.cv.clientWidth, H0 = it.cv.clientHeight, dpr = Math.min(1.5, devicePixelRatio || 1); if (!W0 || !H0) return false;
+    const w = Math.round(W0 * dpr), h = Math.round(H0 * dpr); if (it.cv.width !== w || it.cv.height !== h) { it.cv.width = w; it.cv.height = h; const p = Math.max(3.4, Math.min(W0 / 160, H0 / 90)) * dpr; it.p = p; it.dpr = dpr; it.cols = Math.ceil(w / p); it.rows = Math.ceil(h / p); it.sheet.width = it.cols; it.sheet.height = it.rows; it.cur = new Float32Array(it.cols * it.rows * 4); it.tex = new Uint8Array(it.cols * it.rows * 4); }
+    return true; };
+  const frame = (it, dt, snap) => {
+    if (!size(it)) return; const D = it.sc.D, tot = D.reduce((a, b) => a + b, 0); it.T = (it.T + dt) % tot; let t = it.T, st = 0; while (t >= D[st]) t -= D[st++]; const u = t / D[st];
+    const g = it.g, { cols, rows } = it, s = Math.min(cols / (it.sc.w || 160), rows / 90); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cols, rows); g.globalAlpha = 1; g.lineCap = g.lineJoin = "round"; g.setTransform(s, 0, 0, s, (cols - 160 * s) / 2, (rows - 90 * s) / 2); it.sc.step(g, it.T, st, u);
+    const px = g.getImageData(0, 0, cols, rows).data, cur = it.cur, tex = it.tex, k = snap ? 1 : 1 - Math.exp(-dt * 8);
+    for (let i = 0; i < px.length; i += 4) { const a = px[i + 3] / 255; cur[i] += (px[i] * a - cur[i]) * k; cur[i + 1] += (px[i + 1] * a - cur[i + 1]) * k; cur[i + 2] += (px[i + 2] * a - cur[i + 2]) * k; cur[i + 3] += (px[i + 3] - cur[i + 3]) * k; tex[i] = cur[i]; tex[i + 1] = cur[i + 1]; tex[i + 2] = cur[i + 2]; tex[i + 3] = cur[i + 3]; }
+    it.mf += (it.over - it.mf) * (1 - Math.exp(-dt * 9));
+    const c2 = it.c2, w = it.cv.width, h = it.cv.height; c2.clearRect(0, 0, w, h);
+    if (gl) { if (glc.width !== w || glc.height !== h) { glc.width = w; glc.height = h; } gl.viewport(0, 0, w, h); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, tex);
+      gl.uniform2f(U.R, w, h); gl.uniform2f(U.G, cols, rows); gl.uniform2f(U.M, it.m[0] * it.dpr, it.m[1] * it.dpr); gl.uniform1f(U.p, it.p); gl.uniform1f(U.t, it.T); gl.uniform1f(U.mf, it.mf); gl.uniform1f(U.sp, 80 * it.dpr); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); c2.drawImage(glc, 0, 0); }
+    else for (let y = 0; y < rows; y++) for (let x = y % 2; x < cols; x += 2) { const i = (y * cols + x) * 4, a = tex[i + 3] / 255; c2.fillStyle = a > .05 ? `rgb(${tex[i] / a | 0},${tex[i + 1] / a | 0},${tex[i + 2] / a | 0})` : "#2b2d2a"; c2.beginPath(); c2.arc((x + .5) * it.p, (y + .5) * it.p, it.p * (.1 + .68 * a), 0, TAU); c2.fill(); }   // no WebGL: plain dots
+    it.steps.forEach((li, i) => { li.classList.toggle("on", i === st); const tx = (i === st && it.sc.label && it.sc.label(st, u)) || it.names[i]; if (li.textContent !== tx) li.textContent = tx; });
+  };
+  let raf = 0, last = 0, ready = false;
+  const tick = now => { raf = 0; const live = items.filter(i => i.on); if (!live.length || document.hidden) return; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; live.forEach(i => frame(i, dt)); raf = requestAnimationFrame(tick); };
+  const wake = () => { if (!ready) { ready = true; try { initGL(); } catch (e) { gl = null; console.warn("working on:", e.message); } }
+    if (still.matches) { items.filter(i => i.on).forEach(i => { i.T = i.sc.D.reduce((a, b) => a + b, 0) - .4; frame(i, 0, true); }); return; }   // less motion asked: the last picture, still
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const obs = new IntersectionObserver(es => { es.forEach(e => { const it = items.find(i => i.cv === e.target); if (e.isIntersecting && !it.on && !still.matches) it.T = 0; it.on = e.isIntersecting; }); if (items.some(i => i.on)) wake(); }, { threshold: .15 });
+  items.forEach(i => obs.observe(i.cv)); document.addEventListener("visibilitychange", wake); addEventListener("resize", () => { if (still.matches) wake(); });
+  window.WO_items = items; window.WO_frame = frame;
+})();
 </script>
