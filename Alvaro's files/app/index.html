@@ -2984,12 +2984,20 @@ function miniViewer(canvas, box) {
         mesh.userData.shop = !!sd.shop; group.add(mesh);
       });
       restyle(group);
-      group.children.filter(o => o.userData.shop).forEach(o => {   // the shop: see-through yellow, black outline (Alvaro, 8 Dec)
-        o.material = new THREE.MeshBasicMaterial({ color: 0xE5FF00, side: THREE.DoubleSide, transparent: true, opacity: 0.5, depthWrite: false }); o.castShadow = false; o.renderOrder = 5;
-        const ink = new THREE.MeshBasicMaterial({ color: 0x111211, transparent: true, depthTest: false }), q = new THREE.EdgesGeometry(o.geometry, 25).attributes.position, up = new THREE.Vector3(0, 1, 0);
+      group.children.filter(o => o.userData.shop).forEach(o => {   // the shop: see-through yellow with depth (Alvaro, 8 Dec): each side its own shade, the far edges faint
+        const n = o.geometry.attributes.normal, col = new Float32Array(n.count * 3), c0 = new THREE.Color(0xE5FF00);
+        for (let i = 0; i < n.count; i++) { const k = Math.abs(n.getZ(i)) > 0.7 ? 1 : 0.62 + 0.28 * Math.abs(n.getX(i)); col.set([c0.r * k, c0.g * k, c0.b * k], i * 3); }
+        o.geometry.setAttribute("color", new THREE.BufferAttribute(col, 3)); o.castShadow = false;
+        const face = (side, opacity) => new THREE.MeshBasicMaterial({ vertexColors: true, side, transparent: true, opacity, depthWrite: false });
+        o.material = face(THREE.BackSide, 0.3); o.renderOrder = 5;                                       // far sides first
+        const add = (m, ro) => { const x = new THREE.Mesh(o.geometry, m); x.renderOrder = ro; o.add(x); };
+        add(new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }), 7);   // no colour: only hides the far edges from the strong line
+        add(face(THREE.FrontSide, 0.38), 6);
+        const ink = new THREE.MeshBasicMaterial({ color: 0x111211, transparent: true, depthWrite: false }), far = new THREE.MeshBasicMaterial({ color: 0x111211, transparent: true, opacity: 0.28, depthTest: false, depthWrite: false });
+        const q = new THREE.EdgesGeometry(o.geometry, 25).attributes.position, up = new THREE.Vector3(0, 1, 0);
         const rad = Math.max(0.06, new THREE.Box3().setFromObject(group).getSize(new THREE.Vector3()).length() * 0.0025);
         for (let i = 0; i < q.count; i += 2) { const a = new THREE.Vector3().fromBufferAttribute(q, i), c = new THREE.Vector3().fromBufferAttribute(q, i + 1), d = c.clone().sub(a), L = d.length(); if (L < 0.01) continue;
-          const t = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, L, 6), ink); t.position.copy(a).add(c).multiplyScalar(0.5); t.quaternion.setFromUnitVectors(up, d.normalize()); t.renderOrder = 6; o.add(t); }
+          [[far, rad * 0.6, 6], [ink, rad, 8]].forEach(([m, w, ro]) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(w, w, L, 6), m); t.position.copy(a).add(c).multiplyScalar(0.5); t.quaternion.setFromUnitVectors(up, d.clone().normalize()); t.renderOrder = ro; o.add(t); }); }
       });
       scene.add(group);
       const b = new THREE.Box3().setFromObject(group), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length() || 10;
