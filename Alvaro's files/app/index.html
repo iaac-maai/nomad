@@ -1363,7 +1363,7 @@ body.simple .rb[data-tab="city"] { display: none }
 .lp-foot { margin-top: auto; padding-top: 8px }
 .rp-sec.tab .rp-min { display: none } .rp-sec.tab > .rp-t { cursor: default } .rp-sec.peeking .rp-tb { visibility: hidden }
 .acc-b, .rp-body { font-size: 13px } .acc-b .lede, .acc-b .hint2, .acc-b p, .acc-b label, .rp-body p, .rp-body .hint2, .rp-body dd, .rp-body .meta { font-size: 13px; line-height: 1.45 }
-.lawgo { display: inline-grid; place-items: center; min-height: 36px; padding: 0 14px; border-radius: 8px; background: var(--neon); color: #111211; text-decoration: none; font: 700 13px var(--body) }
+.lawbtn { display: inline-grid; place-items: center; min-height: 36px; padding: 0 14px; border-radius: 8px; background: var(--neon); color: #111211; text-decoration: none; font: 700 13px var(--body) }
 .rsz-l { left: calc(var(--rail) + var(--lpw) - 5px); display: none } .rsz-r { right: calc(var(--rail) + var(--rpw) - 5px) } .rsz { z-index: 11 }
 .app.lp-on .rsz-l { display: block } .app.lp-peek .rsz-l, .app.rp-peek .rsz-r { display: none }
 /* owners / city, small, in the top bar */
@@ -1390,6 +1390,26 @@ body:not([data-view="app"]) .prefs .lp-who { display: none }
   .app .rp { display: flex !important; flex-direction: column; overflow: hidden } .rp-b { min-height: 0 } .lp-foot { display: none }
   .acc-b input, .acc-b select, .rp select { font-size: 16px !important }
 }
+/* ===== video 8 Dec 00:46: scrollbar beside the circles, one look for the main buttons (yellow line, fills yellow on hover), yellow right circles ===== */
+@media (min-width: 901px) { .lp { direction: rtl } .lp > * { direction: ltr } }
+.rail-r .rb { --c: var(--neon) }
+.acc .answer .addr { font: 700 15px/1.25 var(--display) } .acc .answer .next:empty { display: none }
+.acc .acc-next .go, .acc .wstep .reqrow #go, .acc .wstep .reqrow #viewlay { border: 1.5px solid var(--neon) !important; border-radius: 10px; color: var(--ink); background: linear-gradient(var(--neon), var(--neon)) 0 0 / 0% 100% no-repeat color-mix(in srgb, var(--neon) 14%, var(--sheet)); box-shadow: none !important; transition: background-size 240ms var(--out), color 140ms ease, transform 140ms var(--out) }
+.acc .acc-next .go { width: 100%; min-height: 40px }
+.acc .wstep .reqrow #go:disabled { opacity: .6 }
+.acc .go:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+@media (hover: hover) and (pointer: fine) { .acc .acc-next .go:hover, .acc .wstep .reqrow #go:not(:disabled):hover, .acc .wstep .reqrow #viewlay:hover { background-size: 100% 100%; color: #111211 } }
+.acc .acc-next .go:active, .acc .wstep .reqrow #go:active, .acc .wstep .reqrow #viewlay:active { background-size: 100% 100%; color: #111211; transform: scale(.98) }
+.forshop .chip { min-height: 22px; padding: 0 8px; font-size: 11px; border-width: 1px }
+.lp .stepper { border-width: 1px } .lp .stepper button { width: 22px; min-height: 22px; font-size: 12px } .lp .stepper output { min-width: 22px; padding: 0; font-size: 12px; line-height: 22px }
+.lp .reqtype { grid-template-columns: 84px auto minmax(0, 1fr) }
+.lp input[type=range], .rp input[type=range] { accent-color: var(--neon) }
+/* Your homes: the 3D ends early enough to show its buttons and the start of the checks */
+.sv-homes { padding-top: 14px } .sv-homes .hv .viewer .stage { height: max(260px, calc(100dvh - 285px)) }
+.cards .lawgo { display: inline-block; padding: 1px 7px; border: 1px solid var(--neon); border-radius: 6px; background: #111211; color: var(--ink); font: 500 10.5px/1.5 var(--body); transition: background-color 140ms ease, color 140ms ease }
+.cards li[data-law]:focus-visible .lawgo { background: var(--neon); color: #111211 }
+@media (hover: hover) and (pointer: fine) { .cards .lawgo:hover { background: var(--neon); color: #111211 } }
+@media (pointer: coarse) { .lp .stepper button { width: 32px; min-height: 32px } .lp .stepper output { line-height: 32px } }
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -1458,6 +1478,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     </nav>
     <nav class="rail rail-r" aria-label="About this place">
       <button type="button" class="rb" data-tab="rpbldg" aria-expanded="false" aria-controls="rpbldg"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V6l7-3 7 3v14M3 20h18M9.5 20v-4h5v4M9 9h1M14 9h1M9 12.5h1M14 12.5h1"/></svg></span><span class="rn">Building</span></button>
+      <button type="button" class="rb" data-tab="rplay" aria-expanded="false" aria-controls="rplay"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 11h9M13 4v16M13 15h7"/></svg></span><span class="rn">Your layouts</span></button>
       <button type="button" class="rb" data-tab="rpgreen" aria-expanded="false" aria-controls="rpgreen"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 16c-4 0-6-3-6-6a6 6 0 0 1 12 0c0 3-2 6-6 6z"/></svg></span><span class="rn">Green spaces</span></button>
       <button type="button" class="rb" data-tab="rpprices" aria-expanded="false" aria-controls="rpprices"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8.5 8.5-9 9z"/><circle cx="8" cy="8" r="1.4"/></svg></span><span class="rn">Housing prices</span></button>
       <button type="button" class="rb" data-tab="rpsust" aria-expanded="false" aria-controls="rpsust"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-3 2-7 8-9M6 16C3 9 9 4 20 4c0 11-5 16-12 13"/></svg></span><span class="rn">Sustainability</span></button>
@@ -1490,7 +1511,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <div class="acc-b" id="check-b" hidden>
         <div class="search">
           <label for="q">Address or cadastral reference</label>
-          <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="València 640" aria-autocomplete="list" aria-controls="sugg">
+          <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Type your address..." aria-autocomplete="list" aria-controls="sugg">
           <ul class="sugg" id="sugg" role="listbox" hidden></ul>
         </div>
         <div class="examples" hidden>Try: <button class="chip" data-ex="València 640">València 640</button><button class="chip" data-ex="Gaiarre 84">Gaiarre 84</button><button class="chip" id="ex-check">a 22@ shop</button><button class="chip" id="ex-no">a shop that cannot</button></div>
@@ -1523,7 +1544,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
               <label><input type="radio" name="scheme" value="shared"> shared-space homes: small private homes (24 m² and up) with shared living rooms and kitchens</label>
               <details class="more"><summary>What are shared-space homes?</summary><p class="hint2">Shared-space homes ("allotjaments amb espais comuns complementaris", Llei 18/2007 art. 18 bis): a fast, small-home route for people who need a home now. The whole shop stays one property. In Barcelona each home needs 40 m² of private space plus its share of the shared rooms. Density may be exceeded for homes for groups needing social attention (MPGM 2004 DA2). "Temporary protection housing" is only allowed on public land for facilities, not in a private shop.</p></details></div>
             <div class="weights" id="wts" hidden><p class="hint2"><b>Five layouts, each made for one thing.</b> 1 The flats you asked for. 2 As many homes as fit. 3 How well real plans fit. 4 Best circulation. 5 Most daylight. Every one must pass the same rules.</p></div>
-            <div class="reqrow"><button class="go" id="go">Make the layouts</button><button type="button" class="go" id="viewlay">View layouts</button><span id="status" class="hint2" aria-live="polite"></span></div></li>
+            <div class="reqrow"><button class="go" id="go">Make layouts</button><button type="button" class="go" id="viewlay">View layouts</button><span id="status" class="hint2" aria-live="polite"></span></div></li>
           <li class="wstep" id="w3" hidden><div class="agent" id="agent" hidden>
               <h4>Ask NOMAD</h4>
               <p class="hint2">Ask for changes in plain words, for example "make it all 2-bedroom flats", "favour more homes", or "in every flat, use the plan that stretched least". NOMAD's assistant changes the request, makes the layouts and swaps plans for you. It runs on your own Claude account.</p>
@@ -1576,7 +1597,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="lawbox-b"><span class="at"><b>Laws</b></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="lawbox-b" hidden>
         <p class="lede">Every law NOMAD uses, in one book, with the exact sentence behind each rule.</p>
-        <a class="go lawgo" href="#rules">Open the law book</a>
+        <a class="go lawbtn" href="#rules">Open the law book</a>
       </div>
     </section>
     <p class="lp-foot">NOMAD is a research prototype: a first check, not a licence. <a href="#sources">Sources and licences</a></p>
@@ -1601,7 +1622,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     </div>
 
     <div class="sv sv-homes" id="homes">
-      <div class="homes-empty" id="homesempty"><p class="fig"><b>FIG.4</b>&nbsp; your homes</p><h3>No layouts yet</h3><p class="hint2">Open <b>Your homes</b> and press <b>Make the layouts</b>. The plans, the 3D model and every rule check appear here.</p><button type="button" class="go" data-open="design">Go to Your homes</button></div>
+      <div class="homes-empty" id="homesempty"><p class="fig"><b>FIG.4</b>&nbsp; your homes</p><h3>No layouts yet</h3><p class="hint2">Open <b>Your homes</b> and press <b>Make layouts</b>. The plans, the 3D model and every rule check appear here.</p><button type="button" class="go" data-open="design">Go to Your homes</button></div>
       <div class="detail ws hv" id="ddetail" hidden>
         <div class="viewer panel"><div class="fig" id="dviewfig"><b>FIG.4</b>&nbsp; 3D</div>
           <div class="stage" id="dstage"><canvas id="dthree" role="img" aria-label="3D model of the selected layout. The plans and rule cards give the same information as text."></canvas><span class="hint">drag to turn · scroll to zoom</span><div class="hv-rsz" id="hvrsz" role="separator" aria-orientation="horizontal" aria-label="Drag to make the 3D taller or shorter" tabindex="0"></div></div>
@@ -1623,7 +1644,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <section class="rp-sec rp-sel" id="rpopts"><h3 class="rp-t">Layout options <small>pick one to see it</small></h3><div class="hv-opts" id="dopts" role="group" aria-label="Pick a layout"></div><h4 class="rp-sub">Other plans <small>pick one to see it in 3D</small></h4><div id="dgal" class="gal"></div></section>
       <section class="rp-sec rp-sel" id="rpcmp"><h3 class="rp-t">Compare the options <small>side by side</small></h3><div id="dcmp"></div></section>
       <section class="rp-sec tab" id="rpbldg"><h3 class="rp-t">The building</h3><div id="bldgcol"><p class="cs-empty">Type an address in Your shop, or click a building on the map.</p></div></section>
-      <section class="rp-sec" id="rplay" hidden><h3 class="rp-t"><span class="rp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 11h9M13 4v16M13 15h7"/></svg></span>Your layouts <small>click one to see it</small></h3>
+      <section class="rp-sec tab" id="rplay"><h3 class="rp-t"><span class="rp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 11h9M13 4v16M13 15h7"/></svg></span>Your layouts <small>click one to see it</small></h3>
       <div id="dsimple" class="simpleans" aria-live="polite"></div>
       <div id="dres"><p class="hint2" data-t="res_hint">The shop as it is and its layouts appear here.</p></div>
       <div class="reqrow" id="dacts" hidden><button type="button" class="chip" id="dsave" data-t="save">Save this shop</button><button type="button" class="chip" id="dpdf" data-t="report">Download the report (PDF)</button><button type="button" class="chip" data-st-go="homes">See it in full ↗</button><span id="dactmsg" class="hint2" aria-live="polite"></span></div>
@@ -1940,7 +1961,7 @@ function show(r) {
         ${r.dl ? `<dt>DAYLIGHT</dt><dd>${dlHtml(r.dl)} <span class="meta">(${dlThreshold()}; ${dlClasses()}. ${dlNote()})</span></dd>` : ""}
         ${r.shops != null ? `<dt>STREET LIFE</dt><dd>${r.shops} shops within 100 m <span class="meta">(city median 16)</span></dd>` : ""}
 </dl><div id="facts" class="facts"></div></details>
-    <div class="next">${r.housing === "YES" ? "Homes are allowed in this zone. Next: see which homes fit." :
+    <div class="next">${r.housing === "YES" ? "" :
       r.housing === "CHECK" ? "Maybe: this zone's own plan decides. Ask the Ajuntament, or see which homes would fit." :
       "This zone does not take homes. Try another shop."}${others ? ` <span class="meta">${others} more empty premises share this cadastral reference.</span>` : ""}</div>`;
   bldgBox(r.ref ? "" : "This premises has no cadastral reference, so NOMAD has no building to draw.");
@@ -2192,7 +2213,7 @@ async function showBuilding(ref, prem) {
   const hAt = k => fac && k >= 0 && k < fac.lines.length ? (k + 1 < fac.lines.length ? fac.lines[k + 1] : fac.h) - fac.lines[k] - 0.1 : 2.9;
   if (fac && SHOW_FACADE) box.insertAdjacentHTML("beforeend", facadeHtml(fac));
   const solids = sel => floors.flatMap(f => f.units.map(u => ({ pts: u.pts.map(q => [q[0] - x0, q[1] - y0]), z0: zAt(f.k), h: hAt(f.k),
-    rgb: u === mine ? (mine.piece ? [229, 255, 0] : [192, 112, 79]) : b.source === "units" ? unitKind(u)[2] : [226, 222, 213], alpha: f.k === sel || u === mine ? 1 : 0.28 })));
+    rgb: b.source === "units" ? unitKind(u)[2] : [226, 222, 213], shop: u === mine, alpha: f.k === sel && !(mine && f.units.includes(mine)) ? 1 : 0.28 })));   // the floor of the shop is see-through, so the shop shows
   const facSolids = fac && fac.lr && b.origin ? facadeSolids(fac, [b.origin[0] + x0, b.origin[1] + y0]) : [];
   const drawFloor = k => {
     const f = floors.find(q => q.k === k) || floors[0];
@@ -2960,9 +2981,16 @@ function miniViewer(canvas, box) {
         mats[key] = mats[key] || new THREE.MeshLambertMaterial({ color: new THREE.Color(`rgb(${sd.rgb.join(",")})`), transparent: (sd.alpha || 1) < 1, opacity: sd.alpha || 1, side: THREE.DoubleSide });
         const mesh = new THREE.Mesh(geo, mats[key]);
         mesh.rotation.x = -Math.PI / 2; mesh.position.y = sd.z0;
-        group.add(mesh);
+        mesh.userData.shop = !!sd.shop; group.add(mesh);
       });
       restyle(group);
+      group.children.filter(o => o.userData.shop).forEach(o => {   // the shop: see-through yellow, black outline (Alvaro, 8 Dec)
+        o.material = new THREE.MeshBasicMaterial({ color: 0xE5FF00, side: THREE.DoubleSide, transparent: true, opacity: 0.5, depthWrite: false }); o.castShadow = false; o.renderOrder = 5;
+        const ink = new THREE.MeshBasicMaterial({ color: 0x111211, transparent: true, depthTest: false }), q = new THREE.EdgesGeometry(o.geometry, 25).attributes.position, up = new THREE.Vector3(0, 1, 0);
+        const rad = Math.max(0.06, new THREE.Box3().setFromObject(group).getSize(new THREE.Vector3()).length() * 0.0025);
+        for (let i = 0; i < q.count; i += 2) { const a = new THREE.Vector3().fromBufferAttribute(q, i), c = new THREE.Vector3().fromBufferAttribute(q, i + 1), d = c.clone().sub(a), L = d.length(); if (L < 0.01) continue;
+          const t = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, L, 6), ink); t.position.copy(a).add(c).multiplyScalar(0.5); t.quaternion.setFromUnitVectors(up, d.normalize()); t.renderOrder = 6; o.add(t); }
+      });
       scene.add(group);
       const b = new THREE.Box3().setFromObject(group), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length() || 10;
       const keep = fitAt && Math.abs(fitAt.s - s) / s < 0.3;   // same shop: keep the camera where you left it (walls/zoning, another option)
@@ -3075,17 +3103,17 @@ async function initDesign() {
   $("#go").addEventListener("click", makeLayouts);
   (() => {                                                         // the 3D's bottom edge: drag to make it taller or shorter (kept; double-click resets)
     const h = $("#hvrsz"), st = $("#dstage"), set = (v, keep) => { v = Math.round(Math.max(220, Math.min(innerHeight * 1.5, v))); st.style.height = v + "px";
-      if (keep) try { localStorage.setItem("nomad-3dh", v); } catch (e) {} };
-    try { const v = +localStorage.getItem("nomad-3dh"); if (v) set(v); } catch (e) {}
+      if (keep) try { localStorage.setItem("nomad-3dh2", v); } catch (e) {} };
+    try { const v = +localStorage.getItem("nomad-3dh2"); if (v) set(v); } catch (e) {}
     h.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId); h.classList.add("on");
       const y0 = e.clientY, h0 = st.getBoundingClientRect().height, mv = ev => set(h0 + ev.clientY - y0);
       const up = () => { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.classList.remove("on"); set(st.getBoundingClientRect().height, true); };
       h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); });
     h.addEventListener("keydown", e => { const d = e.key === "ArrowUp" ? -30 : e.key === "ArrowDown" ? 30 : 0; if (d) { e.preventDefault(); set(st.getBoundingClientRect().height + d, true); } });
-    h.addEventListener("dblclick", () => { st.style.removeProperty("height"); try { localStorage.removeItem("nomad-3dh"); } catch (e) {} });
+    h.addEventListener("dblclick", () => { st.style.removeProperty("height"); try { localStorage.removeItem("nomad-3dh2"); } catch (e) {} });
   })();
   $("#tochecks").addEventListener("click", () => $("#wp-0").scrollIntoView({ behavior: "smooth", block: "start" }));
-  $("#viewlay").addEventListener("click", () => setStage("homes"));   // the homes view: the 3D, the options and the checks
+  $("#viewlay").addEventListener("click", () => { setStage("homes"); $("#homes").scrollTop = 0; });   // the homes view: the 3D, the options and the checks
   $("#ownfile").addEventListener("change", addOwnPlans); drawOwn(); startAgent(); initPolicy();
   document.querySelectorAll("#wts input[type=range]").forEach(i => i.addEventListener("input", () => setShare(i.id.slice(2), +i.value)));
   $("#dv-walls").addEventListener("click", () => { dMode = "walls"; drawDesignDetail(); });
@@ -3201,12 +3229,13 @@ async function shopMarks(ref, r, foot, ghost) {                 /* doors and ent
   return { ghost: ghost && foot ? foot.outline : null, marks };
 }
 async function makeLayouts() {
-  if (!dShop) { $("#status").textContent = "Pick a shop in step 1 first."; return; }
+  if (!dShop) { $("#status").textContent = "Pick a shop in Your shop first."; return; }
   const mix = Object.fromEntries(Object.entries(want).filter(([, v]) => v > 0));
   if (!Object.keys(mix).length) { $("#status").textContent = "Ask for at least one flat."; return; }
   const go = $("#go"); go.disabled = true;
+  if (stageNow() !== "homes") { rpOpen(true); tabSet("rplay", true); tabGo("rplay"); }   // the circle 'Your layouts' opens (Alvaro, 8 Dec)
   const t0 = performance.now();
-  const wait = () => { $("#status").textContent = `NOMAD is drawing the layouts… ${Math.round((performance.now() - t0) / 1000)} s (usually 1 to 3 minutes)`; };
+  const wait = () => { $("#dsimple").textContent = "Drawing your layouts…"; $("#dres").innerHTML = ""; $("#status").textContent = `NOMAD is drawing the layouts… ${Math.round((performance.now() - t0) / 1000)} s (usually 1 to 3 minutes)`; };
   wait();
   const tick = setInterval(wait, 1000);
   try {
@@ -3231,7 +3260,7 @@ async function makeLayouts() {
     drawDesign();
   } catch (e) {
     $("#status").textContent = "NOMAD could not run here: " + e.message.slice(-300); console.error(e.message);
-  } finally { go.disabled = false; clearInterval(tick); }
+  } finally { go.disabled = false; clearInterval(tick); if ($("#dsimple").textContent === "Drawing your layouts…") $("#dsimple").textContent = $("#status").textContent; }
 }
 /* your own plans (src/library/own_plans.py): read and checked in the worker, kept in this browser, used by the layouts */
 let ownPlans = [];
@@ -3257,7 +3286,7 @@ async function addOwnPlans(e) {
       else out.push(`${p.name}: ${p.message}`);
     });
     saveOwn(); drawOwn();
-    msg.textContent = out.join(" · ") + (ownPlans.length ? " Make the layouts again to use it." : "");
+    msg.textContent = out.join(" · ") + (ownPlans.length ? " Press Make layouts again to use it." : "");
   } catch (err) { msg.textContent = "Could not read the plan: " + err.message.slice(-200); }
   e.target.value = "";
 }
@@ -3275,8 +3304,7 @@ function drawDesign() {
   $("#dres").querySelector(".dplans").onclick = e => { const b = e.target.closest("button"); if (b) { dSel = +b.dataset.k; drawDesign(); } };
   $("#ddetail").hidden = false; $("#homesempty").hidden = true;
   const ht = $('.st-tabs [data-st="homes"]'); if (ht) ht.classList.add("has");
-  $("#rplay").hidden = false;
-  if (SHELL.ready && !SHELL.laidOut) { SHELL.laidOut = true; rpOpen(true); requestAnimationFrame(() => $("#rplay").scrollIntoView({ behavior: "smooth", block: "start" })); }
+  if (SHELL.ready && !SHELL.laidOut) { SHELL.laidOut = true; rpOpen(true); if (stageNow() !== "homes") { tabSet("rplay", true); tabGo("rplay"); } }
   drawDesignDetail();
   renderExtras();
   try { bookMarks(); const m = $("#bkmarks"); if (m && $("#dlaws")) $("#dlaws").innerHTML = m.innerHTML; } catch (e) { console.error(e); }
@@ -4052,7 +4080,7 @@ const I18N = {
     s_no: a => `No: ${a} cannot become homes as it is.`, s_why: "Why:", law_show: "Show the law", law_hide: "Hide the law",
     v_title: "Rough value", v_price: "Asking price nearby (2018, ground-floor flats)", v_homes: "Homes (rough estimate)", v_value: "Value of the homes",
     v_cost: "Your cost of the works (€ per m²)", v_margin: "Value minus works", v_note: "2018 asking prices of ground-floor flats within 800 m (idealista18, ODbL). Not today's market: a first order of magnitude.",
-    no_saved: "Nothing saved yet. Make the layouts for a shop and press “Save this shop”.", compare: "Compare", saved_ok: "Saved.", saved_local: "Saved in this browser only.",
+    no_saved: "Nothing saved yet. Make layouts for a shop and press “Save this shop”.", compare: "Compare", saved_ok: "Saved.", saved_local: "Saved in this browser only.",
     rep_ok: "Report ready.", rep_no: "This view cannot save files.", del: "Remove" },
   ca: { nav_flow: "Procés", g_find: "Troba i comprova", g_design: "Disseny", g_report: "Informe", g_evid: "Proves", g_rules: "Normes", g_how: "Com funciona", nav_check: "Consulta una adreça", nav_design: "Dissenya habitatges", nav_saved: "Desats", nav_city: "Ciutat en 3D", nav_real: "Locals reals",
     or_test: "O un local de prova:", upload_sum: "O puja un plànol del teu local", up_len: "Longitud de la façana al carrer, en blau (m)", up_use: "Fes servir aquest plànol", up_draw: "Contorn erroni? Dibuixa'l", up_drawhint: "Fes clic a cada cantonada del local. Fes clic al punt blau gran per tancar el contorn.",
@@ -5011,21 +5039,22 @@ function setAcc(a, open) {
 }
 /* ---------- the circles (video 7 Dec): hover previews a tab, a click opens it in the stack, a click on an open tab goes to it,
    and one more click closes it. Left tabs are the .acc boxes, right tabs the .rp-sec.tab boxes ---------- */
+const ONMAP = ["rpbldg", "rplay"];                              // tabs whose place is taken by other boxes in Your homes
 const TAB = { last: {}, peek: null, t: 0, sig: "" };
 const tabSide = id => id.startsWith("rp") ? "r" : "l", isPhone = () => matchMedia("(max-width: 900px)").matches;
 const tabBox = side => $(side === "l" ? "#lp" : "#rp .rp-b");
 function tabOn(id) {
   const e = document.getElementById(id), app = $("#app"); if (!e.classList.contains("open")) return false;
   if (tabSide(id) === "l") return stageNow() !== "homes" || id === "design";
-  return app.classList.contains("rp-on") && !(id === "rpbldg" && stageNow() === "homes");
+  return app.classList.contains("rp-on") && !(ONMAP.includes(id) && stageNow() === "homes");
 }
 function tabSync() {                                             // the panels and the circles follow the open tabs
   const app = $("#app"); if (!app) return;
   const L = ["city", "check", "design", "saved", "policy", "lawbox"].some(tabOn);
   app.classList.toggle("lp-on", L);
   if (app.classList.contains("rp-on") && SHELL.ready) {
-    const homes = stageNow() === "homes", vis = [...document.querySelectorAll("#rp .rp-sec")].some(x => x.classList.contains("tab") ? x.classList.contains("open") && !(homes && x.id === "rpbldg")
-      : !x.hidden && (x.id === "rplay" ? !homes : homes && !$("#ddetail").hidden));
+    const homes = stageNow() === "homes", vis = [...document.querySelectorAll("#rp .rp-sec")].some(x => x.classList.contains("tab") ? x.classList.contains("open") && !(homes && ONMAP.includes(x.id))
+      : !x.hidden && homes && !$("#ddetail").hidden);
     if (!vis) { app.classList.remove("rp-on"); $("#rp").hidden = true; }
   }
   document.querySelectorAll(".rb").forEach(b => b.setAttribute("aria-expanded", tabOn(b.dataset.tab)));
@@ -5046,15 +5075,16 @@ const tabSeen = id => Math.abs(document.getElementById(id).getBoundingClientRect
 function tabClick(id) {
   peekEnd();
   const left = tabSide(id) === "l";
+  if (id === "rplay" && stageNow() === "homes" && !$("#ddetail").hidden) { rpOpen(true); tabGo("rpopts"); return; }   // in Your homes: the layout options
   if (tabOn(id)) {
     if (TAB.last[tabSide(id)] === id || tabSeen(id)) { if (left) { setAcc(document.getElementById(id), false); history.replaceState(null, "", location.pathname + location.search); } else tabSet(id, false); }
     else tabGo(id);
   } else if (left) openStep(id);
-  else { if (id === "rpbldg" && stageNow() === "homes") setStage("map2d"); tabSet(id, true); tabGo(id); }
+  else { if (ONMAP.includes(id) && stageNow() === "homes") setStage("map2d"); tabSet(id, true); tabGo(id); }
 }
 function peekStart(id) {
   if (TAB.peek === id) return; peekEnd();
-  if (tabOn(id) || isPhone() || (id === "rpbldg" && stageNow() === "homes")) return;
+  if (tabOn(id) || isPhone() || (ONMAP.includes(id) && stageNow() === "homes")) return;
   const e = document.getElementById(id), app = $("#app"), side = tabSide(id), box = tabBox(side);
   TAB.peek = id; TAB.top = box.scrollTop; e.classList.add("peeking"); app.classList.add(side + "p-peek");
   if (side === "l") $("#" + e.querySelector(".acc-h").getAttribute("aria-controls")).hidden = false; else $("#rp").hidden = false;
@@ -5101,7 +5131,7 @@ function openStep(id, opt = {}) {
 function rpOpen(on = true) {
   const app = $("#app"), rp = $("#rp"); if (!app || !rp) return;
   app.classList.toggle("rp-on", on); rp.hidden = !on;
-  if (on) { if (isPhone()) closeLeft(); if (stageNow() !== "homes" && $("#rplay").hidden && !$("#rp .rp-sec.tab.open")) tabSet("rpbldg", true); }
+  if (on) { if (isPhone()) closeLeft(); if (stageNow() !== "homes" && !$("#rp .rp-sec.tab.open")) tabSet("rpbldg", true); }
   else document.querySelectorAll("#rp .rp-sec.tab.open").forEach(x => x.classList.remove("open"));
   tabSync();
   setTimeout(() => dispatchEvent(new Event("resize")), 320);    // the map and the 3D views take the new width
