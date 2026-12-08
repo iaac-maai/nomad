@@ -1440,6 +1440,10 @@ section.sheet.wx { padding: 0; height: 640vh }
 .wx-nav { position: absolute; right: max(24px, calc(50% - 620px)); bottom: clamp(40px, 12vh, 130px); display: grid; justify-items: end; gap: 4px }
 .wx-nav button { all: unset; cursor: pointer; padding: 6px 0; font: 500 12px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); transition: color 160ms ease }
 .wx-nav button.on { color: var(--neon) } .wx-nav button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px }
+.wx-fls { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
+.wx-fl { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; font: 600 26px/44px var(--mono); text-transform: uppercase; white-space: nowrap; color: var(--neon); opacity: 0; transition: opacity 500ms var(--out) } .wx-fl.on { opacity: 1 }
+.wx-leg { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 5px; font: 500 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink) }
+.wx-leg li { display: flex; align-items: center; gap: 9px; opacity: .22; transition: opacity 500ms ease } .wx-leg li.on { opacity: 1 } .wx-leg i { width: 8px; height: 8px; border-radius: 50%; flex: none }
 @media (hover: hover) and (pointer: fine) { .wx-nav button:hover { color: var(--ink) } .wx-nav button.on:hover { color: var(--neon) } }
 @media (max-width: 900px) { .wx-pin { top: 0; height: 100dvh } .wx-txt { left: 16px; width: calc(100% - 32px); bottom: calc(28px + env(safe-area-inset-bottom, 0px)) } .wx-p h2 { font-size: 28px } .wx-nav { display: none } }
 @media (prefers-reduced-motion: reduce) { .wx-p { transform: none; transition: opacity 200ms ease } }
@@ -1748,13 +1752,15 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
   <div class="wx-pin" id="wxpin">
     <canvas id="wxcv" aria-hidden="true"></canvas>
     <div class="wx-txt">
-      <div class="wx-p on" data-topic="-1"><p class="wx-meta">Working on</p><h2>Where NOMAD goes next</h2><p>Four things we are building now, from one facade to every city.</p></div>
+      <div class="wx-p on" data-topic="-1"><p class="wx-meta">Working on</p><h2>Where NOMAD goes next</h2><p>Five things we are building now, from one facade to every city.</p></div>
       <div class="wx-p" data-topic="0"><p class="wx-meta"></p><h2>Facade detection</h2><p>A photo of the street becomes a measured drawing. NOMAD finds the windows, doors and balconies, and places them on the 3D model of the same address and cadastral reference.</p></div>
       <div class="wx-p" data-topic="1"><p class="wx-meta"></p><h2>Floor plan generation</h2><p>One address is enough to generate homes in 3D. Next, you will be able to add your own floor plan models. A home is culture, not only taste, and every way of living deserves to be drawn, kept and shared.</p></div>
-      <div class="wx-p" data-topic="2"><p class="wx-meta"></p><h2>We invite every city to join</h2><p>NOMAD starts in Barcelona, and the method can travel. Bring your open data and your housing laws, and find the homes hidden in your own empty buildings.</p></div>
-      <div class="wx-p" data-topic="3"><p class="wx-meta"></p><h2>More data, more help</h2><p>Each new layer of data makes the answer sharper: which empty shop can become a good home, and why. The more we know, the more people we can help.</p><a class="go wx-join" id="wojoin">Join us</a></div>
+      <div class="wx-p" data-topic="2"><p class="wx-meta"></p><h2>Scale</h2><p>NOMAD starts with one empty shop. Next come homes, warehouses, factories, offices and towers: the bigger the building, the more people we can help.</p></div>
+      <div class="wx-p" data-topic="3"><p class="wx-meta"></p><h2>We invite every city to join</h2><p>NOMAD starts in Barcelona, and the method can travel. Bring your open data and your housing laws, and find the homes hidden in your own empty buildings.</p></div>
+      <div class="wx-p" data-topic="4"><ul class="wx-leg" aria-hidden="true"></ul><h2>More data, more help</h2><p>Each new layer of data makes the answer sharper: which empty place can become a good home, and why. The more we know, the more people we can help.</p><a class="go wx-join" id="wojoin">Join us</a></div>
     </div>
-    <div class="wx-nav" role="group" aria-label="Topics"><button type="button" data-topic="0">Facades</button><button type="button" data-topic="1">Floor plans</button><button type="button" data-topic="2">Cities</button><button type="button" data-topic="3">Data</button></div>
+    <div class="wx-nav" role="group" aria-label="Topics"><button type="button" data-topic="0">Facades</button><button type="button" data-topic="1">Floor plans</button><button type="button" data-topic="2">Scale</button><button type="button" data-topic="3">Cities</button><button type="button" data-topic="4">Data</button></div>
+    <div class="wx-fls" aria-hidden="true"></div>
   </div>
 </section>
 
@@ -1814,7 +1820,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <tbody>
       <tr class="src-g"><th colspan="3">Step 6 · Green spaces</th></tr>
       <tr><td>Public green spaces, walking bands, small gardens, trees, bike lanes</td><td>Ajuntament de Barcelona, Open Data BCN: <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/espais-verds-publics" target="_blank" rel="noopener">espais verds públics</a> and <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/proximitat-espais-verds" target="_blank" rel="noopener">proximitat</a> (2019), <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/culturailleure-parcsjardins" target="_blank" rel="noopener">parks and gardens</a>, <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/np-jardins-interiors-illa" target="_blank" rel="noopener">block-interior gardens</a>, <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/arbrat-viari" target="_blank" rel="noopener">trees</a> (2026), <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carril-bici" target="_blank" rel="noopener">bike lanes</a> (Nov 2026)</td><td>CC BY 4.0</td></tr>
-      <tr><td>Streets and paths; parks, gardens, woods, beaches, Collserola</td><td><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, via Overpass, 28 Nov 2026</td><td>ODbL</td></tr>
+      <tr><td>Streets and paths; parks, gardens, woods, beaches, Collserola; the plans of Paris, New York, Mumbai and Tokyo in Working on</td><td><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, via Overpass, 28 Nov 2026</td><td>ODbL</td></tr>
       <tr><td>The grade (A to D)</td><td>WHO Europe, <i>Urban green spaces and health</i> (2016): 0.5 ha within 300 m; Konijnendijk 2023, the 3-30-300 rule; European Commission, <i>A walk to the park</i> (2018): a 10-minute walk. Combining them, and walking at 4 km/h and biking at 15 km/h along streets, are NOMAD's choices</td><td>cited</td></tr>
       <tr class="src-g"><th colspan="3">Step 7 · Housing prices</th></tr>
       <tr><td>Rent of new contracts by district and barri, 2000 to 2026</td><td>Generalitat de Catalunya, Secretaria d'Habitatge, from INCASÒL deposits: <a href="https://habitatge.gencat.cat/ca/dades/indicadors_estadistiques/estadistiques_de_construccio_i_mercat_immobiliari/mercat_de_lloguer/lloguers-barcelona-per-districtes-i-barris/" target="_blank" rel="noopener">Lloguers Barcelona per districtes i barris</a></td><td>not checked yet</td></tr>
@@ -5263,142 +5269,214 @@ function initShell() {
   else if (t && t.closest("section[data-view='research']")) { /* initViews shows Research */ }
   else landing(true);
 }
-/* ---------- Research, 'Working on' (Alvaro, 8 Dec): one cloud of fine points. As you scroll it flows through a folding surface and
-   settles into real forms: an approved facade, a layout NOMAD made, homes of other cultures (our own simplified drawings), the
-   Eixample's buildings (the app's 3D city) and the city's empty shops. White points; yellow only for what matters. ---------- */
+/* ---------- Research, 'Working on' (Alvaro, 8 Dec): one cloud of fine points. Each topic has one or more forms; the points dissolve and
+   settle into the next one, slowly between topics and fast inside one. Real data: four approved facades of Av. Diagonal, the plans
+   of five cities (data/cities.json, build_site.py cities) and NOMAD's city layers. Drawn by us: the five ways of laying out the same
+   room and the six buildings of Scale. White points, yellow for what matters; only Data uses five colours. ---------- */
 const JOIN_EMAIL = "";                                           // the team's public address (empty: the email opens without a recipient)
 (function workingOn() {
   const sec = $("#workingon"), pin = $("#wxpin"), cv = $("#wxcv"); if (!sec) return;
   $("#wojoin").href = `mailto:${JOIN_EMAIL}?subject=${encodeURIComponent("Joining NOMAD")}`;
-  const TAU = Math.PI * 2, small = matchMedia("(max-width: 900px)"), still = matchMedia("(prefers-reduced-motion: reduce)");
-  const N = small.matches ? 36000 : 96000, ROWS = small.matches ? 160 : 260;
+  const TAU = Math.PI * 2, small = matchMedia("(max-width: 900px)"), still = matchMedia("(prefers-reduced-motion: reduce)"), N = small.matches ? 36000 : 96000;
+  const ease = v => { v = Math.max(0, Math.min(1, v)); return v * v * v * (v * (v * 6 - 15) + 10); };
 
-  /* ---- drawing with points: w = 0 white, 1 yellow, below 0 dim white (-1 hidden) */
+  /* ---- drawing with points. The 4th number: 0 white, 1 yellow, -1..0 dimmer white (-1 hidden), 2 turns yellow when the wave passes,
+     10..14 a layer of Data */
   const seg = (C, a, b, st, w) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(L / st)); for (let i = 0; i <= n; i++) { const f = i / n; C.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, w]); } };
   const loop = (C, p, st, w) => p.forEach((a, i) => seg(C, a, p[(i + 1) % p.length], st, w));
   const quad = (C, o, u, v, st, w, skip) => { const U = Math.hypot(...u), V = Math.hypot(...v), nu = Math.max(1, Math.round(U / st)), nv = Math.max(1, Math.round(V / st)); for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const a = i / nu, b = j / nv; if (skip && skip(a * U, b * V)) continue; C.push([o[0] + u[0] * a + v[0] * b, o[1] + u[1] * a + v[1] * b, o[2] + u[2] * a + v[2] * b, w]); } };
-  const ringp = (C, cx, cy, cz, r, st, w) => { const n = Math.max(6, Math.round(TAU * r / st)); for (let i = 0; i < n; i++) C.push([cx + r * Math.cos(i / n * TAU), cy, cz + r * Math.sin(i / n * TAU), w]); };
+  const ring = (C, cx, cy, cz, r, st, w) => { const n = Math.max(6, Math.round(TAU * r / st)); for (let i = 0; i < n; i++) { const a = TAU * i / n; C.push([cx + r * Math.cos(a), cy, cz + r * Math.sin(a), w]); } };
+  const flat = (C, x0, z0, x1, z1, y, st, w) => loop(C, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], st, w);
+  const box = (C, x0, y0, z0, x1, y1, z1, st, w) => { flat(C, x0, z0, x1, z1, y0, st, w); flat(C, x0, z0, x1, z1, y1, st, w); [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].forEach(q => seg(C, [q[0], y0, q[1]], [q[0], y1, q[1]], st, w)); };
+  const wall = (C, x0, z0, x1, z1, h, k, w, fill = -.6) => { loop(C, [[x0, 0, z0], [x1, 0, z1], [x1, h, z1], [x0, h, z0]], .045 * k, w); quad(C, [x0, 0, z0], [x1 - x0, 0, z1 - z0], [0, h, 0], .13 * k, fill); };
   const inPoly = (x, y, r) => { let a = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; };
+  const ball = (C, x, y, z, r, n, w) => { for (let i = 0; i < n; i++) { const v = 1 - 2 * (i + .5) / n, s = Math.sqrt(1 - v * v), g = i * 2.39996; C.push([x + r * s * Math.cos(g), y + r * v, z + r * s * Math.sin(g), w]); } };
+  const face = (C, at, w, h, k, col, wins) => {                  // a wall seen from outside, placed by at(x, y): grid, edges and windows [x0, x1, y0, y1]
+    const n = Math.round(w / (.3 * k)), m = Math.round(h / (.3 * k)); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const x = i / n * w, y = j / m * h; if (!wins.some(q => x > q[0] && x < q[1] && y > q[2] && y < q[3])) C.push([...at(x, y), -.6]); }
+    loop(C, [at(0, 0), at(w, 0), at(w, h), at(0, h)], .1 * k, 0); wins.forEach(q => { loop(C, [at(q[0], q[2]), at(q[1], q[2]), at(q[1], q[3]), at(q[0], q[3])], .09 * k, col); seg(C, at((q[0] + q[1]) / 2, q[2]), at((q[0] + q[1]) / 2, q[3]), .14 * k, col > 0 ? col * .6 : -.4); }); };
 
-  /* ---- the forms: gen(k) draws one with every spacing multiplied by k; returns points in its own units */
-  async function facade() {
-    const F = (await FAC)["9331705DF2893A"]; if (!F) return null; const w = F.w, h = F.h, dp = 11;
-    const open = F.ops.filter(o => o[1] !== "balcony"), bal = F.ops.filter(o => o[1] === "balcony");
-    return { scale: 1.02 / 13, c: [w / 2, h / 2, -dp / 3], meta: `${F.address} · 9331705DF2893A · ${open.length} openings`, gen(k) { const C = [], s = .3 * k;
-      quad(C, [0, 0, 0], [w, 0, 0], [0, h, 0], s, -.45, (x, y) => open.some(o => x > o[2] && x < o[3] && y > o[4] && y < o[5]));
-      loop(C, [[0, 0, 0], [w, 0, 0], [w, h, 0], [0, h, 0]], .1 * k, 0); F.lines.slice(1).forEach(z => seg(C, [0, z, .05], [w, z, .05], .16 * k, -.2));
-      [[0, .25], [.35, .55]].forEach(([a, b]) => { loop(C, [[-.3, h + a, b], [w + .3, h + a, b], [w + .3, h + a, -dp], [-.3, h + a, -dp]], .16 * k, 0); });
-      open.forEach(o => { const [x0, x1, y0, y1] = [o[2], o[3], o[4], o[5]], d = -.55; loop(C, [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], .075 * k, 1); loop(C, [[x0, y0, d], [x1, y0, d], [x1, y1, d], [x0, y1, d]], .16 * k, .7); [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].forEach(q => seg(C, [q[0], q[1], 0], [q[0], q[1], d], .12 * k, .7)); seg(C, [(x0 + x1) / 2, y0, d], [(x0 + x1) / 2, y1, d], .14 * k, .6); });
-      bal.forEach(o => { const [x0, x1, y0, y1] = [o[2], o[3], o[4], o[5]], d = .85; loop(C, [[x0, y0, 0], [x1, y0, 0], [x1, y0, d], [x0, y0, d]], .1 * k, 0); seg(C, [x0, y1, d], [x1, y1, d], .08 * k, 0); seg(C, [x0, y1, 0], [x0, y1, d], .1 * k, 0); seg(C, [x1, y1, 0], [x1, y1, d], .1 * k, 0); for (let x = x0; x <= x1 + .01; x += .24) seg(C, [x, y0, d], [x, y1, d], .13 * k, -.3); });
-      [0, w].forEach(x => { quad(C, [x, 0, 0], [0, 0, -dp], [0, h, 0], .55 * k, -.62); loop(C, [[x, 0, 0], [x, 0, -dp], [x, h, -dp], [x, h, 0]], .14 * k, -.1); }); quad(C, [0, h, 0], [w, 0, 0], [0, 0, -dp], .55 * k, -.62); seg(C, [0, h, -dp], [w, h, -dp], .14 * k, -.1);
-      quad(C, [-9, 0, 9], [w + 18, 0, 0], [0, 0, -9], .9 * k, -.68); return C; } };
-  }
-  function tris(root) {                                          // a 3D model -> its triangles (in metres) with the colour of each
-    const T = []; root.updateMatrixWorld(true); root.traverse(o => { if (!o.isMesh) return; const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = g.attributes.position, v = new THREE.Vector3(), col = o.material.color, P3 = []; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); P3.push([v.x, v.y, v.z]); } T.push({ col, glass: o.material.opacity < .9, P3, g, m: o.matrixWorld }); }); return T;
-  }
-  async function layout() {
-    const it = D.demos[2].iterations[1], gl = await new Promise((ok, no) => new THREE.GLTFLoader().load(it.glb, ok, undefined, no)), T = tris(gl.scene), box = new THREE.Box3().setFromObject(gl.scene), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
-    const E = T.map(t => { const e = new THREE.EdgesGeometry(t.g, 25).attributes.position, v = new THREE.Vector3(), S = []; for (let i = 0; i < e.count; i++) { v.fromBufferAttribute(e, i).applyMatrix4(t.m); S.push([v.x, v.y, v.z]); } return S; });
-    const warm = t => { const h = {}; t.col.getHSL(h); return h.s > .3 && h.l > .35 && !t.glass && !(h.h < .02 || h.h > .98); };   // the rooms' floors are coloured: living rooms and bedrooms
-    return { scale: 2.6 / Math.max(sz.x, sz.z), c: [c.x, c.y, c.z], meta: `A real shop · ${it.homes} homes generated by NOMAD`, gen(k) { const C = [];
-      T.forEach((t, ti) => { const yel = warm(t), s = (yel ? .16 : .2) * k;
-        for (let i = 0; i < E[ti].length; i += 2) seg(C, E[ti][i], E[ti][i + 1], .1 * k, yel ? .8 : t.glass ? 1 : 0);
-        for (let i = 0; i < t.P3.length; i += 3) { const [a, b, d] = [t.P3[i], t.P3[i + 1], t.P3[i + 2]], u = b.map((q, j) => q - a[j]), v = d.map((q, j) => q - a[j]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], m = n.map(Math.abs), ax = m.indexOf(Math.max(...m)); if (m[ax] < 1e-6) continue;
-          const flat = ax === 1, I = ax === 0 ? 1 : 0, J = ax === 2 ? 1 : 2; if (flat && !yel && Math.abs(a[1] - box.min.y) > .35 * sz.y) continue;   // wall tops: the edges are enough
-          const q = [a, b, d].map(p => [p[I], p[J]]), x0 = Math.min(...q.map(p => p[0])), x1 = Math.max(...q.map(p => p[0])), y0 = Math.min(...q.map(p => p[1])), y1 = Math.max(...q.map(p => p[1]));
-          for (let x = Math.ceil(x0 / s) * s; x <= x1; x += s) for (let y = Math.ceil(y0 / s) * s; y <= y1; y += s) if (inPoly(x, y, q)) { const p = [0, 0, 0]; p[I] = x; p[J] = y; p[ax] = a[ax] - (n[I] * (x - a[I]) + n[J] * (y - a[J])) / n[ax]; C.push([...p, yel ? .75 : flat ? -.75 : -.55]); } } }); return C; } };
-  }
-  function courtyard() {                                         // rooms round a patio on two floors, with a gallery of columns and a fountain
-    return { scale: .78 / 8, c: [0, 2.6, 0], meta: "Courtyard house", gen(k) { const C = [], R = 8, r = 3.6, H = 3.1;
-      for (let f = 0; f < 2; f++) { const y = f * H; [R, r].forEach((a, i) => { loop(C, [[-a, y, -a], [a, y, -a], [a, y, a], [-a, y, a]], .07 * k, i ? 1 : 0); loop(C, [[-a, y + H, -a], [a, y + H, -a], [a, y + H, a], [-a, y + H, a]], .07 * k, i ? 1 : 0); });
-        [[-R, -R, 1, 0], [-R, R, 1, 0], [-R, -R, 0, 1], [R, -R, 0, 1]].forEach(([x, z, dx, dz]) => quad(C, [x, y, z], [dx * 2 * R, 0, dz * 2 * R], [0, H, 0], .3 * k, -.62, (u, v) => ((u + 1) % 4 > 1.2 && (u + 1) % 4 < 2.4 && v > 1 && v < 2.3)));
-        [[-r, -R, 0, 1], [r, -R, 0, 1], [-r, r, 0, 1], [r, r, 0, 1], [-R, -r, 1, 0], [r, -r, 1, 0], [-R, r, 1, 0], [r, r, 1, 0]].forEach(([x, z, dx, dz]) => quad(C, [x, y, z], [dx * (R - r), 0, dz * (R - r)], [0, H, 0], .3 * k, -.55, u => u > 1.6 && u < 2.7));
-        for (let i = 0; i <= 4; i++) { const a = -r + i * r / 2; [[a, -r], [a, r], [-r, a], [r, a]].forEach(([x, z]) => { for (let q = 0; q < 6; q++) { const t = q / 6 * TAU; seg(C, [x + .13 * Math.cos(t), y, z + .13 * Math.sin(t)], [x + .13 * Math.cos(t), y + H - .7, z + .13 * Math.sin(t)], .14 * k, 1); } }); }
-        for (let i = 0; i < 4; i++) { const a = -r + i * r / 2; for (let t = 0; t <= 24; t++) { const g = t / 24 * Math.PI, u = a + r / 4 - r / 4 * Math.cos(g), v = y + H - .7 + .6 * Math.sin(g); [[u, -r], [u, r]].forEach(q => C.push([q[0], v, q[1], 1])); [[-r, u], [r, u]].forEach(q => C.push([q[0], v, q[1], 1])); } } }
-      quad(C, [-R, 0, -R], [2 * R, 0, 0], [0, 0, 2 * R], .32 * k, -.7); quad(C, [-R, 2 * H, -R], [2 * R, 0, 0], [0, 0, 2 * R], .26 * k, -.5, (x, z) => Math.abs(x - R) < r && Math.abs(z - R) < r);
-      [1.1, .85, .45].forEach((q, i) => ringp(C, 0, .25 + i * .3, 0, q, .06 * k, 1)); for (let a = 0; a < 16; a++) for (let t = 0; t < 12; t++) { const g = t / 11, d = .9 * g; C.push([d * Math.cos(a / 16 * TAU), 1 + 1.4 * g * (1 - g) * 2 - .5 * g, d * Math.sin(a / 16 * TAU), .6]); } return C; } };
-  }
-  function roundhouses() {                                       // a family yard: round rooms under cone roofs, joined by a low wall
-    const H = [[-4.6, 1.4, 3, 1], [3.9, -2.2, 3.3, 1], [4.2, 4.6, 2.3, 0], [-1, -5.2, 2.2, 0]];
-    return { scale: .98 / 7.4, c: [0, 1.9, 0], meta: "Round houses", gen(k) { const C = [];
-      H.forEach(([x, z, r, y]) => { const h = r * .72, top = r * 1.55, n = Math.round(13 / k) + 4; for (let i = 0; i <= n; i++) { const u = i / n; const m = Math.round(TAU * r / (.2 * k)); for (let q = 0; q < m; q++) { const a = q / m * TAU; if (Math.abs(((a - (Math.atan2(-z, -x)) + 3 * Math.PI) % TAU) - Math.PI) < .55 / r * 1.1 && u < .8) continue; C.push([x + r * Math.cos(a), u * h, z + r * Math.sin(a), -.5]); } }
-        const L = Math.round(22 / k) + 6; for (let i = 0; i <= L; i++) { const u = i / L, rr = r * 1.18 * (1 - u); ringp(C, x, h * .94 + u * top, z, Math.max(.02, rr), .13 * k, y ? (i % 3 === 0 ? 1 : .25) : -.15); } ringp(C, x, 0, z, r, .06 * k, 0); ringp(C, x, h * .94, z, r * 1.18, .05 * k, 1); });
-      const a = H.map(q => Math.atan2(q[1], q[0])); for (let t = 0; t < TAU; t += .012 * k) { const r = 7.1 + .25 * Math.sin(3 * t); if (H.some(q => Math.hypot(r * Math.cos(t) - q[0], r * Math.sin(t) - q[1]) < q[2])) continue; if (Math.abs(t - 1.9) < .16) continue; for (let y = 0; y < .9; y += .16 * k) C.push([r * Math.cos(t), y, r * Math.sin(t), y > .7 ? 0 : -.45]); }
-      for (let r = .3 * k; r < 7; r += .34 * k) ringp(C, 0, 0, 0, r, .34 * k, -.72); return C; } };
-  }
-  async function eixample() {
-    const F = (await FAC)["9331705DF2893A"], cx = F ? F.lr[0][0] : 429300, cy = F ? F.lr[0][1] : 4583100, RAD = 260, yes = new Set(P.filter(r => ansKey(r) === "candidate").map(r => String(r.ref || "").slice(0, 14))), B3 = []; let nb = new Set();
-    const keys = new Set(); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => keys.add(`${Math.floor((cx + a * RAD) / 1000)}_${Math.floor((cy + b * RAD) / 1000)}`));
-    await Promise.all([...keys].map(async q => { const t = await fetch(`data/city/t_${q}.json`).then(r => r.ok ? r.json() : null).catch(() => null); if (!t) return; const bin = atob(t.xy), u8 = Uint8Array.from(bin, c => c.charCodeAt(0)), xy = new Int16Array(u8.buffer); let at = 0;
-      t.n.forEach((n, i) => { const ring = []; for (let q = 0; q < n; q++) ring.push([t.x0 + xy[at + 2 * q] / 10 - cx, t.y0 + xy[at + 2 * q + 1] / 10 - cy]); at += 2 * n; if (!ring.every(p => Math.hypot(p[0], p[1]) < RAD) || t.up[i] < 1) return; let ar = 0; ring.forEach((p, q) => { const o = ring[(q + 1) % n]; ar += p[0] * o[1] - o[0] * p[1]; }); if (Math.abs(ar) / 2 < 45) return; const ref = t.b[t.bid[i]][0]; nb.add(ref); B3.push({ ring, h: 4.5 + 3 * (t.up[i] - 1), yes: yes.has(ref) }); }); }));
-    if (!B3.length) return null; const ny = new Set(); B3.forEach(b => b.yes && ny.add(b));
-    return { scale: 1.3 / RAD, c: [0, 12, 0], meta: `Eixample, Barcelona · ${fmt(nb.size)} buildings`, gen(k) { const C = []; B3.forEach(b => { const st = 1.1 * k, w = b.yes ? 1 : 0, at = y => b.ring.map(p => [p[0], y, -p[1]]); loop(C, at(b.h), st, w); b.ring.forEach((p, q) => { if (q % 2 === 0) seg(C, [p[0], 0, -p[1]], [p[0], b.h, -p[1]], st * 2.2, b.yes ? .7 : -.72); }); if (b.yes) for (let y = 0; y < b.h - 1; y += 3) loop(C, at(y), st * 1.4, .7); }); return C; } };
-  }
-  async function city() {
-    const base = B.res || [], a = 44 * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), rot = (x, y) => [x * c + y * n, x * n - y * c];   // the sea at the front
-    const sh = P.filter(r => r.x && r.y), xs = sh.map(r => rot(r.x, r.y)), q = (v, f) => v.sort((a, b) => a - b)[Math.floor(v.length * f)], X0 = q(xs.map(p => p[0]), .004), X1 = q(xs.map(p => p[0]), .996), Y0 = q(xs.map(p => p[1]), .004), Y1 = q(xs.map(p => p[1]), .996), mx = (X0 + X1) / 2, my = (Y0 + Y1) / 2;
-    const yes = sh.filter(r => ansKey(r) === "candidate"), no = sh.filter(r => ansKey(r) !== "candidate");
-    return { scale: 2.7 / (X1 - X0), c: [0, 0, 0], meta: `${fmt(P.length)} empty shops · ${fmt(yes.length)} candidates`, gen(k) { const C = [], s = 52 * k;
-      base.forEach(r => { const xs = r.map(p => p[0]), ys = r.map(p => p[1]); for (let x = Math.ceil(Math.min(...xs) / s) * s; x < Math.max(...xs); x += s) for (let y = Math.ceil(Math.min(...ys) / s) * s; y < Math.max(...ys); y += s) if (inPoly(x, y, r)) { const p = rot(x, y); if (Math.abs(p[0] - mx) < (X1 - X0) * .56 && Math.abs(p[1] - my) < (Y1 - Y0) * .6) C.push([p[0] - mx, 0, p[1] - my, -.6]); } });
-      no.forEach(r => { const p = rot(r.x, r.y); C.push([p[0] - mx, 25, p[1] - my, 0]); });
-      const d = {}; yes.forEach(r => { const g = `${Math.round(r.x / 250)}_${Math.round(r.y / 250)}`; d[g] = (d[g] || 0) + 1; });
-      yes.forEach(r => { const p = rot(r.x, r.y), h = 90 + 42 * Math.min(14, d[`${Math.round(r.x / 250)}_${Math.round(r.y / 250)}`]); for (let y = 0; y <= h; y += 48 * Math.max(1, k * .8)) C.push([p[0] - mx, y, p[1] - my, y > h - 60 ? 1 : .55]); }); return C; } };
+  /* ---- 1. facades: four neighbours of Av. Diagonal, as approved in NOMAD */
+  const FROW = ["9331706DF2893A", "9331705DF2893A", "9331704DF2893A", "9331703DF2893A"], FL = [], FS = 2.75 / 58.3;
+  async function facades() {
+    const A = await FAC, L = FROW.map(q => A[q]); if (L.some(f => !f)) return null; const tot = L.reduce((a, f) => a + f.w, 0), dp = 13; let x = 0; const off = L.map(f => { const q = x; x += f.w; return q; });
+    const c = [tot / 2, 10.5, -2]; FL.length = 0; L.forEach((f, i) => FL.push({ x: (off[i] - c[0]) * FS, w: f.w, y: -c[1] * FS, z: (1.6 - c[2]) * FS, t: [f.address.replace(/^Av /, "Av. "), FROW[i], f.ops.filter(o => o[1] !== "balcony").length + " openings"] }));
+    return { scale: FS, c, gen(k) { const C = []; L.forEach((F, i) => { const w = F.w, h = F.h, X = off[i], op = F.ops.filter(o => o[1] !== "balcony"), P0 = (a, b, d) => [X + a, b, d];
+      const s = .36 * k, n = Math.round(w / s), m = Math.round(h / s); for (let a = 0; a <= n; a++) for (let b = 0; b <= m; b++) { const u = a / n * w, v = b / m * h; if (!op.some(o => u > o[2] && u < o[3] && v > o[4] && v < o[5])) C.push([X + u, v, 0, -.55]); }
+      loop(C, [P0(0, 0, 0), P0(w, 0, 0), P0(w, h, 0), P0(0, h, 0)], .13 * k, -.05); F.lines.slice(1).forEach(z => seg(C, P0(0, z, .05), P0(w, z, .05), .24 * k, -.35)); loop(C, [P0(0, h + .4, .5), P0(w, h + .4, .5), P0(w, h + .4, -dp), P0(0, h + .4, -dp)], .2 * k, -.1);
+      op.forEach(o => { const [a, b, y0, y1] = [o[2], o[3], o[4], o[5]], d = -.6; loop(C, [P0(a, y0, 0), P0(b, y0, 0), P0(b, y1, 0), P0(a, y1, 0)], .1 * k, 2); loop(C, [P0(a, y0, d), P0(b, y0, d), P0(b, y1, d), P0(a, y1, d)], .24 * k, 2); seg(C, P0((a + b) / 2, y0, d), P0((a + b) / 2, y1, d), .18 * k, 2); });
+      F.ops.filter(o => o[1] === "balcony").forEach(o => { const [a, b, y0, y1] = [o[2], o[3], o[4], o[5]], d = .9; loop(C, [P0(a, y0, 0), P0(b, y0, 0), P0(b, y0, d), P0(a, y0, d)], .15 * k, -.1); seg(C, P0(a, y1, d), P0(b, y1, d), .13 * k, -.05); for (let u = a; u <= b + .01; u += .33) seg(C, P0(u, y0, d), P0(u, y1, d), .2 * k, -.45); });
+      [0, w].forEach(u => { const nb = u ? L[i + 1] : L[i - 1], from = nb ? Math.min(nb.h, h) : 0; if (from < h) { quad(C, P0(u, from, 0), [0, 0, -dp], [0, h - from, 0], .6 * k, -.7); loop(C, [P0(u, from, 0), P0(u, from, -dp), P0(u, h, -dp), P0(u, h, 0)], .2 * k, -.3); } }); });
+      quad(C, [-5, 0, 13], [tot + 10, 0, 0], [0, 0, -12.5], 1 * k, -.78); return C; } };
   }
 
-  /* ---- the stops along the scroll: topic, form, and how the camera looks at it */
-  const STOPS = [{ topic: -1, yaw: 0, tilt: .1, fold: 1 }, { topic: 0, make: facade, yaw: -.55, tilt: .16 }, { topic: 1, make: layout, yaw: 1.2, tilt: .85 }, { topic: 1, make: courtyard, yaw: -.6, tilt: .72 }, { topic: 1, make: roundhouses, yaw: .35, tilt: .5 }, { topic: 2, make: eixample, yaw: -.3, tilt: .72 }, { topic: 3, make: city, yaw: .08, tilt: .62 }];
-  async function build(S) {
-    const o = await S.make(); if (!o) return; let k = 1, C = o.gen(1); for (let i = 0; i < 4 && (C.length > N || C.length < N * .9); i++) { k *= Math.sqrt(C.length / N) * 1.015; k = Math.max(.45, k); C = o.gen(k); if (k === .45) break; }
+  /* ---- 2. floor plans: the same 12 x 8 m room, laid out in five ways (our own simplified drawings) */
+  const X = 6, Z = 4, H = 2.5;
+  const room = (inside, open) => () => ({ scale: 1.17 / X, c: [0, .7, 0], gen(k) { const C = [];
+    if (!open) [[-X, -Z, X, -Z], [-X, Z, X, Z], [-X, -Z, -X, Z], [X, -Z, X, Z]].forEach(([a, b, c, d], i) => { const fx = c - a, fz = d - b, win = u => i === 1 ? (u > 5.2 && u < 6.8) : (u % 4 > 1.4 && u % 4 < 2.7);
+      loop(C, [[a, 0, b], [c, 0, d], [c, H, d], [a, H, b]], .04 * k, 0); quad(C, [a, 0, b], [fx, 0, fz], [0, H, 0], .12 * k, i === 1 ? -.8 : -.62, (u, v) => win(u) && v < 2.1 && v > (i === 1 ? 0 : .9)); });
+    else flat(C, -X, -Z, X, Z, 0, .04 * k, 0);
+    quad(C, [-X, 0, -Z], [2 * X, 0, 0], [0, 0, 2 * Z], .16 * k, -.72); inside(C, k); return C; } });
+  const tatami = room((C, k) => {
+    [[0, 0, 2, 4], [2, 0, 6, 2], [6, 0, 8, 4], [2, 2, 6, 4], [2, 4, 6, 6], [0, 4, 2, 8], [6, 4, 8, 8], [2, 6, 6, 8]].forEach(([a, b, c, d]) => { flat(C, a - X + .06, b - Z + .06, c - X - .06, d - Z - .06, .05, .03 * k, 1); const lon = c - a > d - b; for (let q = .22; q < (lon ? d - b : c - a) - .1; q += .16 * k) seg(C, lon ? [a - X + .1, .05, b - Z + q] : [a - X + q, .05, b - Z + .1], lon ? [c - X - .1, .05, b - Z + q] : [a - X + q, .05, d - Z - .1], .09 * k, -.35); });
+    for (let p = 0; p < 4; p++) { const z = -Z + p * 2; loop(C, [[2.05, 0, z + .04], [2.05, 0, z + 1.96], [2.05, 2.1, z + 1.96], [2.05, 2.1, z + .04]], .035 * k, 0); if (p === 2) continue; for (let a = 1; a < 5; a++) seg(C, [2.05, .3, z + a * .4], [2.05, 2.1, z + a * .4], .05 * k, -.25); for (let y = .6; y < 2.1; y += .36) seg(C, [2.05, y, z], [2.05, y, z + 2], .05 * k, -.25); }   // sliding paper screens
+    for (let x = 2.4; x < X; x += .34) seg(C, [x, .03, -Z], [x, .03, 1.4], .07 * k, -.35); wall(C, 2.05, 1.4, X, 1.4, H, k, 0, -.7);
+    box(C, -2.9, 0, -.6, -1.1, .34, .6, .03 * k, 0); ring(C, -2, .36, 0, .22, .03 * k, 1); [[-2.9, 1.1], [-1.1, 1.1], [-2.9, -1.1], [-1.1, -1.1]].forEach(q => box(C, q[0] - .28, 0, q[1] - .28, q[0] + .28, .1, q[1] + .28, .04 * k, 0)); });
+  const fengshui = room((C, k) => {                              // the bagua: nine squares, the eight trigrams round the yin and yang
+    for (let i = 1; i < 3; i++) { seg(C, [-X + 4 * i, .04, -Z], [-X + 4 * i, .04, Z], .035 * k, .5); seg(C, [-X, .04, -Z + 8 * i / 3], [X, .04, -Z + 8 * i / 3], .035 * k, .5); }
+    const T = [[[0, -1], [1, 0, 1]], [[1, -1], [0, 0, 0]], [[1, 0], [1, 1, 0]], [[1, 1], [1, 1, 1]], [[0, 1], [0, 1, 0]], [[-1, 1], [0, 0, 1]], [[-1, 0], [1, 0, 0]], [[-1, -1], [0, 1, 1]]];   // south at the back; each read from the centre outwards
+    T.forEach(([[a, b], bars]) => { const cx = a * 3.9, cz = b * 2.62, L = Math.hypot(a, b), ux = a / L, uz = b / L; bars.forEach((on, q) => { const o = (q - 1) * .42, px = cx + ux * o, pz = cz + uz * o, tx = -uz * .78, tz = ux * .78; for (let e = -1; e <= 1; e++) { const g = e * .05, h = [px + ux * g, pz + uz * g]; (on ? [[-1, 1]] : [[-1, -.2], [.2, 1]]).forEach(([m, n]) => seg(C, [h[0] + tx * m, .08, h[1] + tz * m], [h[0] + tx * n, .08, h[1] + tz * n], .03 * k, 1)); } }); });
+    loop(C, Array.from({ length: 8 }, (_, i) => { const a = (i + .5) / 8 * TAU; return [2 * Math.cos(a), .06, 1.5 * Math.sin(a)]; }), .03 * k, 1); [1.12, 1.16].forEach(r => ring(C, 0, .1, 0, r, .03 * k, 0));
+    for (let x = -1.12; x <= 1.12; x += .07 * k) for (let z = -1.12; z <= 1.12; z += .07 * k) { if (Math.hypot(x, z) > 1.1) continue; const up = Math.hypot(x, z + .56), dn = Math.hypot(x, z - .56); let y = x > 0; if (up < .56) y = true; if (dn < .56) y = false; if (up < .15) y = false; if (dn < .15) y = true; if (y) C.push([x, .1, z, 0]); } });
+  const vastu = room((C, k) => {                                 // the 9 x 9 mandala, open to the sky in the middle
+    for (let i = 0; i <= 9; i++) { seg(C, [-X + 12 * i / 9, .04, -Z], [-X + 12 * i / 9, .04, Z], .05 * k, .35); seg(C, [-X, .04, -Z + 8 * i / 9], [X, .04, -Z + 8 * i / 9], .05 * k, .35); }
+    const a = 2, b = 4 / 3; [0, .05].forEach(g => flat(C, -a - g, -b - g, a + g, b + g, .06, .025 * k, 1)); seg(C, [-X, .05, -Z], [X, .05, Z], .03 * k, 1); seg(C, [-X, .05, Z], [X, .05, -Z], .03 * k, 1);
+    loop(C, [[0, .05, -Z], [X, .05, 0], [0, .05, Z], [-X, .05, 0]], .03 * k, 1); [.95, 1].forEach(r => ring(C, 0, .08, 0, r, .03 * k, 1)); for (let p = 0; p < 8; p++) for (let t = 0; t <= 1; t += .02 * k) { const g = p / 8 * TAU, r = .25 + .65 * Math.sin(Math.PI * t), q = g + (t - .5) * .75; C.push([r * Math.cos(q), .08, r * Math.sin(q), 1]); }   // a lotus
+    const cx = X - 4, cz = Z - 8 / 3; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([m, n]) => { wall(C, m * cx, n * Z, m * cx, n * cz, H, k, 0); wall(C, m * X, n * cz, m * (cx + .95), n * cz, H, k, 0); });
+    [[-a, -b], [a, -b], [a, b], [-a, b]].forEach(q => { for (let t = 0; t < 8; t++) { const x = q[0] + .12 * Math.cos(t / 8 * TAU), z = q[1] + .12 * Math.sin(t / 8 * TAU); seg(C, [x, 0, z], [x, H, z], .06 * k, 0); } }); });
+  const riad = room((C, k) => {                                  // rooms round a four-part garden with a fountain
+    const a = 3.1, b = 2.1; [[-a, -Z, -a, -b], [a, -Z, a, -b], [-a, b, -a, Z], [a, b, a, Z], [-X, -b, -a - .9, -b], [a + .9, -b, X, -b], [-X, b, -a - .9, b], [a + .9, b, X, b]].forEach(q => wall(C, ...q, H, k, 0));
+    flat(C, -a, -b, a, b, .05, .03 * k, 1); flat(C, -a, -b, a, b, H, .03 * k, 1); [-.28, .28].forEach(q => { seg(C, [-a, .05, q], [a, .05, q], .03 * k, 0); seg(C, [q, .05, -b], [q, .05, b], .03 * k, 0); });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([m, n]) => { ball(C, m * 1.65, .95, n * 1.18, .55, Math.round(900 / k), -.45); seg(C, [m * 1.65, 0, n * 1.18], [m * 1.65, .5, n * 1.18], .03 * k, 0); });
+    for (let s = 0; s < 2; s++) loop(C, Array.from({ length: 4 }, (_, i) => { const g = (i / 4 + s / 8) * TAU; return [.72 * Math.cos(g), .12, .72 * Math.sin(g)]; }), .025 * k, 1); [.34, .24].forEach((r, i) => ring(C, 0, .3 + i * .25, 0, r, .025 * k, 1));
+    const arch = (p, q, ax) => { for (let t = 0; t <= 1; t += .012 * k) { const g = t * Math.PI; C.push(ax((p + q) / 2 - Math.cos(g) * (q - p) / 2, H - .95 + .8 * Math.sin(g))); } [p, q].forEach(e => { for (let o = -.05; o <= .06; o += .05) { const c0 = ax(e + o, 0); seg(C, c0, [c0[0], H - .95, c0[2]], .04 * k, 1); } }); };
+    [-b, b].forEach(z => { for (let i = 0; i < 3; i++) arch(-a + i * 2 * a / 3, -a + (i + 1) * 2 * a / 3, (u, y) => [u, y, z, 1]); }); [-a, a].forEach(x => { for (let i = 0; i < 2; i++) arch(-b + i * b, -b + (i + 1) * b, (u, y) => [x, y, u, 1]); }); });
+  const freeplan = room((C, k) => {                              // walls that slide past thin columns, under one flat roof
+    for (let i = 0; i < 4; i++) for (const z of [-2.1, 2.1]) { const x = -3.9 + i * 2.6; [[.11, 0], [0, .11]].forEach(([u, v]) => [-1, 1].forEach(m => seg(C, [x + u * m, 0, z + v * m], [x + u * m, H, z + v * m], .04 * k, 0))); }
+    [0, .12].forEach(g => flat(C, -4.9, -3.1, 4.9, 3.1, H + g, .035 * k, 0)); quad(C, [-4.9, H + .12, -3.1], [9.8, 0, 0], [0, 0, 6.2], .3 * k, -.82);
+    [[-1.9, -.5, 1.9, -.5], [-5.6, -3.4, -1.2, -3.4], [2.9, -3.4, 2.9, .6], [-3.1, 1.2, .8, 1.2], [5.5, -1.4, 5.5, 3.5], [-5.6, -3.4, -5.6, .4]].forEach((q, i) => wall(C, ...q, H, k, i % 3 ? 0 : 1, i % 3 ? -.5 : .25));
+    [[-3.1, 2.4, 2.9, 2.4], [-3.4, -2.6, -3.4, 2.2]].forEach(q => loop(C, [[q[0], 0, q[1]], [q[2], 0, q[3]], [q[2], H, q[3]], [q[0], H, q[1]]], .05 * k, -.4)); flat(C, 3.4, 1.4, 5.1, 3.6, .03, .03 * k, 1); for (let z = 1.6; z < 3.6; z += .2) for (let x = 3.5; x < 5.1; x += .05 * k) C.push([x, .03 + .03 * Math.sin(x * 9 + z * 3), z, .5]); }, true);
+
+  /* ---- 3. scale: from a shop to a tower; the yellow box is always the same shop, at its true size */
+  const shopRef = (C, x, z, k, u) => box(C, x, 0, z - 8, x + 6, 4, z, .16 * k * u, 1);
+  const shop = () => ({ scale: 1.02 / 5.4, c: [0, 2.9, -2.4], gen(k) { const C = [];
+    face(C, (x, y) => [x - 4, y, 0], 8, 4.4, k * .4, 1, [[.6, 4.6, .5, 3], [5.3, 7, 0, 3]]); loop(C, [[-4, 3.2, 0], [4, 3.2, 0], [4, 2.65, 1.2], [-4, 2.65, 1.2]], .04 * k, 1);
+    for (let i = 0; i <= 16; i++) seg(C, [-4 + i * .5, 3.2, 0], [-4 + i * .5, 2.65, 1.2], .05 * k, i % 2 ? 1 : 0); for (let i = 0; i < 16; i++) for (let t = 0; t <= 1; t += .1 * k) C.push([-4 + (i + t) * .5, 2.65 - .18 * Math.sin(t * Math.PI), 1.2, 1]);
+    loop(C, [[-3.4, 3.45, .08], [3.4, 3.45, .08], [3.4, 4.1, .08], [-3.4, 4.1, .08]], .04 * k, 1); box(C, -4, 0, -6, 4, 4.4, 0, .06 * k, 0); [-4, 4].forEach(x => quad(C, [x, 0, 0], [0, 0, -6], [0, 4.4, 0], .22 * k, -.7)); quad(C, [-4, 0, 0], [8, 0, 0], [0, 0, -6], .22 * k, -.65); box(C, -3.2, 0, -4.6, .6, 1, -3.9, .05 * k, 0);
+    for (let s = 0; s < 4; s++) seg(C, [-3.8, .8 + s * .8, -5.9], [3.8, .8 + s * .8, -5.9], .06 * k, -.2); box(C, -4, 4.4, -6, 4, 7.6, 0, .1 * k, -.4); [[-2.9, -1.5], [1.5, 2.9]].forEach(q => loop(C, [[q[0], 4.8, 0], [q[1], 4.8, 0], [q[1], 7, 0], [q[0], 7, 0]], .07 * k, -.2)); quad(C, [-7, 0, 5], [14, 0, 0], [0, 0, -5], .36 * k, -.75); return C; } });
+  const home = () => ({ scale: 1.04 / 7, c: [0, 3.4, -4], gen(k) { const C = [], w = 9, h = 5.4, d = 8, r = 3;
+    face(C, (x, y) => [x - 4.5, y, 0], w, h, k * .5, 1, [[.9, 2.3, .9, 2.3], [3.9, 5.1, 0, 2.3], [6.7, 8.1, .9, 2.3], [.9, 2.3, 3.3, 4.6], [3.8, 5.2, 3.3, 4.6], [6.7, 8.1, 3.3, 4.6]]); face(C, (x, y) => [4.5, y, -x], d, h, k * .5, 1, [[1.4, 2.8, .9, 2.3], [5.2, 6.6, .9, 2.3], [1.4, 2.8, 3.3, 4.6], [5.2, 6.6, 3.3, 4.6]]);
+    box(C, -4.5, 0, -d, 4.5, h, 0, .07 * k, 0); quad(C, [-4.5, 0, 0], [0, 0, -d], [0, h, 0], .25 * k, -.75); const R = [[-4.9, h, .4], [4.9, h, .4], [4.9, h + r, -d / 2], [-4.9, h + r, -d / 2], [4.9, h, -d - .4], [-4.9, h, -d - .4]];
+    loop(C, [R[0], R[1], R[2], R[3]], .05 * k, 0); loop(C, [R[2], R[4], R[5], R[3]], .05 * k, 0); quad(C, R[0], [9.8, 0, 0], [0, r, -d / 2 - .4], .17 * k, -.45); quad(C, R[5], [9.8, 0, 0], [0, r, d / 2 + .4], .17 * k, -.6); box(C, 2, h + 1, -2.6, 2.9, h + 3.6, -1.8, .05 * k, 0); quad(C, [-8, 0, 5], [16, 0, 0], [0, 0, -14], .42 * k, -.78); return C; } });
+  const warehouse = () => ({ scale: 1.18 / 20, c: [0, 4.5, -11], gen(k) { const C = [], W = 17, d = 24, h = 6.5, arc = x => h + 4.6 * Math.sqrt(Math.max(0, 1 - (x / W) ** 2));
+    for (let z = 0; z >= -d; z -= 2) for (let x = -W; x <= W; x += .22 * k) C.push([x, arc(x), z, z === 0 ? 0 : -.1]); for (let x = -W; x <= W; x += .7) seg(C, [x, arc(x), 0], [x, arc(x), -d], .34 * k, -.6);
+    for (let z = 0; z >= -d; z -= 4) { seg(C, [-W, h, z], [W, h, z], .2 * k, -.4); for (let x = -W; x < W - .1; x += W / 5) { seg(C, [x, h, z], [x + W / 10, arc(x + W / 10), z], .24 * k, -.45); seg(C, [x + W / 10, arc(x + W / 10), z], [x + W / 5, h, z], .24 * k, -.45); } }
+    box(C, -W, 0, -d, W, h, 0, .14 * k, 0); quad(C, [W, 0, 0], [0, 0, -d], [0, h, 0], .36 * k, -.65, (u, v) => u % 4 > 1 && u % 4 < 3 && v > 3.6 && v < 5.6); for (let z = -1; z > -d; z -= 4) loop(C, [[W, 3.6, z], [W, 3.6, z - 2], [W, 5.6, z - 2], [W, 5.6, z]], .14 * k, 0); quad(C, [-W, 0, 0], [2 * W, 0, 0], [0, h, 0], .4 * k, -.72, u => u > 19 && u < 30);
+    [[2, 7.2], [7.8, 13]].forEach(q => { loop(C, [[q[0], 0, 0], [q[1], 0, 0], [q[1], 5.4, 0], [q[0], 5.4, 0]], .12 * k, 0); for (let y = .6; y < 5.4; y += .6) seg(C, [q[0], y, 0], [q[1], y, 0], .22 * k, -.4); }); shopRef(C, -13, 0, k, 1); quad(C, [-24, 0, 9], [48, 0, 0], [0, 0, -9], 1 * k, -.78); return C; } });
+  const factory = () => ({ scale: 1.16 / 27, c: [0, 13, -9], gen(k) { const C = [], L = 40, d = 17, h = 8, n = 5, x0 = -27, bay = L / n, win = []; for (let i = 0; i < 10; i++) win.push([x0 + 1.2 + i * 4, x0 + 3 + i * 4]);   // a brick works: sawtooth hall, gabled nave, tall chimney
+    quad(C, [x0, 0, 0], [L, 0, 0], [0, h, 0], .42 * k, -.6, (u, v) => win.some(q => u + x0 > q[0] && u + x0 < q[1] && v > 1.5 && v < 6.2)); win.forEach(([a, b]) => { seg(C, [a, 1.5, 0], [a, 5.3, 0], .13 * k, 0); seg(C, [b, 1.5, 0], [b, 5.3, 0], .13 * k, 0); seg(C, [a, 1.5, 0], [b, 1.5, 0], .13 * k, 0); for (let t = 0; t <= 1; t += .035 * k) C.push([(a + b) / 2 - Math.cos(t * Math.PI) * (b - a) / 2, 5.3 + .9 * Math.sin(t * Math.PI), 0, 0]); seg(C, [(a + b) / 2, 1.5, 0], [(a + b) / 2, 6.2, 0], .2 * k, -.4); });
+    for (let i = 0; i < n; i++) { const a = x0 + i * bay; [0, -d].forEach(z => loop(C, [[a, h, z], [a, h + 4.2, z], [a + bay, h, z]], .16 * k, 0)); seg(C, [a, h + 4.2, 0], [a, h + 4.2, -d], .16 * k, 0); quad(C, [a, h + 4.2, 0], [bay, -4.2, 0], [0, 0, -d], .55 * k, -.62); for (let z = 0; z >= -d; z -= 1.4) seg(C, [a, h, z], [a, h + 4.2, z], .24 * k, -.35); } box(C, x0, 0, -d, x0 + L, h, 0, .16 * k, 0);
+    const g = x0 + L + 1; box(C, g, 0, -22, g + 12, 9, 2, .15 * k, 0); loop(C, [[g, 9, 2], [g + 6, 13, 2], [g + 12, 9, 2]], .14 * k, 0); loop(C, [[g, 9, -22], [g + 6, 13, -22], [g + 12, 9, -22]], .18 * k, -.2); seg(C, [g + 6, 13, 2], [g + 6, 13, -22], .16 * k, 0); quad(C, [g + 6, 13, 2], [6, -4, 0], [0, 0, -24], .5 * k, -.62); quad(C, [g, 0, 2], [12, 0, 0], [0, 9, 0], .42 * k, -.6, (u, v) => ((u > 2 && u < 4) || (u > 8 && u < 10)) && v > 2 && v < 6.6); for (let t = 0; t < TAU; t += .09 * k) C.push([g + 6 + 1.2 * Math.cos(t), 10 + 1.2 * Math.sin(t), 2.02, 0]);
+    const cx = x0 + L - 6, cz = -d - 4, HC = 36; let q = 0; for (let y = 0; y <= HC; y += .5 * k) { const f = y / HC, r = 2.3 - f + (f > .93 ? .45 * Math.sin((f - .93) / .07 * Math.PI) : 0) + (y < 4 ? .5 : 0); ring(C, cx, y, cz, r, .24 * k, q++ % 8 === 0 || f > .93 ? 0 : -.25); }
+    shopRef(C, x0 + 4, 9, k, 1); for (let t = 0; t < 7; t++) { const tx = x0 + 14 + t * 5.4, tz = 7 + (t % 2) * 2.4; seg(C, [tx, 0, tz], [tx, 2.2, tz], .2 * k, -.3); ball(C, tx, 3.4, tz, 1.5, Math.round(260 / k), -.6); } quad(C, [x0 - 4, 0, 13], [L + 22, 0, 0], [0, 0, -13], 1.2 * k, -.8); return C; } });
+  const office = () => ({ scale: 2.05 / 44, c: [0, 20, -10], gen(k) { const C = [], w = 36, d = 20, fl = 11, fh = 3.7; for (let f = 0; f <= fl; f++) [0, .5].forEach(g => flat(C, -w / 2, -d, w / 2, 0, f * fh + g, .2 * k, f === fl ? 0 : -.1));
+    for (let x = -w / 2; x <= w / 2 + .01; x += 1.5) { seg(C, [x, 0, 0], [x, fl * fh, 0], .42 * k, -.45); seg(C, [x, 0, -d], [x, fl * fh, -d], 1 * k, -.8); } for (let z = 0; z >= -d - .01; z -= 1.5) { seg(C, [w / 2, 0, z], [w / 2, fl * fh, z], .42 * k, -.5); seg(C, [-w / 2, 0, z], [-w / 2, fl * fh, z], 1 * k, -.8); }
+    quad(C, [-w / 2, fl * fh, 0], [w, 0, 0], [0, 0, -d], .8 * k, -.7); box(C, -8, fl * fh, -14, 6, fl * fh + 3, -6, .2 * k, 0); shopRef(C, -14, 0, k, 1.2); quad(C, [-28, 0, 12], [56, 0, 0], [0, 0, -12], 1.2 * k, -.78); return C; } });
+  const tower = () => ({ scale: 2.2 / 150, c: [0, 70, 0], gen(k) { const C = [], Ht = 144, R0 = 18.5, rad = y => y < 78 ? R0 * (.94 + .06 * Math.sin(y / 78 * Math.PI)) : R0 * .94 * Math.sqrt(Math.max(0, 1 - ((y - 78) / (Ht - 78)) ** 2.3)); let n = 0;
+    for (let y = 0; y <= Ht; y += .95 * k) { const f = n++ % 4 === 0; ring(C, 0, y, 0, Math.max(.1, rad(y)), .75 * k, f ? -.05 : -.55); if (f && y < 128) ring(C, 0, y, 0, rad(y) * .45, 1.4 * k, -.75); } for (let a = 0; a < 48; a++) { const g = a / 48 * TAU; for (let y = 0; y < Ht; y += .7 * k) C.push([rad(y) * Math.cos(g), y, rad(y) * Math.sin(g), a % 4 ? -.6 : -.2]); }
+    shopRef(C, -3, R0 + 14, k, 1.6); for (let r = R0 + 4; r < 46; r += 3 * k) ring(C, 0, 0, 0, r, 2.4 * k, -.75); return C; } });
+
+  /* ---- 4. cities: the same circle, five famous plans */
+  const CITYF = fetch("data/cities.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  const cityPlan = n => async () => {
+    const J = await CITYF; if (!J) return null; const c = J.cities[n], G = J.grid, u = Uint8Array.from(atob(c.bits), q => q.charCodeAt(0)), on = (i, j) => i >= 0 && j >= 0 && i < G && j < G && (u[(j * G + i) >> 3] >> (7 - ((j * G + i) & 7))) & 1, cell = 2 / G, hgt = .05;
+    const yes = c.x ? P.filter(r => r.x && Math.hypot(r.x - c.x, r.y - c.y) < c.r && ansKey(r) === "candidate").map(r => [(r.x - c.x) / c.r, -(r.y - c.y) / c.r]) : [];
+    return { scale: 1.22, c: [0, .02, 0], fixed: true, gen() { const C = []; let q3 = 0; for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { if (!on(i, j)) continue; const x = (i + .5) * cell - 1, z = 1 - (j + .5) * cell, e = !on(i - 1, j) || !on(i + 1, j) || !on(i, j - 1) || !on(i, j + 1); if (e) { C.push([x, hgt, z, 0]); if (N > 60000) C.push([x, hgt * .4, z, -.65]); } else if (N > 60000 || q3++ % 3 === 0) C.push([x, hgt, z, -.3]); }
+      [1.02, 1.03].forEach(r => ring(C, 0, 0, 0, r, .006, r > 1.025 ? 0 : -.4)); yes.forEach(q => { for (let y = 0; y < 7; y++) C.push([q[0], hgt + y * .016, q[1], 1]); }); return C; } };
+  };
+
+  /* ---- 5. data: the grey map, then five layers of dots */
+  const LAY = [["Green spaces", "#4ADE80"], ["Empty shops", "#5B9DFF"], ["Warehouses and offices", "#FF8A3D"], ["Good daylight", "#FF5FA8"], ["Candidates for homes", "#E5FF00"]];
+  async function data() {
+    const a = 44 * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), rot = (x, y) => [x * c + y * n, x * n - y * c], sh = P.filter(r => r.x && r.y), xs = sh.map(r => rot(r.x, r.y)), q = (v, f) => v.sort((a, b) => a - b)[Math.floor(v.length * f)], X0 = q(xs.map(p => p[0]), .004), X1 = q(xs.map(p => p[0]), .996), Y0 = q(xs.map(p => p[1]), .004), Y1 = q(xs.map(p => p[1]), .996), mx = (X0 + X1) / 2, my = (Y0 + Y1) / 2;
+    const ok = p => Math.abs(p[0] - mx) < (X1 - X0) * .56 && Math.abs(p[1] - my) < (Y1 - Y0) * .6, W = await fetch("data/warehouses.json").then(r => r.json()).then(j => { const ix = j.cols.indexOf("x"), iy = j.cols.indexOf("y"); return j.rows.map(r => [+r[ix], +r[iy]]); }).catch(() => []);
+    const yes = sh.filter(r => ansKey(r) === "candidate"), day = sh.filter(r => r.dl && r.dl.cls === "G"), cnt = {}; yes.forEach(r => { const g = `${Math.round(r.x / 250)}_${Math.round(r.y / 250)}`; cnt[g] = (cnt[g] || 0) + 1; });
+    const inArea = (polys, s, w, C, y) => polys.forEach(r => { const xs = r.map(p => p[0]), ys = r.map(p => p[1]), x1 = Math.max(...xs), y1 = Math.max(...ys), y0 = Math.min(...ys); for (let x = Math.ceil(Math.min(...xs) / s) * s; x < x1; x += s) for (let yy = Math.ceil(y0 / s) * s; yy < y1; yy += s) if (inPoly(x, yy, r)) { const p = rot(x, yy); if (ok(p)) C.push([p[0] - mx, y, p[1] - my, w]); } });
+    const put = (C, l, w, ys) => l.forEach(([x, y]) => { const p = rot(x, y); if (ok(p)) ys.forEach(h => C.push([p[0] - mx, h, p[1] - my, w])); }), XY = l => l.map(r => [r.x, r.y]);
+    return { scale: 2.5 / (X1 - X0), c: [0, 0, 0], gen(k) { const C = []; inArea(B.res || [], 46 * k, -.3, C, 0); inArea(B.green || [], 110 * k, 10, C, 10); put(C, XY(sh), 11, [90]); put(C, W, 12, [90]); put(C, XY(day), 13, [210]); yes.forEach(r => put(C, [[r.x, r.y]], 14, Array.from({ length: 1 + Math.ceil(Math.min(12, cnt[`${Math.round(r.x / 250)}_${Math.round(r.y / 250)}`]) / 4) }, (_, i) => 330 + i * 95))); return C; } };
+  }
+
+  /* ---- the topics along the scroll */
+  const form = (make, yaw, tilt, meta) => ({ make, yaw, tilt, meta }), cloth = { fold: 1, yaw: 0, tilt: .1 };
+  const STOPS = [{ topic: -1, forms: [cloth] },
+    { topic: 0, forms: [form(facades, -.16, .4, "Av. Diagonal, Barcelona")] },
+    { topic: 1, hold: 3.6, fast: 1.5, forms: [form(tatami, .5, .85, "Tatami · Japan"), form(fengshui, .5, .85, "Feng shui · China"), form(vastu, .5, .85, "Vastu shastra · India"), form(riad, .5, .85, "Riad · Morocco"), form(freeplan, .5, .85, "Free plan · Modern movement")] },
+    { topic: 2, hold: 2.8, fast: 1.7, forms: [form(shop, -.45, .3, "Shop"), form(home, -.5, .32, "Home"), form(warehouse, -.5, .34, "Warehouse"), form(factory, -.35, .3, "Factory"), form(office, -.55, .26, "Office building"), form(tower, -.4, .18, "Skyscraper")] },
+    { topic: 3, hold: 2.1, fast: .9, zoom: 1.3, forms: [form(cityPlan(0), -.25, .82, "Barcelona"), form(cityPlan(1), -.1, .82, ""), form(cityPlan(2), -.2, .82, ""), form(cityPlan(3), 0, .82, ""), form(cityPlan(4), -.2, .82, "")] },
+    { topic: 4, forms: [form(data, .08, .66)] }];
+  const SLOW = 3.2, LAST = STOPS.length - 1, FAC1 = STOPS[1].forms[0], DAT = STOPS[5].forms[0];
+  STOPS.forEach(s => s.forms.forEach(f => { f.stop = s; }));
+  const arrange = C => { C.sort((a, b) => a[0] - b[0]); const n = Math.ceil(Math.sqrt(N)), out = []; for (let i = 0; i < C.length; i += n) C.slice(i, i + n).sort((a, b) => (a[2] * .8 - a[1]) - (b[2] * .8 - b[1])).forEach(p => out.push(p)); return out; };   // neighbours stay neighbours, so the points travel little
+  async function build(F) {
+    const o = await F.make(); if (!o) return; let k = 1, C = o.gen(1); if (!o.fixed) for (let i = 0; i < 5 && (C.length > N || C.length < N * .88); i++) { const f = Math.pow(C.length / N, i < 1 ? .5 : .75) * 1.01; if (k * f < .34 && k <= .34) break; k = Math.max(.34, k * f); C = o.gen(k); }
     if (C.length > N) { const st = C.length / N; C = Array.from({ length: N }, (_, i) => C[Math.floor(i * st)]); }
-    while (C.length < N) { const p = C[Math.floor(Math.random() * C.length)]; C.push([p[0], p[1], p[2], -1]); }
-    C.sort((a, b) => b[1] - a[1] || a[0] - b[0]); const cols = Math.ceil(N / ROWS), f = new Float32Array(N * 4); let n = 0;
-    for (let r = 0; r < C.length; r += cols) C.slice(r, r + cols).sort((a, b) => Math.atan2(a[2] - o.c[2], a[0] - o.c[0]) - Math.atan2(b[2] - o.c[2], b[0] - o.c[0])).forEach(p => { f[n++] = (p[0] - o.c[0]) * o.scale; f[n++] = (p[1] - o.c[1]) * o.scale; f[n++] = (p[2] - o.c[2]) * o.scale; f[n++] = p[3]; });
-    S.attr = new THREE.BufferAttribute(f, 4); S.meta = o.meta; S.count = C.length;
+    const n0 = C.length; while (C.length < N) { const p = C[Math.floor(Math.random() * n0)]; C.push([p[0], p[1], p[2], -1]); }
+    const f = new Float32Array(N * 4); arrange(C.map(p => [(p[0] - o.c[0]) * o.scale, (p[1] - o.c[1]) * o.scale, (p[2] - o.c[2]) * o.scale, p[3]])).forEach((p, i) => f.set(p, i * 4)); F.attr = new THREE.BufferAttribute(f, 4); F.count = n0;
   }
 
-  const VS = `attribute vec4 A,B;attribute vec3 D;attribute float r;uniform float e,t,fa,fb,ps,asp,mf,shx,shy,tilt,yaw,wv,zm;uniform vec2 M;varying vec4 c;
+  const VS = `attribute vec4 A,B;attribute vec3 D;attribute float r;uniform float e,t,fa,fb,ps,asp,mf,shx,shy,tilt,yaw,zm,amp,wx,wk,lyA,lyB;uniform vec2 M;uniform vec3 pal[5];varying vec4 c;
+    const vec3 WH=vec3(.925,.93,.91);const vec3 YE=vec3(.898,1.,0.);
     float fold(vec3 d){float w=sin(1.9*d.y+1.3*sin(1.5*d.x+t*.31)+t*.22);return .5*sin(2.1*d.x+1.5*w+t*.27)+.32*sin(2.7*d.y-1.7*d.z+1.4*w-t*.2)+.2*sin(4.3*d.z+2.*d.x+t*.33)+.17*sin(6.1*d.x-3.2*d.y+1.8*w+t*.36)+.14*abs(d.y)*sin(9.*atan(d.z,d.x)+t*.5+2.*w);}
-    void main(){float le=clamp(e*1.3-.3*(.92*(A.x*.4+.5)+.08*r),0.,1.);
+    vec4 look(float w,vec3 p,float ly,float wav){
+      if(w>9.5){float k=w-10.;vec3 q=k<.5?pal[0]:k<1.5?pal[1]:k<2.5?pal[2]:k<3.5?pal[3]:pal[4];return vec4(q,smoothstep(0.,.12,ly-k-r*.8)*.95);}
+      if(w>1.5){float o=smoothstep(0.,.06,wx-p.x)*wk*wav;return vec4(mix(WH,YE,o),mix(.8,1.,o));}
+      float s=wav*wk*exp(-pow((p.x-wx)*16.,2.));
+      vec4 q=w<-.99?vec4(WH,0.):w<0.?vec4(WH,1.+w):vec4(mix(WH,YE,w),1.);q.rgb=mix(q.rgb,YE,s);if(w>-.99)q.a=max(q.a,s*.9);return q;}
+    void main(){
+      float nz=.5+.5*sin(A.x*2.6+1.6*sin(A.y*2.1+A.z*2.4+1.3));float dl=.55*nz+.45*r;float le=clamp(e*1.75-.75*dl,0.,1.);le=le*le*le*(le*(le*6.-15.)+10.);float bell=4.*le*(1.-le);
       float n=fold(D);vec3 F=D*(.92+.34*n);F.xz+=.12*vec2(sin(3.*D.y+t*.4),cos(2.6*D.y-t*.35));
-      vec3 a=mix(A.xyz,F,fa),b=mix(B.xyz,F,fb);float h1=clamp(le*2.,0.,1.),h2=clamp(le*2.-1.,0.,1.);h1=h1*h1*(3.-2.*h1);h2=h2*h2*(3.-2.*h2);vec3 p=mix(mix(a,F,h1),b,h2);
-      float fw=max(max(fa*(1.-le),fb*le),min(h1,1.-h2));
-      float w=mix(mix(A.w,-.35,fa),mix(B.w,-.35,fb),le);float rim=smoothstep(.28,.62,abs(n));w=mix(w,mix(-.4,1.,rim),fw);
-      float sc=wv*exp(-pow((p.x+1.5-mod(t*.42,4.2))*9.,2.))*(1.-fw);p.z+=sc*.03;
+      vec3 a=mix(A.xyz,F,fa),b=mix(B.xyz,F,fb),p=mix(a,b,le);
+      vec3 fl=vec3(sin(p.y*2.1+1.2*sin(p.z*1.7+t*.4)+t*.5),sin(p.z*1.9+1.1*sin(p.x*1.6-t*.3)+1.3),sin(p.x*2.-1.3*sin(p.y*1.8+t*.35)-t*.4));p+=(fl*.75+.35*sin(vec3(r*41.,r*77.,r*113.)))*amp*bell;
+      float rim=smoothstep(.28,.62,abs(n));vec4 cl=vec4(mix(WH,YE,rim),mix(.6,1.,rim));vec4 ca=mix(look(A.w,A.xyz,lyA,1.),cl,fa),cb=mix(look(B.w,B.xyz,lyB,0.),cl,fb),q4=mix(ca,cb,le);
       float cy=cos(yaw),sy=sin(yaw);p.xz=mat2(cy,-sy,sy,cy)*p.xz;float ct=cos(tilt),st=sin(tilt);p.yz=mat2(ct,st,-st,ct)*p.yz;
-      float z=4.6-p.z;vec2 q=p.xy*2.9*zm/z;q.x/=asp;q+=vec2(shx,shy);vec2 d=(q-M)*vec2(asp,1.);float L=length(d)+1e-4;q+=normalize(d)*vec2(1./asp,1.)*mf*.085*exp(-L*L*22.);
+      float z=4.6-p.z;vec2 q=p.xy*2.9*zm/z;q.x/=asp;q+=vec2(shx,shy);vec2 d=(q-M)*vec2(asp,1.);float L=length(d)+1e-4;q+=d/L*vec2(1./asp,1.)*mf*.05*exp(-L*L*26.);
       gl_Position=vec4(q,0.,1.);float near=clamp((5.9-z)/2.4,0.,1.);
-      float al=w<0.?1.+w:1.;vec3 col=mix(vec3(.925,.93,.91),vec3(.898,1.,0.),clamp(max(w,sc),0.,1.));al=max(al,sc*.9);if(w<-.99)al=0.;
-      c=vec4(col,al*(.16+.84*near*near));gl_PointSize=ps*(4.6/z)*(w>.5?1.12:1.);}`;
-  const FS = `precision mediump float;varying vec4 c;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.28,d)*c.a;if(a<.01)discard;gl_FragColor=vec4(c.rgb*a,a);}`;
-  let R = null, scene, cam, mat, geo, pos = 0, seen = 0, raf = 0, last = 0, tm = 0, vis = false, started = false, over = 0; const m = { x: 9, y: 9, tx: 9, ty: 9, f: 0, px: 0, py: 0 };
+      c=vec4(q4.rgb,q4.a*(1.-.45*bell)*(.24+.76*near*sqrt(near)));gl_PointSize=ps*(4.6/z)*(1.-.15*bell)*mix(A.w>9.5?1.75:1.,B.w>9.5?1.75:1.,le);}`;
+  const FSH = `precision mediump float;varying vec4 c;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.28,d)*c.a;if(a<.01)discard;gl_FragColor=vec4(c.rgb*a,a);}`;
+  let R = null, scene, cam, mat, geo, raf = 0, last = 0, tm = 0, vis = false, started = false, over = 0, stopN = 0, idx = 0, rest = 0, cur = cloth, nxt = null, e = 0, sw = 0, sh = 0, shown = ""; const m = { tx: 0, ty: 0, f: 0, px: 0, py: 0 }, U = {};
   function init() {
     R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false, powerPreference: "high-performance" }); R.setClearColor(0, 0); scene = new THREE.Scene(); cam = new THREE.Camera(); geo = new THREE.BufferGeometry();
-    const cols = Math.ceil(N / ROWS), Dd = new Float32Array(N * 3), rd = new Float32Array(N), z = new Float32Array(N * 4); for (let i = 0; i < N; i++) { const row = Math.floor(i / cols), col = i % cols, la = 1.28 * (1 - 2 * (row + .5) / ROWS), y = Math.sin(la), s = Math.cos(la), a = col / cols * TAU - Math.PI; Dd.set([s * Math.cos(a), y, s * Math.sin(a)], i * 3); rd[i] = (Math.sin(i * 12.9898) * 43758.5453) % 1; rd[i] = Math.abs(rd[i]); z[i * 4 + 3] = -.3; }
-    STOPS[0].attr = new THREE.BufferAttribute(z, 4); geo.setAttribute("position", new THREE.BufferAttribute(Dd, 3)); geo.setAttribute("D", new THREE.BufferAttribute(Dd, 3)); geo.setAttribute("r", new THREE.BufferAttribute(rd, 1)); geo.setAttribute("A", STOPS[0].attr); geo.setAttribute("B", STOPS[0].attr);
-    const U = {}; ["e", "t", "fa", "fb", "ps", "asp", "mf", "shx", "shy", "tilt", "yaw", "wv", "zm"].forEach(k => { U[k] = { value: 0 }; }); U.fa.value = U.fb.value = 1; U.M = { value: new THREE.Vector2(9, 9) };
-    mat = new THREE.RawShaderMaterial({ vertexShader: "precision highp float;" + VS, fragmentShader: FS, uniforms: U, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }); const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
-    (async () => { for (const S of STOPS) if (S.make) { try { await build(S); } catch (e) { console.warn("working on:", e.message); } await new Promise(r => setTimeout(r, 30)); } if (still.matches) draw(0); })();
+    const ROWS = small.matches ? 160 : 260, cols = Math.ceil(N / ROWS), L = []; for (let i = 0; i < N; i++) { const la = 1.28 * (1 - 2 * (Math.floor(i / cols) + .5) / ROWS), a = (i % cols) / cols * TAU - Math.PI; L.push([Math.cos(la) * Math.cos(a), Math.sin(la), Math.cos(la) * Math.sin(a)]); }
+    const Dd = new Float32Array(N * 3), rd = new Float32Array(N), z = new Float32Array(N * 4); arrange(L).forEach((p, i) => { Dd.set(p, i * 3); z.set([p[0], p[1], p[2], -.3], i * 4); rd[i] = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1; }); cloth.attr = new THREE.BufferAttribute(z, 4);
+    geo.setAttribute("position", new THREE.BufferAttribute(Dd, 3)); geo.setAttribute("D", new THREE.BufferAttribute(Dd, 3)); geo.setAttribute("r", new THREE.BufferAttribute(rd, 1)); geo.setAttribute("A", cloth.attr); geo.setAttribute("B", cloth.attr);
+    ["e", "t", "fa", "fb", "ps", "asp", "mf", "shx", "shy", "tilt", "yaw", "zm", "amp", "wx", "wk", "lyA", "lyB"].forEach(k => { U[k] = { value: 0 }; }); U.M = { value: new THREE.Vector2(9, 9) }; U.pal = { value: LAY.map(q => new THREE.Vector3(...[1, 3, 5].map(i => parseInt(q[1].slice(i, i + 2), 16) / 255))) };
+    mat = new THREE.RawShaderMaterial({ vertexShader: "precision highp float;" + VS, fragmentShader: FSH, uniforms: U, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }); const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
+    $(".wx-leg").innerHTML = LAY.map(q => `<li><i style="background:${q[1]}"></i>${q[0]}</li>`).join("");
+    (async () => { const all = STOPS.flatMap(s => s.forms).filter(f => f.make); while (all.length) { const near = all.findIndex(f => f.stop === STOPS[stopN]), F = all.splice(Math.max(0, near), 1)[0]; try { await build(F); } catch (er) { console.warn("working on:", er.message); } if (F === FAC1) $(".wx-fls").innerHTML = FL.map(q => `<div class="wx-fl">${q.t.map(esc).join("<br>")}</div>`).join(""); await new Promise(r => setTimeout(r, 40)); if (still.matches) { cur = null; wake(); } } })();
   }
-  const progress = () => { const b = sec.getBoundingClientRect(), ph = pin.clientHeight, top = innerWidth <= 900 ? 0 : 60; return Math.max(0, Math.min(1, (top - b.top) / Math.max(1, b.height - ph))) * (STOPS.length - 1); };
-  let sw = 0, sh = 0, shown = "";
+  const progress = () => { const b = sec.getBoundingClientRect(), top = innerWidth <= 900 ? 0 : 60; return Math.max(0, Math.min(1, (top - b.top) / Math.max(1, b.height - pin.clientHeight))) * LAST; };
+  const project = (x, y, z) => { const cy = Math.cos(U.yaw.value), sy = Math.sin(U.yaw.value), ct = Math.cos(U.tilt.value), st = Math.sin(U.tilt.value), x1 = cy * x + sy * z, z1 = -sy * x + cy * z, y2 = ct * y - st * z1, z2 = st * y + ct * z1, q = 2.9 * U.zm.value / (4.6 - z2); return [(x1 * q / U.asp.value + U.shx.value + 1) / 2 * sw, (1 - (y2 * q + U.shy.value)) / 2 * sh]; };
+  const onto = (el, w, h, [p0, p1, p2, p3]) => {                 // lays an element on four points of the screen (the floor, in perspective)
+    const dx1 = p1[0] - p2[0], dx2 = p3[0] - p2[0], sx = p0[0] - p1[0] + p2[0] - p3[0], dy1 = p1[1] - p2[1], dy2 = p3[1] - p2[1], sy = p0[1] - p1[1] + p2[1] - p3[1], det = dx1 * dy2 - dx2 * dy1 || 1e-6, g = (sx * dy2 - sy * dx2) / det, k = (dx1 * sy - sx * dy1) / det;
+    el.style.width = w + "px"; el.style.height = h + "px"; el.style.transform = `matrix3d(${[(p1[0] - p0[0] + g * p1[0]) / w, (p1[1] - p0[1] + g * p1[1]) / w, 0, g / w, (p3[0] - p0[0] + k * p3[0]) / h, (p3[1] - p0[1] + k * p3[1]) / h, 0, k / h, 0, 0, 1, 0, p0[0], p0[1], 0, 1].join(",")})`; };
   function draw(dt) {
     const w = pin.clientWidth, h = pin.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (!w || !h) return; if (w !== sw || h !== sh) { sw = w; sh = h; R.setPixelRatio(dpr); R.setSize(w, h, false); }
-    const tgt = progress(); pos += (tgt - pos) * (dt && !still.matches ? 1 - Math.exp(-dt * 7) : 1); tm += still.matches ? 0 : dt;
-    const i = Math.max(0, Math.min(STOPS.length - 2, Math.floor(pos))), f = pos - i, e = Math.max(0, Math.min(1, (f - .24) / .52)), A = STOPS[i], Bb = STOPS[i + 1], U = mat.uniforms, sm = e * e * (3 - 2 * e), a = A.attr || STOPS[0].attr, b = Bb.attr || STOPS[0].attr;
-    if (geo.attributes.A !== a) geo.setAttribute("A", a); if (geo.attributes.B !== b) geo.setAttribute("B", b);
-    U.e.value = e; U.t.value = tm; U.fa.value = A.fold || !A.attr ? 1 : 0; U.fb.value = Bb.fold || !Bb.attr ? 1 : 0; U.asp.value = w / h; U.zm.value = Math.min(1, w / h * (small.matches ? 1.25 : .72)); U.ps.value = (small.matches ? 1.35 : 1.5) * dpr * Math.max(.85, Math.min(1.35, h / 780));
-    m.f += (over - m.f) * (1 - Math.exp(-dt * 8)); m.px += (m.tx * over - m.px) * (1 - Math.exp(-dt * 4)); m.py += (m.ty * over - m.py) * (1 - Math.exp(-dt * 4));
-    U.mf.value = m.f; U.M.value.set(m.x, m.y); U.yaw.value = A.yaw + (Bb.yaw - A.yaw) * sm + (still.matches ? 0 : .16 * Math.sin(tm * .22)) + m.px * .12; U.tilt.value = A.tilt + (Bb.tilt - A.tilt) * sm - m.py * .07; U.wv.value = still.matches ? 0 : 1; U.shx.value = small.matches ? 0 : .2; U.shy.value = small.matches ? .3 : .02;
+    tm += still.matches ? 0 : dt; const pr = progress(); if (Math.abs(pr - stopN) > .55) { stopN = Math.round(pr); idx = 0; rest = 0; }
+    const S = STOPS[stopN]; let want = S.forms[idx]; if (!want.attr) want = S.forms.find(f => f.attr) || cloth;
+    if (!cur) { cur = want; nxt = null; }
+    if (!nxt && want !== cur) { nxt = want; e = 0; rest = 0; }
+    if (nxt) { const inside = cur.stop && cur.stop === nxt.stop, dur = inside ? nxt.stop.fast || 1.4 : SLOW; U.amp.value = inside ? .1 : .34; e += dt / dur * (nxt !== want ? 2.2 : 1); if (e >= 1 || still.matches) { cur = nxt; nxt = null; e = 0; rest = 0; } }
+    else { rest += dt; if (S.hold && rest > S.hold && !still.matches) { let q = idx; do q = (q + 1) % S.forms.length; while (!S.forms[q].attr && q !== idx); idx = q; } }
+    const a = cur, b = nxt || cur, sm = ease(e); if (geo.attributes.A !== a.attr) geo.setAttribute("A", a.attr); if (geo.attributes.B !== b.attr) geo.setAttribute("B", b.attr);
+    // the wave on the facades: passes, holds, fades, and again; the layers of Data light up one after another, hold, and again
+    if (a !== FAC1) U.wk.value = 0; else if (still.matches) { U.wx.value = 9; U.wk.value = 1; } else if (!nxt) { const wv = rest % 12; U.wx.value = -1.9 + Math.max(0, wv - .6) * .72; U.wk.value = 1 - ease((wv - 10.6) / 1.1); }
+    if (a !== DAT) U.lyA.value = 0; else if (still.matches) U.lyA.value = 9; else if (!nxt) { const q = rest % 17; U.lyA.value = q > 15.5 ? 5.6 * (1 - ease((q - 15.5) / 1.3)) : Math.min(5.6, Math.max(0, q - 1) * .55); } U.lyB.value = b === a ? U.lyA.value : 0;
+    m.f += (over - m.f) * (1 - Math.exp(-dt * 5)); m.px += (m.tx * over - m.px) * (1 - Math.exp(-dt * 3.2)); m.py += (m.ty * over - m.py) * (1 - Math.exp(-dt * 3.2));
+    const zB = nxt && b.stop && b.stop.zoom && !still.matches ? 1 + (b.stop.zoom - 1) * (1 - sm) : 1;                              // a city arrives close and pulls back
+    U.e.value = nxt ? e : 0; U.t.value = tm; U.fa.value = a.fold ? 1 : 0; U.fb.value = b.fold ? 1 : 0; U.asp.value = w / h; U.zm.value = Math.min(1, w / h * (small.matches ? 1.25 : .72)) * (1 + (zB - 1) * ease(e * 2.2)); U.ps.value = (small.matches ? 1.35 : 1.5) * dpr * Math.max(.85, Math.min(1.35, h / 780));
+    U.mf.value = m.f; U.yaw.value = a.yaw + (b.yaw - a.yaw) * sm + (still.matches ? 0 : .14 * Math.sin(tm * .22)) + m.px * .95; const tl = a.tilt + (b.tilt - a.tilt) * sm; U.tilt.value = Math.max(tl * .62, Math.min(1.45, tl - m.py * .42)); U.shx.value = small.matches ? 0 : .2; U.shy.value = small.matches ? .3 : .02;
     R.render(scene, cam);
-    const st = STOPS[Math.round(pos)], key = Math.round(pos) + (st.meta || ""); if (key !== shown) { shown = key; document.querySelectorAll(".wx-p").forEach(p => { const on = +p.dataset.topic === st.topic; p.classList.toggle("on", on); if (on && st.meta) p.querySelector(".wx-meta").textContent = st.meta; }); document.querySelectorAll(".wx-nav button").forEach(q => q.classList.toggle("on", +q.dataset.topic === st.topic)); }
+    document.querySelectorAll(".wx-fl").forEach((el, i) => { const q = FL[i], lit = a === FAC1 && !nxt && !small.matches && U.wk.value > .6 && U.wx.value > q.x + q.w * FS * .5; el.classList.toggle("on", lit); if (a !== FAC1 && b !== FAC1) return; const x0 = q.x + .5 * FS, x1 = q.x + (q.w - .5) * FS, z1 = q.z + 11 * FS; onto(el, 28 * (q.w - 1), 154, [project(x0, q.y, q.z), project(x1, q.y, q.z), project(x1, q.y, z1), project(x0, q.y, z1)]); });
+    const tag = (nxt || cur).stop === S ? (nxt || cur).meta || "" : S.forms[0].meta || "", key = stopN + tag; if (key !== shown) { shown = key; document.querySelectorAll(".wx-p").forEach(p => { const on = +p.dataset.topic === S.topic, mt = p.querySelector(".wx-meta"); p.classList.toggle("on", on); if (on && mt && S.topic >= 0) mt.textContent = tag; }); document.querySelectorAll(".wx-nav button").forEach(q => q.classList.toggle("on", +q.dataset.topic === S.topic)); }
+    if (S.topic === 4) document.querySelectorAll(".wx-leg li").forEach((li, i) => li.classList.toggle("on", U.lyA.value > i + .1));
   }
   const tick = now => { raf = 0; if (!vis || document.hidden) return; const dt = Math.max(.001, Math.min(.05, (now - last) / 1000 || .016)); last = now; draw(dt); if (!still.matches) raf = requestAnimationFrame(tick); };
-  const wake = () => { if (!vis) return; if (!started) { started = true; try { init(); } catch (e) { R = null; console.warn("working on:", e.message); } } if (R && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-  new IntersectionObserver(es => { vis = es[es.length - 1].isIntersecting; wake(); }, { rootMargin: "300px 0px" }).observe(sec);
-  document.addEventListener("visibilitychange", wake); addEventListener("resize", wake); addEventListener("scroll", () => { if (still.matches) wake(); }, { passive: true });
-  pin.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const b = pin.getBoundingClientRect(); m.x = m.tx = (e.clientX - b.left) / b.width * 2 - 1; m.y = m.ty = 1 - (e.clientY - b.top) / b.height * 2; over = 1; }); pin.addEventListener("pointerleave", () => { over = 0; });
-  const goto = k => { const b = sec.getBoundingClientRect(), top = innerWidth <= 900 ? 0 : 60; scrollTo({ top: scrollY + b.top - top + (b.height - pin.clientHeight) * k / (STOPS.length - 1) + 2, behavior: still.matches ? "auto" : "smooth" }); };
+  function wake() { if (!vis) return; if (!started) { started = true; try { init(); } catch (er) { R = null; console.warn("working on:", er.message); } } if (R && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  const ready = () => { if (D && P && P.length && B) wake(); else setTimeout(ready, 300); };       // the forms need the app's data
+  new IntersectionObserver(es => { vis = es[es.length - 1].isIntersecting; ready(); }, { rootMargin: "300px 0px" }).observe(sec);
+  document.addEventListener("visibilitychange", () => R && wake()); addEventListener("resize", () => R && wake()); addEventListener("scroll", () => { if (still.matches && R) wake(); }, { passive: true });
+  pin.addEventListener("pointermove", ev => { if (ev.pointerType === "touch") return; const q = pin.getBoundingClientRect(); m.tx = (ev.clientX - q.left) / q.width * 2 - 1; m.ty = 1 - (ev.clientY - q.top) / q.height * 2; if (U.M) U.M.value.set(m.tx, m.ty); over = 1; }); pin.addEventListener("pointerleave", () => { over = 0; });
+  const goto = k => { const q = sec.getBoundingClientRect(), top = innerWidth <= 900 ? 0 : 60; scrollTo({ top: scrollY + q.top - top + (q.height - pin.clientHeight) * k / LAST + 2, behavior: still.matches ? "auto" : "smooth" }); };
   document.querySelectorAll(".wx-nav button").forEach(q => q.addEventListener("click", () => goto(STOPS.findIndex(x => x.topic === +q.dataset.topic))));
-  window.WX = { STOPS, goto, get pos() { return pos; }, set pos(v) { pos = v; }, draw };
+  window.WX = { STOPS, U, show(s, i, r = 0) { stopN = s; idx = i || 0; cur = STOPS[s].forms[idx]; nxt = null; e = 0; rest = r; }, get state() { return { stopN, idx, rest, e }; } };   // for testing
 })();
 </script>
