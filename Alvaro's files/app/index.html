@@ -4,7 +4,7 @@
 <title>NOMAD Barcelona</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@500&display=swap">
 <style>
 /* Layout: a drafting sheet. A sticky title block, then one sheet per question NOMAD answers; plans and data sit on paper,
    the verdict is always words in a pill, never paint on a plan. */
@@ -1327,7 +1327,7 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
 .cs-tile .cs-split { font-size: 11px; opacity: .75; margin-top: 2px }
 /* ===== video 7 Dec: circles instead of boxes. Left: the tools; right: what NOMAD knows about the place. Hover previews a tab,
    a click keeps it; the open tabs stack in one panel beside the circles, as wide as you drag it ===== */
-:root { --rail: 88px; --out: cubic-bezier(.23, 1, .32, 1); --tq1: #A6F0E6; --tq2: #4FD6C9; --tq3: #1FA99D }
+:root { --rail: 98px; --out: cubic-bezier(.23, 1, .32, 1); --tq1: #A6F0E6; --tq2: #4FD6C9; --tq3: #1FA99D }
 .app, .app.rp-on { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding: 0 var(--rail) }
 .app.lp-on { padding-left: calc(var(--rail) + var(--lpw)) } .app.rp-on { padding-right: calc(var(--rail) + var(--rpw)) }
 .rails { display: contents }
@@ -1338,7 +1338,7 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
 .rb[data-tab="check"], #check { --c: var(--tq1) } .rb[data-tab="design"], #design, #drawings { --c: var(--tq2) } .rb[data-tab="saved"], #saved { --c: var(--tq3) }
 .rc { display: grid; place-items: center; width: 56px; height: 56px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--c); background: var(--sheet); color: var(--ink); transition: transform 140ms var(--out), background-color 140ms ease, color 140ms ease }
 .rc svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
-.rn { font: 500 11px/1.2 var(--body); color: var(--slate); text-align: center; white-space: nowrap }
+.rn { font: 500 13px/1.2 "Outfit", var(--body); letter-spacing: .01em; color: var(--ink); text-align: center; white-space: nowrap }
 .rb[aria-expanded="true"] .rc { background: var(--c); color: var(--paper) } .rb[aria-expanded="true"] .rn { color: var(--ink) }
 .rb.peek:not([aria-expanded="true"]) .rc { background: color-mix(in srgb, var(--c) 22%, var(--sheet)) } .rb.peek .rn { color: var(--ink) }
 .rb:active .rc { transform: scale(.95) }
@@ -5149,7 +5149,7 @@ function landing(on) {
   else requestAnimationFrame(() => { drawMap(); dispatchEvent(new Event("resize")); });
 }
 function initResize() {                                            // the steps panel and the results panel: drag their inner edge to resize
-  const app = $("#app"), K = { l: "--lpw", r: "--rpw" }, MIN = 280, RAIL = 88, other = k => k === "l" ? (app.classList.contains("rp-on") ? get("r") : 0) : (app.classList.contains("lp-on") ? get("l") : 0),
+  const app = $("#app"), K = { l: "--lpw", r: "--rpw" }, MIN = 280, RAIL = 98, other = k => k === "l" ? (app.classList.contains("rp-on") ? get("r") : 0) : (app.classList.contains("lp-on") ? get("l") : 0),
     MAX = k => Math.max(MIN, Math.min(Math.round(innerWidth * 0.48), innerWidth - 2 * RAIL - other(k) - 280));   // the map always keeps 280 px
   const get = k => $(k === "l" ? "#lp" : "#rp").getBoundingClientRect().width || 400;   // the real width (the default is a clamp())
   const set = (k, v, keep) => { v = Math.round(Math.max(MIN, Math.min(MAX(k), v))); app.style.setProperty(K[k], v + "px");
