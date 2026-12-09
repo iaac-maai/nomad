@@ -380,7 +380,7 @@ def cities():
             if up >= 3: polys.append([(t["x0"] + x - cx, t["y0"] + y - cy) for x, y in xy[k:k + n]])   # low patio buildings left out: the courtyards show
             k += n
     out.append({"id": "barcelona", "r": r, "x": cx, "y": cy, "m": grid(polys, r)})
-    for cid, lat, lon, r in [("paris", 48.8738, 2.2950, 800), ("newyork_cp", 40.7812, -73.9665, 2100), ("mumbai", 18.9330, 72.8290, 1200), ("tokyo", 35.6593, 139.7006, 650)]:
+    for cid, lat, lon, r in [("paris", 48.8738, 2.2950, 800), ("newyork_cpn", 40.7987, -73.9538, 2100), ("mumbai", 18.9330, 72.8290, 1200), ("tokyo", 35.6593, 139.7006, 650)]:
         f = raw / f"{cid}.json"
         for _ in range(5):
             if f.exists() and f.stat().st_size > 20000: break
@@ -397,7 +397,7 @@ def cities():
             for g in [e["geometry"]] if "geometry" in e else [m["geometry"] for m in e.get("members", []) if m.get("role") == "outer" and "geometry" in m]:
                 polys.append([((p["lon"] - lon) * kx, (p["lat"] - lat) * ky) for p in g if p])
         c = {"id": cid, "r": r, "m": grid(polys, r)}
-        if cid == "newyork_cp":                            # Central Park in the middle (Alvaro, 9 Dec): its four corners, outlined in the drawing
+        if cid.startswith("newyork_cp"):                            # Central Park's north end in the middle (Alvaro, 9 Dec): its four corners, outlined in the drawing
             c["park"] = [[round((lo - lon) * kx / r, 4), round((la - lat) * ky / r, 4)] for la, lo in [(40.7644, -73.9730), (40.7681, -73.9819), (40.8006, -73.9583), (40.7968, -73.9493)]]
         out.append(c)
     for c in out:
