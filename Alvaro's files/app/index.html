@@ -1096,6 +1096,32 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .cs-box svg text { fill: var(--muted); font: 11px var(--body) }
 .cs-box svg text.hi { fill: var(--ink); font-weight: 700 }
 .cs-box svg text.cs-mt { fill: #b9bbb5; font-size: 11px }
+.cks { display: flex; flex-wrap: wrap; gap: 6px }
+.ck { all: unset; box-sizing: border-box; display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 10px 5px 8px; border-radius: 999px; background: #0b0b0b; border: 1px solid var(--line); font: 500 11px/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); cursor: pointer; transition: border-color .15s, background .15s }
+.ck::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #5a5c58; transform: translateY(-1px) }
+.ck b { font-weight: 700; color: #fff; text-transform: none; letter-spacing: 0; font-family: var(--body); font-size: 12px }
+.ck-g::before { background: var(--m-yes) } .ck-w::before { background: var(--m-check) } .ck-b::before { background: var(--m-no) }
+.ck[disabled] { cursor: default } .ck:not([disabled]):hover { border-color: var(--neon) } .ck:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px }
+.cs-grade.su-g { width: auto; min-width: 42px; padding: 0 7px; font-size: 16px }
+.su-line { margin: 0; font-size: 12px; line-height: 1.45; color: var(--slate) } .su-line b { color: var(--ink) }
+.su-meters { display: grid; gap: 6px }
+.su-m { display: grid; grid-template-columns: 74px minmax(0, 1fr) 52px; gap: 8px; align-items: center; font-size: 12px; color: var(--slate) }
+.su-m i { position: relative; height: 9px; border-radius: 4px; background: #262825 } .su-m i b { display: block; height: 100%; border-radius: 4px }
+.su-m u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #eb6834 }
+.su-m em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink) }
+.sx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; margin: 18px 0 }
+.sx-card { display: grid; align-content: start; gap: 10px; padding: 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper) }
+.sx-card h3 { margin: 0; font: 700 18px/1.2 var(--display); color: var(--ink) }
+.sx-sub { margin: 0; font-size: 12px; line-height: 1.45; color: var(--slate) }
+.sx-big { margin: 0; font-size: 14px; color: var(--ink) } .sx-big b { color: var(--neon) }
+.sx-rows { position: relative; display: grid; gap: 8px }
+.sx-row { display: grid; grid-template-columns: 128px minmax(0, 1fr) 118px; gap: 8px; align-items: center; font-size: 12px; color: var(--slate) }
+.sx-row i { position: relative; height: 12px; border-radius: 6px; background: #262825 }
+.sx-row .rg { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: var(--neon); opacity: .45 }
+.sx-row .md { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--neon) }
+.sx-row em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink) } .sx-row em small { color: var(--muted); font-size: 11px }
+.sx-mk .sx-row i::after { content: ""; position: absolute; top: -5px; bottom: -5px; left: var(--mk); width: 2px; background: #eb6834 }
+@media (max-width: 520px) { .sx-row { grid-template-columns: 96px minmax(0, 1fr) 92px } }
 .cs-empty { margin: 0; padding: 12px; border-radius: 10px; background: var(--paper); border: 1px dashed var(--line); color: var(--slate) }
 .cs-head { display: flex; gap: 12px; align-items: center }
 .cs-head b { display: block; font: 700 16px/1.2 var(--display); color: var(--ink) }
@@ -1535,6 +1561,8 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
           <label><input type="radio" name="cmode" value="typology">NOMAD typology (PGM zone)</label>
           <label><input type="radio" name="cmode" value="nomad">NOMAD answer for empty shops</label>
           <label class="only2d"><input type="radio" name="cmode" value="green">Green space access (2D map)</label>
+          <label class="only2d"><input type="radio" name="cmode" value="energy">Energy cut needed (2D map)</label>
+          <label class="only2d"><input type="radio" name="cmode" value="noise">Noise against the street's target (2D map)</label>
           <label class="only3d"><input type="radio" name="cmode" value="use">use (Catastro)</label>
           <label class="only3d"><input type="radio" name="cmode" value="height">height</label>
           <div class="ckey" id="ckey"></div>
@@ -1690,9 +1718,9 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <div id="dvalue" class="value"></div></section>
       <section class="rp-sec rp-city tab" id="rpgreen"><h3 class="rp-t">Green spaces</h3><div id="rpgreen-b" class="cs-box"></div></section>
       <section class="rp-sec rp-city tab" id="rpprices"><h3 class="rp-t">Housing prices</h3><label class="cs-k" for="parea">Area</label><select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select><div id="rpprices-b" class="cs-box"></div></section>
-      <section class="rp-sec tab" id="rpsust"><h3 class="rp-t">Sustainability</h3><p class="cs-empty">Coming soon.</p></section>
-      <section class="rp-sec tab" id="rpnoise"><h3 class="rp-t">Noise</h3><p class="cs-empty">Coming soon.</p></section>
-      <section class="rp-sec tab" id="rpcost"><h3 class="rp-t">Cost</h3><p class="cs-empty">Coming soon.</p></section></div>
+      <section class="rp-sec rp-city tab" id="rpsust"><h3 class="rp-t">Sustainability</h3><div id="rpsust-b" class="cs-box"></div></section>
+      <section class="rp-sec rp-city tab" id="rpnoise"><h3 class="rp-t">Noise</h3><div id="rpnoise-b" class="cs-box"></div></section>
+      <section class="rp-sec rp-city tab" id="rpcost"><h3 class="rp-t">Cost</h3><div id="rpcost-b" class="cs-box"></div></section></div>
   </aside>
 </div>
 
@@ -1813,6 +1841,14 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
   <p class="note">Homes: the most legal homes NOMAD finds in each place (asked 2 x 1-bed + 1 x 2-bed, and "most homes"); warehouses at 6 m clear height (two levels). In use or not: the 2024 census of ground-floor premises, a hint, not proof. To build a list for the city, every place still needs its owner and a visit.</p>
 </div></section>
 
+<section class="sheet" id="citysust" data-view="research"><div class="wrap">
+  <p class="eyebrow">Research · for the city</p>
+  <h2>Energy and cost of turning empty shops into homes</h2>
+  <p class="lede">Three estimates for the whole city from Bars's sustainability data: what real renovations save, the energy a conversion that meets the rules avoids, and the cost of the works in each district.</p>
+  <div class="sx-grid" id="sxcharts"><p class="hint2">Loading…</p></div>
+  <p class="note" id="sxnote"></p>
+</div></section>
+
 <section class="sheet" id="sources" data-view="research"><div class="wrap">
   <p class="eyebrow">Evidence · data, rules and code</p>
   <h2>Sources</h2>
@@ -1830,6 +1866,13 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <tr><td>Rent by postcode, 2024</td><td>Agencia Tributaria, <a href="https://sede.agenciatributaria.gob.es/AEAT/Contenidos_Comunes/La_Agencia_Tributaria/Estadisticas/Publicaciones/sites/irpfvivienda/2024/jrubik57516e9b05dec25fa980640fd51a74f5c6543f9a.html" target="_blank" rel="noopener">Estadística de viviendas declaradas en el IRPF</a></td><td>not stated</td></tr>
       <tr><td>Household income; postal addresses (place → barri, district, postcode)</td><td>Ajuntament de Barcelona, Open Data BCN: <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/renda-disponible-llars-bcn" target="_blank" rel="noopener">renda disponible</a> (2015 to 2023), <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/taula-direle" target="_blank" rel="noopener">adreces postals</a></td><td>CC BY 4.0</td></tr>
       <tr><td>District outlines on the map</td><td>Ajuntament de Barcelona, Open Data BCN: <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/20170706-districtes-barris" target="_blank" rel="noopener">unitats administratives</a> (districts), downloaded 1 Dec 2026, simplified to 4 m</td><td>CC BY 4.0</td></tr>
+      <tr class="src-g"><th colspan="3">Sustainability, noise and cost (Bars)</th></tr>
+      <tr><td>Energy of similar homes, CO₂, heating fuel, real renovations (before and after)</td><td>ICAEN energy certificates, Dades Obertes de Catalunya <code>j6ii-t3w2</code> ("Generalitat de Catalunya. Departament de Territori, Habitatge i Transició Ecològica. Institut Català d'Energia (ICAEN)"); building age band and HE0 scope from the Catastro CAT file (only the band and the label are published); Bars's files/10_sustainability</td><td>Llicència oberta d'ús d'informació - Catalunya</td></tr>
+      <tr><td>The energy limit for a change of use</td><td>CTE DB-HE HE0, zone C: 65 kWh/m²·year (rule card CTE-HE0-change-of-use-01)</td><td>law</td></tr>
+      <tr><td>Noise at the facade; the street's target</td><td>Ajuntament de Barcelona, Strategic Noise Map 2017 by facade and acoustic capacity map 2022 by street section (Open Data BCN); targets: Decret 176/2009 annex A and the Barcelona OMA; WHO 2018 night guideline (45 dB)</td><td>CC BY 4.0 · law · cited</td></tr>
+      <tr><td>Yearly energy bill; income per person</td><td>Eurostat, Spain household electricity and gas prices (2026-S1); Open Data BCN, disposable income per person by census section, 2023</td><td>Eurostat reuse policy · CC BY 4.0</td></tr>
+      <tr><td>Cost of the works</td><td>Ajuntament de Barcelona, Ordenança fiscal ICIO 2026 (lower bound); OCU 2026 market prices for a full reform; change-of-use fee and architect ranges. Estimates, excl. VAT</td><td>cited</td></tr>
+      <tr><td>Rent of a 50 m² home and its share of income</td><td>Generalitat rent of new contracts by barri (Step 7) against income per person (above); 30 % is a common affordability line, shown as a reference; Bars's files/12_housing</td><td>not checked yet</td></tr>
       <tr class="src-g"><th colspan="3">The rest of NOMAD</th></tr>
       <tr><td>Empty ground-floor premises, 2024</td><td><a href="https://opendata-ajuntament.barcelona.cat/data/dataset/cens-locals-planta-baixa-act-economica" target="_blank" rel="noopener">Cens de locals en planta baixa 2024</a>, Ajuntament de Barcelona, Open Data BCN (CC BY 4.0)</td><td>CC BY 4.0</td></tr>
       <tr><td>District names on premises</td><td>District labels carried by the Ajuntament's 2024 ground-floor premises census; no district-boundary polygon layer is loaded by Bhavini's site</td><td>Open Data BCN, CC BY 4.0 (census labels; boundaries not included)</td></tr>
@@ -1900,9 +1943,10 @@ const ZL = {
   en: { z: "Zoning", c: "Checks", YES: "Allowed", CHECK: "Plan decides", NO: "Not allowed", pass: "Passed", fail: "Failed", wait: "Pending" },
   ca: { z: "Zonificació", c: "Comprovacions", YES: "Permesa", CHECK: "Decideix el pla", NO: "No permesa", pass: "Superades", fail: "No superades", wait: "Pendents" },
   es: { z: "Zonificación", c: "Comprobaciones", YES: "Permitida", CHECK: "Decide el plan", NO: "No permitida", pass: "Superadas", fail: "No superadas", wait: "Pendientes" } };
-function zoneLabel(r) {
+function zoneLabel(r, short) {                                  // short: zoning only (the checks are chips in Your shop, 9 Dec)
   if (!r || !r.housing) return "";
   const L = ZL[typeof LANG !== "undefined" && ZL[LANG] ? LANG : "en"], a = r.ans || "not modelled";
+  if (short) return `<span class="zl" title="${esc(WORD[r.housing] || "")}">${L.z}: <b class="z-${r.housing}">${L[r.housing]}</b></span>`;
   const chk = r.housing === "NO" ? "—" : a === "candidate" ? L.pass : (a === "not liveable" || a === "keep it a shop") ? L.fail : L.wait;
   const st = r.housing === "NO" ? "no" : chk === L.pass ? "ok" : chk === L.fail ? "no" : "wait";
   return `<span class="zl" title="${esc(WORD[r.housing] || "")}">${L.z}: <b class="z-${r.housing}">${L[r.housing]}</b>; ${L.c}: <b class="c-${st}">${chk}</b></span>`;
@@ -2008,7 +2052,7 @@ function show(r) {
   const others = P.filter(x => x !== r && x.ref && x.ref === r.ref).length;
   $("#answer").innerHTML = `
     <div><div class="addr">${esc(r.street)} ${esc(r.num)}</div><div class="meta">${esc(r.barri)} · ${esc(r.district)} · empty, ${esc(r.offer)}${r.ref ? " · ref. " + esc(r.ref) : ""}</div></div>
-    <div>${zoneLabel(r)}</div>
+    <div>${checkChips(r)}</div>
     <details class="more"><summary>Show the details</summary><dl><dt>ZONE</dt><dd>${esc(r.zone)}${r.key ? ` <span class="num">(PGM key ${esc(r.key)})</span>` : ""}</dd>
         <dt>WHY</dt><dd>${esc(r.why)}</dd>
         <dt>RULE</dt><dd>PGM art. 225.7 (MPGM 1999): housing on the ground floor in zones built along street lines</dd>
@@ -2076,9 +2120,10 @@ function showOther(r) {                                         // a building cl
 function rpWhere(r) {                                          // top of the results panel: the address and its district
   const box = $("#rpwhere"); if (!box || !r) return;
   if (window.CS_refresh) setTimeout(window.CS_refresh, 0);       // steps 6 and 7 follow the chosen place
+  if (window.SU_refresh) setTimeout(window.SU_refresh, 0);       // Sustainability, Noise and Cost too (9 Dec)
   const addr = r.street ? `${r.street} ${r.num || ""}`.trim() : "Catastro " + (r.ref || "");
   const dist = r.district || (r.x != null ? nearDistrict(r.x, r.y) : "");
-  box.innerHTML = `<b class="rpw-a">${esc(addr)}</b><span class="rpw-d">${[r.barri, dist].filter(Boolean).map(esc).join(" · ") || "Barcelona"}</span>${r.housing ? `${zoneLabel(r)}` : ""}`;
+  box.innerHTML = `<b class="rpw-a">${esc(addr)}</b><span class="rpw-d">${[r.barri, dist].filter(Boolean).map(esc).join(" · ") || "Barcelona"}</span>${r.housing ? `${zoneLabel(r, P.indexOf(r) >= 0)}` : ""}`;
 }
 
 function showWh(r) {                                           // a whole building: what NOMAD knows, and "design homes in it"
@@ -2348,7 +2393,7 @@ const ansName = r => isEst(r) ? ({ ca: "candidata (forma estimada)", es: "candid
 const typoLayers = {}; let lastMM = "zone";
 const typoKey = r => { const t = TYPO_OF(r.key); return String(t < 0 ? 10 : t); };
 const greenLayers = {};
-const LAY = () => mapMode === "zone" ? layers : mapMode === "typo" ? typoLayers : mapMode === "green" ? greenLayers : ansLayers;
+const LAY = () => mapMode === "zone" ? layers : mapMode === "typo" ? typoLayers : mapMode === "green" ? greenLayers : mapMode === "energy" ? energyLayers : mapMode === "noise" ? noiseLayers : ansLayers;
 /* whole buildings (src/zoning/warehouses.py): warehouses, commercial and office buildings with no homes */
 let WH = null, whLayers = { YES: true, CHECK: true, NO: false }, whKinds = { warehouse: true, commercial: true, office: true }, whUnused = true;
 const WHKIND = { warehouse: "warehouse (nau)", commercial: "commercial building", office: "office building" };
@@ -2360,7 +2405,7 @@ async function loadWH() {
   return WH;
 }
 function mapPts() { return mapMode === "wh" ? (WH || []) : mapMode === "plan" ? policySel : P; }
-function dotKey(r) { return mapMode === "ans" ? ansKey(r) : mapMode === "typo" ? typoKey(r) : mapMode === "green" ? (r._g ? r._g[0] : "?") : r.housing; }
+function dotKey(r) { return mapMode === "ans" ? ansKey(r) : mapMode === "typo" ? typoKey(r) : mapMode === "green" ? (r._g ? r._g[0] : "?") : mapMode === "energy" ? EBAND(r._su) : mapMode === "noise" ? NBAND(r._su) : r.housing; }
 function dotOn(r) {
   if (mapMode === "plan") return true;
   if (mapMode === "wh") return whLayers[r.housing] && whKinds[r.kind] && (!whUnused || r.status !== "active business");
@@ -2374,6 +2419,11 @@ function setColourBy(v) {                                       // step 5: one c
     lastMM = "green"; drawKey();
     return (window.CS_green ? window.CS_green() : Promise.resolve()).then(() => { if (!($("#whtick") && $("#whtick").checked)) mapMode = "green"; drawLegend(); drawMap(); });
   }
+  if (v === "energy" || v === "noise") {                        // Bars's data (9 Dec): only the 2D map, empty shops only
+    if (stageNow() !== "map2d") setStage("map2d");
+    lastMM = v; drawKey();
+    return loadSU().then(() => { if (!($("#whtick") && $("#whtick").checked)) mapMode = v; drawLegend(); drawMap(); }).catch(e => console.error(e));
+  }
   const m2 = v === "zone" ? "zone" : v === "nomad" ? "ans" : v === "typology" ? "typo" : null;
   if (m2) lastMM = m2;
   if (!($("#whtick") && $("#whtick").checked)) mapMode = lastMM;
@@ -2382,11 +2432,11 @@ function setColourBy(v) {                                       // step 5: one c
 function syncColourBy(st) {                                     // use and height colour only the 3D city: picking them opens it
   const in3d = st === "map3d";
   if ($("#cbynote")) $("#cbynote").hidden = in3d;
-  if (in3d && cityMode === "green") {                             // the 3D city has no green colours: back to the zone
+  if (in3d && ["green", "energy", "noise"].includes(cityMode)) {                             // the 3D city has no green colours: back to the zone
     const i = $('#cby input[name="cmode"][value="zone"]'); if (i) i.checked = true; return setColourBy("zone");
   }
   if (!in3d && (cityMode === "use" || cityMode === "height")) {      // leaving 3D on use or height: back to the last 2D choice
-    const v = { zone: "zone", typo: "typology", ans: "nomad", green: "green" }[lastMM] || "zone", i = $(`#cby input[name="cmode"][value="${v}"]`);
+    const v = { zone: "zone", typo: "typology", ans: "nomad", green: "green", energy: "energy", noise: "noise" }[lastMM] || "zone", i = $(`#cby input[name="cmode"][value="${v}"]`);
     if (i) i.checked = true; setColourBy(v);
   }
 }
@@ -2416,6 +2466,11 @@ function drawLegend() {                                         // the box at th
     const GL = { A: "≤ 300 m", B: "≤ 10 min walk", C: "10–15 min walk", D: "> 15 min walk" };
     const GCOL = { A: "#9ec5f4", B: "#5598e7", C: "#256abf", D: "#5a5955", "?": "#3a3b39" };
     lg.innerHTML = `<div class="lgts">${["A", "B", "C", "D"].filter(k => n[k]).map(k => tile(`data-k="${k}"`, greenLayers[k] !== false, GCOL[k], fmt(n[k]), `${k} · ${GL[k]}`)).join("")}</div>`;
+    return;
+  }
+  if (mapMode === "energy" || mapMode === "noise") {               // Bars's data: empty shops by energy cut or by noise against the street's target
+    const f = mapMode === "energy" ? EBAND : NBAND, LB = mapMode === "energy" ? ELAB : NLAB, LL = LAY(), n = {}; P.forEach(r => { const k = f(r._su); n[k] = (n[k] || 0) + 1; });
+    lg.innerHTML = `<div class="lgts">${["g", "w", "b", "n"].filter(k => n[k]).map(k => tile(`data-k="${k}"`, LL[k] !== false, suCss(k), fmt(n[k]), LB[k])).join("")}</div>`;
     return;
   }
   if (mapMode === "plan") { lg.innerHTML = `<span class="hint2 lgnote">${fmt(policySel.length)} places chosen for ${fmt(policySel.reduce((a, x) => a + x.homes, 0))} homes (For the city)</span>`; return; }
@@ -2603,7 +2658,7 @@ function drawMap() {
   drawPlanBase(g, W, H);
   if (mapMode === "green" && window.CS_parks) window.CS_parks(g, (x, y) => proj(x, y, W, H));   // step 6: parks, woods, beaches
   const r0 = Math.max(1.4, Math.min(W, H) / 520) * Math.min(3, Math.pow((view.s0 || view.s) / view.s, 0.4));
-  const groups = mapMode === "green" ? [["?", "#3a3b39"], ["D", "#5a5955"], ["C", "#256abf"], ["B", "#5598e7"], ["A", "#9ec5f4"]] : mapMode === "typo" ? TYPO.map(([, c], i) => [String(i), c]) : mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
+  const groups = mapMode === "energy" || mapMode === "noise" ? [["n", "#3a3b39"], ["b", "--m-no"], ["w", "--m-check"], ["g", "--m-yes"]] : mapMode === "green" ? [["?", "#3a3b39"], ["D", "#5a5955"], ["C", "#256abf"], ["B", "#5598e7"], ["A", "#9ec5f4"]] : mapMode === "typo" ? TYPO.map(([, c], i) => [String(i), c]) : mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
   for (const [k, col] of groups) {
     if (mapMode !== "wh" && mapMode !== "plan" && LAY()[k] === false) continue;
     g.fillStyle = col.startsWith("--") ? css(col) : col;
@@ -3911,6 +3966,7 @@ function drawKey() {
   const items = cityMode === "zone" ? [...["YES", "CHECK", "NO"].map(k => [WORD[k].toLowerCase(), Z[k]]), ["no empty shop", Z[""]]]
     : cityMode === "use" ? USES.map(([, l, c]) => [l, c]) : cityMode === "nomad" ? ANSKEY.map(([k, l]) => [l, NOMADC[k]])
     : cityMode === "height" ? [["1 floor", "#DED6C4"], ["8 floors", "#8B97A3"], ["15+ floors", "#345682"]]
+    : cityMode === "energy" ? ["g", "w", "b", "n"].map(k => [ELAB[k], suCss(k)]) : cityMode === "noise" ? ["g", "w", "b", "n"].map(k => [NLAB[k], suCss(k)])
     : cityMode === "green" ? [["A: park within 300 m", "#9ec5f4"], ["B: under 10 min walk", "#5598e7"], ["C: 10–15 min", "#256abf"], ["D: over 15 min", "#5a5955"]] : TYPO;
   $("#ckey").innerHTML = items.map(([l, c]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join("")
     + (cityMode === "typology" ? `<div class="hint2">zones outside the census shops are estimated from the base map</div>` : "");
@@ -4784,7 +4840,7 @@ async function makeReport() {
     manual = false;
     if (!G) $("#rpgreen-b").innerHTML = loading("the green spaces");
     if (!PR) $("#rpprices-b").innerHTML = loading("the price data");
-    loadAll().then(() => { render(); drawMap(); })
+    loadAll().then(() => { render(); drawMap(); if (window.SU_chips) window.SU_chips(); })
       .catch(e => { $("#rpgreen-b").innerHTML = $("#rpprices-b").innerHTML = `<p class="hint2">The data did not load (${esc(e.message)}).</p>`; });
   };
   window.CS_green = () => Promise.all([loadG(), loadD()]);      // 'Colour by: green space access' needs the grades and the parks
@@ -5271,6 +5327,156 @@ function initShell() {
   else if (t && t.closest("section[data-view='research']")) { /* initViews shows Research */ }
   else landing(true);
 }
+/* ---------- Sustainability, Noise and Cost (Bars's data, compiled by Alvaro, 9 Dec 2026). data/sustainability.json is cut by
+   build_site.py sync from Bars's files/10_sustainability (daylight, energy, CO2, bills, noise) and 12_housing (rent), one row
+   per empty shop in premises.json order. Grades use published lines only: energy cut against the CTE HE0 change-of-use limit
+   (bands < 60 / 60-70 / > 70 %, Alvaro's choice so shops differ), noise against the street's Decret 176/2009 target, rent
+   against the usual 30 % affordability line, energy bill against 10 % of income. Certificate use throughout (Alvaro). ---------- */
+let SU = null, SUP = null;
+const loadSU = () => SUP || (SUP = fetch("data/sustainability.json").then(r => { if (!r.ok) throw new Error("sustainability.json"); return r.json(); })
+  .then(j => { SU = j; P.forEach((r, i) => { const a = j.rows[i]; r._su = a ? Object.fromEntries(j.cols.map((k, n) => [k, a[n]])) : null; }); return j; })
+  .catch(e => { SUP = null; throw e; }));
+const suOf = r => (r && !r.other && r._su) || null;
+const EBAND = s => !s || s.c50 == null ? "n" : s.c50 < 60 ? "g" : s.c50 <= 70 ? "w" : "b";
+const NBAND = s => !s || !s.nv ? "n" : /^meets/.test(s.nv) ? "g" : /^up to/.test(s.nv) ? "w" : /^more/.test(s.nv) ? "b" : "n";
+const SUCOL = { g: "--m-yes", w: "--m-check", b: "--m-no", n: "#3a3b39" };
+const suCss = k => SUCOL[k].startsWith("--") ? `var(${SUCOL[k]})` : SUCOL[k];
+const r5 = v => Math.round(v / 5) * 5;
+const cutTxt = s => s.c25 == null ? "" : r5(s.c25) === r5(s.c75) ? `${r5(s.c50)} %` : `${r5(s.c25)}–${r5(s.c75)} %`;
+const ELAB = { g: "cut under 60 %", w: "cut 60–70 %", b: "cut over 70 %", n: "no limit or no data" };
+const NLAB = { g: "meets the street's target", w: "up to 5 dB over", b: "more than 5 dB over", n: "no data" };
+const energyLayers = {}, noiseLayers = {};
+
+/* the check chips (Bars's idea, 9 Dec): one pill per check at the top of Your shop; a click opens its circle on the right */
+function checkChips(r) {
+  if (!r || !r.housing) return "";
+  if (P.indexOf(r) < 0) return zoneLabel(r);
+  const L = ZL[typeof LANG !== "undefined" && ZL[LANG] ? LANG : "en"], s = suOf(r), g = r._g ? r._g[0] : null;
+  const chip = (k, tab, lab, val, title) => `<button type="button" class="ck ck-${k}"${tab ? ` data-tab-go="${tab}"` : " disabled"} title="${esc(title)}"><span>${lab}</span><b>${esc(val)}</b></button>`;
+  const dl = r.vsc == null ? ["n", "not checked"] : r.vsc >= 27 ? ["g", "good"] : r.vsc >= 15 ? ["w", "borderline"] : ["b", "risk"];
+  const e = EBAND(s), n = NBAND(s);
+  return `<div class="cks" id="chk">`
+    + chip({ YES: "g", CHECK: "w", NO: "b" }[r.housing], null, L.z, L[r.housing], WORD[r.housing] || "")
+    + chip(dl[0], "rpsust", "Daylight", dl[1], r.daylight || "")
+    + chip(s ? e : "n", "rpsust", "Energy", !s ? "…" : e === "n" ? (s.he0 === "outside" ? "no limit" : "n/a") : "cut " + cutTxt(s), s ? "energy cut needed to meet the change-of-use limit (CTE DB-HE HE0)" : "loading")
+    + chip(s ? n : "n", "rpnoise", "Noise", !s ? "…" : { g: "meets target", w: "≤ 5 dB over", b: "> 5 dB over", n: "n/a" }[n], s ? s.nv || "no facade noise" : "loading")
+    + chip(!g || g === "?" ? "n" : { A: "g", B: "g", C: "w", D: "b" }[g], "rpgreen", "Green", !g ? "…" : g === "?" ? "n/a" : g, "green-space access grade")
+    + `</div>`;
+}
+window.SU_chips = () => { const c = $("#chk"); if (c && sel && P.indexOf(sel) >= 0) c.outerHTML = checkChips(sel); };
+document.addEventListener("click", e => { const b = e.target.closest("[data-tab-go]"); if (!b) return; const id = b.dataset.tabGo; rpOpen(true); tabSet(id, true); tabGo(id); });
+
+/* the three cards in the right circles */
+(() => {
+  const nf = (v, d = 0) => v == null || Number.isNaN(+v) ? "n/a" : (+v).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pc = (v, d = 0) => v == null ? "n/a" : nf(v * 100, d) + " %";
+  const name = r => r.street ? `${r.street} ${r.num || ""}`.trim() : "Catastro " + (r.ref || "");
+  const head = (k, big, title, sub) => `<div class="cs-head"><span class="cs-grade su-g" style="background:${suCss(k)};color:${k === "n" ? "#fff" : "#111211"}">${big}</span><div><b>${title}</b><small>${sub}</small></div></div>`;
+  const tile = (k, v, s) => `<div class="cs-tile"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
+  const empty = (r, what) => `<p class="cs-empty">${!r ? "Type an address in Your shop, or click a dot on the map." : `${what} is not computed yet for <b>${esc(name(r))}</b>: Bars's data covers the 6,149 empty shops only.`}</p>`;
+  /* one scale: a track, an optional range band, the place's dot and marks with labels (a line on top, its value below) */
+  function scale(lo, hi, unit, o) {
+    const W = 400, X = v => 8 + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (W - 16);
+    let s = `<svg viewBox="0 0 ${W} 50" role="img" aria-label="${esc(o.label)}"><line x1="8" x2="${W - 8}" y1="24" y2="24" class="gl" stroke-width="6" stroke-linecap="round"/>`;
+    if (o.band) s += `<line x1="${X(o.band[0])}" x2="${X(o.band[1])}" y1="24" y2="24" stroke="var(--neon)" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>`;
+    (o.marks || []).forEach(([v, t, c]) => { s += `<line x1="${X(v)}" x2="${X(v)}" y1="14" y2="34" stroke="${c}" stroke-width="2"/><text x="${X(v)}" y="10" text-anchor="middle" style="fill:${c}">${esc(t)}</text>`; });
+    if (o.dot != null) s += `<circle cx="${X(o.dot)}" cy="24" r="6.5" fill="var(--neon)" stroke="#111211" stroke-width="1.5"><title>${esc(o.label)}: ${nf(o.dot)} ${unit}</title></circle>`;
+    return s + `<text x="8" y="48">${nf(lo)} ${unit}</text><text x="${W - 8}" y="48" text-anchor="end">${nf(hi)} ${unit}</text></svg>`;
+  }
+  function renderSust(r) {
+    const s = suOf(r); if (!s) return empty(r, "Sustainability");
+    const e = EBAND(s), lvl = { building: "the same building", barri: "the same barri", district: "the same district", city: "the city" }[s.lvl] || s.lvl;
+    const scope = s.he0 === "uncertain" ? "; whether the limit applies is uncertain (useful area near 50 m²)" : s.he0 === "unknown" ? "; whether the limit applies is not known" : "";
+    let h = e === "n" ? head("n", "—", s.he0 === "outside" ? "No change-of-use energy limit applies" : "No comparable certificates nearby", s.he0 === "outside" ? "useful area of 50 m² or less (CTE DB-HE HE0)" : "the energy of similar homes is not known here")
+      : head(e, r5(s.c50) + "%", `About ${cutTxt(s)} energy cut needed`, `to meet the legal limit for a change of use, ${nf(s.lim)} kWh/m²·year (CTE DB-HE HE0)${scope}`);
+    const dl = r.vsc == null ? "not checked" : r.vsc >= 27 ? "good" : r.vsc >= 15 ? "borderline" : "daylight risk";
+    if (s.e50 != null) h += `<div class="cs-tiles">
+      ${tile("Similar homes today", `${nf(s.e25)}–${nf(s.e75)}`, `kWh/m²·year · ${pc(s.efg)} of their certificates are class E–G`)}
+      ${tile("CO₂ today", `${nf(s.co2)} kg`, "per m² a year, similar homes (median)")}
+      ${tile("Heating nearby", `${pc(s.gas)} gas`, `${pc(s.ele)} electric · ${pc(Math.max(0, 1 - s.gas - s.ele))} other`)}
+      ${tile("Daylight", r.vsc == null ? "n/a" : `VSC ${nf(r.vsc, 1)} %`, `${dl}${s.sun != null ? ` · about ${nf(s.sun, 1)} h of winter sun a day` : ""}`)}</div>
+      <h4 class="cs-h">Energy today against the limit <small>kWh/m²·year</small></h4>
+      ${scale(0, Math.max(300, Math.ceil((s.e75 + 20) / 50) * 50), "", { label: "Similar homes today, median", band: [s.e25, s.e75], dot: s.e50, marks: s.lim ? [[s.lim, "limit " + nf(s.lim), "#eb6834"]] : [] })}
+      <div class="cs-legend"><span><i style="background:var(--neon)"></i>this shop's similar homes (middle half, median)</span><span><i style="background:#eb6834"></i>legal limit for a change of use</span></div>`;
+    const W = SU.renovation && SU.renovation.by_works, m = k => W && W[k] ? nf(-W[k].median_change_pct) + " %" : "n/a";
+    if (W) h += `<p class="su-line">In Barcelona, homes certified before and after real works saved about <b>${m("windows")}</b> with new windows alone, <b>${m("windows + installations")}</b> with windows and heating, and <b>${m("insulation + windows + installations")}</b> with insulation, windows and heating (${nf(SU.renovation.pairs)} pairs).${e !== "n" ? ` This shop needs about ${r5(s.c50)} %, so the heating system matters most.` : ""}</p>`;
+    return h + `<p class="cs-note">Estimate from ${nf(s.cn)} certificates of similar homes (${lvl}${s.age ? ", built " + esc(s.age) : ""}), ICAEN energy certificates. Not a certificate of this shop. Daylight: VSC, BRE method. Data: Bars. Sources: <a href="#sources">Research</a>.</p>`;
+  }
+  function renderNoise(r) {
+    const s = suOf(r); if (!s) return empty(r, "Noise");
+    if (s.ln == null) return `<p class="cs-empty">No facade noise for this building in Barcelona's 2017 noise map.</p>`;
+    const k = NBAND(s), t = s.nzt || [], q = s.quiet != null ? s.ld - s.quiet : null;
+    const title = k === "g" ? "Meets the street's noise target" : k === "w" ? "Up to 5 dB over the street's target" : k === "b" ? "More than 5 dB over the street's target" : "No checked target for this street yet";
+    let h = head(k, k === "g" ? "OK" : k === "w" ? "≤5" : k === "b" ? "&gt;5" : "—", title, t.length ? `night ${nf(s.ln, 1)} dB against ${t[2]} dB, day ${nf(s.ld, 1)} dB against ${t[0]} dB (street zone ${esc(s.nz)})` : `street zone ${esc(s.nz || "not found")}`);
+    h += `<div class="cs-tiles">
+      ${tile("Night at the facade", `${nf(s.ln, 1)} dB`, t.length ? `target ${t[2]} dB` : "no target checked")}
+      ${tile("Day", `${nf(s.ld, 1)} dB`, t.length ? `target ${t[0]} dB` : "no target checked")}
+      ${tile("Main source at night", esc(s.nsrc || "n/a"), "from the 2017 noise map")}
+      ${tile("Quiet side", s.quiet != null ? `${nf(s.quiet, 1)} dB` : "n/a", q == null ? "no other facade" : q >= 3 ? `the back is ${nf(q)} dB quieter: bedrooms there` : "about as loud as the front")}</div>
+      <h4 class="cs-h">Night noise at the facade <small>dB(A)</small></h4>
+      ${scale(40, 75, "dB", { label: "Night noise at this facade", dot: s.ln, marks: [[45, "WHO 45", "#9ec5f4"]].concat(t.length ? [[t[2], "target " + t[2], "#eb6834"]] : []) })}
+      <div class="cs-legend"><span><i style="background:var(--neon)"></i>this shop</span><span><i style="background:#eb6834"></i>the street's night target</span><span><i style="background:#9ec5f4"></i>WHO night guideline</span></div>`;
+    const N = SU.noise || {};
+    return h + `<p class="cs-note">Street zone ${esc(s.nz || "n/a")} (Barcelona acoustic capacity map 2022) · facade noise from the Strategic Noise Map 2017 · a target for planning, not a ban: noisy streets need better windows (CTE DB-HR). ${N.official_map ? `<a href="${esc(N.official_map)}" target="_blank" rel="noopener">Official noise map ↗</a>` : ""} Data: Bars.</p>`;
+  }
+  function renderCost(r) {
+    const s = suOf(r); if (!s) return empty(r, "Cost");
+    const per = SU.cost && SU.cost.per_home, tot = per ? per.total_EUR : null, kE = v => nf(Math.round(v / 100) * 100) + " €";
+    const rk = s.rsh == null ? "n" : s.rsh > 0.3 ? "b" : "g", bsh = s.bill != null && s.inc ? s.bill / s.inc : null;
+    let h = s.rent == null ? head("n", "—", "No rent figure for this barri", "the cost of the works and the bill are below")
+      : head(rk, Math.round(s.rsh * 100) + "%", `A 50 m² home here rents for about ${nf(s.rent)} € a month`, `${pc(s.rsh)} of a local income per person (30 % is the usual affordability line)`);
+    h += `<div class="cs-tiles">
+      ${tile("Cost of the works, 50 m² home", tot ? `${nf(Math.round(tot[0] / 100) * 100)}–${kE(tot[1])}` : "n/a", "works, ICIO tax, change-of-use fee and architect; excl. VAT; the same for every shop")}
+      ${tile("Yearly energy bill, 50 m² home", s.bill != null ? `about ${nf(s.bill)} €` : "n/a", s.billg != null ? `${nf(s.billg)} € all-gas to ${nf(s.bille)} € all-electric` : "")}
+      ${tile("Bill over local income", s.shg != null ? `${pc(s.shg, 1)}–${pc(s.she, 1)}` : "n/a", "over 10 % = energy poverty risk")}
+      ${tile("Income per person here", s.inc != null ? `${nf(s.inc)} €` : "n/a", "a year, this census section, 2023")}</div>
+      <h4 class="cs-h">Share of a local income <small>one person</small></h4>
+      <div class="su-meters">${[["Rent", s.rsh, 0.3, "30 % affordability line"], ["Energy bill", bsh, 0.1, "10 % energy poverty line"]].map(([l, v, line, lt]) => `<div class="su-m"><span>${l}</span><i><b style="width:${v == null ? 0 : Math.min(100, v * 100).toFixed(1)}%;background:${v != null && v > line ? "var(--m-no)" : "var(--neon)"}"></b><u style="left:${line * 100}%" title="${lt}"></u></i><em>${pc(v)}</em></div>`).join("")}</div>
+      <p class="cs-note">The lines on the bars: 30 % of income for rent, 10 % for energy.</p>`;
+    const sc = SU.cost && SU.cost.scenarios;
+    return h + `<p class="cs-note">Estimates and ranges, not quotes. Works: ${sc ? `${esc(sc.official.source.split(",")[0])} ICIO 2026 (lower bound) to OCU 2026 market prices` : "n/a"}, accessed ${esc(SU.cost ? SU.cost.accessed : "")}. Bill: certificate energy × Eurostat Spain household prices, ${esc(SU.bill ? SU.bill.prices.electricity_period : "")}. Rent: Generalitat, new contracts by barri. Income: Open Data BCN. Data: Bars. Sources: <a href="#sources">Research</a>.</p>`;
+  }
+  const BOX = { rpsust: renderSust, rpnoise: renderNoise, rpcost: renderCost };
+  const paint = () => Object.entries(BOX).forEach(([id, f]) => { const b = $("#" + id + "-b"); if (b) b.innerHTML = f(sel); });
+  window.SU_refresh = () => {
+    if (!SU) ["rpsust", "rpnoise", "rpcost"].forEach(id => { const b = $("#" + id + "-b"); if (b) b.innerHTML = `<p class="hint2">Loading Bars's data…</p>`; });
+    loadSU().then(() => { paint(); window.SU_chips(); })
+      .catch(e => ["rpsust", "rpnoise", "rpcost"].forEach(id => { const b = $("#" + id + "-b"); if (b) b.innerHTML = `<p class="hint2">The data did not load (${esc(e.message)}).</p>`; }));
+  };
+  paint();
+})();
+
+/* Research: the city charts (Bars's energy_extra, certificate figures) */
+(() => {
+  const sec = $("#citysust"); if (!sec) return;
+  const nf = (v, d = 0) => (+v).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const row = (label, lo, hi, max, txt, mid) => `<div class="sx-row"><span>${esc(label)}</span><i>${lo != null ? `<b class="rg" style="left:${(lo / max * 100).toFixed(2)}%;width:${((hi - lo) / max * 100).toFixed(2)}%"></b>` : ""}${mid != null ? `<b class="md" style="left:${(mid / max * 100).toFixed(2)}%"></b>` : ""}</i><em>${txt}</em></div>`;
+  function draw() {
+    const R = SU.renovation.by_works, keys = ["windows", "insulation + windows", "windows + installations", "installations", "insulation + windows + installations"].filter(k => R[k]);
+    const cand = P.filter(r => r.ans === "candidate" && r._su && r._su.c50 != null).map(r => r._su.c50).sort((a, b) => a - b), need = cand.length ? r5(cand[cand.length >> 1]) : 65;
+    const NAME = { windows: "Windows only", "insulation + windows": "Insulation + windows", "windows + installations": "Windows + heating", installations: "Heating and hot water only", "insulation + windows + installations": "Insulation + windows + heating" };
+    let h = `<div class="sx-card"><h3>What real renovations save</h3><p class="sx-sub">Barcelona homes certified before and after works: median change in energy, with the middle half of the homes</p>
+      <div class="sx-rows sx-mk" style="--mk:${(need / 80 * 100).toFixed(1)}%">${keys.map(k => row(NAME[k], -R[k].p75, -R[k].p25, 80, `−${nf(-R[k].median_change_pct)} % <small>n ${R[k].n}</small>`, -R[k].median_change_pct)).join("")}</div>
+      <p class="sx-sub">The line: a candidate needs about a ${need} % cut to meet the change-of-use limit (median), so the heating system matters most. Scale 0–80 %.</p></div>`;
+    const A = SU.avoided.candidates, mx = Math.max(A.today_MWh[1], A.real_conversions_after_MWh[1]) * 1.05, M = v => nf(Math.round(v / 100) * 100);
+    h += `<div class="sx-card"><h3>Energy a conversion avoids</h3><p class="sx-sub">The candidates of Bars's run (3 Dec, ${nf(A.built_m2)} m² built), primary energy a year, from certificates</p>
+      <div class="sx-rows">${row("Typical existing homes", A.today_MWh[0], A.today_MWh[1], mx, `${M(A.today_MWh[0])}–${M(A.today_MWh[1])} MWh`)}
+      ${row("Converted at the legal limit", A.legal_limit_after_MWh[0], A.legal_limit_after_MWh[1], mx, `${M(A.legal_limit_after_MWh[0])}–${M(A.legal_limit_after_MWh[1])} MWh`)}
+      ${row("Converted like real conversions", A.real_conversions_after_MWh[0], A.real_conversions_after_MWh[1], mx, `${M(A.real_conversions_after_MWh[0])}–${M(A.real_conversions_after_MWh[1])} MWh`)}</div>
+      <p class="sx-big">Avoided: <b>${M(A.legal_limit_saving_MWh[0])}–${M(A.legal_limit_saving_MWh[1])} MWh</b> and <b>${M(A.legal_limit_saving_tCO2[0])}–${M(A.legal_limit_saving_tCO2[1])} t CO₂</b> a year</p>
+      <p class="sx-sub">Not a saving: an empty shop uses no energy today. This is what a conversion that meets the rules avoids, compared with a typical existing home like its neighbours.</p></div>`;
+    const T = SU.cost.totals, ds = Object.keys(T).filter(k => k.includes(":")).map(k => [k.split(":")[1], T[k].works_MEUR_official[0], T[k].works_MEUR_market[1], T[k].built_m2]).sort((a, b) => b[2] - a[2]), cm = ds.length ? ds[0][2] * 1.05 : 1, all = T.candidates;
+    h += `<div class="sx-card"><h3>Cost of the works by district</h3><p class="sx-sub">The same candidates, million € excl. VAT: from the Ajuntament's ICIO 2026 prices (lower bound) to OCU 2026 market prices</p>
+      <div class="sx-rows">${ds.map(([d, lo, hi, m2]) => row(d, lo, hi, cm, `${nf(lo, 1)}–${nf(hi, 1)} M€`)).join("")}</div>
+      ${all ? `<p class="sx-big">All candidates: <b>${nf(all.works_MEUR_official[0])}–${nf(all.works_MEUR_market[1])} M€</b> for the works</p>` : ""}
+      <p class="sx-sub">Cost of the works only, not buying the shops.</p></div>`;
+    $("#sxcharts").innerHTML = h;
+    $("#sxnote").textContent = `Estimates and ranges, never one exact number. Data: Bars's files/10_sustainability v${(SU.about.match(/\(v([\d.]+)\)/) || [])[1] || ""}, a snapshot of the 3 Dec 2026 run; renovations and energy from ICAEN certificates, cost from the Ajuntament's ICIO 2026 and OCU 2026. Bars's candidates (his run) differ from the app's by 30 shops (Alvaro's 'keep a shop' rule).`;
+  }
+  const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); loadSU().then(draw).catch(e => { $("#sxcharts").innerHTML = `<p class="hint2">The data did not load (${esc(e.message)}).</p>`; }); }, { rootMargin: "300px" });
+  io.observe(sec);
+})();
+
 /* ---------- Research, 'Working on' (Alvaro, 8 Dec): one cloud of fine points. Each topic has one or more forms; the points dissolve and
    settle into the next one, slowly between topics and fast inside one. Real data: four approved facades of Av. Diagonal, the plans
    of five cities (data/cities.json, build_site.py cities) and NOMAD's city layers. Drawn by us: the five ways of laying out the same

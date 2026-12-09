@@ -23,6 +23,9 @@ Copied from Bhavini's files/ (same paths inside Alvaro's files/, never edited by
   7_floor_plans/output/generation/room_programs.json, 4_laws_and_rules/input/plain_words.json,
   4_laws_and_rules/output/rulebook/index.json + anchors.json
 Alvaro's own files in app/data/ (green.json, green_parks.json, prices.json, districts.json, green_city/) are never overwritten.
+Made from Bars's files/ (Alvaro, 9 Dec 2026): app/data/sustainability.json, the columns the Sustainability, Noise and Cost
+circles read, cut from Bars's 10_sustainability/output/sustainability.json and 12_housing/output/housing.json (one row per
+empty shop, the same order as premises.json; the script stops if a key differs), plus his city totals (energy_extra).
 
 Compile rules applied by `sync` to app/data/premises.json (NOMAD design choices, not law):
   keep a shop, one per group   Bhavini's 'keep it a shop' (few shops within 100 m) marks every empty shop of a quiet street.
@@ -40,7 +43,8 @@ AL = ROOT / "Alvaro's files"
 APP = AL / "app"
 BH = ROOT / "Bhavini's files"
 OUT = APP / "site"
-MINE = {"data/green.json", "data/green_parks.json", "data/prices.json", "data/districts.json"}
+MINE = {"data/green.json", "data/green_parks.json", "data/prices.json", "data/districts.json", "data/sustainability.json"}
+BA = ROOT / "Bars's files"
 GROUP_M = 50.0                                          # m: 'keep a shop' premises this close form one group
 
 
@@ -125,6 +129,54 @@ def keep_one_per_group(prem):
     return dict(n)
 
 
+# Bars's column -> the app's short name (Sustainability, Noise and Cost circles). Certificate ('standard') use throughout
+# (Alvaro, 9 Dec): bills and income shares from the certificates, not the metered x 0.46 version.
+SUST_COLS = [("cut_p25", "c25"), ("cut_p50", "c50"), ("cut_p75", "c75"), ("he0_scope", "he0"), ("limit", "lim"),
+             ("p25", "e25"), ("p50", "e50"), ("p75", "e75"), ("share_efg", "efg"), ("co2_p50", "co2"), ("comparables_n", "cn"),
+             ("level", "lvl"), ("age_band", "age"), ("winter_sun_h_day", "sun"), ("share_gas", "gas"), ("share_electric", "ele"),
+             ("bill_50m2_expected_standard", "bill"), ("bill_standard_gas", "billg"), ("bill_standard_electric", "bille"),
+             ("share_standard_gas", "shg"), ("share_standard_electric", "she"), ("income_per_person", "inc"),
+             ("noise_Ld", "ld"), ("noise_Ln", "ln"), ("noise_night_source", "nsrc"), ("noise_quietest_Ld", "quiet"),
+             ("noise_zone", "nz"), ("noise_zone_target", "nzt"), ("noise_over_Ln", "oln"), ("noise_zone_verdict", "nv")]
+HOUSE_COLS = [("rent_month", "rent"), ("rent_share", "rsh")]
+
+
+def bars_sustainability():
+    """app/data/sustainability.json from Bars's sustainability and housing files (only what the app shows)."""
+    src = BA / "10_sustainability" / "output" / "sustainability.json"
+    hsrc = BA / "12_housing" / "output" / "housing.json"
+    s = json.load(open(src, encoding="utf-8"))
+    h = json.load(open(hsrc, encoding="utf-8"))
+    noise = json.load(open(BA / "11_noise" / "output" / "noise.json", encoding="utf-8"))
+    prem = json.load(open(APP / "data" / "premises.json", encoding="utf-8"))
+    pc, sc, hc = prem["cols"], {c: i for i, c in enumerate(s["cols"])}, {c: i for i, c in enumerate(h["cols"])}
+    if len(s["shops"]) != len(prem["rows"]) or len(h["shops"]) != len(prem["rows"]):
+        sys.exit("Bars's sustainability/housing: not one row per empty shop of premises.json")
+    rows = []
+    for i, p in enumerate(prem["rows"]):
+        a, b = s["shops"][str(i)], h["shops"][str(i)]
+        if a[sc["ref"]] != (p[pc.index("ref")] or "")[:14]:              # housing.json has no ref; same row order (Bars)
+            sys.exit(f"Bars's sustainability/housing: row {i} is not the same shop as premises.json")
+        r = [a[sc[c]] for c, _ in SUST_COLS] + [b[hc[c]] for c, _ in HOUSE_COLS]
+        rows.append([round(v, 3) if isinstance(v, float) else v for v in r])
+    ex = s["energy_extra"]
+    out = {"about": "Cut from Bars's files/10_sustainability (v" + str(s.get("version")) + ") and 12_housing by build_site.py sync. "
+                    "Estimates for screening, not certificates.",
+           "cols": [n for _, n in SUST_COLS] + [n for _, n in HOUSE_COLS], "rows": rows,
+           "noise": {k: noise[k] for k in ("source", "official_map", "assumptions")} | {"rule": noise["targets"]["rule"],
+                     "zone_source": noise["targets"]["zone_source"], "who": noise["who_2018_road_traffic"]},
+           "bill": {"about": ex["bill"]["about"], "prices": ex["bill"]["prices"]},
+           "poverty": {"about": ex["energy_poverty"]["about"], "income_source": ex["energy_poverty"]["income_source"]},
+           "cost": {k: ex["cost"][k] for k in ("accessed", "method", "scenarios", "per_home", "not_added")}
+                   | {"totals": {k: v for k, v in ex["cost"]["totals"].items() if k.startswith("candidates")}},
+           "avoided": {"about": ex["avoided_energy"]["about"], "after": ex["avoided_energy"]["after_scenarios"],
+                       "limits": ex["avoided_energy"]["limits"], "candidates": ex["avoided_energy"]["totals"]["candidates"]},
+           "renovation": ex["renovation"],
+           "housing": {"about": h["about"], "affordability_line": h["affordability_line"]}}
+    (APP / "data" / "sustainability.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return len(rows)
+
+
 def sync():
     """Copy the teammates' files into Alvaro's folder, then Alvaro's compile rules."""
     rels = bhavini_files()
@@ -144,6 +196,7 @@ def sync():
     for r in prem["rows"]:
         ans[r[prem["cols"].index("ans")]] += 1
     print(f"{len(rels)} files from Bhavini's folder, {changed} new or changed")
+    print(f"sustainability.json: {bars_sustainability()} empty shops from Bars's sustainability and housing files")
     print("keep a shop, one per group within 50 m:", json.dumps(counts, ensure_ascii=False))
     print("answers now:", json.dumps(dict(ans), ensure_ascii=False))
 
