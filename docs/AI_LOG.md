@@ -174,3 +174,4 @@ engine, see PARKED.md), the metropolitan-area data (Results section), idealista1
 | 2026-12-09 | Alvaro | Claude Code (Claude Opus 5.5) | Official app, Explore: 'Noise against the street's target' adds the Strategic Noise Map 2017 under the shops (facades by night level, one 0.7 MB picture made by build_site.py noise); shops graded meets / 0-5 / 5-10 / 10-20 / > 20 dB over | Kept |
 | 2026-12-09 | Alvaro | Claude Code (Claude Opus 5.5) | Official app, noise layer: the streets take a paler shade of their nearest facade (up to 28 m from it, outside the buildings), so the map reads like the official one | Kept |
 | 2026-12-09 | Alvaro | Claude Code (Claude Opus 5.5) | Official app, Explore: removed the facade noise key (night levels) under the colour options | Kept |
+| 2026-12-09 | Alvaro | Claude Code (Claude Opus 5.5) | Official app, 2D map: the chosen place's dot in NOMAD yellow with a black outline | Kept |

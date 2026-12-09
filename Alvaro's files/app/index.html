@@ -2676,10 +2676,8 @@ function drawMap() {
   if (window.CS_outline) window.CS_outline(g, (x, y) => proj(x, y, W, H));   // steps 6 and 7: the chosen place's district
   if (sel) {
     const [px, py] = proj(sel.x, sel.y, W, H);
-    g.lineWidth = 2.5 * dpr; g.strokeStyle = PLAN.ink; g.fillStyle = "#FFFFFF";
-    g.beginPath(); g.arc(px, py, 9 * dpr, 0, 7); g.fill(); g.stroke();
-    g.fillStyle = css(sel.other ? "--m-slate" : sel.housing === "YES" ? "--m-yes" : sel.housing === "CHECK" ? "--m-check" : "--m-no");
-    g.beginPath(); g.arc(px, py, 5 * dpr, 0, 7); g.fill();
+    g.lineWidth = 2.5 * dpr; g.strokeStyle = "#111211"; g.fillStyle = "#E5FF00";   // the chosen place: NOMAD yellow, black outline (Alvaro, 9 Dec)
+    g.beginPath(); g.arc(px, py, 8 * dpr, 0, 7); g.fill(); g.stroke();
   }
 }
 
