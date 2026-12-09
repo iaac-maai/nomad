@@ -5702,20 +5702,25 @@ const JOIN_EMAIL = "";                                           // the team's p
     const S = 3.5 / A.W, gap = .16, hA = (A.y1 - A.y0) * S, hF = (F.y1 - F.y0) * S * fx, top = (hA + gap + hF) / 2;
     const toA = (x, y) => [(x - A.x0) * S - 1.75, top - (y - A.y0) * S], toF = (x, y) => [(x - F.x0) * S * fx - 1.75, top - hA - gap - (y - F.y0) * S * fx];
     const edge = (T, x, y) => T.on(x, y) && (!T.on(x - 1, y) || !T.on(x + 1, y) || !T.on(x, y - 1) || !T.on(x, y + 1));
-    return { scale: 1, c: [.12, -.28, 0], gen(k) { const C = [], g = Math.max(1, Math.round(2.6 * k)), ek = Math.max(1, Math.round(k * .8));
-      /* solid letters (Alvaro, 10 Dec, after the segmented-ring reference): the dotted front face, the walls that face the viewer
-         (normal towards the camera at the opening's yaw and tilt) dotted in faint white with a thin back edge; walls, faces and
-         edges hidden behind the letters are not drawn, so nothing shows through */
-      const YAW = .24, TILT = .14, cy = Math.cos(YAW), sy = Math.sin(YAW), ct = Math.cos(TILT), st = Math.sin(TILT);
-      const inA = (u, v) => A.on(Math.round((u + 1.75) / S + A.x0), Math.round(A.y0 + (top - v) / S)), inF = (u, v) => F.on(Math.round((u + 1.75) / (S * fx) + F.x0), Math.round(F.y0 + (top - hA - gap - v) / (S * fx)));
-      const hidden = (u, v, z) => {                                 // seen from the opening's view, is this point behind a letter's face? (z <= 0)
-        const X = cy * u + sy * z, Y = ct * v - st * (-sy * u + cy * z), u0 = X / cy, v0 = (Y - st * sy * u0) / ct; return inA(u0, v0) || inF(u0, v0); };
-      for (let y = A.y0; y <= A.y1; y += g) for (let x = A.x0; x <= A.x1; x += g) if (A.on(x, y) && !edge(A, x, y)) { const [u, v] = toA(x, y); C.push([u, v, 0, x < nEnd ? 1 : -.5]); }   // the front: N yellow, OMAD faint
-      const solid = (T, to, D) => { let i = 0; const dz = g * S * 1.4; for (let y = T.y0 - 1; y <= T.y1 + 1; y++) for (let x = T.x0 - 1; x <= T.x1 + 1; x++) if (edge(T, x, y)) { const [u, v] = to(x, y), j = i++;
-        if (j % ek === 0) C.push([u, v, .004, 1]);                                                               // the front outline, dense yellow
-        if (j % ek === 0 && !hidden(u, v, -D)) C.push([u, v, -D, -.25]);                                        // the back edge, where it can be seen
-        if (j % (g * 2) === 0) for (let z = dz; z < D - dz * .5; z += dz) if (!hidden(u, v, -z)) C.push([u, v, -z, -.55]); } };   // the walls, dotted, only the parts in view
-      solid(A, toA, .3); solid(F, toF, .12);
+    /* puffy letters of dense points (Alvaro, 10 Dec, after the particle-lettering reference): each letter is inflated from its
+       outline (height from the distance to the edge), lit from the upper left; points are dense where the surface faces the light
+       and thin out on the shaded flanks; a little dust drifts off the edges. Only the front of the volume is drawn */
+    const dist = T => { const W = T.w, H = T.h, d = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) d[y * W + x] = T.on(x, y) ? 1e9 : 0;
+      const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 0 : d[y * W + x];
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (d[i]) d[i] = Math.min(d[i], at(x - 1, y) + 1, at(x, y - 1) + 1, at(x - 1, y - 1) + 1.414, at(x + 1, y - 1) + 1.414); }
+      for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; if (d[i]) d[i] = Math.min(d[i], at(x + 1, y) + 1, at(x, y + 1) + 1, at(x + 1, y + 1) + 1.414, at(x - 1, y + 1) + 1.414); }
+      return d; };
+    const DA_ = dist(A), DF_ = dist(F);
+    return { scale: 1, c: [.12, -.28, 0], gen(k) { const C = [], R = rnd(7);
+      const puff = (T, D, to, px2u, Rpx, dens, wOf) => { const L = [-.55, .62, .56], H = (x, y) => { const d = D[y * T.w + x] || 0, t = Math.min(1, d / Rpx); return Math.sqrt(1 - (1 - t) * (1 - t)) * Rpx; };
+        for (let y = T.y0; y <= T.y1; y++) for (let x = T.x0; x <= T.x1; x++) { if (!T.on(x, y)) continue;
+          const h = H(x, y), gx = (H(x + 1, y) - H(x - 1, y)) / 2, gy = (H(x, y + 1) - H(x, y - 1)) / 2, n = [-gx, gy, 1], nl = Math.hypot(...n), b = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / nl);
+          if (R() > dens * (.18 + .82 * b) / (k * k)) continue;
+          const [u, v] = to(x + R() - .5, y + R() - .5); C.push([u, v, h * px2u * 1.5, wOf(x, b)]);
+          if (h < Rpx * .25 && R() < .05 / k) { const a = R() * TAU, r = R() * .06; C.push([u + r * Math.cos(a), v + r * Math.sin(a), h * px2u * 1.5 * R(), -.7]); } } };   // the dust
+      const mx = D => { let m = 0; for (let i = 0; i < D.length; i++) if (D[i] < 1e8 && D[i] > m) m = D[i]; return m; }, rA = mx(DA_) * .9, rF = mx(DF_) * .9;
+      puff(A, DA_, toA, S, rA, .55, (x, b) => x < nEnd ? .35 + .65 * b : -.55 + .55 * b);            // NOMAD: the N yellow, the rest white
+      puff(F, DF_, toF, S * fx, rF, .9, (x, b) => .1 + .7 * b);                                       // FUTURE: yellow
       return C; } }; };
   const cityPlan = n => async () => {
     const J = await CITYF; if (!J) return null; const c = J.cities[n], G = J.grid, u = Uint8Array.from(atob(c.bits), q => q.charCodeAt(0)), on = (i, j) => i >= 0 && j >= 0 && i < G && j < G && (u[(j * G + i) >> 3] >> (7 - ((j * G + i) & 7))) & 1, cell = 2 / G, hgt = .05;
