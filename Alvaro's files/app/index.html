@@ -5558,19 +5558,26 @@ const JOIN_EMAIL = "";                                           // the team's p
     for (let p = 0; p < 4; p++) { const z = -Z + p * 2; loop(C, [[2.05, 0, z + .04], [2.05, 0, z + 1.96], [2.05, 2.1, z + 1.96], [2.05, 2.1, z + .04]], .035 * k, 0); if (p === 2) continue; for (let a = 1; a < 5; a++) seg(C, [2.05, .3, z + a * .4], [2.05, 2.1, z + a * .4], .05 * k, -.25); for (let y = .6; y < 2.1; y += .36) seg(C, [2.05, y, z], [2.05, y, z + 2], .05 * k, -.25); }   // sliding paper screens
     for (let x = 2.4; x < X; x += .34) seg(C, [x, .03, -Z], [x, .03, 1.4], .07 * k, -.35); wall(C, 2.05, 1.4, X, 1.4, H, k, 0, -.7);
     box(C, -2.9, 0, -.6, -1.1, .34, .6, .03 * k, 0); ring(C, -2, .36, 0, .22, .03 * k, 1); [[-2.9, 1.1], [-1.1, 1.1], [-2.9, -1.1], [-1.1, -1.1]].forEach(q => box(C, q[0] - .28, 0, q[1] - .28, q[0] + .28, .1, q[1] + .28, .04 * k, 0)); });
-  const fengshui = room((C, k) => {                              // the nine squares (white) under a luopan, the feng shui compass (yellow)
-    for (let i = 1; i < 3; i++) { seg(C, [-X + 4 * i, .04, -Z], [-X + 4 * i, .04, Z], .035 * k, 0); seg(C, [-X, .04, -Z + 8 * i / 3], [X, .04, -Z + 8 * i / 3], .035 * k, 0); }
-    const y = .07, R = [.3, .75, 1.25, 1.75, 2.2, 2.45];       // heaven plate: rings round the needle; earth plate: the square under it
-    R.forEach(r => ring(C, 0, y, 0, r, .025 * k, 1)); flat(C, -2.75, -2.75, 2.75, 2.75, y, .03 * k, .7);
-    const rad = (a, r0, r1, w) => seg(C, [r0 * Math.sin(a), y, -r0 * Math.cos(a)], [r1 * Math.sin(a), y, -r1 * Math.cos(a)], .025 * k, w);
-    for (let i = 0; i < 8; i++) rad((i + .5) / 8 * TAU, R[1], R[2], 1);              // the 8 trigram sectors
-    for (let i = 0; i < 24; i++) rad((i + .5) / 24 * TAU, R[2], R[3], 1);             // the 24 mountains
-    for (let i = 0; i < 72; i++) rad(i / 72 * TAU, R[3], R[3] + (i % 3 ? .12 : .22), .85);   // the 72 dragons, finer ticks
-    for (let i = 0; i < 360; i += 5) rad(i / 360 * TAU, R[4], R[4] + (i % 15 ? .06 : .14), .75);   // degrees on the outer ring
-    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; rad(a, R[5], 2.75, 1); }      // the 8 directions reach the square
-    loop(C, [[0, y + .02, -1.55], [.13, y + .02, 0], [0, y + .02, .45], [-.13, y + .02, 0]], .02 * k, 1);   // the needle points south (the back)
-    seg(C, [-.3, y + .02, 0], [.3, y + .02, 0], .02 * k, 1); seg(C, [0, y + .02, -.3], [0, y + .02, .3], .02 * k, 1);   // the red cross threads
-    ring(C, 0, y + .02, 0, .06, .015 * k, 1); });
+  /* text drawn as points: a word written on a small canvas, its inked pixels as [u, v] (v up), u centred, 1 = the text's height */
+  const TXT = {}, inked = (t, k) => { const key = t + "|" + k; if (TXT[key]) return TXT[key]; const h = Math.round(Math.max(14, 34 / k)), w = Math.ceil(h * Math.max(1, t.length * .62)), cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 ${Math.round(h * .9)}px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif`; g.fillText(t, w / 2, h / 2);
+    const d = g.getImageData(0, 0, w, h).data, out = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 140) out.push([(x - w / 2) / h, (h / 2 - y) / h]); return TXT[key] = out; };
+  const fengshui = room((C, k) => {                              // a home of four rooms under the luopan, the feng shui compass, drawn larger than the room
+    [[-1.6, -Z, -1.6, -.7], [-1.6, .7, -1.6, Z], [-X, -.2, -3.7, -.2], [1.9, -Z, 1.9, -1.3], [1.9, .3, 3.2, .3], [4.3, .3, X, .3], [3.7, 1.6, 3.7, Z]].forEach(q => wall(C, ...q, H, k, 0, -.55));
+    box(C, 3.1, 0, -Z + .05, 5.3, .5, -1.6, .04 * k, 0); box(C, 3.1, .5, -Z + .05, 5.3, 1.1, -Z + .25, .04 * k, 0); [[2.4, -3.5], [5.75, -3.5]].forEach(q => box(C, q[0] - .3, 0, q[1] - .3, q[0] + .3, .5, q[1] + .3, .05 * k, 0));   // the bedroom
+    box(C, 4.1, 0, Z - .85, X - .05, .55, Z - .05, .04 * k, 0); box(C, 3.9, 0, .5, 4.6, .8, .95, .05 * k, 0); box(C, 5.2, 0, .5, 5.7, .4, 1.1, .05 * k, 0);   // the bathroom
+    box(C, -X + .05, 0, -Z + .05, -2.1, .9, -Z + .65, .04 * k, 0); box(C, -X + .05, 0, -Z + .65, -X + .65, .9, -1.2, .04 * k, 0);   // the kitchen
+    ring(C, -4, .74, 2, .75, .03 * k, 0); [[-4, 1], [-4, 3], [-5, 2], [-3, 2]].forEach(q => box(C, q[0] - .22, 0, q[1] - .22, q[0] + .22, .45, q[1] + .22, .05 * k, -.2));   // the dining table
+    box(C, -.9, 0, 2.9, 1.3, .42, 3.8, .04 * k, 0); box(C, -.9, .42, 3.55, 1.3, .8, 3.8, .04 * k, 0); ring(C, .2, .03, 1.5, .85, .04 * k, -.3);   // the living room
+    const y = .09, Y = 1, at = (a, r) => [r * Math.sin(a), y, -r * Math.cos(a)];   // the compass: south at the back, as on the reference; bearings clockwise from there
+    const ch = (t, a, r, h, w) => { const o = [Math.sin(a), -Math.cos(a)], tg = [Math.cos(a), Math.sin(a)]; inked(t, k).forEach(([u, v]) => C.push([r * o[0] + (u * tg[0] + v * o[0]) * h, y, r * o[1] + (u * tg[1] + v * o[1]) * h, w])); };
+    [.25, 4.95, 6.55, 7.25, 7.75].forEach(r => ring(C, 0, y, 0, r, .03 * k, Y));
+    const MT = "午丙巳巽辰乙卯甲寅艮丑癸子壬亥乾戌辛酉庚申坤未丁";              // the 24 mountains, from south, as the reference reads them
+    for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, b = (i + .5) / 24 * TAU; seg(C, at(b, 4.95), at(b, 6.55), .03 * k, Y); ch(MT[i], a, 5.78, .95, Y); }
+    for (let d = 0; d < 360; d += 15) ch(String((180 - d + 360) % 360), d / 180 * Math.PI, 6.9, .34, Y);   // bearings: 180 at the south
+    for (let d = 0; d < 360; d += 2.5) { const a = d / 180 * Math.PI; seg(C, at(a, 7.25), at(a, 7.25 + (d % 15 ? (d % 5 ? .14 : .26) : .45)), .03 * k, Y); }
+    for (let i = 0; i < 8; i++) seg(C, at((i + .5) / 8 * TAU, .25), at((i + .5) / 8 * TAU, 4.95), .05 * k, .5);   // the eight directions, across the home
+    loop(C, [at(0, 1.6), at(Math.PI / 2, .12), at(Math.PI, .5), at(-Math.PI / 2, .12)], .025 * k, Y); });
   const vastu = room((C, k) => {                                 // the 9 x 9 mandala, open to the sky in the middle
     for (let i = 0; i <= 9; i++) { seg(C, [-X + 12 * i / 9, .04, -Z], [-X + 12 * i / 9, .04, Z], .05 * k, .35); seg(C, [-X, .04, -Z + 8 * i / 9], [X, .04, -Z + 8 * i / 9], .05 * k, .35); }
     const a = 2, b = 4 / 3; [0, .05].forEach(g => flat(C, -a - g, -b - g, a + g, b + g, .06, .025 * k, 1)); seg(C, [-X, .05, -Z], [X, .05, Z], .03 * k, 1); seg(C, [-X, .05, Z], [X, .05, -Z], .03 * k, 1);
@@ -5583,23 +5590,20 @@ const JOIN_EMAIL = "";                                           // the team's p
     for (let s = 0; s < 2; s++) loop(C, Array.from({ length: 4 }, (_, i) => { const g = (i / 4 + s / 8) * TAU; return [.72 * Math.cos(g), .12, .72 * Math.sin(g)]; }), .025 * k, 1); [.34, .24].forEach((r, i) => ring(C, 0, .3 + i * .25, 0, r, .025 * k, 1));
     const arch = (p, q, ax) => { for (let t = 0; t <= 1; t += .012 * k) { const g = t * Math.PI; C.push(ax((p + q) / 2 - Math.cos(g) * (q - p) / 2, H - .95 + .8 * Math.sin(g))); } [p, q].forEach(e => { for (let o = -.05; o <= .06; o += .05) { const c0 = ax(e + o, 0); seg(C, c0, [c0[0], H - .95, c0[2]], .04 * k, 1); } }); };
     [-b, b].forEach(z => { for (let i = 0; i < 3; i++) arch(-a + i * 2 * a / 3, -a + (i + 1) * 2 * a / 3, (u, y) => [u, y, z, 1]); }); [-a, a].forEach(x => { for (let i = 0; i < 2; i++) arch(-b + i * b, -b + (i + 1) * b, (u, y) => [x, y, u, 1]); }); });
-  const majlis = room((C, k) => {                                // open plan, and the majlis: cushioned seating on three sides
-    const px = -1.4; wall(C, px, -Z, px, .9, H, k, 0, -.55);                    // the partition, open towards the living space
-    const seat = (x0, z0, x1, z1, bx, bz) => {                  // a low seat .4 m high and .75 deep, its back cushions against the wall (bx, bz: towards the wall)
-      box(C, Math.min(x0, x1), 0, Math.min(z0, z1), Math.max(x0, x1), .38, Math.max(z0, z1), .03 * k, 1);
-      const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, n = Math.max(1, Math.round(L / .9));
-      for (let i = 0; i <= n; i++) { const x = x0 + ux * L * i / n, z = z0 + uz * L * i / n; if (i > 0 && i < n) seg(C, [x, .38, z], [x - bx * .75, .38, z - bz * .75], .03 * k, 1); }
-      for (let i = 0; i < n; i++) { const a = (i + .5) / n * L, x = x0 + ux * a, z = z0 + uz * a; for (let t = 0; t <= 1; t += .02 * k) { const g = t * TAU; C.push([x + ux * .38 * Math.cos(g) + bx * .05, .55 + .2 * Math.sin(g), z + uz * .38 * Math.cos(g) + bz * .05, 1]); } } };   // back cushions
-    seat(-X + .02, -Z + .02, -X + .77, Z - .02, -1, 0);                     // along the end wall
-    seat(-X + .77, -Z + .02, px - .1, -Z + .77, 0, -1);                     // along the side walls
-    seat(-X + .77, Z - .77, px - .1, Z - .02, 0, 1);
-    flat(C, -4.9, -2.9, -2.4, 2.9, .03, .03 * k, -.2); flat(C, -4.7, -2.7, -2.6, 2.7, .03, .04 * k, -.35);   // the carpet and its border
-    for (let x = -4.5; x < -2.7; x += .45) for (let z = -2.4; z < 2.5; z += .6) loop(C, [[x, .03, z], [x + .2, .03, z + .28], [x, .03, z + .56], [x - .2, .03, z + .28]], .05 * k, -.5);
-    ring(C, -3.65, .32, 0, .5, .03 * k, 0); ring(C, -3.65, .02, 0, .42, .04 * k, -.3);   // the low table with a tray
-    for (let t = 0; t < 6; t++) { const a = t / 6 * TAU; seg(C, [-3.65 + .45 * Math.cos(a), 0, .45 * Math.sin(a)], [-3.65 + .45 * Math.cos(a), .32, .45 * Math.sin(a)], .05 * k, 0); }
-    box(C, 1.6, 0, -Z + .02, X - .02, .9, -Z + .65, .04 * k, 0); box(C, 2.4, 0, -1.6, 4.6, .9, -.7, .04 * k, 0);   // the open kitchen: a counter and an island
-    box(C, -.2, 0, 1.4, 2.2, .74, 2.5, .04 * k, 0); [[.2, 1.2], [1.1, 1.2], [1.9, 1.2], [.2, 2.7], [1.1, 2.7], [1.9, 2.7]].forEach(q => box(C, q[0] - .2, 0, q[1] - .2, q[0] + .2, .45, q[1] + .2, .05 * k, -.2)); });   // the dining table
-
+  const majlis = room((C, k) => {                                // the majlis behind a partition: one sofa round three walls; the rest open
+    const px = -1.4, d = .8, b = .24, hs = .42, hb = .85, w = 1, x0 = -X, z0 = -Z, z1 = Z;   // seat depth, back depth, seat and back heights
+    wall(C, px, -Z, px, .9, H, k, 0, -.55); wall(C, 2.6, -Z, 2.6, -.6, H, k, 0, -.55);       // the majlis partition, and one more in the open part
+    const U = o => [[px, z0], [x0, z0], [x0, z1], [px, z1], [px, z1 - o], [x0 + o, z1 - o], [x0 + o, z0 + o], [px, z0 + o]];   // the sofa's outline, o from the walls
+    const L = (pts, yy) => loop(C, pts.map(([x, z]) => [x, yy, z]), .03 * k, w), V = ([x, z], a, c) => seg(C, [x, a, z], [x, c, z], .03 * k, w);
+    L(U(d), 0); L(U(d), hs); U(d).forEach(p => V(p, 0, hs));                                // the seat: one U, its corners standing
+    const B = U(b); L(B, hb); L(B, hs); [B[4], B[5], B[6], B[7]].forEach(p => V(p, hs, hb)); [B[0], B[3]].forEach(p => V(p, hs, hb));   // the back cushions against the walls
+    const across = (x, z, dx, dz) => seg(C, [x + dx * b, hs, z + dz * b], [x + dx * d, hs, z + dz * d], .03 * k, w);   // cushion joints, from the back to the front edge
+    for (let x = x0 + d + .9; x < px - .3; x += .9) { across(x, z0, 0, 1); across(x, z1, 0, -1); }
+    for (let z = z0 + d + .9; z < z1 - d - .3; z += .9) across(x0, z, 1, 0);
+    [[x0 + b, z0 + b, x0 + d, z0 + d], [x0 + b, z1 - b, x0 + d, z1 - d]].forEach(([a, c, e, f]) => seg(C, [a, hs, c], [e, hs, f], .03 * k, w));   // the two corners
+    flat(C, -4.8, -2.9, -2.4, 2.9, .03, .03 * k, -.2); flat(C, -4.6, -2.7, -2.6, 2.7, .03, .04 * k, -.35);   // the carpet
+    for (let x = -4.3; x < -2.7; x += .45) for (let z = -2.4; z < 2.5; z += .6) loop(C, [[x, .03, z], [x + .2, .03, z + .28], [x, .03, z + .56], [x - .2, .03, z + .28]], .05 * k, -.5);
+    ring(C, -3.6, .32, 0, .5, .03 * k, 0); for (let t = 0; t < 6; t++) { const a = t / 6 * TAU; seg(C, [-3.6 + .45 * Math.cos(a), 0, .45 * Math.sin(a)], [-3.6 + .45 * Math.cos(a), .32, .45 * Math.sin(a)], .05 * k, 0); } });   // the low table
 
   /* ---- 3. scale: from a shop to a tower; the yellow box is always the same shop, at its true size */
   const shopRef = (C, x, z, k, u) => box(C, x, 0, z - 8, x + 6, 4, z, .16 * k * u, 1);
