@@ -792,6 +792,7 @@ header.bar .wrap { grid-template-columns: auto auto minmax(0, 1fr) auto }
 html, body { background: var(--paper) }
 body[data-view="app"] { overflow: hidden; height: 100vh; height: 100dvh }
 body[data-view="app"] footer, body[data-view="app"] main.research { display: none }
+body.fut main.research > section:not(#workingon), body.fut footer, body.fut nav.main [data-view="research"], body:not(.fut) #workingon { display: none !important }
 body[data-view="research"] .app, body[data-view="research"] .landing { display: none !important }
 body[data-view="research"] header.bar { height: auto; min-height: var(--hh); align-self: start; flex: none } body[data-view="research"] header.bar .wrap { padding-block: 10px; height: auto; grid-auto-rows: auto; align-content: start }
 header.bar { position: sticky; top: 0; z-index: 40; height: var(--hh); border-bottom: 1px solid var(--line) }
@@ -1489,7 +1490,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
 </script>
 <header class="bar"><div class="wrap">
   <a class="logo" href="#start">NOMAD<small>BARCELONA · IAAC MaAI</small></a>
-  <div class="views" role="tablist" aria-label="Part of NOMAD"><button type="button" role="tab" class="vt" data-v="app" aria-selected="true">App</button><button type="button" role="tab" class="vt" data-v="research" aria-selected="false">Research</button></div>
+  <div class="views" role="tablist" aria-label="Part of NOMAD"><button type="button" role="tab" class="vt" data-v="app" aria-selected="true">App</button><button type="button" role="tab" class="vt" data-v="research" aria-selected="false">Research</button><button type="button" role="tab" class="vt" data-v="future" aria-selected="false">Future</button></div>
   <nav class="main" id="mainnav" aria-label="Sections">
     <div class="stg-ctl" data-view="app">
     <div class="st-tabs" role="tablist" aria-label="What the middle shows">
@@ -1502,7 +1503,6 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <a class="ptab" data-view="research" href="#rulecards">Rule cards</a>
     <a class="ptab" data-view="research" href="#experiments">Experiments</a>
     <a class="ptab" data-view="research" href="#precedents">Precedents</a>
-    <a class="ptab" data-view="research" href="#workingon">Working on</a>
     <a class="ptab" data-view="research" href="#rules">The laws</a>
     <a class="ptab" data-view="research" href="#citydata">3D city</a>
     <a class="ptab" data-view="research" href="#sources">Sources</a>
@@ -1782,7 +1782,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
   <p class="hint2">What it means: Barcelona turns about 70 to 100 shops a year into homes (secondary figures) while 6,149 stand empty. The bottleneck is the process, not the stock: NOMAD says quickly which ones are worth starting, and which to avoid.</p>
 </div></section>
 
-<section class="sheet wx" id="workingon" data-view="research" aria-label="Working on: where NOMAD goes next">
+<section class="sheet wx" id="workingon" data-view="future" aria-label="Working on: where NOMAD goes next">
   <div class="wx-pin" id="wxpin">
     <canvas id="wxcv" aria-hidden="true"></canvas>
     <div class="wx-txt">
@@ -4299,8 +4299,8 @@ function initWsTabs() {
 /* step 4: the rule cards and the rulebook are two tabs of one section */
 function ruleTab(k) { setView("app"); }          // the rulebook lives in the app; the rule cards in Research
 /* App | Research: one page, two views. A link to a section of the other view switches to it */
-function setView(v) {
-  document.body.dataset.view = v;
+function setView(v) {                                          // App | Research | Future (Alvaro, 10 Dec): Future is the Research page showing only 'Working on'
+  document.body.dataset.view = v === "future" ? "research" : v; document.body.classList.toggle("fut", v === "future");
   document.querySelectorAll(".vt").forEach(b => b.setAttribute("aria-selected", b.dataset.v === v));
 }
 function initViews() {
@@ -4309,7 +4309,7 @@ function initViews() {
   document.addEventListener("click", e => {
     const a = e.target.closest('a[href^="#"]'); if (!a || a.getAttribute("href").length < 2) return;
     const t = document.querySelector(a.getAttribute("href")), sec = t && t.closest("section[data-view]");
-    if (!sec || sec.dataset.view === document.body.dataset.view) return;
+    if (!sec || sec.dataset.view === (document.body.classList.contains("fut") ? "future" : document.body.dataset.view)) return;
     e.preventDefault(); setView(sec.dataset.view); requestAnimationFrame(() => t.scrollIntoView({ behavior: "smooth", block: "start" }));
     history.replaceState(null, "", a.getAttribute("href"));
   }, true);
@@ -5829,7 +5829,7 @@ const JOIN_EMAIL = "";                                           // the team's p
   const goto = k => { const q = sec.getBoundingClientRect(), top = innerWidth <= 900 ? 0 : 60; scrollTo({ top: scrollY + q.top - top + (q.height - pin.clientHeight) * k / LAST + 2, behavior: still.matches ? "auto" : "smooth" }); };
   document.querySelectorAll(".wx-nav button").forEach(q => q.addEventListener("click", () => goto(STOPS.findIndex(x => x.topic === +q.dataset.topic))));
   let replay = false;
-  document.addEventListener("click", ev => { if (ev.target.closest('a[href="#workingon"]')) replay = true; });   // the 'Working on' tab: the title forms again once the page is there (Alvaro, 10 Dec)
+  document.addEventListener("click", ev => { if (ev.target.closest('a[href="#workingon"], .vt[data-v="future"]')) replay = true; });   // the 'Working on' tab: the title forms again once the page is there (Alvaro, 10 Dec)
   window.WX = { STOPS, U, replay() { replay = true; }, show(s, i, r = 0) { stopN = s; idx = i || 0; cur = STOPS[s].forms[idx]; nxt = null; e = 0; rest = r; }, get state() { return { stopN, idx, rest, e }; } };   // for testing
 })();
 </script>

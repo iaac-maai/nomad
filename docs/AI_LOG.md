@@ -207,3 +207,4 @@ engine, see PARKED.md), the metropolitan-area data (Results section), idealista1
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on: the title letters read as opaque: depth points hidden with the camera's real perspective, so nothing shows through a face | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on: the title's depth particles spread out (every 5th edge point, 4 depths) so they read as dots, not lines | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on: the title's depth particles on a regular grid (same step along the edge and into the depth), read as separate dots without gaps | Kept |
+| 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Official app: 'Working on' moved out of Research into its own view, 'Future', in the App / Research switch (top left); clicking it replays the title | Kept |
