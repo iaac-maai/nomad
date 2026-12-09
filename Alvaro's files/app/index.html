@@ -1451,6 +1451,11 @@ h1, h2, h3, h4, .acc-h .at b, .rp-t, .rpw-a, .rp-sec > .rp-t, .answer .addr { le
 .rp .bfloors .chip, .sv-homes .hv .bar2 .chip, .forshop .chip, .cards .lawgo, .prefs .lp-who .seg, #drawplan .bfloors .chip { font-size: 11px }
 /* sentences, names and inputs: Inter */
 .answer .meta, .shopcard .meta, .cityhud .meta, .search input, .sugg li button, .reqtype b, .upload summary, .rule summary, .cards .c, .rule .src, .legend, .rp .more summary, .cs-more summary, .land-src, footer .wrap, .fb-foot, .bk-marks h3, .viewer .hint, .bk-pg .wait, .planc .lab, .rule .chk, .rule .scope { font-family: var(--body); letter-spacing: 0 }
+#rplay #dsimple, #rplay .dhow { display: none }   /* video 9 Dec: the layouts card shows the layouts only */
+.acc.mini .acc-h .pm { transform: none !important } .acc.mini .acc-h .pm::after { transform: translate(-50%, -50%) rotate(90deg) !important }
+.mapctl .north { display: inline-grid; place-items: center; gap: 0; padding: 3px 0 2px; cursor: default; line-height: 1 }
+.mapctl .north svg { width: 14px; height: 14px; fill: currentColor } .mapctl .north b { font: 700 10px var(--mono) }
+.rp .bfloors .chip, #drawplan .bfloors .chip { min-width: 30px; justify-content: center; text-align: center }
 .mapctl .chip, .chip.rp-x { font-size: 16px } .mapctl #to3d { font-size: 13px }
 body[data-view="research"] nav.main { gap: 0 } body[data-view="research"] header.bar .logo small { display: none } body[data-view="research"] nav.main a.ptab { padding-inline: 7px; letter-spacing: 0 }
 /* ===== Research, 'Working on' (Alvaro, 8 Dec): one cloud of fine points that turns from form to form as you scroll ===== */
@@ -1590,7 +1595,6 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <section class="acc" id="design" data-view="app" data-go="homes">
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="design-b"><span class="at"><b>Your homes</b></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="design-b" hidden>
-        <p class="forshop">For <b id="forname">the shop you picked</b> <button type="button" class="chip" data-open="check">change</button></p>
         <ol class="wiz" id="wiz">
           <li class="wstep" id="w1" hidden><h3><span class="wn">a</span> Your shop</h3>
             <div class="search"><label for="dq">An empty shop's address in Barcelona, or a cadastral reference</label>
@@ -1675,7 +1679,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <div class="sv sv-map2d mapbox" id="mapbox">
       <canvas id="map" width="900" height="900" aria-label="Map of Barcelona with every empty ground-floor premises coloured by zoning answer. Click a dot to check it."></canvas>
       <div class="fig" hidden><b>FIG.1</b>&nbsp; every empty ground-floor premises, by what its zone allows</div>
-      <div class="mapctl fl fl-r"><button class="chip" id="zin" aria-label="Zoom in">+</button><button class="chip" id="zout" aria-label="Zoom out">−</button><button class="chip" id="zall" title="Whole city">⤢</button><button class="chip" id="to3d" title="See this place in 3D">3D</button></div>
+      <div class="mapctl fl fl-r"><span class="chip north" role="img" aria-label="North is up" title="North"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 13-5-3-5 3z"/></svg><b>N</b></span><button class="chip" id="zin" aria-label="Zoom in">+</button><button class="chip" id="zout" aria-label="Zoom out">−</button><button class="chip" id="zall" title="Whole city">⤢</button><button class="chip" id="to3d" title="See this place in 3D">3D</button></div>
       <p class="vh-summary" id="mapsum"></p>
       <div class="mapfoot">
         <div class="fl fl-bottom"><div class="legend lgbox" id="legend" role="group" aria-label="What the dots show: click a count to hide or show it"></div></div>
@@ -2302,11 +2306,11 @@ async function showBuilding(ref, prem) {
     + (mine && mine.piece ? `. This shop, as the layouts use it: ${piece.rule === "unit" ? "its own Catastro unit" : `its estimated shape (rule ${esc(piece.rule)})`}, ${fmt(piece.m2)} m² of the ${fmt(piece.ground)} m² ground floor, in yellow.`
       : mine ? `. This premises: the ground-floor ${esc(mine.use.toLowerCase() || "unit")} of ${mine.m2} m², outlined.` : "");
   box.innerHTML = `<p class="bhead">${head}</p>
-    <div class="bfloors" role="group" aria-label="Floor">${floors.map(f => `<button type="button" class="chip" data-k="${f.k}" aria-pressed="false">${floorName(f.k)}</button>`).join("")}</div>
+    <div class="bfloors" role="group" aria-label="Floor">${floors.map(f => `<button type="button" class="chip" data-k="${f.k}" aria-pressed="false" aria-label="${floorName(f.k)}">${f.k === 0 ? "Ground" : f.k}</button>`).join("")}</div>
     <div class="bgrid"><div><div class="bplan"></div><div class="bunits"></div></div>
       <div class="bstage"><canvas aria-label="3D model of the building, floor by floor. The plan beside it gives the same information."></canvas><span class="hint">drag to turn · scroll to zoom</span></div></div>
     <p class="meta">${b.source === "units" ? `Every unit as the Catastro records it (use and built area, m²); ${(FACS[ref] ? "floors at their measured heights and the street face's windows, doors and balconies from the approved facade drawing (facade + LiDAR)" : "floors drawn 3 m apart")}.` :
-      "The Catastro has no floor-by-floor plan of this building: its outline on each floor, from the building parts and their number of floors."} NOMAD's estimate from Dirección General del Catastro data, accessed ${b.source === "units" ? "11 Nov 2026" : "29 Oct 2026"}.</p><p class="meta"><a href="https://www1.sedecatastro.gob.es/Cartografia/FXCC/Visor3D.aspx?del=8&amp;mun=900&amp;refcat=${encodeURIComponent(ref.slice(0, 14))}&amp;final=" target="_blank" rel="noopener">Open this building in the Catastro 3D viewer</a></p><p class="meta">${svLat != null ? `<a href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${svLat},${svLng}" target="_blank" rel="noopener">Open this location in Google Street View</a> (outbound Google link; no images are shown on this site).` : "Street View location unavailable."}</p>`;
+      "The Catastro has no floor-by-floor plan of this building: its outline on each floor, from the building parts and their number of floors."} NOMAD's estimate from Dirección General del Catastro data, accessed ${b.source === "units" ? "11 Nov 2026" : "29 Oct 2026"}.</p><p class="meta"><a href="https://www1.sedecatastro.gob.es/Cartografia/FXCC/Visor3D.aspx?del=8&amp;mun=900&amp;refcat=${encodeURIComponent(ref.slice(0, 14))}&amp;final=" target="_blank" rel="noopener">Catastro 3D viewer</a></p><p class="meta">${svLat != null ? `<a href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${svLat},${svLng}" target="_blank" rel="noopener">Google Street View</a>` : ""}</p>`;
   const pts = floors.flatMap(f => f.units.flatMap(u => u.pts)), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
   const x0 = Math.min(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = Math.max(...xs) - x0, h = y1 - y0, pad = 0.04 * Math.max(w, h);
   const fac = (await FAC)[ref];
@@ -3234,7 +3238,7 @@ async function initDesign() {
     h.addEventListener("dblclick", () => { st.style.removeProperty("height"); try { localStorage.removeItem("nomad-3dh2"); } catch (e) {} });
   })();
   $("#tochecks").addEventListener("click", () => $("#wp-0").scrollIntoView({ behavior: "smooth", block: "start" }));
-  $("#viewlay").addEventListener("click", () => { setStage("homes"); $("#homes").scrollTop = 0; });   // the homes view: the 3D, the options and the checks
+  $("#viewlay").addEventListener("click", () => { setStage("homes"); minHomes(); $("#homes").scrollTop = 0; });   // the homes view: the 3D, the options and the checks
   $("#ownfile").addEventListener("change", addOwnPlans); drawOwn(); startAgent(); initPolicy();
   document.querySelectorAll("#wts input[type=range]").forEach(i => i.addEventListener("input", () => setShare(i.id.slice(2), +i.value)));
   $("#dv-walls").addEventListener("click", () => { dMode = "walls"; drawDesignDetail(); });
@@ -3416,13 +3420,14 @@ function drawDesign() {
   const tiles = [{ label: "As it is: where light reaches", verdict: R.before.verdict, txt: `${R.before.passing} of ${R.before.asked} flats pass`, plan: null, daylight: R.before.daylight }]
     .concat(R.iterations.map(it => ({ label: it.label.replace("·", " ·"), verdict: it.verdict, txt: `${it.homes} home${it.homes === 1 ? "" : "s"}${it.plan.levels > 1 ? ` on ${it.plan.levels} levels` : ""}`, plan: it.plan, daylight: it.daylight })));
   const ld = R.before.daylight && R.before.daylight.lit_depth;
-  $("#dres").innerHTML = `<details class="more"><summary>How these layouts were made</summary>${basisHtml(R.basis)}<p class="hint2">Asked: ${esc(R.mix)} · shop ${fmt(Math.round(R.shop.area))} m², ${R.shop.facade_m} m of façade with light.
+  $("#dres").innerHTML = `<details class="more dhow"><summary>How these layouts were made</summary>${basisHtml(R.basis)}<p class="hint2">Asked: ${esc(R.mix)} · shop ${fmt(Math.round(R.shop.area))} m², ${R.shop.facade_m} m of façade with light.
     Where light reaches: <span class="swatch" style="background:#FFE7A3"></span> lit, up to ${ld ? ld.toFixed(1) : "?"} m from a window (${s.prem && s.prem.lit != null ? "the daylight model for this shop" : "assumed: no daylight prediction here"}): living rooms and bedrooms go here ·
     <span class="swatch" style="background:#EEF0EC"></span> kitchen, bath, hall · <span class="swatch" style="background:#AEBBCB"></span> dark: not for homes. A living room or bedroom must have half its floor in the lit part.</p>
     <p class="hint2">Example scenarios on an estimated shop outline (Catastro INSPIRE), not a design: real plans and a site visit are needed. Home counts are a rough range.</p></details>
     <div class="dplans">${tiles.map((t, k) => `<button type="button" class="dplan" data-k="${k}" aria-pressed="${k === dSel}">
       <span class="fig">${esc(t.label)}</span>${planSvg(s, t.plan, { label: t.label, daylight: t.daylight })}<span class="row"><span class="pill ${t.verdict}">${t.verdict}</span><span class="num">${esc(t.txt)}</span></span></button>`).join("")}</div>`;
-  $("#dres").querySelector(".dplans").onclick = e => { const b = e.target.closest("button"); if (b) { dSel = +b.dataset.k; drawDesign(); } };
+  $("#dres").querySelector(".dplans").onclick = e => { const b = e.target.closest("button"); if (!b) return; dSel = +b.dataset.k; drawDesign();
+    if (stageNow() !== "homes") { setStage("homes"); minHomes(); $("#homes").scrollTop = 0; } };   // video 9 Dec: a layout opens in Your homes
   $("#ddetail").hidden = false; $("#homesempty").hidden = true;
   const ht = $('.st-tabs [data-st="homes"]'); if (ht) ht.classList.add("has");
   if (SHELL.ready && !SHELL.laidOut) { SHELL.laidOut = true; rpOpen(true); if (stageNow() !== "homes") { tabSet("rplay", true); tabGo("rplay"); } }
@@ -5141,8 +5146,8 @@ function setStage(st) {
   const t3 = $('.st-tabs [data-st="map3d"]'), sub = $(".st-sub");   // the camera chips sit right under the 3D city tab
   if (st === "map3d" && t3 && sub) requestAnimationFrame(() => { const a = t3.getBoundingClientRect(), g = $("#stage").getBoundingClientRect(); sub.style.left = (a.left + a.width / 2 - g.left) + "px"; });
   if (st === "homes" && $("#ddetail") && !$("#ddetail").hidden) { rpOpen(true); const rb = $("#rp .rp-b"); if (rb) rb.scrollTop = 0; }
-  { const bc = $("#bldgcol"), home = $("#rpbldg .rp-body") || $("#rpbldg"), dp = $("#drawplan");   // the Catastro plan: in 'Your drawings' while in Your homes
-    if (bc && dp && home) { if (st === "homes") { if (bc.parentNode !== dp) dp.appendChild(bc); } else if (bc.parentNode !== home) home.appendChild(bc); } }
+  if (st === "homes" && $("#rpbldg")) $("#rpbldg").classList.remove("open");   // Your homes opens with its own boxes; Building opens on a click
+  bldgPlace();
   if (st === "homes") { setAcc($("#design"), true); ["#rpsel", "#rpopts", "#rpcmp"].forEach(q => { $(q).hidden = false; }); }
   tabSync();
   if (st === "map2d") requestAnimationFrame(drawMap);
@@ -5154,7 +5159,13 @@ function setWho(w) {
   document.querySelectorAll(".lp-who .seg").forEach(b => b.setAttribute("aria-pressed", b.dataset.who === w));
   document.querySelectorAll("nav.main .who").forEach(a => a.classList.toggle("on", a.dataset.who === w && !document.body.classList.contains("landing-on")));
 }
+/* 'Your homes' folded to its title bar (video 9 Dec, View layouts): still open as a step, its body hidden; 'Your drawings' opens */
+function minHomes() {
+  const d = $("#design"); if (!d) return; d.classList.add("mini"); $("#design-b").hidden = true; d.querySelector(".acc-h").setAttribute("aria-expanded", false);
+  const w = $("#drawings"); if (w && !w.classList.contains("open")) setAcc(w, true);
+}
 function setAcc(a, open) {
+  a.classList.remove("mini");
   a.classList.toggle("open", open);
   const h = a.querySelector(".acc-h"); h.setAttribute("aria-expanded", open);
   const b = $("#" + h.getAttribute("aria-controls")); if (b) b.hidden = !open;
@@ -5162,7 +5173,14 @@ function setAcc(a, open) {
 }
 /* ---------- the circles (video 7 Dec): hover previews a tab, a click opens it in the stack, a click on an open tab goes to it,
    and one more click closes it. Left tabs are the .acc boxes, right tabs the .rp-sec.tab boxes ---------- */
-const ONMAP = ["rpbldg", "rplay"];                              // tabs whose place is taken by other boxes in Your homes
+const ONMAP = ["rplay"];                                         // tabs whose place is taken by other boxes in Your homes
+/* the Catastro building (#bldgcol): in the Building box, except in Your homes, where it sits in 'Your drawings' unless the
+   Building circle is opened there (video 9 Dec: clicking Building in Your homes stays in Your homes) */
+function bldgPlace() {
+  const bc = $("#bldgcol"), home = $("#rpbldg .rp-body") || $("#rpbldg"), dp = $("#drawplan"); if (!bc || !dp || !home) return;
+  const to = stageNow() !== "homes" || $("#rpbldg").classList.contains("open") ? home : dp;
+  if (bc.parentNode !== to) to.appendChild(bc);
+}
 const TAB = { last: {}, peek: null, t: 0, sig: "" };
 const tabSide = id => id.startsWith("rp") ? "r" : "l", isPhone = () => matchMedia("(max-width: 900px)").matches;
 const tabBox = side => $(side === "l" ? "#lp" : "#rp .rp-b");
@@ -5187,6 +5205,7 @@ function tabSync() {                                             // the panels a
 function tabSet(id, on) {                                        // a right-hand tab
   const e = document.getElementById(id), app = $("#app"); if (!e) return;
   e.classList.toggle("open", on); if (on) { app.classList.add("rp-on"); $("#rp").hidden = false; TAB.last.r = id; if (isPhone()) closeLeft(); }
+  if (id === "rpbldg") bldgPlace();
   tabSync(); if (on) requestAnimationFrame(() => dispatchEvent(new Event("resize")));
 }
 function closeLeft() { document.querySelectorAll(".lp .acc.open").forEach(a => { a.classList.remove("open"); const h = a.querySelector(".acc-h"); h.setAttribute("aria-expanded", false); $("#" + h.getAttribute("aria-controls")).hidden = true; }); }
@@ -5202,8 +5221,10 @@ function tabClick(id) {
   if (tabOn(id)) {
     if (TAB.last[tabSide(id)] === id || tabSeen(id)) { if (left) { setAcc(document.getElementById(id), false); history.replaceState(null, "", location.pathname + location.search); } else tabSet(id, false); }
     else tabGo(id);
-  } else if (left) openStep(id);
-  else { if (ONMAP.includes(id) && stageNow() === "homes") setStage("map2d"); tabSet(id, true); tabGo(id); }
+  } else if (left) {
+    if (id === "policy") { rpOpen(false); ["check", "design"].forEach(k => { const a = document.getElementById(k); if (a && a.classList.contains("open")) setAcc(a, false); }); }   // video 9 Dec
+    openStep(id);
+  } else { if (ONMAP.includes(id) && stageNow() === "homes") setStage("map2d"); tabSet(id, true); tabGo(id); }
 }
 function peekStart(id) {
   if (TAB.peek === id) return; peekEnd();
@@ -5295,6 +5316,7 @@ function initShell() {
   $("#lcity").addEventListener("click", () => { openStep("policy"); });
   // the steps: + opens, − closes; several can be open
   document.querySelectorAll(".lp .acc").forEach(a => a.querySelector(".acc-h").addEventListener("click", () => {
+    if (a.classList.contains("mini")) { setAcc(a, true); return; }   // a folded box unfolds
     if (a.classList.contains("open")) { setAcc(a, false); history.replaceState(null, "", location.pathname + location.search); }
     else openStep(a.id);
   }));
