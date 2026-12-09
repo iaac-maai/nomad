@@ -5410,9 +5410,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
       <h4 class="cs-h">Energy today against the limit <small>kWh/m²·year</small></h4>
       ${scale(0, Math.max(300, Math.ceil((s.e75 + 20) / 50) * 50), "", { label: "Similar homes today, median", band: [s.e25, s.e75], dot: s.e50, marks: s.lim ? [[s.lim, "limit " + nf(s.lim), "#eb6834"]] : [] })}
       <div class="cs-legend"><span><i style="background:var(--neon)"></i>this shop's similar homes (middle half, median)</span><span><i style="background:#eb6834"></i>legal limit for a change of use</span></div>`;
-    const W = SU.renovation && SU.renovation.by_works, m = k => W && W[k] ? nf(-W[k].median_change_pct) + " %" : "n/a";
-    if (W) h += `<p class="su-line">In Barcelona, homes certified before and after real works saved about <b>${m("windows")}</b> with new windows alone, <b>${m("windows + installations")}</b> with windows and heating, and <b>${m("insulation + windows + installations")}</b> with insulation, windows and heating (${nf(SU.renovation.pairs)} pairs).${e !== "n" ? ` This shop needs about ${r5(s.c50)} %, so the heating system matters most.` : ""}</p>`;
-    return h + `<p class="cs-note">Estimate from ${nf(s.cn)} certificates of similar homes (${lvl}${s.age ? ", built " + esc(s.age) : ""}), ICAEN energy certificates. Not a certificate of this shop. Daylight: VSC, BRE method. Data: Bars. Sources: <a href="#sources">Research</a>.</p>`;
+    return h + `<p class="cs-note"><a href="#citysust">Research</a></p>`;
   }
   function renderNoise(r) {
     const s = suOf(r); if (!s) return empty(r, "Noise");
@@ -5428,8 +5426,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
       <h4 class="cs-h">Night noise at the facade <small>dB(A)</small></h4>
       ${scale(40, 75, "dB", { label: "Night noise at this facade", dot: s.ln, marks: [[45, "WHO 45", "#9ec5f4"]].concat(t.length ? [[t[2], "target " + t[2], "#eb6834"]] : []) })}
       <div class="cs-legend"><span><i style="background:var(--neon)"></i>this shop</span><span><i style="background:#eb6834"></i>the street's night target</span><span><i style="background:#9ec5f4"></i>WHO night guideline</span></div>`;
-    const N = SU.noise || {};
-    return h + `<p class="cs-note">Street zone ${esc(s.nz || "n/a")} (Barcelona acoustic capacity map 2022) · facade noise from the Strategic Noise Map 2017 · a target for planning, not a ban: noisy streets need better windows (CTE DB-HR). ${N.official_map ? `<a href="${esc(N.official_map)}" target="_blank" rel="noopener">Official noise map ↗</a>` : ""} Data: Bars.</p>`;
+    return h + `<p class="cs-note"><a href="#sources">Research</a></p>`;
   }
   function renderCost(r) {
     const s = suOf(r); if (!s) return empty(r, "Cost");
@@ -5443,10 +5440,8 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
       ${tile("Bill over local income", s.shg != null ? `${pc(s.shg, 1)}–${pc(s.she, 1)}` : "n/a", "over 10 % = energy poverty risk")}
       ${tile("Income per person here", s.inc != null ? `${nf(s.inc)} €` : "n/a", "a year, this census section, 2023")}</div>
       <h4 class="cs-h">Share of a local income <small>one person</small></h4>
-      <div class="su-meters">${[["Rent", s.rsh, 0.3, "30 % affordability line"], ["Energy bill", bsh, 0.1, "10 % energy poverty line"]].map(([l, v, line, lt]) => `<div class="su-m"><span>${l}</span><i><b style="width:${v == null ? 0 : Math.min(100, v * 100).toFixed(1)}%;background:${v != null && v > line ? "var(--m-no)" : "var(--neon)"}"></b><u style="left:${line * 100}%" title="${lt}"></u></i><em>${pc(v)}</em></div>`).join("")}</div>
-      <p class="cs-note">The lines on the bars: 30 % of income for rent, 10 % for energy.</p>`;
-    const sc = SU.cost && SU.cost.scenarios;
-    return h + `<p class="cs-note">Estimates and ranges, not quotes. Works: ${sc ? `${esc(sc.official.source.split(",")[0])} ICIO 2026 (lower bound) to OCU 2026 market prices` : "n/a"}, accessed ${esc(SU.cost ? SU.cost.accessed : "")}. Bill: certificate energy × Eurostat Spain household prices, ${esc(SU.bill ? SU.bill.prices.electricity_period : "")}. Rent: Generalitat, new contracts by barri. Income: Open Data BCN. Data: Bars. Sources: <a href="#sources">Research</a>.</p>`;
+      <div class="su-meters">${[["Rent", s.rsh, 0.3, "30 % affordability line"], ["Energy bill", bsh, 0.1, "10 % energy poverty line"]].map(([l, v, line, lt]) => `<div class="su-m"><span>${l}</span><i><b style="width:${v == null ? 0 : Math.min(100, v * 100).toFixed(1)}%;background:${v != null && v > line ? "var(--m-no)" : "var(--neon)"}"></b><u style="left:${line * 100}%" title="${lt}"></u></i><em>${pc(v)}</em></div>`).join("")}</div>`;
+    return h + `<p class="cs-note"><a href="#citysust">Research</a></p>`;
   }
   const BOX = { rpsust: renderSust, rpnoise: renderNoise, rpcost: renderCost };
   const paint = () => Object.entries(BOX).forEach(([id, f]) => { const b = $("#" + id + "-b"); if (b) b.innerHTML = f(sel); });
