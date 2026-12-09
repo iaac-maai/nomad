@@ -3976,7 +3976,6 @@ function drawKey() {
     : cityMode === "green" ? [["A: park within 300 m", "#9ec5f4"], ["B: under 10 min walk", "#5598e7"], ["C: 10–15 min", "#256abf"], ["D: over 15 min", "#5a5955"]] : TYPO;
   $("#ckey").innerHTML = (cityMode === "noise" ? `<div class="hint2">Shops: noise against the street's target</div>` : "")
     + items.map(([l, c]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join("")
-    + (cityMode === "noise" ? `<div class="hint2">Facades: night noise, Strategic Noise Map 2017</div>${NOISEMAP.cols.map((c, i) => `<span><i style="background:${c}"></i>${i === 0 ? "< 45" : i === 6 ? "≥ 70" : `${40 + 5 * i}–${45 + 5 * i}`} dB</span>`).join("")}` : "")
     + (cityMode === "typology" ? `<div class="hint2">zones outside the census shops are estimated from the base map</div>` : "");
 }
 function setSun() {
