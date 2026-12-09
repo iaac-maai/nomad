@@ -203,3 +203,4 @@ engine, see PARKED.md), the metropolitan-area data (Results section), idealista1
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on: the word forms left to right, NOMAD first and then FUTURE; the depth particles in ordered rows, a little denser; outlines unchanged | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on: clicking the 'Working on' tab replays the NOMAD / FUTURE reveal from the scatter | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on: the NOMAD / FUTURE title faces forward (no turn, no sway), slight depth kept | Kept |
+| 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on: every point of the yellow letters (N, FUTURE) yellow, faces and depth | Kept |
