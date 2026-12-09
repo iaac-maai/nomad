@@ -5706,7 +5706,7 @@ const JOIN_EMAIL = "";                                           // the team's p
     const edge = (T, x, y) => T.on(x, y) && (!T.on(x - 1, y) || !T.on(x + 1, y) || !T.on(x, y - 1) || !T.on(x, y + 1));
     /* sharp letters of dense particles (Alvaro, 10 Dec): Inter 800, the site's typeface; a flat face of dense random particles, a crisp
        edge, and short solid sides shaded darker; the parts a viewer could not see are not drawn, so nothing shows through */
-    const YAW = .24, TILT = .14, cy = Math.cos(YAW), sy = Math.sin(YAW), ct = Math.cos(TILT), st = Math.sin(TILT);
+    const YAW = .1, TILT = .08, cy = Math.cos(YAW), sy = Math.sin(YAW), ct = Math.cos(TILT), st = Math.sin(TILT);
     const inA = (u, v) => A.on(Math.round((u + 1.75) / S + A.x0), Math.round(A.y0 + (top - v) / S)), inF = (u, v) => F.on(Math.round((u + 1.75) / (S * fx) + F.x0), Math.round(F.y0 + (top - hA - gap - v) / (S * fx)));
     const hidden = (u, v, z) => { const X = cy * u + sy * z, Y = ct * v - st * (-sy * u + cy * z), u0 = X / cy, v0 = (Y - st * sy * u0) / ct; return inA(u0, v0) || inF(u0, v0); };
     return { scale: 1, c: [.12, -.28, 0], gen(k) { const C = [], R = rnd(7), kk = k * k;
@@ -5740,7 +5740,7 @@ const JOIN_EMAIL = "";                                           // the team's p
 
   /* ---- the topics along the scroll */
   const form = (make, yaw, tilt, meta) => ({ make, yaw, tilt, meta }), cloth = { fold: 0, yaw: 0, tilt: .1 };   /* the start: a wide faint scatter the word gathers from (Alvaro, 10 Dec) */
-  const STOPS = [{ topic: -1, forms: [form(word, .24, .14, "")] },
+  const STOPS = [{ topic: -1, forms: [form(word, 0, 0, "")] },
     { topic: 0, forms: [form(facades, -.16, .4, "Av. Diagonal, Barcelona")] },
     { topic: 1, hold: 3.6, fast: 1.5, forms: [form(tatami, .5, .85, "Tatami · Japan"), form(vastu, .5, .85, "Vastu shastra · India"), form(fengshui, .5, .85, "Feng shui · China"), form(majlis, .5, .85, "Majlis · Arabia"), form(riad, .5, .85, "Riad · Morocco")] },
     { topic: 2, hold: 2.8, fast: 1.7, forms: [form(shop, -.45, .3, "Shop"), form(warehouse, -.55, .5, "Warehouse"), form(industrial, -.4, .55, "Industrial block"), form(office, -.55, .3, "Office building"), form(tower, -.4, .18, "Skyscraper")] },
@@ -5810,7 +5810,7 @@ const JOIN_EMAIL = "";                                           // the team's p
     m.f += (over - m.f) * (1 - Math.exp(-dt * 5)); m.px += (m.tx * over - m.px) * (1 - Math.exp(-dt * 3.2)); m.py += (m.ty * over - m.py) * (1 - Math.exp(-dt * 3.2));
     const zB = nxt && b.stop && b.stop.zoom && !still.matches ? 1 + (b.stop.zoom - 1) * (1 - sm) : 1;                              // a city arrives close and pulls back
     U.e.value = nxt ? e : 0; U.t.value = tm; U.fa.value = a.fold ? 1 : 0; U.fb.value = b.fold ? 1 : 0; U.asp.value = w / h; U.zm.value = Math.min(1, w / h * (small.matches ? 1.25 : .72)) * (1 + (zB - 1) * ease(e * 2.2)); U.ps.value = (small.matches ? 1.35 : 1.5) * dpr * Math.max(.85, Math.min(1.35, h / 780));
-    U.mf.value = m.f; U.yaw.value = a.yaw + (b.yaw - a.yaw) * sm + (still.matches ? 0 : .14 * Math.sin(tm * .22)) + m.px * (stopN === 0 && !nxt ? .14 : .95); const tl = a.tilt + (b.tilt - a.tilt) * sm; U.tilt.value = Math.max(tl * .62, Math.min(1.45, tl - m.py * (stopN === 0 && !nxt ? .08 : .42)));
+    U.mf.value = m.f; U.yaw.value = a.yaw + (b.yaw - a.yaw) * sm + (still.matches || (stopN === 0 && !nxt) ? 0 : .14 * Math.sin(tm * .22)) + m.px * (stopN === 0 && !nxt ? .14 : .95); const tl = a.tilt + (b.tilt - a.tilt) * sm; U.tilt.value = Math.max(tl * .62, Math.min(1.45, tl - m.py * (stopN === 0 && !nxt ? .08 : .42)));
     U.rv.value = cur === cloth && nxt ? 1 : 0; U.rs.value = WSPLIT;   // the opening's reveal: NOMAD then FUTURE, left to right
     U.hy.value += ((stopN === 0 && !nxt ? 1 : 0) - U.hy.value) * Math.min(1, dt * 4);   // the opening only: points under the mouse light up yellow U.shx.value = small.matches ? 0 : .2; U.shy.value = small.matches ? .3 : .02;
     R.render(scene, cam);
