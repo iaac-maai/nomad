@@ -5688,6 +5688,7 @@ const JOIN_EMAIL = "";                                           // the team's p
   const CITYF = fetch("data/cities.json").then(r => r.ok ? r.json() : null).catch(() => null);
   /* ---- 0. the opening (Alvaro, 10 Dec): NOMAD in points, a dense yellow outline round every letter, the N filled in yellow and the
      rest in faint white; FUTURE below, smaller, a yellow outline only, spaced out to the same width as NOMAD */
+  let WSPLIT = 0;
   const word = async () => {
     try { await document.fonts.load('800 360px "Inter"'); await document.fonts.ready; } catch (x) {}
     const fam = getComputedStyle(document.documentElement).getPropertyValue("--display").trim() || "Inter, sans-serif";
@@ -5700,6 +5701,7 @@ const JOIN_EMAIL = "";                                           // the team's p
     if (sx) F = mk("FUTURE", 110, sp); const fx = A.W / F.W;                           // without letterSpacing support FUTURE is stretched instead
     let nEnd = A.x0; while (nEnd < A.x1) { let ink = false; for (let y = A.y0; y <= A.y1 && !ink; y++) ink = A.on(nEnd, y); if (!ink && nEnd > A.x0 + 10) break; nEnd++; }   // where the N ends
     const S = 3.5 / A.W, gap = .16, hA = (A.y1 - A.y0) * S, hF = (F.y1 - F.y0) * S * fx, top = (hA + gap + hF) / 2;
+    WSPLIT = top - hA - gap / 2 + .28;                              // between NOMAD and FUTURE, in the drawing's coordinates
     const toA = (x, y) => [(x - A.x0) * S - 1.75, top - (y - A.y0) * S], toF = (x, y) => [(x - F.x0) * S * fx - 1.75, top - hA - gap - (y - F.y0) * S * fx];
     const edge = (T, x, y) => T.on(x, y) && (!T.on(x - 1, y) || !T.on(x + 1, y) || !T.on(x, y - 1) || !T.on(x, y + 1));
     /* sharp letters of dense particles (Alvaro, 10 Dec): Inter 800, the site's typeface; a flat face of dense random particles, a crisp
@@ -5709,11 +5711,12 @@ const JOIN_EMAIL = "";                                           // the team's p
     const hidden = (u, v, z) => { const X = cy * u + sy * z, Y = ct * v - st * (-sy * u + cy * z), u0 = X / cy, v0 = (Y - st * sy * u0) / ct; return inA(u0, v0) || inF(u0, v0); };
     return { scale: 1, c: [.12, -.28, 0], gen(k) { const C = [], R = rnd(7), kk = k * k;
       const g = Math.max(2, Math.round(2.4 * k)), ek = Math.max(1, Math.round(k * .8));   // ordered, as in the first version (Alvaro, 10 Dec): the face on a grid, an even outline
-      const letters = (T, to, px, D, wFace, wEdge) => { let i = 0; for (let y = T.y0 - 1; y <= T.y1 + 1; y++) for (let x = T.x0 - 1; x <= T.x1 + 1; x++) { if (!T.on(x, y)) continue;
+      const es = Math.max(1, Math.round(1.3 * k)), NL = 5;
+      const letters = (T, to, px, D, wFace, wEdge) => { let i = 0, j = 0; for (let y = T.y0 - 1; y <= T.y1 + 1; y++) for (let x = T.x0 - 1; x <= T.x1 + 1; x++) { if (!T.on(x, y)) continue;
           const isE = edge(T, x, y), [u, v] = to(x, y);
           if (!isE && x % g === 0 && y % g === 0) C.push([u, v, 0, wFace(x)]);                                  // the face, a regular grid
           if (isE && i++ % ek === 0) C.push([u, v, .003, wEdge(x)]);                                            // the outline, dense and even
-          if (isE && R() < 1.2 / kk) { const [p, q] = to(x + R() - .5, y + R() - .5), z = R() * D; if (!hidden(p, q, -z)) C.push([p, q, -z, -.62]); } } };   // the sides: a little depth, only where seen
+          if (isE && j++ % es === 0) for (let q = 1; q <= NL; q++) { const z = D * q / NL; if (!hidden(u, v, -z)) C.push([u, v, -z, -.55 - .2 * q / NL]); } } };   // the sides: ordered rows of depth, fading back, only where seen
       letters(A, toA, S, .2, x => x < nEnd ? .85 : -.18, x => x < nEnd ? 1 : 0);                              // NOMAD: the N yellow
       letters(F, toF, S * fx, .08, () => .8, () => 1);                                                         // FUTURE: yellow
       return C; } }; };
@@ -5756,7 +5759,7 @@ const JOIN_EMAIL = "";                                           // the team's p
     const f = new Float32Array(N * 4); S.map(T).concat(arrange(C.map(T))).forEach((p, i) => f.set(p, i * 4)); F.attr = new THREE.BufferAttribute(f, 4); F.count = n0 + S.length;
   }
 
-  const VS = `attribute vec4 A,B;attribute vec3 D;attribute float r;uniform float e,t,fa,fb,ps,asp,mf,hy,shx,shy,tilt,yaw,zm,amp,wx,wk,lyA,lyB;uniform vec2 M;uniform vec3 pal[5];varying vec4 c;
+  const VS = `attribute vec4 A,B;attribute vec3 D;attribute float r;uniform float e,t,fa,fb,ps,asp,mf,hy,rv,rs,shx,shy,tilt,yaw,zm,amp,wx,wk,lyA,lyB;uniform vec2 M;uniform vec3 pal[5];varying vec4 c;
     const vec3 WH=vec3(.925,.93,.91);const vec3 YE=vec3(.898,1.,0.);
     float fold(vec3 d){float w=sin(1.9*d.y+1.3*sin(1.5*d.x+t*.31)+t*.22);return .5*sin(2.1*d.x+1.5*w+t*.27)+.32*sin(2.7*d.y-1.7*d.z+1.4*w-t*.2)+.2*sin(4.3*d.z+2.*d.x+t*.33)+.17*sin(6.1*d.x-3.2*d.y+1.8*w+t*.36)+.14*abs(d.y)*sin(9.*atan(d.z,d.x)+t*.5+2.*w);}
     vec4 look(float w,vec3 p,float ly,float wav){
@@ -5765,7 +5768,7 @@ const JOIN_EMAIL = "";                                           // the team's p
       float s=wav*wk*exp(-pow((p.x-wx)*16.,2.));
       vec4 q=w<-.99?vec4(WH,0.):w<0.?vec4(WH,1.+w):vec4(mix(WH,YE,w),1.);q.rgb=mix(q.rgb,YE,s);if(w>-.99)q.a=max(q.a,s*.9);return q;}
     void main(){
-      float nz=.5+.5*sin(A.x*2.6+1.6*sin(A.y*2.1+A.z*2.4+1.3));float dl=.55*nz+.45*r;float le=clamp(e*1.75-.75*dl,0.,1.);le=le*le*le*(le*(le*6.-15.)+10.);float bell=4.*le*(1.-le)*step(1e-5,distance(A,B));
+      float nz=.5+.5*sin(A.x*2.6+1.6*sin(A.y*2.1+A.z*2.4+1.3));float dl=.55*nz+.45*r;float xn=clamp((B.x+1.9)/3.6,0.,1.);dl=mix(dl,(B.y>rs?.58*xn:.6+.4*xn)+.04*r,rv);float le=clamp(e*1.75-.75*dl,0.,1.);le=le*le*le*(le*(le*6.-15.)+10.);float bell=4.*le*(1.-le)*step(1e-5,distance(A,B));
       float n=fold(D);vec3 F=D*(.92+.34*n);F.xz+=.12*vec2(sin(3.*D.y+t*.4),cos(2.6*D.y-t*.35));
       vec3 a=mix(A.xyz,F,fa),b=mix(B.xyz,F,fb),p=mix(a,b,le);
       vec3 fl=vec3(sin(p.y*2.1+1.2*sin(p.z*1.7+t*.4)+t*.5),sin(p.z*1.9+1.1*sin(p.x*1.6-t*.3)+1.3),sin(p.x*2.-1.3*sin(p.y*1.8+t*.35)-t*.4));p+=(fl*.75+.35*sin(vec3(r*41.,r*77.,r*113.)))*amp*bell;
@@ -5781,7 +5784,7 @@ const JOIN_EMAIL = "";                                           // the team's p
     const ROWS = small.matches ? 160 : 260, cols = Math.ceil(N / ROWS), L = []; for (let i = 0; i < N; i++) { const la = 1.28 * (1 - 2 * (Math.floor(i / cols) + .5) / ROWS), a = (i % cols) / cols * TAU - Math.PI; L.push([Math.cos(la) * Math.cos(a), Math.sin(la), Math.cos(la) * Math.sin(a)]); }
     const Dd = new Float32Array(N * 3), rd = new Float32Array(N), z = new Float32Array(N * 4); arrange(L).forEach((p, i) => { Dd.set(p, i * 3); const h = q => Math.abs(Math.sin(i * q) * 43758.5453) % 1; z.set([(h(3.1) - .5) * 7, (h(5.7) - .5) * 4, (h(7.3) - .5) * 3, -.82], i * 4); rd[i] = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1; }); cloth.attr = new THREE.BufferAttribute(z, 4);
     geo.setAttribute("position", new THREE.BufferAttribute(Dd, 3)); geo.setAttribute("D", new THREE.BufferAttribute(Dd, 3)); geo.setAttribute("r", new THREE.BufferAttribute(rd, 1)); geo.setAttribute("A", cloth.attr); geo.setAttribute("B", cloth.attr);
-    ["e", "t", "fa", "fb", "ps", "asp", "mf", "hy", "shx", "shy", "tilt", "yaw", "zm", "amp", "wx", "wk", "lyA", "lyB"].forEach(k => { U[k] = { value: 0 }; }); U.M = { value: new THREE.Vector2(9, 9) }; U.pal = { value: LAY.map(q => new THREE.Vector3(...[1, 3, 5].map(i => parseInt(q[1].slice(i, i + 2), 16) / 255))) };
+    ["e", "t", "fa", "fb", "ps", "asp", "mf", "hy", "rv", "rs", "shx", "shy", "tilt", "yaw", "zm", "amp", "wx", "wk", "lyA", "lyB"].forEach(k => { U[k] = { value: 0 }; }); U.M = { value: new THREE.Vector2(9, 9) }; U.pal = { value: LAY.map(q => new THREE.Vector3(...[1, 3, 5].map(i => parseInt(q[1].slice(i, i + 2), 16) / 255))) };
     mat = new THREE.RawShaderMaterial({ vertexShader: "precision highp float;" + VS, fragmentShader: FSH, uniforms: U, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }); const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
     $(".wx-leg").innerHTML = LAY.map(q => `<li><i style="background:${q[1]}"></i>${q[0]}</li>`).join("");
     (async () => { const all = STOPS.flatMap(s => s.forms).filter(f => f.make); while (all.length) { const near = all.findIndex(f => f.stop === STOPS[stopN]), F = all.splice(Math.max(0, near), 1)[0]; try { await build(F); } catch (er) { console.warn("working on:", er.message); } if (F === FAC1) $(".wx-fls").innerHTML = FL.map(q => `<div class="wx-fl">${q.t.map(esc).join("<br>")}</div>`).join(""); await new Promise(r => setTimeout(r, 40)); if (still.matches) { cur = null; wake(); } } })();
@@ -5807,6 +5810,7 @@ const JOIN_EMAIL = "";                                           // the team's p
     const zB = nxt && b.stop && b.stop.zoom && !still.matches ? 1 + (b.stop.zoom - 1) * (1 - sm) : 1;                              // a city arrives close and pulls back
     U.e.value = nxt ? e : 0; U.t.value = tm; U.fa.value = a.fold ? 1 : 0; U.fb.value = b.fold ? 1 : 0; U.asp.value = w / h; U.zm.value = Math.min(1, w / h * (small.matches ? 1.25 : .72)) * (1 + (zB - 1) * ease(e * 2.2)); U.ps.value = (small.matches ? 1.35 : 1.5) * dpr * Math.max(.85, Math.min(1.35, h / 780));
     U.mf.value = m.f; U.yaw.value = a.yaw + (b.yaw - a.yaw) * sm + (still.matches ? 0 : .14 * Math.sin(tm * .22)) + m.px * (stopN === 0 && !nxt ? .14 : .95); const tl = a.tilt + (b.tilt - a.tilt) * sm; U.tilt.value = Math.max(tl * .62, Math.min(1.45, tl - m.py * (stopN === 0 && !nxt ? .08 : .42)));
+    U.rv.value = cur === cloth && nxt ? 1 : 0; U.rs.value = WSPLIT;   // the opening's reveal: NOMAD then FUTURE, left to right
     U.hy.value += ((stopN === 0 && !nxt ? 1 : 0) - U.hy.value) * Math.min(1, dt * 4);   // the opening only: points under the mouse light up yellow U.shx.value = small.matches ? 0 : .2; U.shy.value = small.matches ? .3 : .02;
     R.render(scene, cam);
     document.querySelectorAll(".wx-fl").forEach((el, i) => { const q = FL[i], lit = a === FAC1 && !nxt && !small.matches && U.wk.value > .6 && U.wx.value > q.x + q.w * FS * .5; el.classList.toggle("on", lit); if (a !== FAC1 && b !== FAC1) return; const x0 = q.x + .5 * FS, x1 = q.x + (q.w - .5) * FS, z1 = q.z + 11 * FS; onto(el, 28 * (q.w - 1), 154, [project(x0, q.y, q.z), project(x1, q.y, q.z), project(x1, q.y, z1), project(x0, q.y, z1)]); });
