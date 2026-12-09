@@ -370,7 +370,7 @@ def cities():
             X, Y = np.meshgrid(at[i0:i1], at[j0:j1]); m[j0:j1, i0:i1] |= shapely.contains_xy(g, X, Y)
         X, Y = np.meshgrid(at, at); m &= X * X + Y * Y < r * r
         return m
-    cx, cy, r = 429560.0, 4582780.0, 800                   # Barcelona: the Eixample and the Diagonal (ETRS89 UTM 31N)
+    cx, cy, r = 430987.0, 4583866.0, 800                   # Barcelona: the Sagrada Família and the Eixample round it (Alvaro, 9 Dec; ETRS89 UTM 31N)
     polys = []
     for path in sorted((APP / "data" / "city").glob("t_*.json")):
         t = json.load(open(path, encoding="utf-8"))
@@ -379,7 +379,8 @@ def cities():
         for n, up in zip(t["n"], t["up"]):
             if up >= 3: polys.append([(t["x0"] + x - cx, t["y0"] + y - cy) for x, y in xy[k:k + n]])   # low patio buildings left out: the courtyards show
             k += n
-    out.append({"id": "barcelona", "r": r, "x": cx, "y": cy, "m": grid(polys, r)})
+    out.append({"id": "barcelona", "r": r, "x": cx, "y": cy, "m": grid(polys, r),
+                "sf": {"c": [0, 0], "u": [0.7071, -0.7071]}})   # the basilica at the centre (block 1040501DF3814A); u: its nave, towards the Glory facade (SE)
     for cid, lat, lon, r in [("paris", 48.8738, 2.2950, 800), ("newyork_cp", 40.7812, -73.9665, 2100), ("mumbai", 18.9330, 72.8290, 1200), ("tokyo", 35.6593, 139.7006, 650)]:
         f = raw / f"{cid}.json"
         for _ in range(5):
