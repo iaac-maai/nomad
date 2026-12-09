@@ -406,12 +406,14 @@ def cities():
 NOISE_URL = ("https://opendata-ajuntament.barcelona.cat/data/dataset/8aeb17f9-651a-42e0-9e6d-9f4a55a5b2ea/"
              "resource/96d801d9-f2a5-495f-87cb-e02bce890102/download/2017_facanes_mapa_estrategic_soroll_bcn.gpkg")
 NOISE_BANDS = [45, 50, 55, 60, 65, 70]                  # dB(A) Ln: < 45, 45-50 ... 65-70, >= 70 (the official map's 5 dB steps)
+STREET_PX, STREET_ALPHA = 7, 120                        # 7 px = 28 m each side (the Diagonal is about 50 m); streets at 47 % opacity
 NOISE_COLS = ["#b8e186", "#7fbc41", "#fee08b", "#fdae61", "#f46d43", "#d73027", "#8e0152"]   # quiet green to loud purple
 
 
 def noise():
     """data/noise_map.png + its corners in data/noise_map.json: every facade of the Strategic Noise Map 2017 drawn by its
-    night level (5 dB steps, quiet first so the loud facades stay on top), 4 m a pixel, transparent elsewhere. A picture,
+    night level (5 dB steps, quiet first so the loud facades stay on top), 4 m a pixel, the streets between them in a paler
+    shade of their facades, transparent elsewhere. A picture,
     not lines: the 991,000 facade lines would weigh 24 MB."""
     import sqlite3, urllib.request
     from shapely import wkb
@@ -443,7 +445,31 @@ def noise():
     for b, lines in enumerate(bands):
         for c in lines:
             d.line([((x - x0) / M, (y1 - y) / M) for x, y, *_ in c], fill=b + 1, width=2)
-    im.save(APP / "data" / "noise_map.png", optimize=True, transparency=0)
+    # the streets (Alvaro, 9 Dec): open ground (not a building of the 2D map's footprints) within STREET_PX pixels of a facade
+    # takes the colour of the nearest facade, the louder winning, paler than the facades; parks and squares farther off stay clear
+    import base64, numpy as np
+    from array import array
+    a = np.array(im, dtype=np.uint8)
+    blds = Image.new("1", (W, H), 0); db = ImageDraw.Draw(blds)
+    for f in sorted((APP / "data" / "footprints").glob("f_*.json")):
+        for t in json.load(open(f, encoding="utf-8"))["tiles"].values():
+            xy = array("h"); xy.frombytes(base64.b64decode(t["xy"])); k = 0
+            for n in t["n"]:
+                ring = [((t["x0"] + xy[k + 2 * i] / 10 - x0) / M, (y1 - t["y0"] - xy[k + 2 * i + 1] / 10) / M) for i in range(n)]; k += 2 * n
+                if n >= 3: db.polygon(ring, fill=1)
+    free = ~np.array(blds, dtype=bool) & (a == 0)
+    cur = a.copy()
+    for _ in range(STREET_PX):
+        p = np.pad(cur, 1)
+        nb = np.max([p[1 + dy:H + 1 + dy, 1 + dx:W + 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1)], axis=0)
+        grow = free & (cur == 0) & (nb > 0)
+        cur[grow] = np.where(nb[grow] > 7, nb[grow] - 7, nb[grow])
+    street = free & (cur > 0)
+    a[street] = cur[street] + 7                           # palette 8-14: the street shades of bands 1-7
+    im = Image.fromarray(a, "P")
+    pal = [0, 0, 0] + sum((list(int(c[k:k + 2], 16) for k in (1, 3, 5)) for c in NOISE_COLS), [])
+    im.putpalette(pal + pal[3:])
+    im.save(APP / "data" / "noise_map.png", optimize=True, transparency=bytes([0] + [255] * 7 + [STREET_ALPHA] * 7))
     json.dump({"source": "Ajuntament de Barcelona, Mapa Estratègic de Soroll 2017, noise by facade (Open Data BCN), CC BY 4.0",
                "metric": "Total_Ln, night (23-7 h), dB(A)", "bands": NOISE_BANDS, "colours": NOISE_COLS,
                "box": [x0, y0, x1, y1], "m_per_px": M, "lines": sum(map(len, bands))},
