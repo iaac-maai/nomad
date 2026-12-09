@@ -1100,7 +1100,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .ck { all: unset; box-sizing: border-box; display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 10px 5px 8px; border-radius: 999px; background: #0b0b0b; border: 1px solid var(--line); font: 500 11px/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); cursor: pointer; transition: border-color .15s, background .15s }
 .ck::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #5a5c58; transform: translateY(-1px) }
 .ck b { font-weight: 700; color: #fff; text-transform: none; letter-spacing: 0; font-family: var(--body); font-size: 12px }
-.ck-g::before { background: var(--m-yes) } .ck-w::before { background: var(--m-check) } .ck-b::before { background: var(--m-no) }
+.ck-g::before { background: var(--m-yes) } .ck-w::before { background: var(--m-check) } .ck-b::before { background: var(--m-no) } .ck-o::before { background: #e8833a } .ck-x::before { background: #8e1a6e }
 .ck[disabled] { cursor: default } .ck:not([disabled]):hover { border-color: var(--neon) } .ck:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px }
 .cs-grade.su-g { width: auto; min-width: 42px; padding: 0 7px; font-size: 16px }
 .su-line { margin: 0; font-size: 12px; line-height: 1.45; color: var(--slate) } .su-line b { color: var(--ink) }
@@ -1869,7 +1869,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <tr class="src-g"><th colspan="3">Sustainability, noise and cost (Bars)</th></tr>
       <tr><td>Energy of similar homes, CO₂, heating fuel, real renovations (before and after)</td><td>ICAEN energy certificates, Dades Obertes de Catalunya <code>j6ii-t3w2</code> ("Generalitat de Catalunya. Departament de Territori, Habitatge i Transició Ecològica. Institut Català d'Energia (ICAEN)"); building age band and HE0 scope from the Catastro CAT file (only the band and the label are published); Bars's files/10_sustainability</td><td>Llicència oberta d'ús d'informació - Catalunya</td></tr>
       <tr><td>The energy limit for a change of use</td><td>CTE DB-HE HE0, zone C: 65 kWh/m²·year (rule card CTE-HE0-change-of-use-01)</td><td>law</td></tr>
-      <tr><td>Noise at the facade; the street's target</td><td>Ajuntament de Barcelona, Strategic Noise Map 2017 by facade and acoustic capacity map 2022 by street section (Open Data BCN); targets: Decret 176/2009 annex A and the Barcelona OMA; WHO 2018 night guideline (45 dB)</td><td>CC BY 4.0 · law · cited</td></tr>
+      <tr><td>Noise at the facade (and the 2D map's noise layer); the street's target</td><td>Ajuntament de Barcelona, Strategic Noise Map 2017 by facade and acoustic capacity map 2022 by street section (Open Data BCN); targets: Decret 176/2009 annex A and the Barcelona OMA; WHO 2018 night guideline (45 dB)</td><td>CC BY 4.0 · law · cited</td></tr>
       <tr><td>Yearly energy bill; income per person</td><td>Eurostat, Spain household electricity and gas prices (2026-S1); Open Data BCN, disposable income per person by census section, 2023</td><td>Eurostat reuse policy · CC BY 4.0</td></tr>
       <tr><td>Cost of the works</td><td>Ajuntament de Barcelona, Ordenança fiscal ICIO 2026 (lower bound); OCU 2026 market prices for a full reform; change-of-use fee and architect ranges. Estimates, excl. VAT</td><td>cited</td></tr>
       <tr><td>Rent of a 50 m² home and its share of income</td><td>Generalitat rent of new contracts by barri (Step 7) against income per person (above); 30 % is a common affordability line, shown as a reference; Bars's files/12_housing</td><td>not checked yet</td></tr>
@@ -2422,6 +2422,7 @@ function setColourBy(v) {                                       // step 5: one c
   if (v === "energy" || v === "noise") {                        // Bars's data (9 Dec): only the 2D map, empty shops only
     if (stageNow() !== "map2d") setStage("map2d");
     lastMM = v; drawKey();
+    if (v === "noise") loadNoiseMap().then(() => { if (mapMode === "noise") drawMap(); });
     return loadSU().then(() => { if (!($("#whtick") && $("#whtick").checked)) mapMode = v; drawLegend(); drawMap(); }).catch(e => console.error(e));
   }
   const m2 = v === "zone" ? "zone" : v === "nomad" ? "ans" : v === "typology" ? "typo" : null;
@@ -2470,7 +2471,7 @@ function drawLegend() {                                         // the box at th
   }
   if (mapMode === "energy" || mapMode === "noise") {               // Bars's data: empty shops by energy cut or by noise against the street's target
     const f = mapMode === "energy" ? EBAND : NBAND, LB = mapMode === "energy" ? ELAB : NLAB, LL = LAY(), n = {}; P.forEach(r => { const k = f(r._su); n[k] = (n[k] || 0) + 1; });
-    lg.innerHTML = `<div class="lgts">${["g", "w", "b", "n"].filter(k => n[k]).map(k => tile(`data-k="${k}"`, LL[k] !== false, suCss(k), fmt(n[k]), LB[k])).join("")}</div>`;
+    lg.innerHTML = `<div class="lgts">${(mapMode === "noise" ? NKEYS : ["g", "w", "b", "n"]).filter(k => n[k]).map(k => tile(`data-k="${k}"`, LL[k] !== false, suCss(k), fmt(n[k]), LB[k])).join("")}</div>`;
     return;
   }
   if (mapMode === "plan") { lg.innerHTML = `<span class="hint2 lgnote">${fmt(policySel.length)} places chosen for ${fmt(policySel.reduce((a, x) => a + x.homes, 0))} homes (For the city)</span>`; return; }
@@ -2658,14 +2659,19 @@ function drawMap() {
   drawPlanBase(g, W, H);
   if (mapMode === "green" && window.CS_parks) window.CS_parks(g, (x, y) => proj(x, y, W, H));   // step 6: parks, woods, beaches
   const r0 = Math.max(1.4, Math.min(W, H) / 520) * Math.min(3, Math.pow((view.s0 || view.s) / view.s, 0.4));
-  const groups = mapMode === "energy" || mapMode === "noise" ? [["n", "#3a3b39"], ["b", "--m-no"], ["w", "--m-check"], ["g", "--m-yes"]] : mapMode === "green" ? [["?", "#3a3b39"], ["D", "#5a5955"], ["C", "#256abf"], ["B", "#5598e7"], ["A", "#9ec5f4"]] : mapMode === "typo" ? TYPO.map(([, c], i) => [String(i), c]) : mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
+  if (mapMode === "noise" && NOISEMAP.img) {                    // the Strategic Noise Map 2017 under the shops (Alvaro, 9 Dec): facades by night level
+    const [bx0, by0, bx1, by1] = NOISEMAP.box, [qx, qy] = proj(bx0, by1, W, H), [rx, ry] = proj(bx1, by0, W, H);
+    g.save(); g.globalAlpha = 0.85; g.imageSmoothingEnabled = (rx - qx) < NOISEMAP.img.width; g.drawImage(NOISEMAP.img, qx, qy, rx - qx, ry - qy); g.restore();
+  }
+  const groups = mapMode === "noise" ? [...NKEYS].reverse().map(k => [k, SUCOL[k]]) : mapMode === "energy" ? [["n", "#3a3b39"], ["b", "--m-no"], ["w", "--m-check"], ["g", "--m-yes"]] : mapMode === "green" ? [["?", "#3a3b39"], ["D", "#5a5955"], ["C", "#256abf"], ["B", "#5598e7"], ["A", "#9ec5f4"]] : mapMode === "typo" ? TYPO.map(([, c], i) => [String(i), c]) : mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
   for (const [k, col] of groups) {
     if (mapMode !== "wh" && mapMode !== "plan" && LAY()[k] === false) continue;
     g.fillStyle = col.startsWith("--") ? css(col) : col;
     g.beginPath();
     const rr = (k === "YES" || k === "candidate") ? r0 : r0 * 1.25;
     mapPts().forEach(r => { if (dotKey(r) !== k || (mapMode === "wh" && !dotOn(r))) return; const [px, py] = proj(r.x, r.y, W, H); g.moveTo(px + rr, py); g.arc(px, py, rr, 0, 7); });
-    if (k === "not modelled") { g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(1, r0 * 0.55); g.stroke(); } else g.fill();   // not modelled: hollow green rings
+    if (k === "not modelled") { g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(1, r0 * 0.55); g.stroke(); } else g.fill();
+    if (mapMode === "noise") { g.strokeStyle = "#111211"; g.lineWidth = Math.max(1, r0 * 0.4); g.stroke(); }   // a dark ring: the shops stand out from the noise colours   // not modelled: hollow green rings
   }
   if (window.CS_outline) window.CS_outline(g, (x, y) => proj(x, y, W, H));   // steps 6 and 7: the chosen place's district
   if (sel) {
@@ -3966,9 +3972,11 @@ function drawKey() {
   const items = cityMode === "zone" ? [...["YES", "CHECK", "NO"].map(k => [WORD[k].toLowerCase(), Z[k]]), ["no empty shop", Z[""]]]
     : cityMode === "use" ? USES.map(([, l, c]) => [l, c]) : cityMode === "nomad" ? ANSKEY.map(([k, l]) => [l, NOMADC[k]])
     : cityMode === "height" ? [["1 floor", "#DED6C4"], ["8 floors", "#8B97A3"], ["15+ floors", "#345682"]]
-    : cityMode === "energy" ? ["g", "w", "b", "n"].map(k => [ELAB[k], suCss(k)]) : cityMode === "noise" ? ["g", "w", "b", "n"].map(k => [NLAB[k], suCss(k)])
+    : cityMode === "energy" ? ["g", "w", "b", "n"].map(k => [ELAB[k], suCss(k)]) : cityMode === "noise" ? NKEYS.map(k => [NLAB[k], suCss(k)])
     : cityMode === "green" ? [["A: park within 300 m", "#9ec5f4"], ["B: under 10 min walk", "#5598e7"], ["C: 10–15 min", "#256abf"], ["D: over 15 min", "#5a5955"]] : TYPO;
-  $("#ckey").innerHTML = items.map(([l, c]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join("")
+  $("#ckey").innerHTML = (cityMode === "noise" ? `<div class="hint2">Shops: noise against the street's target</div>` : "")
+    + items.map(([l, c]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join("")
+    + (cityMode === "noise" ? `<div class="hint2">Facades: night noise, Strategic Noise Map 2017</div>${NOISEMAP.cols.map((c, i) => `<span><i style="background:${c}"></i>${i === 0 ? "< 45" : i === 6 ? "≥ 70" : `${40 + 5 * i}–${45 + 5 * i}`} dB</span>`).join("")}` : "")
     + (cityMode === "typology" ? `<div class="hint2">zones outside the census shops are estimated from the base map</div>` : "");
 }
 function setSun() {
@@ -5338,14 +5346,21 @@ const loadSU = () => SUP || (SUP = fetch("data/sustainability.json").then(r => {
   .catch(e => { SUP = null; throw e; }));
 const suOf = r => (r && !r.other && r._su) || null;
 const EBAND = s => !s || s.c50 == null ? "n" : s.c50 < 60 ? "g" : s.c50 <= 70 ? "w" : "b";
-const NBAND = s => !s || !s.nv ? "n" : /^meets/.test(s.nv) ? "g" : /^up to/.test(s.nv) ? "w" : /^more/.test(s.nv) ? "b" : "n";
-const SUCOL = { g: "--m-yes", w: "--m-check", b: "--m-no", n: "#3a3b39" };
+/* noise against the street's target (Alvaro, 9 Dec): meets it, or how far over it, the louder of day and night: 0-5, 5-10, 10-20, > 20 dB */
+const NOVER = s => s && s.old != null ? Math.max(s.old, s.oln) : null;
+const NBAND = s => { if (!s || !s.nv || !/^(meets|up to|more)/.test(s.nv)) return "n"; if (/^meets/.test(s.nv)) return "g"; const o = NOVER(s); return o <= 5 ? "w" : o <= 10 ? "o" : o <= 20 ? "b" : "x"; };
+const NKEYS = ["g", "w", "o", "b", "x", "n"], NSHORT = { g: "meets target", w: "0–5 dB over", o: "5–10 dB over", b: "10–20 dB over", x: "> 20 dB over", n: "n/a" };
+const SUCOL = { g: "--m-yes", w: "--m-check", b: "--m-no", n: "#3a3b39", o: "#e8833a", x: "#8e1a6e" };
 const suCss = k => SUCOL[k].startsWith("--") ? `var(${SUCOL[k]})` : SUCOL[k];
 const r5 = v => Math.round(v / 5) * 5;
 const cutTxt = s => s.c25 == null ? "" : r5(s.c25) === r5(s.c75) ? `${r5(s.c50)} %` : `${r5(s.c25)}–${r5(s.c75)} %`;
 const ELAB = { g: "cut under 60 %", w: "cut 60–70 %", b: "cut over 70 %", n: "no limit or no data" };
-const NLAB = { g: "meets the street's target", w: "up to 5 dB over", b: "more than 5 dB over", n: "no data" };
+const NLAB = { g: "meets the street's target", w: "0–5 dB over", o: "5–10 dB over", b: "10–20 dB over", x: "more than 20 dB over", n: "no data" };
 const energyLayers = {}, noiseLayers = {};
+const NOISEMAP = { img: null, box: null, cols: ["#b8e186", "#7fbc41", "#fee08b", "#fdae61", "#f46d43", "#d73027", "#8e0152"], p: null };
+const loadNoiseMap = () => NOISEMAP.p || (NOISEMAP.p = fetch("data/noise_map.json").then(r => r.json()).then(j => new Promise((ok, no) => {
+  NOISEMAP.box = j.box; NOISEMAP.cols = j.colours; const im = new Image(); im.onload = () => { NOISEMAP.img = im; ok(); }; im.onerror = no; im.src = "data/noise_map.png"; }))
+  .catch(e => { NOISEMAP.p = null; console.error("noise map", e); }));
 
 /* the check chips (Bars's idea, 9 Dec): one pill per check at the top of Your shop; a click opens its circle on the right */
 function checkChips(r) {
@@ -5359,7 +5374,7 @@ function checkChips(r) {
     + chip({ YES: "g", CHECK: "w", NO: "b" }[r.housing], null, L.z, L[r.housing], WORD[r.housing] || "")
     + chip(dl[0], "rpsust", "Daylight", dl[1], r.daylight || "")
     + chip(s ? e : "n", "rpsust", "Energy", !s ? "…" : e === "n" ? (s.he0 === "outside" ? "no limit" : "n/a") : "cut " + cutTxt(s), s ? "energy cut needed to meet the change-of-use limit (CTE DB-HE HE0)" : "loading")
-    + chip(s ? n : "n", "rpnoise", "Noise", !s ? "…" : { g: "meets target", w: "≤ 5 dB over", b: "> 5 dB over", n: "n/a" }[n], s ? s.nv || "no facade noise" : "loading")
+    + chip(s ? n : "n", "rpnoise", "Noise", !s ? "…" : NSHORT[n], s ? s.nv || "no facade noise" : "loading")
     + chip(!g || g === "?" ? "n" : { A: "g", B: "g", C: "w", D: "b" }[g], "rpgreen", "Green", !g ? "…" : g === "?" ? "n/a" : g, "green-space access grade")
     + `</div>`;
 }
@@ -5371,7 +5386,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
   const nf = (v, d = 0) => v == null || Number.isNaN(+v) ? "n/a" : (+v).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
   const pc = (v, d = 0) => v == null ? "n/a" : nf(v * 100, d) + " %";
   const name = r => r.street ? `${r.street} ${r.num || ""}`.trim() : "Catastro " + (r.ref || "");
-  const head = (k, big, title, sub) => `<div class="cs-head"><span class="cs-grade su-g" style="background:${suCss(k)};color:${k === "n" ? "#fff" : "#111211"}">${big}</span><div><b>${title}</b><small>${sub}</small></div></div>`;
+  const head = (k, big, title, sub) => `<div class="cs-head"><span class="cs-grade su-g" style="background:${suCss(k)};color:${k === "n" || k === "x" ? "#fff" : "#111211"}">${big}</span><div><b>${title}</b><small>${sub}</small></div></div>`;
   const tile = (k, v, s) => `<div class="cs-tile"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
   const empty = (r, what) => `<p class="cs-empty">${!r ? "Type an address in Your shop, or click a dot on the map." : `${what} is not computed yet for <b>${esc(name(r))}</b>: Bars's data covers the 6,149 empty shops only.`}</p>`;
   /* one scale: a track, an optional range band, the place's dot and marks with labels (a line on top, its value below) */
@@ -5406,8 +5421,8 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
     const s = suOf(r); if (!s) return empty(r, "Noise");
     if (s.ln == null) return `<p class="cs-empty">No facade noise for this building in Barcelona's 2017 noise map.</p>`;
     const k = NBAND(s), t = s.nzt || [], q = s.quiet != null ? s.ld - s.quiet : null;
-    const title = k === "g" ? "Meets the street's noise target" : k === "w" ? "Up to 5 dB over the street's target" : k === "b" ? "More than 5 dB over the street's target" : "No checked target for this street yet";
-    let h = head(k, k === "g" ? "OK" : k === "w" ? "≤5" : k === "b" ? "&gt;5" : "—", title, t.length ? `night ${nf(s.ln, 1)} dB against ${t[2]} dB, day ${nf(s.ld, 1)} dB against ${t[0]} dB (street zone ${esc(s.nz)})` : `street zone ${esc(s.nz || "not found")}`);
+    const o = NOVER(s), title = k === "g" ? "Meets the street's noise target" : k === "n" ? "No checked target for this street yet" : `${nf(o, 1)} dB over the street's target`;
+    let h = head(k, { g: "OK", w: "0–5", o: "5–10", b: "10–20", x: "&gt;20", n: "—" }[k], title, t.length ? `night ${nf(s.ln, 1)} dB against ${t[2]} dB, day ${nf(s.ld, 1)} dB against ${t[0]} dB (street zone ${esc(s.nz)})` : `street zone ${esc(s.nz || "not found")}`);
     h += `<div class="cs-tiles">
       ${tile("Night at the facade", `${nf(s.ln, 1)} dB`, t.length ? `target ${t[2]} dB` : "no target checked")}
       ${tile("Day", `${nf(s.ld, 1)} dB`, t.length ? `target ${t[0]} dB` : "no target checked")}

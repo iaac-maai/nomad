@@ -14,6 +14,12 @@
                                                    cities inside a circle as a 400 x 400 grid of built / not built: Barcelona from
                                                    the 3D city's tiles, the others from OpenStreetMap (ODbL), downloaded once into
                                                    Alvaro's files/0_shared_input/osm_cities/ (local, never committed); needs shapely
+  .venv/Scripts/python "Alvaro's files/app/build_site.py" noise       the 2D map's noise layer (Explore, 'Noise against the street's
+                                                   target'): data/noise_map.png, every facade of the Strategic Noise Map 2017
+                                                   (Ajuntament de Barcelona, Open Data BCN, CC BY 4.0) by night level Ln in 5 dB
+                                                   steps: data/noise_map.png (4 m a pixel) and its corners in noise_map.json; the
+                                                   GeoPackage is downloaded once into Alvaro's files/0_shared_input/noise_bcn/
+                                                   (local, never committed); needs shapely and Pillow
 
 Alvaro's folder is the app's only source (Alvaro, 3 Dec 2026): Bhavini and Bars push their data to their own folders,
 Alvaro runs `sync`, checks the app, and commits the copies. Only files tracked in git are copied (nothing local or private).
@@ -137,7 +143,7 @@ SUST_COLS = [("cut_p25", "c25"), ("cut_p50", "c50"), ("cut_p75", "c75"), ("he0_s
              ("bill_50m2_expected_standard", "bill"), ("bill_standard_gas", "billg"), ("bill_standard_electric", "bille"),
              ("share_standard_gas", "shg"), ("share_standard_electric", "she"), ("income_per_person", "inc"),
              ("noise_Ld", "ld"), ("noise_Ln", "ln"), ("noise_night_source", "nsrc"), ("noise_quietest_Ld", "quiet"),
-             ("noise_zone", "nz"), ("noise_zone_target", "nzt"), ("noise_over_Ln", "oln"), ("noise_zone_verdict", "nv")]
+             ("noise_zone", "nz"), ("noise_zone_target", "nzt"), ("noise_over_Ln", "oln"), ("noise_over_Ld", "old"), ("noise_zone_verdict", "nv")]
 HOUSE_COLS = [("rent_month", "rent"), ("rent_share", "rsh")]
 
 
@@ -397,6 +403,53 @@ def cities():
                "cols": "rows south to north, west to east, 1 = built", "cities": out}, open(APP / "data" / "cities.json", "w", encoding="utf-8"), separators=(",", ":"))
 
 
+NOISE_URL = ("https://opendata-ajuntament.barcelona.cat/data/dataset/8aeb17f9-651a-42e0-9e6d-9f4a55a5b2ea/"
+             "resource/96d801d9-f2a5-495f-87cb-e02bce890102/download/2017_facanes_mapa_estrategic_soroll_bcn.gpkg")
+NOISE_BANDS = [45, 50, 55, 60, 65, 70]                  # dB(A) Ln: < 45, 45-50 ... 65-70, >= 70 (the official map's 5 dB steps)
+NOISE_COLS = ["#b8e186", "#7fbc41", "#fee08b", "#fdae61", "#f46d43", "#d73027", "#8e0152"]   # quiet green to loud purple
+
+
+def noise():
+    """data/noise_map.png + its corners in data/noise_map.json: every facade of the Strategic Noise Map 2017 drawn by its
+    night level (5 dB steps, quiet first so the loud facades stay on top), 4 m a pixel, transparent elsewhere. A picture,
+    not lines: the 991,000 facade lines would weigh 24 MB."""
+    import sqlite3, urllib.request
+    from shapely import wkb
+    from PIL import Image, ImageDraw
+    raw = AL / "0_shared_input" / "noise_bcn"; raw.mkdir(parents=True, exist_ok=True)
+    gp = raw / "2017_facanes_mapa_estrategic_soroll_bcn.gpkg"
+    if not gp.exists():
+        urllib.request.urlretrieve(NOISE_URL, gp)
+    con = sqlite3.connect(gp)
+    t = con.execute("select table_name from gpkg_contents where data_type='features'").fetchone()[0]
+    bands = [[] for _ in range(len(NOISE_BANDS) + 1)]
+    x0 = y0 = 1e9; x1 = y1 = -1e9
+    for blob, ln in con.execute(f'select geom, Total_Ln from "{t}"'):
+        if not blob or ln is None or ln <= 0:
+            continue
+        env = {0: 0, 1: 32, 2: 48, 3: 48, 4: 64}[(blob[3] >> 1) & 7]
+        g = wkb.loads(bytes(blob[8 + env:]))
+        for part in getattr(g, "geoms", [g]):
+            c = list(part.coords)
+            bands[sum(ln >= v for v in NOISE_BANDS)].append(c)
+            for x, y, *_ in c:
+                x0, y0, x1, y1 = min(x0, x), min(y0, y), max(x1, x), max(y1, y)
+    M = 4.0                                              # metres a pixel
+    x0, y0, x1, y1 = math.floor(x0 / 100) * 100, math.floor(y0 / 100) * 100, math.ceil(x1 / 100) * 100, math.ceil(y1 / 100) * 100
+    W, H = int((x1 - x0) / M), int((y1 - y0) / M)
+    im = Image.new("P", (W, H), 0)
+    im.putpalette([0, 0, 0] + sum((list(int(c[k:k + 2], 16) for k in (1, 3, 5)) for c in NOISE_COLS), []))
+    d = ImageDraw.Draw(im)
+    for b, lines in enumerate(bands):
+        for c in lines:
+            d.line([((x - x0) / M, (y1 - y) / M) for x, y, *_ in c], fill=b + 1, width=2)
+    im.save(APP / "data" / "noise_map.png", optimize=True, transparency=0)
+    json.dump({"source": "Ajuntament de Barcelona, Mapa Estratègic de Soroll 2017, noise by facade (Open Data BCN), CC BY 4.0",
+               "metric": "Total_Ln, night (23-7 h), dB(A)", "bands": NOISE_BANDS, "colours": NOISE_COLS,
+               "box": [x0, y0, x1, y1], "m_per_px": M, "lines": sum(map(len, bands))},
+              open(APP / "data" / "noise_map.json", "w", encoding="utf-8"), separators=(",", ":"))
+    print(f"{sum(map(len, bands))} facade lines, {W} x {H} px, {(APP / 'data' / 'noise_map.png').stat().st_size / 1e6:.1f} MB")
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "site"
-    {"sync": sync, "site": site, "provinces": provinces, "footprints": footprints, "cities": cities}.get(cmd, lambda: sys.exit("commands: sync, site, provinces, footprints, cities"))()
+    {"sync": sync, "site": site, "provinces": provinces, "footprints": footprints, "cities": cities, "noise": noise}.get(cmd, lambda: sys.exit("commands: sync, site, provinces, footprints, cities, noise"))()
