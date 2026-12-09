@@ -397,8 +397,6 @@ def cities():
             for g in [e["geometry"]] if "geometry" in e else [m["geometry"] for m in e.get("members", []) if m.get("role") == "outer" and "geometry" in m]:
                 polys.append([((p["lon"] - lon) * kx, (p["lat"] - lat) * ky) for p in g if p])
         c = {"id": cid, "r": r, "m": grid(polys, r)}
-        if cid.startswith("newyork"):                            # New York from Columbus Circle, Central Park coming in from the right (Alvaro, 10 Dec): its four corners, outlined in the drawing
-            c["park"] = [[round((lo - lon) * kx / r, 4), round((la - lat) * ky / r, 4)] for la, lo in [(40.7644, -73.9730), (40.7681, -73.9819), (40.8006, -73.9583), (40.7968, -73.9493)]]
         out.append(c)
     for c in out:
         print(c["id"], c["r"], int(c["m"].sum()), "cells built"); c["bits"] = base64.b64encode(np.packbits(c.pop("m"), axis=None).tobytes()).decode()
