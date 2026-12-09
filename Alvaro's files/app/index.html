@@ -5703,12 +5703,12 @@ const JOIN_EMAIL = "";                                           // the team's p
     const toA = (x, y) => [(x - A.x0) * S - 1.75, top - (y - A.y0) * S], toF = (x, y) => [(x - F.x0) * S * fx - 1.75, top - hA - gap - (y - F.y0) * S * fx];
     const edge = (T, x, y) => T.on(x, y) && (!T.on(x - 1, y) || !T.on(x + 1, y) || !T.on(x, y - 1) || !T.on(x, y + 1));
     return { scale: 1, c: [.12, -.28, 0], gen(k) { const C = [], g = Math.max(1, Math.round(2.6 * k)), ek = Math.max(1, Math.round(k * .8));
-      const DA = .32, DF = .12;                                    // 3D (Alvaro, 10 Dec): the letters are blocks, front face at +D/2, back at -D/2
+      const DA = 0, DF = 0;                                        // depth (Alvaro, 10 Dec): faint echoes of the outline behind each letter, the face stays clean
       for (let y = A.y0; y <= A.y1; y += g) for (let x = A.x0; x <= A.x1; x += g) if (A.on(x, y) && !edge(A, x, y)) { const [u, v] = toA(x, y); C.push([u, v, DA / 2, x < nEnd ? 1 : -.5]); }   // the front: N yellow, OMAD faint
-      const sides = (T, to, D, wf) => { let i = 0; for (let y = T.y0 - 1; y <= T.y1 + 1; y++) for (let x = T.x0 - 1; x <= T.x1 + 1; x++) if (edge(T, x, y)) { const [u, v] = to(x, y), j = i++;
-        if (j % ek === 0) { C.push([u, v, D / 2 + .005, 1]); C.push([u, v, -D / 2, wf]); }                     // the outline, front and back
-        if (j % (ek * 5) === 0) for (let q = 1; q < 6; q++) C.push([u, v, D / 2 - D * q / 6, -.45]); } };       // the sides, faint
-      sides(A, toA, DA, .75); sides(F, toF, DF, .75);
+      const outl = (T, to, echoes) => { let i = 0; for (let y = T.y0 - 1; y <= T.y1 + 1; y++) for (let x = T.x0 - 1; x <= T.x1 + 1; x++) if (edge(T, x, y)) { const [u, v] = to(x, y), j = i++;
+        if (j % ek === 0) C.push([u, v, .005, 1]);                                                             // the outline, dense yellow
+        echoes.forEach(([z, w], q) => { if (j % (ek * (2 + q)) === 0) C.push([u, v, -z, w]); }); } };           // its echoes behind, fading white
+      outl(A, toA, [[.06, -.45], [.12, -.62], [.18, -.76]]); outl(F, toF, [[.04, -.6], [.08, -.75]]);
       return C; } }; };
   const cityPlan = n => async () => {
     const J = await CITYF; if (!J) return null; const c = J.cities[n], G = J.grid, u = Uint8Array.from(atob(c.bits), q => q.charCodeAt(0)), on = (i, j) => i >= 0 && j >= 0 && i < G && j < G && (u[(j * G + i) >> 3] >> (7 - ((j * G + i) & 7))) & 1, cell = 2 / G, hgt = .05;
@@ -5730,7 +5730,7 @@ const JOIN_EMAIL = "";                                           // the team's p
 
   /* ---- the topics along the scroll */
   const form = (make, yaw, tilt, meta) => ({ make, yaw, tilt, meta }), cloth = { fold: 1, yaw: 0, tilt: .1 };
-  const STOPS = [{ topic: -1, forms: [form(word, .2, .18, "")] },
+  const STOPS = [{ topic: -1, forms: [form(word, .07, .07, "")] },
     { topic: 0, forms: [form(facades, -.16, .4, "Av. Diagonal, Barcelona")] },
     { topic: 1, hold: 3.6, fast: 1.5, forms: [form(tatami, .5, .85, "Tatami · Japan"), form(vastu, .5, .85, "Vastu shastra · India"), form(fengshui, .5, .85, "Feng shui · China"), form(majlis, .5, .85, "Majlis · Arabia"), form(riad, .5, .85, "Riad · Morocco")] },
     { topic: 2, hold: 2.8, fast: 1.7, forms: [form(shop, -.45, .3, "Shop"), form(warehouse, -.55, .5, "Warehouse"), form(industrial, -.4, .55, "Industrial block"), form(office, -.55, .3, "Office building"), form(tower, -.4, .18, "Skyscraper")] },

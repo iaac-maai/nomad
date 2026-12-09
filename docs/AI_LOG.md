@@ -195,3 +195,4 @@ engine, see PARKED.md), the metropolitan-area data (Results section), idealista1
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on, Cities: underground buildings (e.g. the metro stations under the Étoile in Paris) left out of the city plans; only the Arc de Triomphe stays in the centre | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on: the opening cloud replaced by NOMAD in points (yellow outline, N filled yellow, the rest faint white) over FUTURE (yellow outline only, spaced to the same width) | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on: NOMAD / FUTURE as 3D letters (front face, back outline, faint sides), 40 % bigger, turned slightly | Kept |
+| 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on: NOMAD / FUTURE readable again: almost face-on, no block sides; depth as three fading echoes of each outline | Kept |
