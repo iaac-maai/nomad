@@ -5711,12 +5711,14 @@ const JOIN_EMAIL = "";                                           // the team's p
     const hidden = (u, v, z) => { const f = 4.6 / (4.6 - z), u0 = (u - .12) * f + .12, v0 = (v + .28) * f - .28; return inA(u0, v0) || inF(u0, v0); };   /* facing forward: the camera's own perspective (eye 4.6 in front, the drawing centred on c) decides what a face covers */
     return { scale: 1, c: [.12, -.28, 0], gen(k) { const C = [], R = rnd(7), kk = k * k;
       const g = Math.max(2, Math.round(2.4 * k)), ek = Math.max(1, Math.round(k * .8));   // ordered, as in the first version (Alvaro, 10 Dec): the face on a grid, an even outline
-      const es = Math.max(3, Math.round(5 * k)), NL = 4;   /* depth points spread as evenly along the edge as into the depth, so they read as dots, not lines */
+      const gs = 2 * g;   /* the depth points on a regular grid (Alvaro, 10 Dec): every gs pixels along the edge and the same step into the depth, so they read as separate dots */
       const letters = (T, to, px, D, wFace, wEdge) => { let i = 0, j = 0; for (let y = T.y0 - 1; y <= T.y1 + 1; y++) for (let x = T.x0 - 1; x <= T.x1 + 1; x++) { if (!T.on(x, y)) continue;
           const isE = edge(T, x, y), [u, v] = to(x, y);
           if (!isE && x % g === 0 && y % g === 0) C.push([u, v, 0, wFace(x)]);                                  // the face, a regular grid
           if (isE && i++ % ek === 0) C.push([u, v, .003, wEdge(x)]);                                            // the outline, dense and even
-          if (isE && j++ % es === 0) for (let q = 1; q <= NL; q++) { const z = D * q / NL; if (!hidden(u, v, -z)) C.push([u, v, -z, wEdge(x) > 0 ? 1 : -.55 - .2 * q / NL]); } } };   /* yellow letters: yellow depth too */   // the sides: ordered rows of depth, fading back, only where seen
+          if (isE) { const nx = (T.on(x - 1, y) ? 1 : 0) - (T.on(x + 1, y) ? 1 : 0), ny = (T.on(x, y - 1) ? 1 : 0) - (T.on(x, y + 1) ? 1 : 0);
+            if (Math.abs(nx) >= Math.abs(ny) ? y % gs === 0 : x % gs === 0) { const dz = gs * px, n = Math.round(D / dz);   // a side facing left/right: every gs rows; up/down: every gs columns
+              for (let q = 1; q <= n; q++) { const z = q * dz; if (!hidden(u, v, -z)) C.push([u, v, -z, wEdge(x) > 0 ? 1 : -.5 - .25 * q / n]); } } } } };   /* yellow letters: yellow depth too */   // the sides: ordered rows of depth, fading back, only where seen
       letters(A, toA, S, .2, x => x < nEnd ? 1 : -.18, x => x < nEnd ? 1 : 0);                              // NOMAD: the N yellow
       letters(F, toF, S * fx, .08, () => 1, () => 1);                                                         // FUTURE: yellow
       return C; } }; };
