@@ -5606,80 +5606,79 @@ const JOIN_EMAIL = "";                                           // the team's p
     ring(C, -3.6, .32, 0, .5, .03 * k, 0); for (let t = 0; t < 6; t++) { const a = t / 6 * TAU; seg(C, [-3.6 + .45 * Math.cos(a), 0, .45 * Math.sin(a)], [-3.6 + .45 * Math.cos(a), .32, .45 * Math.sin(a)], .05 * k, 0); } });   // the low table
 
   /* ---- 3. scale (Alvaro, 9 Dec): an Eixample shop, a warehouse bay, an industrial block like Palo Alto, an office building and a
-     twisting tower like Karlatornet. White: the building, see-through; yellow: the shop, then the homes that fit (some duplex) */
+     twisting tower like Karlatornet. One drawing style for all: facades as surfaces of points with their windows open, white
+     edges, homes as yellow boxes; the points sit the same distance apart on screen in every building (SCR), like the shop */
+  const SCR = .021;                                              // facade point spacing on screen; a building's m = SCR / its scale, in metres
   const rnd = s => () => ((s = Math.imul(s ^ (s >>> 15), 1 | s) + 0x6D2B79F5 | 0, ((s ^ (s >>> 7)) >>> 0) % 10007) / 10007);
   const rbox = (C, P, y0, y1, st, w) => { loop(C, P.map(p => [p[0], y0, p[1]]), st, w); loop(C, P.map(p => [p[0], y1, p[1]]), st, w); P.forEach(p => seg(C, [p[0], y0, p[1]], [p[0], y1, p[1]], st, w)); };
-  const homeBox = (C, x0, y0, z0, x1, y1, z1, st, duplex, w = 1) => { box(C, x0 + .12, y0 + .12, z0 + .12, x1 - .12, y1 - .12, z1 - .12, st, w); if (duplex) flat(C, x0 + .12, z0 + .12, x1 - .12, z1 - .12, (y0 + y1) / 2, st * 1.6, .55); };
-  /* a run of homes of mixed widths along x, from a to b, floor by floor; every so often a duplex takes two floors */
-  const homesRow = (C, a, b, z0, z1, floors, y0, fh, st, seed, wmin, wmax) => { const R = rnd(seed); let dup = [];
-    for (let f = 0; f < floors; f++) { let x = a; const nextDup = []; while (x < b - .5) { const w = Math.min(b - x, wmin + R() * (wmax - wmin)), xe = b - x - w < wmin * .6 ? b : x + w;
-      if (dup.some(d => d[0] < xe - .2 && d[1] > x + .2)) { x = xe; continue; }
-      const two = f < floors - 1 && R() < .22; homeBox(C, x, y0 + f * fh, z0, xe, y0 + (f + (two ? 2 : 1)) * fh, z1, st, two); if (two) nextDup.push([x, xe]); x = xe; } dup = nextDup; } };
+  const homeBox = (C, x0, y0, z0, x1, y1, z1, st) => box(C, x0 + .15, y0 + .15, z0 + .15, x1 - .15, y1 - .15, z1 - .15, st, 1);   // a home; a duplex is one box two floors tall
+  const wallF = (C, a, b, y0, h, m, wins) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); face(C, (u, y) => [a[0] + (b[0] - a[0]) * u / L, y0 + y, a[1] + (b[1] - a[1]) * u / L], L, h, m / .3, 0, wins); };   // a wall from a to b, as the shop's facade
+  const ground = (C, x0, z0, x1, z1, m) => quad(C, [x0, 0, z1], [x1 - x0, 0, 0], [0, 0, z0 - z1], m * 2.4, -.8);
 
-  const shop = () => ({ scale: 1.95 / 22, c: [0, 10.5, -6], gen(k) { const C = [], W = 9, D = 15, PB = 4.5, FH = 3.1, NF = 5, H = PB + NF * FH, bays = [-6.75, -2.25, 2.25, 6.75];   // an Eixample building, 18 m of street front
+  const shop = () => { const S = 1.95 / 22, m = SCR / S; return { scale: S, c: [0, 10.5, -6], fixed: true, gen() { const k = m / .255, C = [], W = 9, D = 15, PB = 4.5, FH = 3.1, NF = 5, H = PB + NF * FH, bays = [-6.75, -2.25, 2.25, 6.75];   // an Eixample building, 18 m of street front
     const wins = []; bays.forEach(c => { wins.push([c + W - 1.6, c + W + 1.6, 0, 3.7]); for (let f = 0; f < NF; f++) wins.push([c + W - .7, c + W + .7, PB + f * FH + .15, PB + f * FH + 2.55]); });
     face(C, (x, y) => [x - W, y, 0], 2 * W, H, k * .85, 0, wins);
     for (let f = 0; f < NF; f++) { const y = PB + f * FH; seg(C, [-W, y, .02], [W, y, .02], .1 * k, -.35); bays.forEach(c => { const b0 = c - 1.15, b1 = c + 1.15, d = f === 0 ? 1.1 : .8;
       loop(C, [[b0, y, 0], [b1, y, 0], [b1, y, d], [b0, y, d]], .05 * k, 0); seg(C, [b0, y + 1, d], [b1, y + 1, d], .05 * k, 0); seg(C, [b0, y + 1, 0], [b0, y + 1, d], .05 * k, 0); seg(C, [b1, y + 1, 0], [b1, y + 1, d], .05 * k, 0);
       for (let x = b0; x <= b1 + .01; x += .23) seg(C, [x, y, d], [x, y + 1, d], .09 * k, -.3); }); }
     loop(C, [[-W - .3, H, .45], [W + .3, H, .45], [W + .3, H + .5, .45], [-W - .3, H + .5, .45]], .05 * k, 0); box(C, -W, 0, -D, W, H + .5, 0, .08 * k, 0);
-    [-W, W].forEach(x => quad(C, [x, 0, 0], [0, 0, -D], [0, H, 0], .32 * k, -.72)); flat(C, -W, -D, W, 0, H + 1.4, .1 * k, -.3);
+    [-W, W].forEach(x => quad(C, [x, 0, 0], [0, 0, -D], [0, H, 0], m, -.72)); flat(C, -W, -D, W, 0, H + 1.4, .1 * k, -.3);
     box(C, -4.5, 0, -12, 4.5, 4.2, 0, .05 * k, 1); [-2.25, 2.25].forEach(c => loop(C, [[c - 1.6, 0, .03], [c + 1.6, 0, .03], [c + 1.6, 3.7, .03], [c - 1.6, 3.7, .03]], .04 * k, 1));   // the empty shop
-    quad(C, [-4.5, .02, -12], [9, 0, 0], [0, 0, 12], .3 * k, .45); quad(C, [-15, 0, 7], [30, 0, 0], [0, 0, -7], .45 * k, -.78); seg(C, [-15, 0, 3.5], [15, 0, 3.5], .2 * k, -.45); return C; } });
+    ground(C, -15, -16, 15, 7, m); seg(C, [-15, 0, 3.5], [15, 0, 3.5], .2 * k, -.45); return C; } }; };
 
-  /* one warehouse bay: pitched roof with a lantern, trusses seen through the roof; homes + courtyard + homes, twice along */
-  const bay = (C, k, ox, st, seed) => { const W = 6, L = 28, h = 6, r = 9.6, rf = x => h + (r - h) * (1 - Math.abs(x) / W), lw = 1.6, lh = 1.1;
-    rbox(C, [[ox - W, 0], [ox + W, 0], [ox + W, -L], [ox - W, -L]], 0, h, st * 1.2, 0);
-    [0, -L].forEach(z => { loop(C, [[ox - W, h, z], [ox, r, z], [ox + W, h, z]], st, 0); loop(C, [[ox - lw, rf(lw), z], [ox - lw, rf(lw) + lh, z], [ox + lw, rf(lw) + lh, z], [ox + lw, rf(lw), z]], st, 0); });
-    [[-lw, 0], [lw, 0]].forEach(([u]) => { seg(C, [ox + u, rf(lw) + lh, 0], [ox + u, rf(lw) + lh, -L], st * 1.4, 0); seg(C, [ox + u, rf(lw), 0], [ox + u, rf(lw), -L], st * 1.4, -.2); });
-    seg(C, [ox - W, h, 0], [ox - W, h, -L], st, 0); seg(C, [ox + W, h, 0], [ox + W, h, -L], st, 0);
-    for (let z = 0; z >= -L; z -= 4) { seg(C, [ox - W, h, z], [ox + W, h, z], st * 1.5, -.15); seg(C, [ox - W, h, z], [ox - lw, rf(lw), z], st * 1.5, -.15); seg(C, [ox + W, h, z], [ox + lw, rf(lw), z], st * 1.5, -.15);   // the trusses
-      [-3.6, -1.4, 1.4, 3.6].forEach((u, i) => seg(C, [ox + u, h, z], [ox + (i < 2 ? u + 1.1 : u - 1.1), rf(i < 2 ? u + 1.1 : u - 1.1), z], st * 1.8, -.3)); }
-    for (let x = -W; x <= W + .01; x += .9) if (Math.abs(x) > lw) seg(C, [ox + x, rf(x), 0], [ox + x, rf(x), -L], st * 6, -.65);   // the roof, thin
-    for (let z = -2; z > -L; z -= 4) [-W, W].forEach(x => { loop(C, [[ox + x, 1.6, z], [ox + x, 1.6, z - 2], [ox + x, 4.4, z - 2], [ox + x, 4.4, z]], st, -.2); });
-    for (let t = 0; t <= 1; t += .02 * k) C.push([ox - 1.4 * Math.cos(t * Math.PI), 3.2 + 1.4 * Math.sin(t * Math.PI), 0, 0]); seg(C, [ox - 1.4, 0, 0], [ox - 1.4, 3.2, 0], st, 0); seg(C, [ox + 1.4, 0, 0], [ox + 1.4, 3.2, 0], st, 0);
-    const R = rnd(seed); [[-W, -2], [2, W]].forEach(([a, b]) => [[-1, -13.5], [-14.5, -27]].forEach(([z0, z1]) => homeBox(C, ox + a, 0, z1, ox + b, R() < .5 ? 5.4 : 3.2, z0, st, R() < .5)));   // 2 homes + courtyard + 2 homes
-    flat(C, ox - 1.8, -26.8, ox + 1.8, -1.2, .03, st, 1); for (let z = -2; z > -26.5; z -= 1.2) seg(C, [ox - 1.6, .03, z], [ox + 1.6, .03, z - .6], st * 1.6, .5); };   // the courtyard
-  const warehouse = () => ({ scale: 1.3 / 15, c: [0, 4.2, -14], gen(k) { const C = []; bay(C, k, 0, .1 * k, 7); quad(C, [-12, 0, 4], [24, 0, 0], [0, 0, -36], .6 * k, -.8); return C; } });
+  /* one warehouse bay: walls with windows, pitched roof (the near half open to show the trusses), a lantern on the ridge;
+     inside, across the width: a home, the courtyard, a home, twice along */
+  const bay = (C, m, ox, seed) => { const W = 6, L = 28, h = 6, r = 9.6, lw = 1.6, lh = 1.1, rf = x => h + (r - h) * (1 - Math.abs(x) / W), st = m / 4, R = rnd(seed);
+    const sw = []; for (let u = 2; u < L - 1; u += 4) sw.push([u, u + 2, 1.6, 4.4]);
+    wallF(C, [ox - W, 0], [ox - W, -L], 0, h, m, sw); wallF(C, [ox + W, -L], [ox + W, 0], 0, h, m, sw.map(q => [L - q[1], L - q[0], q[2], q[3]]));
+    wallF(C, [ox - W, 0], [ox + W, 0], 0, h, m, [[W - 1.4, W + 1.4, 0, 3.2]]); wallF(C, [ox + W, -L], [ox - W, -L], 0, h, m, []);
+    for (let t = 0; t <= 1; t += .02) C.push([ox - 1.4 * Math.cos(t * Math.PI), 3.2 + 1.4 * Math.sin(t * Math.PI), .02, 0]);   // the arched door
+    [0, -L].forEach(z => { quad(C, [ox - W, h, z], [2 * W, 0, 0], [0, r - h, 0], m, -.6, (a, b) => b > (r - h) * (1 - Math.abs(a - W) / W)); loop(C, [[ox - W, h, z], [ox, r, z], [ox + W, h, z]], st, 0); });
+    quad(C, [ox - W, h, 0], [W - lw, rf(lw) - h, 0], [0, 0, -L], m, -.66);                                        // the far roof
+    quad(C, [ox + lw, rf(lw), -12], [W - lw, h - rf(lw), 0], [0, 0, 12 - L], m, -.66);                             // the near roof, its front 12 m left open
+    seg(C, [ox - W, h, 0], [ox - W, h, -L], st, 0); seg(C, [ox + W, h, 0], [ox + W, h, -L], st, 0); seg(C, [ox + lw, rf(lw), -12], [ox + W, h, -12], st, 0);
+    [-lw, lw].forEach(u => { seg(C, [ox + u, rf(lw), 0], [ox + u, rf(lw), -L], st, 0); seg(C, [ox + u, rf(lw) + lh, 0], [ox + u, rf(lw) + lh, -L], st, 0); });
+    [0, -L].forEach(z => loop(C, [[ox - lw, rf(lw), z], [ox - lw, rf(lw) + lh, z], [ox + lw, rf(lw) + lh, z], [ox + lw, rf(lw), z]], st, 0));
+    for (let z = -4; z > -L; z -= 4) { seg(C, [ox - W, h, z], [ox + W, h, z], st, -.2); seg(C, [ox - W, h, z], [ox - lw, rf(lw), z], st, -.2); seg(C, [ox + W, h, z], [ox + lw, rf(lw), z], st, -.2); seg(C, [ox - lw, rf(lw), z], [ox - lw, h, z], st, -.35); seg(C, [ox + lw, rf(lw), z], [ox + lw, h, z], st, -.35); }   // the trusses
+    [[-W, -2], [2, W]].forEach(([a, b]) => [[-1, -13.5], [-14.5, -27]].forEach(([z0, z1]) => homeBox(C, ox + a, 0, z1, ox + b, R() < .5 ? 5.4 : 3.2, z0, st)));   // 2 homes + courtyard + 2 homes
+    flat(C, ox - 1.8, -26.8, ox + 1.8, -1.2, .03, st, 1); for (let z = -2; z > -26.5; z -= 1.2) seg(C, [ox - 1.6, .03, z], [ox + 1.6, .03, z - .6], st, .5); };   // the courtyard
+  const warehouse = () => { const S = 1.3 / 15, m = SCR / S; return { scale: S, c: [0, 4.2, -14], fixed: true, gen() { const C = []; bay(C, m, 0, 7); ground(C, -12, -32, 12, 4, m); return C; } }; };
 
-  const industrial = () => ({ scale: 1.2 / 40, c: [0, 9, -22], gen(k) { const C = [], st = .17 * k;   // like Palo Alto: four bays, the chimney, the block's own buildings with homes
-    [-18, -6, 6, 18].forEach((ox, i) => bay(C, k, ox, st, 11 + i));
-    const ch = [27, -4]; let q = 0; for (let y = 0; y <= 38; y += .7 * k) { const f = y / 38, rr = 1.5 - .6 * f + (y < 3 ? .5 : 0) + (f > .94 ? .35 : 0); ring(C, ch[0], y, ch[1], rr, .3 * k, q++ % 6 === 0 || f > .94 ? 0 : -.35); }
-    const blk = (x0, z0, x1, z1, fl, along, seed) => { const H = 3 + fl * 3.1; box(C, x0, 0, z0, x1, H + .6, z1, st * 1.4, 0); for (let f = 1; f <= fl; f++) loop(C, [[x0, 3 + (f - 1) * 3.1, z0], [x1, 3 + (f - 1) * 3.1, z0], [x1, 3 + (f - 1) * 3.1, z1], [x0, 3 + (f - 1) * 3.1, z1]], st * 2.5, -.4);
-      const R = rnd(seed); for (let f = 0; f < fl; f++) { let u = along ? x0 : z0; const e = along ? x1 : z1; while (u < e - .5) { const w = Math.min(e - u, 7 + R() * 5), ue = e - u - w < 4 ? e : u + w;   // homes on each floor, thin yellow lines
-        if (along) homeBox(C, u, 3 + f * 3.1, z0, ue, 3 + (f + 1) * 3.1, z1, st * 2.2, false, .75); else homeBox(C, x0, 3 + f * 3.1, u, x1, 3 + (f + 1) * 3.1, ue, st * 2.2, false, .75); u = ue; } } };
-    blk(-26, -46, 30, -36, 5, true, 21); blk(-36, -46, -26, 4, 4, false, 22);   // the block's housing round the site
-    quad(C, [-40, 0, 12], [74, 0, 0], [0, 0, -62], 1.3 * k, -.8); return C; } });
+  /* a housing block of the city round the site: facades with windows, a few homes in yellow (the 'pick' list: bay, floor, bays, floors) */
+  const block = (C, m, x0, z0, x1, z1, fl, pick) => { const H = 3 + fl * 3.1, st = m / 4, along = x1 - x0 > z1 - z0, Lx = along ? x1 - x0 : z1 - z0, wins = [];
+    for (let u = 1.2; u < Lx - 2; u += 4) for (let f = 0; f < fl; f++) wins.push([u, u + 1.6, 3 + f * 3.1 + .9, 3 + f * 3.1 + 2.4]); for (let u = 1; u < Lx - 3; u += 6) wins.push([u, u + 3.4, 0, 2.8]);
+    if (along) { wallF(C, [x0, z1], [x1, z1], 0, H, m, wins); quad(C, [x1, 0, z1], [0, 0, z0 - z1], [0, H, 0], m, -.72); } else { wallF(C, [x1, z1], [x1, z0], 0, H, m, wins); quad(C, [x0, 0, z1], [x1 - x0, 0, 0], [0, H, 0], m, -.72); }
+    box(C, x0, 0, z0, x1, H, z1, st, 0);
+    pick.forEach(([b, f, nb, nf]) => along ? homeBox(C, x0 + b * 4, 3 + f * 3.1, z0, x0 + (b + nb) * 4, 3 + (f + nf) * 3.1, z1, st) : homeBox(C, x0, 3 + f * 3.1, z1 - (b + nb) * 4, x1, 3 + (f + nf) * 3.1, z1 - b * 4, st)); };
+  const industrial = () => { const S = 1.2 / 40, m = SCR / S; return { scale: S, c: [0, 9, -22], fixed: true, gen() { const C = [];   // like Palo Alto: four bays, the chimney, the block's own housing round it
+    [-18, -6, 6, 18].forEach((ox, i) => bay(C, m, ox, 11 + i));
+    const ch = [27, -4]; for (let y = 0; y <= 38; y += m) { const f = y / 38, rr = 1.5 - .6 * f + (y < 3 ? .5 : 0) + (f > .94 ? .35 : 0); ring(C, ch[0], y, ch[1], rr, m / 2, f > .94 ? 0 : -.3); } ring(C, ch[0], 38, ch[1], 1.25, m / 4, 0); [0, 1, 2, 3].forEach(i => { const g = i / 4 * TAU; for (let y = 0; y < 38; y += m / 4) { const rr = 1.5 - .6 * y / 38 + (y < 3 ? .5 : 0); C.push([ch[0] + rr * Math.cos(g), y, ch[1] + rr * Math.sin(g), 0]); } });
+    block(C, m, -26, -46, 30, -36, 5, [[1, 3, 2, 1], [6, 1, 3, 1], [10, 2, 1, 2]]); block(C, m, -36, -46, -26, 4, 4, [[1, 0, 2, 1], [6, 2, 1, 2], [9, 1, 2, 1]]);
+    ground(C, -40, -50, 34, 12, m); return C; } }; };
 
-  const office = () => ({ scale: 2.0 / 44, c: [0, 20, -10], gen(k) { const C = [], w = 36, d = 20, fl = 11, fh = 3.7, st = .2 * k;
-    for (let f = 0; f <= fl; f++) flat(C, -w / 2, -d, w / 2, 0, f * fh, st, f === fl || f === 0 ? 0 : -.2);
-    box(C, -w / 2, 0, -d, w / 2, fl * fh, 0, st, 0); for (let x = -w / 2; x <= w / 2 + .01; x += 1.5) seg(C, [x, 0, 0], [x, fl * fh, 0], .8 * k, -.6); for (let z = 0; z >= -d - .01; z -= 1.5) seg(C, [w / 2, 0, z], [w / 2, fl * fh, z], .8 * k, -.6);
-    rbox(C, [[-3, -7], [3, -7], [3, -13], [-3, -13]], 0, fl * fh + 2, st, -.1);   // the core
-    /* a few homes only, on the street side, never touching one another (Alvaro, 9 Dec): a 6 m grid, a home takes 1 or 2 bays and 1 or 2 floors (duplex) */
-    const R = rnd(31), used = new Set(), free = (f, i) => !used.has(f + ":" + i);
-    for (let f = 1; f < fl; f++) for (let i = 0; i < 6; i++) {
-      if (R() > .3) continue; const wide = i < 5 && R() < .35, two = f < fl - 1 && R() < .3, cells = [];
-      for (let df = -1; df <= (two ? 2 : 1); df++) for (let di = -1; di <= (wide ? 2 : 1); di++) cells.push([f + df, i + di]);   // the home and a ring of empty bays round it
-      if (!cells.every(([g, j]) => free(g, j))) continue; cells.forEach(([g, j]) => { if (g >= f && g < f + (two ? 2 : 1) && j >= i && j < i + (wide ? 2 : 1)) used.add(g + ":" + j); });
-      cells.forEach(([g, j]) => used.add(g + ":" + j));
-      homeBox(C, -w / 2 + i * 6, f * fh, -7, -w / 2 + (i + (wide ? 2 : 1)) * 6, (f + (two ? 2 : 1)) * fh, 0, st * .8, two); }
-    quad(C, [-28, 0, 12], [56, 0, 0], [0, 0, -40], 1.2 * k, -.8); return C; } });
+  const office = () => { const S = 2.1 / 64, m = SCR / S; return { scale: S, c: [0, 29, -10], fixed: true, gen() { const C = [], w = 36, d = 20, fl = 16, fh = 3.7, H = fl * fh, st = m / 4, fw = [], sw = [];
+    for (let f = 1; f < fl; f++) { for (let i = 0; i < 6; i++) fw.push([i * 6 + .6, i * 6 + 5.4, f * fh + .9, f * fh + 3.1]); for (let i = 0; i < 3; i++) sw.push([i * 6.67 + .6, i * 6.67 + 6, f * fh + .9, f * fh + 3.1]); }
+    fw.push([2, 34, 0, 3.2]); wallF(C, [-w / 2, 0], [w / 2, 0], 0, H, m, fw); wallF(C, [w / 2, 0], [w / 2, -d], 0, H, m, sw);   // street front and side, the ground floor glazed
+    quad(C, [-w / 2, 0, 0], [0, 0, -d], [0, H, 0], m, -.72); box(C, -w / 2, 0, -d, w / 2, H, 0, st, 0); flat(C, -w / 2, -d, w / 2, 0, H + .9, st, -.3);
+    rbox(C, [[-3, -7], [3, -7], [3, -13], [-3, -13]], 0, H + 3, st, -.15);   // the core
+    /* six homes of six sizes, apart from each other (Alvaro, 9 Dec): [x0, z0, x1, z1, floor, floors]; two floors = a duplex, one box */
+    [[-18, -7, -12, 0, 14, 1], [0, -7, 12, 0, 12, 1], [-12, -7, 6, 0, 7, 1], [12, -7, 18, 0, 9, 2], [-6, -7, 6, 0, 2, 2], [-18, -20, 0, -13, 11, 2]]
+      .forEach(([x0, z0, x1, z1, f, n]) => homeBox(C, x0, f * fh, z0, x1, (f + n) * fh, z1, st));
+    ground(C, -28, -32, 28, 12, m); return C; } }; };
 
-  const tower = () => ({ scale: 2.45 / 150, c: [0, 72, 0], gen(k) { const C = [], NF = 44, FH = 3.2, A = 19, B = 10, core = 4, st = .7 * k;   // like Karlatornet: a slab that turns a quarter as it rises
+  const tower = () => { const S = 2.45 / 150, m = SCR / S; return { scale: S, c: [0, 72, 0], fixed: true, gen() { const C = [], NF = 44, FH = 3.2, A = 19, B = 10, core = 4, st = m / 4;   // like Karlatornet: a slab that turns a quarter as it rises
     const tw = y => { const t = Math.min(1, Math.max(0, (y - 40) / 70)); return t * t * (3 - 2 * t) * Math.PI / 2; };
     const rot = (x, z, a) => [x * Math.cos(a) - z * Math.sin(a), x * Math.sin(a) + z * Math.cos(a)], pl = (pts, a) => pts.map(([x, z]) => rot(x, z, a));
-    const outline = [[-A, -B], [A, -B], [A, B], [-A, B]];
-    for (let f = 0; f <= NF; f++) { const y = f * FH; loop(C, pl(outline, tw(y)).map(p => [p[0], y, p[1]]), st * (f % 4 ? 1.6 : 1), f % 4 ? -.4 : 0); }
-    outline.forEach(([x, z]) => { for (let y = 0; y < NF * FH; y += .5 * k) { const p = rot(x, z, tw(y)); C.push([p[0], y, p[1], 0]); } });
-    [[-A, 0], [A, 0], [0, -B], [0, B]].forEach(([x, z]) => { for (let y = 0; y < NF * FH; y += 1.4 * k) { const p = rot(x, z, tw(y)); C.push([p[0], y, p[1], -.45]); } });
-    for (let f = 0; f <= NF; f += 4) { const y = f * FH; loop(C, pl([[-core, -core], [core, -core], [core, core], [-core, core]], tw(y)).map(p => [p[0], y, p[1]]), st * 2, -.3); }
-    const R = rnd(41), SIDES = [[-A, -B, A, -core], [-A, core, A, B]], SPLIT = [0, 1, 2].map(() => SIDES.map(([x0, , x1]) => { const out = []; let x = x0; while (x < x1 - .5) { const w = Math.min(x1 - x, 8 + R() * 8), xe = x1 - x - w < 5 ? x1 : x + w; out.push([x, xe]); x = xe; } return out; }));
-    let dup = {};                                                    // homes round the core: three plan types stacked, mixed sizes, some duplex
-    for (let f = 1; f < NF; f++) { const y = f * FH, a = tw(y), nd = {}, T = SPLIT[Math.floor(f / 6) % 3]; SIDES.forEach(([, z0, , z1], s) => T[s].forEach(([x, xe], i) => { const key = s + ":" + i;
-        if (dup[key]) return; const two = f < NF - 1 && f % 6 !== 5 && R() < .2; if (two) nd[key] = 1;
-        rbox(C, pl([[x + .2, z0 + .2], [xe - .2, z0 + .2], [xe - .2, z1 - .2], [x + .2, z1 - .2]], a), y + .15, y + (two ? 2 : 1) * FH - .15, st, 1); }));
-      dup = nd; }
-    for (let r = 26; r < 52; r += 3 * k) ring(C, 0, 0, 0, r, 2.4 * k, -.75); return C; } });
+    const O = [[-A, -B], [A, -B], [A, B], [-A, B]];
+    for (let f = 0; f < NF; f++) { const y = f * FH, P = pl(O, tw(y));                                  // each floor's four faces, the windows open
+      P.forEach((p, i) => { const q = P[(i + 1) % 4], L = Math.hypot(q[0] - p[0], q[1] - p[1]); quad(C, [p[0], y, p[1]], [q[0] - p[0], 0, q[1] - p[1]], [0, FH, 0], m, -.6, (u, v) => f > 0 && v > .7 && v < 2.7 && (u % 3.2) > .5 && (u % 3.2) < 2.9 && u > .6 && u < L - .6); });
+      loop(C, P.map(p => [p[0], y, p[1]]), st, f % 4 ? -.3 : 0); }
+    loop(C, pl(O, tw(NF * FH)).map(p => [p[0], NF * FH, p[1]]), st, 0);
+    O.forEach(([x, z]) => { for (let y = 0; y < NF * FH; y += st) { const p = rot(x, z, tw(y)); C.push([p[0], y, p[1], 0]); } });
+    /* six homes of six sizes, apart: [x0, x1, side (+1 / -1), floor, floors] */
+    [[-15, -7, 1, 6, 1], [2, 14, -1, 12, 1], [-4, 12, 1, 19, 1], [-16, -8, -1, 25, 2], [4, 16, 1, 32, 2], [-10, 6, -1, 38, 2]].forEach(([x0, x1, s, f, n]) => {
+      const z0 = s > 0 ? core : -B, z1 = s > 0 ? B : -core, y0 = f * FH; rbox(C, pl([[x0 + .2, z0 + .2], [x1 - .2, z0 + .2], [x1 - .2, z1 - .2], [x0 + .2, z1 - .2]], tw(y0)), y0 + .15, y0 + n * FH - .15, st, 1); });
+    for (let r = 26; r < 52; r += 3) ring(C, 0, 0, 0, r, m * 2.4, -.78); return C; } }; };
   /* ---- 4. cities: the same circle, five famous plans */
   const CITYF = fetch("data/cities.json").then(r => r.ok ? r.json() : null).catch(() => null);
   const cityPlan = n => async () => {
