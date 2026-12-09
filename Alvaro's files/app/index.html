@@ -5686,20 +5686,11 @@ const JOIN_EMAIL = "";                                           // the team's p
     for (let r = 26; r < 52; r += 3) ring(C, 0, 0, 0, r, m * 2.4, -.78); return C; } }; };
   /* ---- 4. cities: the same circle, five famous plans */
   const CITYF = fetch("data/cities.json").then(r => r.ok ? r.json() : null).catch(() => null);
-  /* the Sagrada Família in 3D (Alvaro, 9 Dec): the 13 towers built, at their real heights, as rings of points; the body as outlines.
-     a: along the nave towards the Glory facade (SE), b: towards the Nativity facade (NE), metres from the crossing */
-  const sagrada = (C, c, h0) => { const R = c.r, [ux, uy] = c.sf.u, vx = -uy, vy = ux, P3 = (a, b, h) => [(c.sf.c[0] * R + a * ux + b * vx) / R, h0 + h / R, -(c.sf.c[1] * R + a * uy + b * vy) / R];
-    const spire = (a, b, H, r0) => { let i = 0; for (let y = 0; y < H; y += 4) { const t = y / H, rr = r0 * (1 - Math.pow(t, 1.7)) + .6, p = P3(a, b, y); ring(C, p[0], p[1], p[2], rr / R, .006, i++ % 3 ? -.5 : -.1); }
-      for (let y = H; y < H + 8; y += 1.6) C.push([...P3(a, b, y), -.1]); };   // the finial
-    spire(0, 0, 172.5, 10); spire(-30, 0, 138, 7.5); [[-14, -14], [-14, 14], [14, -14], [14, 14]].forEach(([a, b]) => spire(a, b, 135, 6.5));   // Jesus, Mary, the evangelists
-    [[-15, 98], [-5, 107], [5, 107], [15, 98]].forEach(([a, H]) => spire(a, 33, H, 4.2)); [[-15, 107], [-5, 112], [5, 112], [15, 107]].forEach(([a, H]) => spire(a, -33, H, 4.2));   // the Nativity and Passion bell towers
-    const body = [[45, -22], [15, -22], [15, -30], [-15, -30], [-15, -22], [-30, -22], [-38, -12], [-41, 0], [-38, 12], [-30, 22], [-15, 22], [-15, 30], [15, 30], [15, 22], [45, 22]];   // a latin cross with the apse
-    [[0, 0], [30, -.2], [45, 0]].forEach(([h, w]) => loop(C, body.map(([a, b]) => P3(a, b, h)), .003, w)); body.forEach(([a, b]) => seg(C, P3(a, b, 0), P3(a, b, 45), .003, -.2)); };
   const cityPlan = n => async () => {
     const J = await CITYF; if (!J) return null; const c = J.cities[n], G = J.grid, u = Uint8Array.from(atob(c.bits), q => q.charCodeAt(0)), on = (i, j) => i >= 0 && j >= 0 && i < G && j < G && (u[(j * G + i) >> 3] >> (7 - ((j * G + i) & 7))) & 1, cell = 2 / G, hgt = .05;
     const yes = c.x ? P.filter(r => r.x && Math.hypot(r.x - c.x, r.y - c.y) < c.r && ansKey(r) === "candidate").map(r => [(r.x - c.x) / c.r, -(r.y - c.y) / c.r]) : [];
     return { scale: 1.22, c: [0, .02, 0], fixed: true, gen() { const C = []; let q3 = 0; for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { if (!on(i, j)) continue; const x = (i + .5) * cell - 1, z = 1 - (j + .5) * cell, e = !on(i - 1, j) || !on(i + 1, j) || !on(i, j - 1) || !on(i, j + 1); if (e) { C.push([x, hgt, z, 0]); if (N > 60000) C.push([x, hgt * .4, z, -.65]); } else if (N > 60000 || q3++ % 3 === 0) C.push([x, hgt, z, -.3]); }
-      [1.02, 1.03].forEach(r => ring(C, 0, 0, 0, r, .006, r > 1.025 ? 0 : -.4)); if (c.sf) sagrada(C, c, hgt); if (c.park) c.park.forEach((p, i) => { const q = c.park[(i + 1) % c.park.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); for (let t = 0; t <= L; t += .004) { const x = p[0] + (q[0] - p[0]) * t / L, y = p[1] + (q[1] - p[1]) * t / L; if (x * x + y * y < 1) C.push([x, hgt, -y, 1]); } }); /* New York: Central Park outlined, inside the circle */ yes.forEach(q => { for (let y = 0; y < 7; y++) C.push([q[0], hgt + y * .016, q[1], 1]); }); return C; } };
+      [1.02, 1.03].forEach(r => ring(C, 0, 0, 0, r, .006, r > 1.025 ? 0 : -.4)); if (c.park) c.park.forEach((p, i) => { const q = c.park[(i + 1) % c.park.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); for (let t = 0; t <= L; t += .004) { const x = p[0] + (q[0] - p[0]) * t / L, y = p[1] + (q[1] - p[1]) * t / L; if (x * x + y * y < 1) C.push([x, hgt, -y, 1]); } }); /* New York: Central Park outlined, inside the circle */ yes.forEach(q => { for (let y = 0; y < 7; y++) C.push([q[0], hgt + y * .016, q[1], 1]); }); return C; } };
   };
 
   /* ---- 5. data: the grey map, then five layers of dots */
