@@ -5799,6 +5799,7 @@ const JOIN_EMAIL = "";                                           // the team's p
     tm += still.matches ? 0 : dt; const pr = progress(); if (Math.abs(pr - stopN) > .55) { stopN = Math.round(pr); idx = 0; rest = 0; }
     const S = STOPS[stopN]; let want = S.forms[idx]; if (!want.attr) want = S.forms.find(f => f.attr) || cloth;
     if (!cur) { cur = want; nxt = null; }
+    if (replay && stopN === 0) { replay = false; cur = cloth; nxt = null; e = 0; rest = 0; want = S.forms[0].attr ? S.forms[0] : want; }   // 'Working on' clicked: the title forms again
     if (!nxt && want !== cur) { nxt = want; e = 0; rest = 0; }
     if (nxt) { const inside = cur.stop && cur.stop === nxt.stop, dur = cur === cloth ? 7 : inside ? nxt.stop.fast || 1.4 : SLOW; U.amp.value = inside ? nxt.stop.amp || .1 : .34;   /* Cities: slower and more dissolved between cities (Alvaro, 10 Dec) */ e += dt / dur * (nxt !== want ? 2.2 : 1); if (e >= 1 || still.matches) { cur = nxt; nxt = null; e = 0; rest = 0; } }
     else { rest += dt; if (S.hold && rest > S.hold && !still.matches) { let q = idx; do q = (q + 1) % S.forms.length; while (!S.forms[q].attr && q !== idx); idx = q; } }
@@ -5825,6 +5826,8 @@ const JOIN_EMAIL = "";                                           // the team's p
   pin.addEventListener("pointermove", ev => { if (ev.pointerType === "touch") return; const q = pin.getBoundingClientRect(); m.tx = (ev.clientX - q.left) / q.width * 2 - 1; m.ty = 1 - (ev.clientY - q.top) / q.height * 2; if (U.M) U.M.value.set(m.tx, m.ty); over = 1; }); pin.addEventListener("pointerleave", () => { over = 0; });
   const goto = k => { const q = sec.getBoundingClientRect(), top = innerWidth <= 900 ? 0 : 60; scrollTo({ top: scrollY + q.top - top + (q.height - pin.clientHeight) * k / LAST + 2, behavior: still.matches ? "auto" : "smooth" }); };
   document.querySelectorAll(".wx-nav button").forEach(q => q.addEventListener("click", () => goto(STOPS.findIndex(x => x.topic === +q.dataset.topic))));
-  window.WX = { STOPS, U, show(s, i, r = 0) { stopN = s; idx = i || 0; cur = STOPS[s].forms[idx]; nxt = null; e = 0; rest = r; }, get state() { return { stopN, idx, rest, e }; } };   // for testing
+  let replay = false;
+  document.addEventListener("click", ev => { if (ev.target.closest('a[href="#workingon"]')) replay = true; });   // the 'Working on' tab: the title forms again once the page is there (Alvaro, 10 Dec)
+  window.WX = { STOPS, U, replay() { replay = true; }, show(s, i, r = 0) { stopN = s; idx = i || 0; cur = STOPS[s].forms[idx]; nxt = null; e = 0; rest = r; }, get state() { return { stopN, idx, rest, e }; } };   // for testing
 })();
 </script>
