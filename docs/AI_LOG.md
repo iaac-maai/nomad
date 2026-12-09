@@ -191,3 +191,4 @@ engine, see PARKED.md), the metropolitan-area data (Results section), idealista1
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on, Cities: New York centred on Central Park, 1.5 km circle (OSM ODbL) | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on, Cities: Tokyo removed (four cities: Barcelona, Paris, New York, Mumbai) | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on, Cities: order Barcelona, New York, Mumbai, Paris | Kept |
+| 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on, Cities: slower change between cities (2.2 s instead of 0.9 s) with more dissolve | Kept |
