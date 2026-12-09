@@ -192,3 +192,4 @@ engine, see PARKED.md), the metropolitan-area data (Results section), idealista1
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on, Cities: Tokyo removed (four cities: Barcelona, Paris, New York, Mumbai) | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on, Cities: order Barcelona, New York, Mumbai, Paris | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on, Cities: slower change between cities (2.2 s instead of 0.9 s) with more dissolve | Kept |
+| 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on, Cities: underground buildings (e.g. the metro stations under the Étoile in Paris) left out of the city plans; only the Arc de Triomphe stays in the centre | Kept |

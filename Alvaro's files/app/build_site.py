@@ -393,7 +393,9 @@ def cities():
         kx, ky = 111320 * math.cos(math.radians(lat)), 110574
         polys = []
         for e in json.load(open(f, encoding="utf-8"))["elements"]:
-            if "building" not in e.get("tags", {}): continue
+            tg = e.get("tags", {})
+            if "building" not in tg: continue
+            if tg.get("location") == "underground" or str(tg.get("layer", "0")).lstrip("-").isdigit() and int(tg.get("layer", "0")) < 0: continue   # e.g. metro stations under the Étoile
             for g in [e["geometry"]] if "geometry" in e else [m["geometry"] for m in e.get("members", []) if m.get("role") == "outer" and "geometry" in m]:
                 polys.append([((p["lon"] - lon) * kx, (p["lat"] - lat) * ky) for p in g if p])
         c = {"id": cid, "r": r, "m": grid(polys, r)}
