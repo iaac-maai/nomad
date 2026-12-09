@@ -380,7 +380,7 @@ def cities():
             if up >= 3: polys.append([(t["x0"] + x - cx, t["y0"] + y - cy) for x, y in xy[k:k + n]])   # low patio buildings left out: the courtyards show
             k += n
     out.append({"id": "barcelona", "r": r, "x": cx, "y": cy, "m": grid(polys, r)})
-    for cid, lat, lon, r in [("paris", 48.8738, 2.2950, 800), ("newyork_cc", 40.7668, -73.9805, 1200), ("mumbai", 18.9330, 72.8290, 1200), ("tokyo", 35.6593, 139.7006, 650)]:
+    for cid, lat, lon, r in [("paris", 48.8738, 2.2950, 800), ("newyork_cpc", 40.7812, -73.9665, 1500), ("mumbai", 18.9330, 72.8290, 1200), ("tokyo", 35.6593, 139.7006, 650)]:
         f = raw / f"{cid}.json"
         for _ in range(5):
             if f.exists() and f.stat().st_size > 20000: break
