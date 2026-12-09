@@ -5689,7 +5689,7 @@ const JOIN_EMAIL = "";                                           // the team's p
   /* ---- 0. the opening (Alvaro, 10 Dec): NOMAD in points, a dense yellow outline round every letter, the N filled in yellow and the
      rest in faint white; FUTURE below, smaller, a yellow outline only, spaced out to the same width as NOMAD */
   const word = async () => {
-    try { await document.fonts.ready; } catch (x) {}
+    try { await document.fonts.load('800 360px "Inter"'); await document.fonts.ready; } catch (x) {}
     const fam = getComputedStyle(document.documentElement).getPropertyValue("--display").trim() || "Inter, sans-serif";
     const mk = (t, px, sp) => { const c = document.createElement("canvas"), g = c.getContext("2d"), set = () => { g.font = `800 ${px}px ${fam}`; if (sp && "letterSpacing" in g) g.letterSpacing = sp + "px"; };
       set(); const w = Math.ceil(g.measureText(t).width) + 20, h = Math.ceil(px * 1.3); c.width = w; c.height = h; set(); g.fillStyle = "#fff"; g.textBaseline = "middle"; g.fillText(t, 10, h / 2);
@@ -5702,25 +5702,18 @@ const JOIN_EMAIL = "";                                           // the team's p
     const S = 3.5 / A.W, gap = .16, hA = (A.y1 - A.y0) * S, hF = (F.y1 - F.y0) * S * fx, top = (hA + gap + hF) / 2;
     const toA = (x, y) => [(x - A.x0) * S - 1.75, top - (y - A.y0) * S], toF = (x, y) => [(x - F.x0) * S * fx - 1.75, top - hA - gap - (y - F.y0) * S * fx];
     const edge = (T, x, y) => T.on(x, y) && (!T.on(x - 1, y) || !T.on(x + 1, y) || !T.on(x, y - 1) || !T.on(x, y + 1));
-    /* puffy letters of dense points (Alvaro, 10 Dec, after the particle-lettering reference): each letter is inflated from its
-       outline (height from the distance to the edge), lit from the upper left; points are dense where the surface faces the light
-       and thin out on the shaded flanks; a little dust drifts off the edges. Only the front of the volume is drawn */
-    const dist = T => { const W = T.w, H = T.h, d = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) d[y * W + x] = T.on(x, y) ? 1e9 : 0;
-      const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 0 : d[y * W + x];
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (d[i]) d[i] = Math.min(d[i], at(x - 1, y) + 1, at(x, y - 1) + 1, at(x - 1, y - 1) + 1.414, at(x + 1, y - 1) + 1.414); }
-      for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; if (d[i]) d[i] = Math.min(d[i], at(x + 1, y) + 1, at(x, y + 1) + 1, at(x + 1, y + 1) + 1.414, at(x - 1, y + 1) + 1.414); }
-      return d; };
-    const DA_ = dist(A), DF_ = dist(F);
-    return { scale: 1, c: [.12, -.28, 0], gen(k) { const C = [], R = rnd(7);
-      const puff = (T, D, to, px2u, Rpx, dens, wOf) => { const L = [-.55, .62, .56], H = (x, y) => { const d = D[y * T.w + x] || 0, t = Math.min(1, d / Rpx); return Math.sqrt(1 - (1 - t) * (1 - t)) * Rpx; };
-        for (let y = T.y0; y <= T.y1; y++) for (let x = T.x0; x <= T.x1; x++) { if (!T.on(x, y)) continue;
-          const h = H(x, y), gx = (H(x + 1, y) - H(x - 1, y)) / 2, gy = (H(x, y + 1) - H(x, y - 1)) / 2, n = [-gx, gy, 1], nl = Math.hypot(...n), b = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / nl);
-          if (R() > dens * (.18 + .82 * b) / (k * k)) continue;
-          const [u, v] = to(x + R() - .5, y + R() - .5); C.push([u, v, h * px2u * 1.5, wOf(x, b)]);
-          if (h < Rpx * .25 && R() < .05 / k) { const a = R() * TAU, r = R() * .06; C.push([u + r * Math.cos(a), v + r * Math.sin(a), h * px2u * 1.5 * R(), -.7]); } } };   // the dust
-      const mx = D => { let m = 0; for (let i = 0; i < D.length; i++) if (D[i] < 1e8 && D[i] > m) m = D[i]; return m; }, rA = mx(DA_) * .9, rF = mx(DF_) * .9;
-      puff(A, DA_, toA, S, rA, .55, (x, b) => x < nEnd ? .35 + .65 * b : -.55 + .55 * b);            // NOMAD: the N yellow, the rest white
-      puff(F, DF_, toF, S * fx, rF, .9, (x, b) => .1 + .7 * b);                                       // FUTURE: yellow
+    /* sharp letters of dense particles (Alvaro, 10 Dec): Inter 800, the site's typeface; a flat face of dense random particles, a crisp
+       edge, and short solid sides shaded darker; the parts a viewer could not see are not drawn, so nothing shows through */
+    const YAW = .24, TILT = .14, cy = Math.cos(YAW), sy = Math.sin(YAW), ct = Math.cos(TILT), st = Math.sin(TILT);
+    const inA = (u, v) => A.on(Math.round((u + 1.75) / S + A.x0), Math.round(A.y0 + (top - v) / S)), inF = (u, v) => F.on(Math.round((u + 1.75) / (S * fx) + F.x0), Math.round(F.y0 + (top - hA - gap - v) / (S * fx)));
+    const hidden = (u, v, z) => { const X = cy * u + sy * z, Y = ct * v - st * (-sy * u + cy * z), u0 = X / cy, v0 = (Y - st * sy * u0) / ct; return inA(u0, v0) || inF(u0, v0); };
+    return { scale: 1, c: [.12, -.28, 0], gen(k) { const C = [], R = rnd(7), kk = k * k;
+      const letters = (T, to, px, D, wFace, wEdge) => { for (let y = T.y0 - 1; y <= T.y1 + 1; y++) for (let x = T.x0 - 1; x <= T.x1 + 1; x++) { if (!T.on(x, y)) continue;
+          const isE = edge(T, x, y), [u, v] = to(x + R() - .5, y + R() - .5);
+          if (R() < (isE ? 1.6 : .5) / kk) C.push([u, v, 0, isE ? wEdge(x) : wFace(x)]);                       // the face, and its crisp edge
+          if (isE && R() < 1.2 / kk) { const z = R() * D; if (!hidden(u, v, -z)) C.push([u, v, -z, -.62]); } } };   // the sides, darker, only where seen
+      letters(A, toA, S, .2, x => x < nEnd ? .85 : -.18, x => x < nEnd ? 1 : 0);                              // NOMAD: the N yellow
+      letters(F, toF, S * fx, .08, () => .8, () => 1);                                                         // FUTURE: yellow
       return C; } }; };
   const cityPlan = n => async () => {
     const J = await CITYF; if (!J) return null; const c = J.cities[n], G = J.grid, u = Uint8Array.from(atob(c.bits), q => q.charCodeAt(0)), on = (i, j) => i >= 0 && j >= 0 && i < G && j < G && (u[(j * G + i) >> 3] >> (7 - ((j * G + i) & 7))) & 1, cell = 2 / G, hgt = .05;
@@ -5741,7 +5734,7 @@ const JOIN_EMAIL = "";                                           // the team's p
   }
 
   /* ---- the topics along the scroll */
-  const form = (make, yaw, tilt, meta) => ({ make, yaw, tilt, meta }), cloth = { fold: 1, yaw: 0, tilt: .1 };
+  const form = (make, yaw, tilt, meta) => ({ make, yaw, tilt, meta }), cloth = { fold: 0, yaw: 0, tilt: .1 };   /* the start: a wide faint scatter the word gathers from (Alvaro, 10 Dec) */
   const STOPS = [{ topic: -1, forms: [form(word, .24, .14, "")] },
     { topic: 0, forms: [form(facades, -.16, .4, "Av. Diagonal, Barcelona")] },
     { topic: 1, hold: 3.6, fast: 1.5, forms: [form(tatami, .5, .85, "Tatami · Japan"), form(vastu, .5, .85, "Vastu shastra · India"), form(fengshui, .5, .85, "Feng shui · China"), form(majlis, .5, .85, "Majlis · Arabia"), form(riad, .5, .85, "Riad · Morocco")] },
@@ -5784,7 +5777,7 @@ const JOIN_EMAIL = "";                                           // the team's p
   function init() {
     R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false, powerPreference: "high-performance" }); R.setClearColor(0, 0); scene = new THREE.Scene(); cam = new THREE.Camera(); geo = new THREE.BufferGeometry();
     const ROWS = small.matches ? 160 : 260, cols = Math.ceil(N / ROWS), L = []; for (let i = 0; i < N; i++) { const la = 1.28 * (1 - 2 * (Math.floor(i / cols) + .5) / ROWS), a = (i % cols) / cols * TAU - Math.PI; L.push([Math.cos(la) * Math.cos(a), Math.sin(la), Math.cos(la) * Math.sin(a)]); }
-    const Dd = new Float32Array(N * 3), rd = new Float32Array(N), z = new Float32Array(N * 4); arrange(L).forEach((p, i) => { Dd.set(p, i * 3); z.set([p[0], p[1], p[2], -.3], i * 4); rd[i] = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1; }); cloth.attr = new THREE.BufferAttribute(z, 4);
+    const Dd = new Float32Array(N * 3), rd = new Float32Array(N), z = new Float32Array(N * 4); arrange(L).forEach((p, i) => { Dd.set(p, i * 3); const h = q => Math.abs(Math.sin(i * q) * 43758.5453) % 1; z.set([(h(3.1) - .5) * 7, (h(5.7) - .5) * 4, (h(7.3) - .5) * 3, -.82], i * 4); rd[i] = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1; }); cloth.attr = new THREE.BufferAttribute(z, 4);
     geo.setAttribute("position", new THREE.BufferAttribute(Dd, 3)); geo.setAttribute("D", new THREE.BufferAttribute(Dd, 3)); geo.setAttribute("r", new THREE.BufferAttribute(rd, 1)); geo.setAttribute("A", cloth.attr); geo.setAttribute("B", cloth.attr);
     ["e", "t", "fa", "fb", "ps", "asp", "mf", "hy", "shx", "shy", "tilt", "yaw", "zm", "amp", "wx", "wk", "lyA", "lyB"].forEach(k => { U[k] = { value: 0 }; }); U.M = { value: new THREE.Vector2(9, 9) }; U.pal = { value: LAY.map(q => new THREE.Vector3(...[1, 3, 5].map(i => parseInt(q[1].slice(i, i + 2), 16) / 255))) };
     mat = new THREE.RawShaderMaterial({ vertexShader: "precision highp float;" + VS, fragmentShader: FSH, uniforms: U, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }); const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
@@ -5802,7 +5795,7 @@ const JOIN_EMAIL = "";                                           // the team's p
     const S = STOPS[stopN]; let want = S.forms[idx]; if (!want.attr) want = S.forms.find(f => f.attr) || cloth;
     if (!cur) { cur = want; nxt = null; }
     if (!nxt && want !== cur) { nxt = want; e = 0; rest = 0; }
-    if (nxt) { const inside = cur.stop && cur.stop === nxt.stop, dur = inside ? nxt.stop.fast || 1.4 : SLOW; U.amp.value = inside ? nxt.stop.amp || .1 : .34;   /* Cities: slower and more dissolved between cities (Alvaro, 10 Dec) */ e += dt / dur * (nxt !== want ? 2.2 : 1); if (e >= 1 || still.matches) { cur = nxt; nxt = null; e = 0; rest = 0; } }
+    if (nxt) { const inside = cur.stop && cur.stop === nxt.stop, dur = cur === cloth ? 7 : inside ? nxt.stop.fast || 1.4 : SLOW; U.amp.value = inside ? nxt.stop.amp || .1 : .34;   /* Cities: slower and more dissolved between cities (Alvaro, 10 Dec) */ e += dt / dur * (nxt !== want ? 2.2 : 1); if (e >= 1 || still.matches) { cur = nxt; nxt = null; e = 0; rest = 0; } }
     else { rest += dt; if (S.hold && rest > S.hold && !still.matches) { let q = idx; do q = (q + 1) % S.forms.length; while (!S.forms[q].attr && q !== idx); idx = q; } }
     const a = cur, b = nxt || cur, sm = ease(e); if (geo.attributes.A !== a.attr) geo.setAttribute("A", a.attr); if (geo.attributes.B !== b.attr) geo.setAttribute("B", b.attr);
     // the wave on the facades: passes, holds, fades, and again; the layers of Data light up one after another, hold, and again
