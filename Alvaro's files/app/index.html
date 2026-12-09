@@ -5655,7 +5655,14 @@ const JOIN_EMAIL = "";                                           // the team's p
     for (let f = 0; f <= fl; f++) flat(C, -w / 2, -d, w / 2, 0, f * fh, st, f === fl || f === 0 ? 0 : -.2);
     box(C, -w / 2, 0, -d, w / 2, fl * fh, 0, st, 0); for (let x = -w / 2; x <= w / 2 + .01; x += 1.5) seg(C, [x, 0, 0], [x, fl * fh, 0], .8 * k, -.6); for (let z = 0; z >= -d - .01; z -= 1.5) seg(C, [w / 2, 0, z], [w / 2, fl * fh, z], .8 * k, -.6);
     rbox(C, [[-3, -7], [3, -7], [3, -13], [-3, -13]], 0, fl * fh + 2, st, -.1);   // the core
-    homesRow(C, -w / 2, w / 2, -7, 0, fl - 1, fh, fh, st, 31, 5.5, 11); homesRow(C, -w / 2, w / 2, -d, -13, fl - 1, fh, fh, st, 32, 5.5, 11);   // homes on both sides of the corridor, above a ground floor left open
+    /* a few homes only, on the street side, never touching one another (Alvaro, 9 Dec): a 6 m grid, a home takes 1 or 2 bays and 1 or 2 floors (duplex) */
+    const R = rnd(31), used = new Set(), free = (f, i) => !used.has(f + ":" + i);
+    for (let f = 1; f < fl; f++) for (let i = 0; i < 6; i++) {
+      if (R() > .3) continue; const wide = i < 5 && R() < .35, two = f < fl - 1 && R() < .3, cells = [];
+      for (let df = -1; df <= (two ? 2 : 1); df++) for (let di = -1; di <= (wide ? 2 : 1); di++) cells.push([f + df, i + di]);   // the home and a ring of empty bays round it
+      if (!cells.every(([g, j]) => free(g, j))) continue; cells.forEach(([g, j]) => { if (g >= f && g < f + (two ? 2 : 1) && j >= i && j < i + (wide ? 2 : 1)) used.add(g + ":" + j); });
+      cells.forEach(([g, j]) => used.add(g + ":" + j));
+      homeBox(C, -w / 2 + i * 6, f * fh, -7, -w / 2 + (i + (wide ? 2 : 1)) * 6, (f + (two ? 2 : 1)) * fh, 0, st * .8, two); }
     quad(C, [-28, 0, 12], [56, 0, 0], [0, 0, -40], 1.2 * k, -.8); return C; } });
 
   const tower = () => ({ scale: 2.45 / 150, c: [0, 72, 0], gen(k) { const C = [], NF = 44, FH = 3.2, A = 19, B = 10, core = 4, st = .7 * k;   // like Karlatornet: a slab that turns a quarter as it rises
