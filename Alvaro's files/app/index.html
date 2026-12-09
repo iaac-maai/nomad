@@ -1862,7 +1862,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <tbody>
       <tr class="src-g"><th colspan="3">Step 6 · Green spaces</th></tr>
       <tr><td>Public green spaces, walking bands, small gardens, trees, bike lanes</td><td>Ajuntament de Barcelona, Open Data BCN: <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/espais-verds-publics" target="_blank" rel="noopener">espais verds públics</a> and <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/proximitat-espais-verds" target="_blank" rel="noopener">proximitat</a> (2019), <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/culturailleure-parcsjardins" target="_blank" rel="noopener">parks and gardens</a>, <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/np-jardins-interiors-illa" target="_blank" rel="noopener">block-interior gardens</a>, <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/arbrat-viari" target="_blank" rel="noopener">trees</a> (2026), <a href="https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carril-bici" target="_blank" rel="noopener">bike lanes</a> (Nov 2026)</td><td>CC BY 4.0</td></tr>
-      <tr><td>Streets and paths; parks, gardens, woods, beaches, Collserola; the plans of Paris, New York, Mumbai and Tokyo in Working on</td><td><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, via Overpass, 28 Nov 2026</td><td>ODbL</td></tr>
+      <tr><td>Streets and paths; parks, gardens, woods, beaches, Collserola; the plans of Paris, New York and Mumbai in Working on</td><td><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, via Overpass, 28 Nov 2026</td><td>ODbL</td></tr>
       <tr><td>The grade (A to D)</td><td>WHO Europe, <i>Urban green spaces and health</i> (2016): 0.5 ha within 300 m; Konijnendijk 2023, the 3-30-300 rule; European Commission, <i>A walk to the park</i> (2018): a 10-minute walk. Combining them, and walking at 4 km/h and biking at 15 km/h along streets, are NOMAD's choices</td><td>cited</td></tr>
       <tr class="src-g"><th colspan="3">Step 7 · Housing prices</th></tr>
       <tr><td>Rent of new contracts by district and barri, 2000 to 2026</td><td>Generalitat de Catalunya, Secretaria d'Habitatge, from INCASÒL deposits: <a href="https://habitatge.gencat.cat/ca/dades/indicadors_estadistiques/estadistiques_de_construccio_i_mercat_immobiliari/mercat_de_lloguer/lloguers-barcelona-per-districtes-i-barris/" target="_blank" rel="noopener">Lloguers Barcelona per districtes i barris</a></td><td>not checked yet</td></tr>
@@ -5508,7 +5508,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
 
 /* ---------- Research, 'Working on' (Alvaro, 8 Dec): one cloud of fine points. Each topic has one or more forms; the points dissolve and
    settle into the next one, slowly between topics and fast inside one. Real data: four approved facades of Av. Diagonal, the plans
-   of five cities (data/cities.json, build_site.py cities) and NOMAD's city layers. Drawn by us: the five ways of laying out the same
+   of four cities (data/cities.json, build_site.py cities) and NOMAD's city layers. Drawn by us: the five ways of laying out the same
    room and the six buildings of Scale. White points, yellow for what matters; only Data uses five colours. ---------- */
 const JOIN_EMAIL = "";                                           // the team's public address (empty: the email opens without a recipient)
 (function workingOn() {
@@ -5710,7 +5710,7 @@ const JOIN_EMAIL = "";                                           // the team's p
     { topic: 0, forms: [form(facades, -.16, .4, "Av. Diagonal, Barcelona")] },
     { topic: 1, hold: 3.6, fast: 1.5, forms: [form(tatami, .5, .85, "Tatami · Japan"), form(vastu, .5, .85, "Vastu shastra · India"), form(fengshui, .5, .85, "Feng shui · China"), form(majlis, .5, .85, "Majlis · Arabia"), form(riad, .5, .85, "Riad · Morocco")] },
     { topic: 2, hold: 2.8, fast: 1.7, forms: [form(shop, -.45, .3, "Shop"), form(warehouse, -.55, .5, "Warehouse"), form(industrial, -.4, .55, "Industrial block"), form(office, -.55, .3, "Office building"), form(tower, -.4, .18, "Skyscraper")] },
-    { topic: 3, hold: 2.1, fast: .9, zoom: 1.3, forms: [form(cityPlan(0), -.25, .82, "Barcelona"), form(cityPlan(1), -.1, .82, "Paris"), form(cityPlan(2), -.2, .82, "New York"), form(cityPlan(3), 0, .82, "Mumbai"), form(cityPlan(4), -.2, .82, "Tokyo")] },
+    { topic: 3, hold: 2.1, fast: .9, zoom: 1.3, forms: [form(cityPlan(0), -.25, .82, "Barcelona"), form(cityPlan(1), -.1, .82, "Paris"), form(cityPlan(2), -.2, .82, "New York"), form(cityPlan(3), 0, .82, "Mumbai")] },
     { topic: 4, forms: [form(data, .08, .66)] }];
   const SLOW = 3.2, LAST = STOPS.length - 1, FAC1 = STOPS[1].forms[0], DAT = STOPS[5].forms[0];
   STOPS.forEach(s => s.forms.forEach(f => { f.stop = s; }));

@@ -10,7 +10,7 @@
   .venv/Scripts/python "Alvaro's files/app/build_site.py" footprints  the 2D map's buildings: data/footprints/f_<x>_<y>.json,
                                                    one outline per building (its parts merged, light wells filled), from
                                                    the 3D city's tiles; needs shapely
-  .venv/Scripts/python "Alvaro's files/app/build_site.py" cities      Research, 'Working on': data/cities.json, the plans of five
+  .venv/Scripts/python "Alvaro's files/app/build_site.py" cities      Research, 'Working on': data/cities.json, the plans of four
                                                    cities inside a circle as a 400 x 400 grid of built / not built: Barcelona from
                                                    the 3D city's tiles, the others from OpenStreetMap (ODbL), downloaded once into
                                                    Alvaro's files/0_shared_input/osm_cities/ (local, never committed); needs shapely
@@ -380,7 +380,7 @@ def cities():
             if up >= 3: polys.append([(t["x0"] + x - cx, t["y0"] + y - cy) for x, y in xy[k:k + n]])   # low patio buildings left out: the courtyards show
             k += n
     out.append({"id": "barcelona", "r": r, "x": cx, "y": cy, "m": grid(polys, r)})
-    for cid, lat, lon, r in [("paris", 48.8738, 2.2950, 800), ("newyork_cpc", 40.7812, -73.9665, 1500), ("mumbai", 18.9330, 72.8290, 1200), ("tokyo", 35.6593, 139.7006, 650)]:
+    for cid, lat, lon, r in [("paris", 48.8738, 2.2950, 800), ("newyork_cpc", 40.7812, -73.9665, 1500), ("mumbai", 18.9330, 72.8290, 1200)]:
         f = raw / f"{cid}.json"
         for _ in range(5):
             if f.exists() and f.stat().st_size > 20000: break

@@ -189,3 +189,4 @@ engine, see PARKED.md), the metropolitan-area data (Results section), idealista1
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on, Cities: New York back to the first view (from Columbus Circle, Central Park coming in from the right), widened from 950 m to 1.2 km; park outline kept (OSM ODbL) | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on, Cities: Central Park's yellow outline removed | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on, Cities: New York centred on Central Park, 1.5 km circle (OSM ODbL) | Kept |
+| 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Research, Working on, Cities: Tokyo removed (four cities: Barcelona, Paris, New York, Mumbai) | Kept |
