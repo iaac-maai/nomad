@@ -5686,6 +5686,27 @@ const JOIN_EMAIL = "";                                           // the team's p
     for (let r = 26; r < 52; r += 3) ring(C, 0, 0, 0, r, m * 2.4, -.78); return C; } }; };
   /* ---- 4. cities: the same circle, five famous plans */
   const CITYF = fetch("data/cities.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  /* ---- 0. the opening (Alvaro, 10 Dec): NOMAD in points, a dense yellow outline round every letter, the N filled in yellow and the
+     rest in faint white; FUTURE below, smaller, a yellow outline only, spaced out to the same width as NOMAD */
+  const word = async () => {
+    try { await document.fonts.ready; } catch (x) {}
+    const fam = getComputedStyle(document.documentElement).getPropertyValue("--display").trim() || "Inter, sans-serif";
+    const mk = (t, px, sp) => { const c = document.createElement("canvas"), g = c.getContext("2d"), set = () => { g.font = `800 ${px}px ${fam}`; if (sp && "letterSpacing" in g) g.letterSpacing = sp + "px"; };
+      set(); const w = Math.ceil(g.measureText(t).width) + 20, h = Math.ceil(px * 1.3); c.width = w; c.height = h; set(); g.fillStyle = "#fff"; g.textBaseline = "middle"; g.fillText(t, 10, h / 2);
+      const a = g.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && a[(y * w + x) * 4 + 3] > 127;
+      let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      return { w, h, on, x0, x1, y0, y1, W: x1 - x0 + 1 }; };
+    const A = mk("NOMAD", 360); let F = mk("FUTURE", 110); const sp = (A.W - F.W) / 5, sx = "letterSpacing" in document.createElement("canvas").getContext("2d") ? 1 : 0;
+    if (sx) F = mk("FUTURE", 110, sp); const fx = A.W / F.W;                           // without letterSpacing support FUTURE is stretched instead
+    let nEnd = A.x0; while (nEnd < A.x1) { let ink = false; for (let y = A.y0; y <= A.y1 && !ink; y++) ink = A.on(nEnd, y); if (!ink && nEnd > A.x0 + 10) break; nEnd++; }   // where the N ends
+    const S = 2.5 / A.W, gap = .12, hA = (A.y1 - A.y0) * S, hF = (F.y1 - F.y0) * S * fx, top = (hA + gap + hF) / 2;
+    const toA = (x, y) => [(x - A.x0) * S - 1.25, top - (y - A.y0) * S], toF = (x, y) => [(x - F.x0) * S * fx - 1.25, top - hA - gap - (y - F.y0) * S * fx];
+    const edge = (T, x, y) => T.on(x, y) && (!T.on(x - 1, y) || !T.on(x + 1, y) || !T.on(x, y - 1) || !T.on(x, y + 1));
+    return { scale: 1, c: [0, 0, 0], gen(k) { const C = [], g = Math.max(1, Math.round(2.6 * k)), ek = Math.max(1, Math.round(k * .8));
+      for (let y = A.y0; y <= A.y1; y += g) for (let x = A.x0; x <= A.x1; x += g) if (A.on(x, y) && !edge(A, x, y)) { const [u, v] = toA(x, y); C.push([u, v, 0, x < nEnd ? 1 : -.5]); }   // the fill: N yellow, OMAD faint
+      let i = 0; for (let y = A.y0 - 1; y <= A.y1 + 1; y++) for (let x = A.x0 - 1; x <= A.x1 + 1; x++) if (edge(A, x, y) && i++ % ek === 0) { const [u, v] = toA(x, y); C.push([u, v, .02, 1]); }   // NOMAD's outline
+      i = 0; for (let y = F.y0 - 1; y <= F.y1 + 1; y++) for (let x = F.x0 - 1; x <= F.x1 + 1; x++) if (edge(F, x, y) && i++ % ek === 0) { const [u, v] = toF(x, y); C.push([u, v, .02, 1]); }   // FUTURE's outline
+      return C; } }; };
   const cityPlan = n => async () => {
     const J = await CITYF; if (!J) return null; const c = J.cities[n], G = J.grid, u = Uint8Array.from(atob(c.bits), q => q.charCodeAt(0)), on = (i, j) => i >= 0 && j >= 0 && i < G && j < G && (u[(j * G + i) >> 3] >> (7 - ((j * G + i) & 7))) & 1, cell = 2 / G, hgt = .05;
     const yes = c.x ? P.filter(r => r.x && Math.hypot(r.x - c.x, r.y - c.y) < c.r && ansKey(r) === "candidate").map(r => [(r.x - c.x) / c.r, -(r.y - c.y) / c.r]) : [];
@@ -5706,7 +5727,7 @@ const JOIN_EMAIL = "";                                           // the team's p
 
   /* ---- the topics along the scroll */
   const form = (make, yaw, tilt, meta) => ({ make, yaw, tilt, meta }), cloth = { fold: 1, yaw: 0, tilt: .1 };
-  const STOPS = [{ topic: -1, forms: [cloth] },
+  const STOPS = [{ topic: -1, forms: [form(word, 0, .06, "")] },
     { topic: 0, forms: [form(facades, -.16, .4, "Av. Diagonal, Barcelona")] },
     { topic: 1, hold: 3.6, fast: 1.5, forms: [form(tatami, .5, .85, "Tatami · Japan"), form(vastu, .5, .85, "Vastu shastra · India"), form(fengshui, .5, .85, "Feng shui · China"), form(majlis, .5, .85, "Majlis · Arabia"), form(riad, .5, .85, "Riad · Morocco")] },
     { topic: 2, hold: 2.8, fast: 1.7, forms: [form(shop, -.45, .3, "Shop"), form(warehouse, -.55, .5, "Warehouse"), form(industrial, -.4, .55, "Industrial block"), form(office, -.55, .3, "Office building"), form(tower, -.4, .18, "Skyscraper")] },
