@@ -5562,7 +5562,8 @@ const JOIN_EMAIL = "";                                           // the team's p
       op.forEach(o => { const [a, b, y0, y1] = [o[2], o[3], o[4], o[5]], d = -.6; loop(C, [P0(a, y0, 0), P0(b, y0, 0), P0(b, y1, 0), P0(a, y1, 0)], .1 * k, 2); if (shops) return; loop(C, [P0(a, y0, d), P0(b, y0, d), P0(b, y1, d), P0(a, y1, d)], .24 * k, 2); seg(C, P0((a + b) / 2, y0, d), P0((a + b) / 2, y1, d), .18 * k, 2); });
       if (!shops) F.ops.filter(o => o[1] === "balcony").forEach(o => { const [a, b, y0, y1] = [o[2], o[3], o[4], o[5]], d = .9; loop(C, [P0(a, y0, 0), P0(b, y0, 0), P0(b, y0, d), P0(a, y0, d)], .15 * k, -.1); seg(C, P0(a, y1, d), P0(b, y1, d), .13 * k, -.05); for (let u = a; u <= b + .01; u += .33) seg(C, P0(u, y0, d), P0(u, y1, d), .2 * k, -.45); });
       [0, w].forEach(u => { const nb = u ? L[i + 1] : L[i - 1], from = nb ? Math.min(nb.h, h) : 0; if (from < h) { quad(C, P0(u, from, 0), [0, 0, -dp], [0, h - from, 0], .6 * k, -.7); loop(C, [P0(u, from, 0), P0(u, from, -dp), P0(u, h, -dp), P0(u, h, 0)], .2 * k, -.3); } }); });
-      if (shops) { const mid = L.map((F, i) => Math.abs(off[i] + F.w / 2 - tot / 2)), i = mid.indexOf(Math.min(...mid)), F = L[i], X = off[i] + F.w * .3, gf = F.lines[1] || 4.5; box(C, X, 0, -9, X + F.w * .4, gf - .35, -.25, .1 * k, 1); }   // the opening page: one shop, in the middle building
+      if (shops) { const mid = L.map((F, i) => Math.abs(off[i] + F.w / 2 - tot / 2)), i = mid.indexOf(Math.min(...mid)), F = L[i], X = off[i] + F.w * .3, gf = F.lines[1] || 4.5; const W = F.w * .4, H = gf - .35; box(C, X, 0, -9, X + W, H, -.25, .1 * k, 1);   // the opening page: one shop, in the middle building
+        [[[X, 0, -.25], [W, 0, 0], [0, H, 0]], [[X, H, -9], [W, 0, 0], [0, 0, 8.75]], [[X, 0, -9], [0, 0, 8.75], [0, H, 0]], [[X + W, 0, -9], [0, 0, 8.75], [0, H, 0]]].forEach(([o, u, v]) => quad(C, o, u, v, .22 * k, 3)); }   // its faces, filled on hover (weight 3)
       if (!shops) quad(C, [-5, 0, 13], [tot + 10, 0, 0], [0, 0, -12.5], 1 * k, -.78); return C; } };
   }
 
@@ -5857,10 +5858,10 @@ const JOIN_EMAIL = "";                                           // the team's p
    from Future, in the same points, each on a disk of yellow points. They float on the page (no circle), turn towards the cursor,
    and on hover a yellow line follows the drawing's contour (the points rendered to a texture, then a ring just outside them) ---------- */
 (() => {
-  const VS = `attribute float w;uniform float yaw,tilt,zm,dpr;varying vec4 c;
+  const VS = `attribute float w;uniform float yaw,tilt,zm,dpr,hov;varying vec4 c;
     void main(){vec3 p=position;float ca=cos(yaw),sa=sin(yaw);p.xz=vec2(ca*p.x+sa*p.z,-sa*p.x+ca*p.z);float ct=cos(tilt),st=sin(tilt);p.yz=vec2(ct*p.y-st*p.z,st*p.y+ct*p.z);
       float z=4.2-p.z;gl_Position=vec4(p.xy*2.6*zm/z,0.,1.);vec3 WH=vec3(.925,.93,.91),YE=vec3(.898,1.,0.);
-      c=w>1.5?vec4(WH,.8):w<-.99?vec4(WH,0.):w<0.?vec4(WH,1.+w):vec4(mix(WH,YE,w),1.);gl_PointSize=1.6*dpr*(4.2/z);}`;   /* 2 = a facade's openings: white here */
+      float sz=1.;c=w>3.5?vec4(YE,1.):w>2.5?vec4(YE,.34*hov):w>1.5?vec4(WH,.8):w<-.99?vec4(WH,0.):w<0.?vec4(WH,1.+w):vec4(mix(WH,YE,w),1.);if(w>3.5)sz=1.3+3.4*hov;gl_PointSize=1.6*dpr*(4.2/z)*sz;}`;   /* 2 = a facade's openings (white here); 3 = the shop's faces, shown on hover; 4 = the city's empty shops, bigger on hover */
   const FS = `precision mediump float;varying vec4 c;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.25,d)*c.a;if(a<.01)discard;gl_FragColor=vec4(c.rgb*a,a);}`;
   /* the contour: 'near' = the most ink within r1 (fills the gaps between points), 'far' = within r2; the line is far minus near */
   const QV = `varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;
@@ -5876,11 +5877,12 @@ const JOIN_EMAIL = "";                                           // the team's p
   const mouse = { x: 0, y: 0 }; addEventListener("pointermove", e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
   const orb = async (id, make, opt) => {
     const btn = $(id), cv = btn && btn.querySelector("canvas"); if (!cv || !window.THREE) return;
-    const o = await make(); if (!o) return; const pts = o.gen(1).map(p => [(p[0] - o.c[0]) * o.scale, (p[1] - o.c[1]) * o.scale, (p[2] - o.c[2]) * o.scale, p[3]]);
+    const o = await make(); if (!o) return; let pts = o.gen(1).map(p => [(p[0] - o.c[0]) * o.scale, (p[1] - o.c[1]) * o.scale, (p[2] - o.c[2]) * o.scale, p[3]]);
+    if (opt.dots) { const seen = new Set(); pts = pts.filter(p => { if (p[3] !== 1) return true; const key = p[0].toFixed(4) + "," + p[2].toFixed(4); if (seen.has(key)) return false; seen.add(key); p[3] = 4; return true; }); }   // the city's empty shops: one dot each (not a stick), growing on hover
     
     const pos = new Float32Array(pts.length * 3), w = new Float32Array(pts.length); pts.forEach((p, i) => { pos.set([p[0], p[1] - opt.lift, p[2]], i * 3); w[i] = p[3]; });
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("w", new THREE.BufferAttribute(w, 1));
-    const dpr = Math.min(2, devicePixelRatio || 1), U = { yaw: { value: opt.yaw }, tilt: { value: opt.tilt }, zm: { value: opt.zm }, dpr: { value: dpr } };
+    const dpr = Math.min(2, devicePixelRatio || 1), U = { yaw: { value: opt.yaw }, tilt: { value: opt.tilt }, zm: { value: opt.zm }, dpr: { value: dpr }, hov: { value: 0 } };
     const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false, premultipliedAlpha: true }), cam = new THREE.Camera();
     const sc = new THREE.Scene(); sc.add(new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, transparent: true, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })));
     let rt = null, r1 = null, r2 = null; const QU = { tx: { value: null }, sh: { value: null }, px: { value: new THREE.Vector2() }, hov: { value: 0 } };
@@ -5894,7 +5896,7 @@ const JOIN_EMAIL = "";                                           // the team's p
       if (cv.width !== n) { R.setPixelRatio(dpr); R.setSize(s, s, false); [rt, r1, r2].forEach(t => t && t.dispose()); rt = new THREE.WebGLRenderTarget(n, n); r1 = new THREE.WebGLRenderTarget(n, n); r2 = new THREE.WebGLRenderTarget(n, n); QU.tx.value = rt.texture; QU.sh.value = r2.texture; QU.px.value.set(1 / n, 1 / n); }
       const b = cv.getBoundingClientRect(), mx = Math.max(-1, Math.min(1, (mouse.x - b.left - b.width / 2) / (innerWidth / 2))), my = Math.max(-1, Math.min(1, (mouse.y - b.top - b.height / 2) / (innerHeight / 2)));
       const k = still.matches ? 1 : 1 - Math.exp(-dt * 3); yaw += (opt.yaw + mx * .7 - yaw) * k; tilt += (opt.tilt + my * .22 - tilt) * k; U.yaw.value = yaw; U.tilt.value = tilt;   // it turns towards the cursor
-      QU.hov.value += ((over ? 1 : 0) - QU.hov.value) * (still.matches ? 1 : Math.min(1, dt * 8));
+      QU.hov.value += ((over ? 1 : 0) - QU.hov.value) * (still.matches ? 1 : Math.min(1, dt * 8)); U.hov.value = QU.hov.value;
       R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); R.render(sc, cam);
       if (QU.hov.value > .01) { const big = 20 * dpr; MU.tx.value = rt.texture; MU.R.value = big; MU.mode.value = 0; R.setRenderTarget(r1); R.clear(); R.render(ms, cam);   // grow
         MU.tx.value = r1.texture; MU.R.value = big * .85; MU.mode.value = 1; R.setRenderTarget(r2); R.clear(); R.render(ms, cam); }                                  // shrink: one closed shape
@@ -5902,6 +5904,6 @@ const JOIN_EMAIL = "";                                           // the team's p
     requestAnimationFrame(frame);
   };
   const wait = () => new Promise(ok => { const k = () => window.WX && window.WX.forms && typeof P !== "undefined" && P ? ok() : setTimeout(k, 200); k(); });
-  wait().then(() => { orb("#lorb-shop", window.WX.forms.facades, { yaw: -.35, tilt: .3, zm: 1.15, disk: 0, lift: 0 }); orb("#lorb-city", window.WX.forms.cityPlan(0), { yaw: -.25, tilt: .9, zm: 1, disk: 0, lift: 0 }); });
+  wait().then(() => { orb("#lorb-shop", window.WX.forms.facades, { yaw: -.35, tilt: .3, zm: 1.15, disk: 0, lift: 0 }); orb("#lorb-city", window.WX.forms.cityPlan(0), { yaw: -.25, tilt: .9, zm: 1, disk: 0, lift: 0, dots: true }); });
 })();
 </script>
