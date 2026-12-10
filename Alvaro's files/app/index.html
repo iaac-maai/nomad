@@ -812,7 +812,7 @@ body:not(.landing-on) .landing { display: none }
 .ld-t small { display: block; margin-top: 14px; font: 600 14px var(--mono); letter-spacing: .5em; text-transform: uppercase; color: var(--neon) }
 .ld-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 72px); margin-top: clamp(28px, 6vh, 60px) }
 .ld-side { display: grid; justify-items: center; align-content: start; gap: 22px }
-.ld-orb { all: unset; box-sizing: border-box; cursor: pointer; width: min(540px, 46vw); aspect-ratio: 1; margin: -70px 0 -80px }   /* no circle: the drawing floats on the page (Alvaro, 10 Dec) */
+.ld-orb { all: unset; box-sizing: border-box; cursor: pointer; width: min(540px, 46vw); aspect-ratio: 1; margin: -70px 0 -150px }   /* lower: the drawing runs behind the fields */   /* no circle: the drawing floats on the page (Alvaro, 10 Dec) */
 .ld-orb:focus-visible { outline: 2px solid var(--neon); outline-offset: 4px; border-radius: 50% }
 .ld-orb canvas { display: block; width: 100%; height: 100%; pointer-events: none }
 .ld-go { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 8px; width: min(420px, 100%) } .ld-go input { flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: #0b0c0b; color: var(--ink); font: 16px var(--body) }
@@ -5858,9 +5858,9 @@ const JOIN_EMAIL = "";                                           // the team's p
    from Future, in the same points, each on a disk of yellow points. They float on the page (no circle), turn towards the cursor,
    and on hover a yellow line follows the drawing's contour (the points rendered to a texture, then a ring just outside them) ---------- */
 (() => {
-  const VS = `attribute float w;uniform float yaw,tilt,zm,dpr,hov;varying vec4 c;
+  const VS = `attribute float w;uniform float yaw,tilt,zm,dpr,hov,dy;varying vec4 c;
     void main(){vec3 p=position;float ca=cos(yaw),sa=sin(yaw);p.xz=vec2(ca*p.x+sa*p.z,-sa*p.x+ca*p.z);float ct=cos(tilt),st=sin(tilt);p.yz=vec2(ct*p.y-st*p.z,st*p.y+ct*p.z);
-      float z=4.2-p.z;gl_Position=vec4(p.xy*2.6*zm/z,0.,1.);vec3 WH=vec3(.925,.93,.91),YE=vec3(.898,1.,0.);
+      float z=4.2-p.z;gl_Position=vec4(p.xy*2.6*zm/z+vec2(0.,dy),0.,1.);vec3 WH=vec3(.925,.93,.91),YE=vec3(.898,1.,0.);
       float sz=1.;c=w>3.5?vec4(YE,1.):w>2.5?vec4(YE,.34*hov):w>1.5?vec4(WH,.8):w<-.99?vec4(WH,0.):w<0.?vec4(WH,1.+w):vec4(mix(WH,YE,w),1.);if(w>3.5)sz=1.3+3.4*hov;gl_PointSize=1.6*dpr*(4.2/z)*sz;}`;   /* 2 = a facade's openings (white here); 3 = the shop's faces, shown on hover; 4 = the city's empty shops, bigger on hover */
   const FS = `precision mediump float;varying vec4 c;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.25,d)*c.a;if(a<.01)discard;gl_FragColor=vec4(c.rgb*a,a);}`;
   /* the contour: 'near' = the most ink within r1 (fills the gaps between points), 'far' = within r2; the line is far minus near */
@@ -5870,8 +5870,10 @@ const JOIN_EMAIL = "";                                           // the team's p
   const MF = `precision mediump float;varying vec2 v;uniform sampler2D tx;uniform vec2 px;uniform float R,mode;
     void main(){float m=texture2D(tx,v).a;m=mode>.5?step(.5,m):step(.02,m);for(int j=1;j<=4;j++){float r=R*float(j)/4.;for(int i=0;i<24;i++){float a=float(i)*.261799;float q=texture2D(tx,v+vec2(cos(a),sin(a))*px*r).a;
       if(mode<.5)m=max(m,step(.02,q));else m=min(m,step(.5,q));}}gl_FragColor=vec4(m);}`;
+  const BF = `precision mediump float;varying vec2 v;uniform sampler2D tx;uniform vec2 px;uniform float R;   /* smooths the closed shape, so its edge is a clean curve, not the dots' bumps */
+    void main(){float m=texture2D(tx,v).a,n=1.;for(int j=1;j<=3;j++){float r=R*float(j)/3.;for(int i=0;i<16;i++){float a=float(i)*.3927+float(j);m+=texture2D(tx,v+vec2(cos(a),sin(a))*px*r).a;n+=1.;}}gl_FragColor=vec4(m/n);}`;
   const QF = `precision mediump float;varying vec2 v;uniform sampler2D tx,sh;uniform vec2 px;uniform float hov;
-    void main(){vec4 s=texture2D(tx,v);float o=0.;if(hov>.01){float i=texture2D(sh,v).a,d=i;for(int k=0;k<16;k++){float a=float(k)*.3927;d=max(d,texture2D(sh,v+vec2(cos(a),sin(a))*px*2.5).a);}o=clamp(d-i,0.,1.)*hov;}
+    void main(){vec4 s=texture2D(tx,v);float o=0.;if(hov>.01){float i=smoothstep(.42,.58,texture2D(sh,v).a),d=i;for(int k=0;k<16;k++){float a=float(k)*.3927;d=max(d,smoothstep(.42,.58,texture2D(sh,v+vec2(cos(a),sin(a))*px*2.2).a));}o=clamp(d-i,0.,1.)*hov;}
       gl_FragColor=vec4(s.rgb*(1.-o)+vec3(.898,1.,0.)*o,max(s.a,o));}`;
   const disk = (C, y, r, st) => { for (let rr = st; rr <= r; rr += st) { const n = Math.max(8, Math.round(2 * Math.PI * rr / st)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n + rr; C.push([rr * Math.cos(a), y, rr * Math.sin(a), 1]); } } };
   const mouse = { x: 0, y: 0 }; addEventListener("pointermove", e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
@@ -5882,24 +5884,29 @@ const JOIN_EMAIL = "";                                           // the team's p
     
     const pos = new Float32Array(pts.length * 3), w = new Float32Array(pts.length); pts.forEach((p, i) => { pos.set([p[0], p[1] - opt.lift, p[2]], i * 3); w[i] = p[3]; });
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("w", new THREE.BufferAttribute(w, 1));
-    const dpr = Math.min(2, devicePixelRatio || 1), U = { yaw: { value: opt.yaw }, tilt: { value: opt.tilt }, zm: { value: opt.zm }, dpr: { value: dpr }, hov: { value: 0 } };
+    const dpr = Math.min(2, devicePixelRatio || 1), U = { yaw: { value: opt.yaw }, tilt: { value: opt.tilt }, zm: { value: opt.zm }, dpr: { value: dpr }, hov: { value: 0 }, dy: { value: 0 } };
+    { const ca = Math.cos(opt.yaw), sa = Math.sin(opt.yaw), ct = Math.cos(opt.tilt), st = Math.sin(opt.tilt); let lo = 9, hi = -9;   // centre the drawing's height on the same line as the other one
+      for (let i = 0; i < pos.length; i += 3) { if (w[i / 3] < -.99) continue; const x = pos[i], y = pos[i + 1], z0 = pos[i + 2], zz = -sa * x + ca * z0, yy = ct * y - st * zz, z = 4.2 - (st * y + ct * zz), q = yy * 2.6 * opt.zm / z; if (q < lo) lo = q; if (q > hi) hi = q; }
+      U.dy.value = -.12 - (lo + hi) / 2; }
     const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false, premultipliedAlpha: true }), cam = new THREE.Camera();
     const sc = new THREE.Scene(); sc.add(new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, transparent: true, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })));
     let rt = null, r1 = null, r2 = null; const QU = { tx: { value: null }, sh: { value: null }, px: { value: new THREE.Vector2() }, hov: { value: 0 } };
     const MU = { tx: { value: null }, px: QU.px, R: { value: 14 }, mode: { value: 0 } }, ms = new THREE.Scene();
     ms.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: QV, fragmentShader: MF, uniforms: MU, depthTest: false })));
+    const BU = { tx: { value: null }, px: QU.px, R: { value: 6 } }, bs = new THREE.Scene(); bs.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: QV, fragmentShader: BF, uniforms: BU, depthTest: false })));
     const qs = new THREE.Scene(); qs.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: QV, fragmentShader: QF, uniforms: QU, transparent: true, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })));
     let over = false, yaw = opt.yaw, tilt = opt.tilt; btn.addEventListener("pointerenter", () => { over = true; }); btn.addEventListener("pointerleave", () => { over = false; });
     const still = matchMedia("(prefers-reduced-motion: reduce)"); let last = 0;
     const frame = tm => { requestAnimationFrame(frame); if (!document.body.classList.contains("landing-on")) return; const dt = Math.min(.05, (tm - last) / 1000 || .016); last = tm;
       const s = cv.clientWidth, n = Math.round(s * dpr); if (!s) return;
-      if (cv.width !== n) { R.setPixelRatio(dpr); R.setSize(s, s, false); [rt, r1, r2].forEach(t => t && t.dispose()); rt = new THREE.WebGLRenderTarget(n, n); r1 = new THREE.WebGLRenderTarget(n, n); r2 = new THREE.WebGLRenderTarget(n, n); QU.tx.value = rt.texture; QU.sh.value = r2.texture; QU.px.value.set(1 / n, 1 / n); }
+      if (cv.width !== n) { R.setPixelRatio(dpr); R.setSize(s, s, false); [rt, r1, r2].forEach(t => t && t.dispose()); rt = new THREE.WebGLRenderTarget(n, n); r1 = new THREE.WebGLRenderTarget(n, n); r2 = new THREE.WebGLRenderTarget(n, n); QU.tx.value = rt.texture; QU.sh.value = r1.texture; QU.px.value.set(1 / n, 1 / n); }
       const b = cv.getBoundingClientRect(), mx = Math.max(-1, Math.min(1, (mouse.x - b.left - b.width / 2) / (innerWidth / 2))), my = Math.max(-1, Math.min(1, (mouse.y - b.top - b.height / 2) / (innerHeight / 2)));
       const k = still.matches ? 1 : 1 - Math.exp(-dt * 3); yaw += (opt.yaw + mx * .7 - yaw) * k; tilt += (opt.tilt + my * .22 - tilt) * k; U.yaw.value = yaw; U.tilt.value = tilt;   // it turns towards the cursor
       QU.hov.value += ((over ? 1 : 0) - QU.hov.value) * (still.matches ? 1 : Math.min(1, dt * 8)); U.hov.value = QU.hov.value;
       R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); R.render(sc, cam);
       if (QU.hov.value > .01) { const big = 20 * dpr; MU.tx.value = rt.texture; MU.R.value = big; MU.mode.value = 0; R.setRenderTarget(r1); R.clear(); R.render(ms, cam);   // grow
-        MU.tx.value = r1.texture; MU.R.value = big * .85; MU.mode.value = 1; R.setRenderTarget(r2); R.clear(); R.render(ms, cam); }                                  // shrink: one closed shape
+        MU.tx.value = r1.texture; MU.R.value = big * .85; MU.mode.value = 1; R.setRenderTarget(r2); R.clear(); R.render(ms, cam);                                     // shrink: one closed shape
+        BU.tx.value = r2.texture; BU.R.value = 5 * dpr; R.setRenderTarget(r1); R.clear(); R.render(bs, cam); }                                                    // smooth it: a crisp edge
       R.setRenderTarget(null); R.clear(); R.render(qs, cam); };
     requestAnimationFrame(frame);
   };
