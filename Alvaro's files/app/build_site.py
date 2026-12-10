@@ -10,10 +10,16 @@
   .venv/Scripts/python "Alvaro's files/app/build_site.py" footprints  the 2D map's buildings: data/footprints/f_<x>_<y>.json,
                                                    one outline per building (its parts merged, light wells filled), from
                                                    the 3D city's tiles; needs shapely
-  .venv/Scripts/python "Alvaro's files/app/build_site.py" cities      Research, 'Working on': data/cities.json, the plans of five
+  .venv/Scripts/python "Alvaro's files/app/build_site.py" cities      Research, 'Working on': data/cities.json, the plans of four
                                                    cities inside a circle as a 400 x 400 grid of built / not built: Barcelona from
                                                    the 3D city's tiles, the others from OpenStreetMap (ODbL), downloaded once into
                                                    Alvaro's files/0_shared_input/osm_cities/ (local, never committed); needs shapely
+  .venv/Scripts/python "Alvaro's files/app/build_site.py" noise       the 2D map's noise layer (Explore, 'Noise against the street's
+                                                   target'): data/noise_map.png, every facade of the Strategic Noise Map 2017
+                                                   (Ajuntament de Barcelona, Open Data BCN, CC BY 4.0) by night level Ln in 5 dB
+                                                   steps: data/noise_map.png (4 m a pixel) and its corners in noise_map.json; the
+                                                   GeoPackage is downloaded once into Alvaro's files/0_shared_input/noise_bcn/
+                                                   (local, never committed); needs shapely and Pillow
 
 Alvaro's folder is the app's only source (Alvaro, 3 Dec 2026): Bhavini and Bars push their data to their own folders,
 Alvaro runs `sync`, checks the app, and commits the copies. Only files tracked in git are copied (nothing local or private).
@@ -23,6 +29,9 @@ Copied from Bhavini's files/ (same paths inside Alvaro's files/, never edited by
   7_floor_plans/output/generation/room_programs.json, 4_laws_and_rules/input/plain_words.json,
   4_laws_and_rules/output/rulebook/index.json + anchors.json
 Alvaro's own files in app/data/ (green.json, green_parks.json, prices.json, districts.json, green_city/) are never overwritten.
+Made from Bars's files/ (Alvaro, 9 Dec 2026): app/data/sustainability.json, the columns the Sustainability, Noise and Cost
+circles read, cut from Bars's 10_sustainability/output/sustainability.json and 12_housing/output/housing.json (one row per
+empty shop, the same order as premises.json; the script stops if a key differs), plus his city totals (energy_extra).
 
 Compile rules applied by `sync` to app/data/premises.json (NOMAD design choices, not law):
   keep a shop, one per group   Bhavini's 'keep it a shop' (few shops within 100 m) marks every empty shop of a quiet street.
@@ -40,7 +49,8 @@ AL = ROOT / "Alvaro's files"
 APP = AL / "app"
 BH = ROOT / "Bhavini's files"
 OUT = APP / "site"
-MINE = {"data/green.json", "data/green_parks.json", "data/prices.json", "data/districts.json"}
+MINE = {"data/green.json", "data/green_parks.json", "data/prices.json", "data/districts.json", "data/sustainability.json"}
+BA = ROOT / "Bars's files"
 GROUP_M = 50.0                                          # m: 'keep a shop' premises this close form one group
 
 
@@ -125,6 +135,54 @@ def keep_one_per_group(prem):
     return dict(n)
 
 
+# Bars's column -> the app's short name (Sustainability, Noise and Cost circles). Certificate ('standard') use throughout
+# (Alvaro, 9 Dec): bills and income shares from the certificates, not the metered x 0.46 version.
+SUST_COLS = [("cut_p25", "c25"), ("cut_p50", "c50"), ("cut_p75", "c75"), ("he0_scope", "he0"), ("limit", "lim"),
+             ("p25", "e25"), ("p50", "e50"), ("p75", "e75"), ("share_efg", "efg"), ("co2_p50", "co2"), ("comparables_n", "cn"),
+             ("level", "lvl"), ("age_band", "age"), ("winter_sun_h_day", "sun"), ("share_gas", "gas"), ("share_electric", "ele"),
+             ("bill_50m2_expected_standard", "bill"), ("bill_standard_gas", "billg"), ("bill_standard_electric", "bille"),
+             ("share_standard_gas", "shg"), ("share_standard_electric", "she"), ("income_per_person", "inc"),
+             ("noise_Ld", "ld"), ("noise_Ln", "ln"), ("noise_night_source", "nsrc"), ("noise_quietest_Ld", "quiet"),
+             ("noise_zone", "nz"), ("noise_zone_target", "nzt"), ("noise_over_Ln", "oln"), ("noise_over_Ld", "old"), ("noise_zone_verdict", "nv")]
+HOUSE_COLS = [("rent_month", "rent"), ("rent_share", "rsh")]
+
+
+def bars_sustainability():
+    """app/data/sustainability.json from Bars's sustainability and housing files (only what the app shows)."""
+    src = BA / "10_sustainability" / "output" / "sustainability.json"
+    hsrc = BA / "12_housing" / "output" / "housing.json"
+    s = json.load(open(src, encoding="utf-8"))
+    h = json.load(open(hsrc, encoding="utf-8"))
+    noise = json.load(open(BA / "11_noise" / "output" / "noise.json", encoding="utf-8"))
+    prem = json.load(open(APP / "data" / "premises.json", encoding="utf-8"))
+    pc, sc, hc = prem["cols"], {c: i for i, c in enumerate(s["cols"])}, {c: i for i, c in enumerate(h["cols"])}
+    if len(s["shops"]) != len(prem["rows"]) or len(h["shops"]) != len(prem["rows"]):
+        sys.exit("Bars's sustainability/housing: not one row per empty shop of premises.json")
+    rows = []
+    for i, p in enumerate(prem["rows"]):
+        a, b = s["shops"][str(i)], h["shops"][str(i)]
+        if a[sc["ref"]] != (p[pc.index("ref")] or "")[:14]:              # housing.json has no ref; same row order (Bars)
+            sys.exit(f"Bars's sustainability/housing: row {i} is not the same shop as premises.json")
+        r = [a[sc[c]] for c, _ in SUST_COLS] + [b[hc[c]] for c, _ in HOUSE_COLS]
+        rows.append([round(v, 3) if isinstance(v, float) else v for v in r])
+    ex = s["energy_extra"]
+    out = {"about": "Cut from Bars's files/10_sustainability (v" + str(s.get("version")) + ") and 12_housing by build_site.py sync. "
+                    "Estimates for screening, not certificates.",
+           "cols": [n for _, n in SUST_COLS] + [n for _, n in HOUSE_COLS], "rows": rows,
+           "noise": {k: noise[k] for k in ("source", "official_map", "assumptions")} | {"rule": noise["targets"]["rule"],
+                     "zone_source": noise["targets"]["zone_source"], "who": noise["who_2018_road_traffic"]},
+           "bill": {"about": ex["bill"]["about"], "prices": ex["bill"]["prices"]},
+           "poverty": {"about": ex["energy_poverty"]["about"], "income_source": ex["energy_poverty"]["income_source"]},
+           "cost": {k: ex["cost"][k] for k in ("accessed", "method", "scenarios", "per_home", "not_added")}
+                   | {"totals": {k: v for k, v in ex["cost"]["totals"].items() if k.startswith("candidates")}},
+           "avoided": {"about": ex["avoided_energy"]["about"], "after": ex["avoided_energy"]["after_scenarios"],
+                       "limits": ex["avoided_energy"]["limits"], "candidates": ex["avoided_energy"]["totals"]["candidates"]},
+           "renovation": ex["renovation"],
+           "housing": {"about": h["about"], "affordability_line": h["affordability_line"]}}
+    (APP / "data" / "sustainability.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return len(rows)
+
+
 def sync():
     """Copy the teammates' files into Alvaro's folder, then Alvaro's compile rules."""
     rels = bhavini_files()
@@ -144,6 +202,7 @@ def sync():
     for r in prem["rows"]:
         ans[r[prem["cols"].index("ans")]] += 1
     print(f"{len(rels)} files from Bhavini's folder, {changed} new or changed")
+    print(f"sustainability.json: {bars_sustainability()} empty shops from Bars's sustainability and housing files")
     print("keep a shop, one per group within 50 m:", json.dumps(counts, ensure_ascii=False))
     print("answers now:", json.dumps(dict(ans), ensure_ascii=False))
 
@@ -321,7 +380,7 @@ def cities():
             if up >= 3: polys.append([(t["x0"] + x - cx, t["y0"] + y - cy) for x, y in xy[k:k + n]])   # low patio buildings left out: the courtyards show
             k += n
     out.append({"id": "barcelona", "r": r, "x": cx, "y": cy, "m": grid(polys, r)})
-    for cid, lat, lon, r in [("paris", 48.8738, 2.2950, 800), ("newyork", 40.7668, -73.9805, 950), ("mumbai", 18.9330, 72.8290, 1200), ("tokyo", 35.6593, 139.7006, 650)]:
+    for cid, lat, lon, r in [("paris", 48.8738, 2.2950, 800), ("newyork_cpc", 40.7812, -73.9665, 1500), ("mumbai", 18.9330, 72.8290, 1200)]:
         f = raw / f"{cid}.json"
         for _ in range(5):
             if f.exists() and f.stat().st_size > 20000: break
@@ -334,16 +393,92 @@ def cities():
         kx, ky = 111320 * math.cos(math.radians(lat)), 110574
         polys = []
         for e in json.load(open(f, encoding="utf-8"))["elements"]:
-            if "building" not in e.get("tags", {}): continue
+            tg = e.get("tags", {})
+            if "building" not in tg: continue
+            if tg.get("location") == "underground" or str(tg.get("layer", "0")).lstrip("-").isdigit() and int(tg.get("layer", "0")) < 0: continue   # e.g. metro stations under the Étoile
             for g in [e["geometry"]] if "geometry" in e else [m["geometry"] for m in e.get("members", []) if m.get("role") == "outer" and "geometry" in m]:
                 polys.append([((p["lon"] - lon) * kx, (p["lat"] - lat) * ky) for p in g if p])
-        out.append({"id": cid, "r": r, "m": grid(polys, r)})
+        c = {"id": cid, "r": r, "m": grid(polys, r)}
+        out.append(c)
     for c in out:
         print(c["id"], c["r"], int(c["m"].sum()), "cells built"); c["bits"] = base64.b64encode(np.packbits(c.pop("m"), axis=None).tobytes()).decode()
     json.dump({"source": "Barcelona: Catastro buildings (the app's 3D city); the others: (c) OpenStreetMap contributors, ODbL 1.0", "grid": G,
                "cols": "rows south to north, west to east, 1 = built", "cities": out}, open(APP / "data" / "cities.json", "w", encoding="utf-8"), separators=(",", ":"))
 
 
+NOISE_URL = ("https://opendata-ajuntament.barcelona.cat/data/dataset/8aeb17f9-651a-42e0-9e6d-9f4a55a5b2ea/"
+             "resource/96d801d9-f2a5-495f-87cb-e02bce890102/download/2017_facanes_mapa_estrategic_soroll_bcn.gpkg")
+NOISE_BANDS = [45, 50, 55, 60, 65, 70]                  # dB(A) Ln: < 45, 45-50 ... 65-70, >= 70 (the official map's 5 dB steps)
+STREET_PX, STREET_ALPHA = 7, 120                        # 7 px = 28 m each side (the Diagonal is about 50 m); streets at 47 % opacity
+NOISE_COLS = ["#b8e186", "#7fbc41", "#fee08b", "#fdae61", "#f46d43", "#d73027", "#8e0152"]   # quiet green to loud purple
+
+
+def noise():
+    """data/noise_map.png + its corners in data/noise_map.json: every facade of the Strategic Noise Map 2017 drawn by its
+    night level (5 dB steps, quiet first so the loud facades stay on top), 4 m a pixel, the streets between them in a paler
+    shade of their facades, transparent elsewhere. A picture,
+    not lines: the 991,000 facade lines would weigh 24 MB."""
+    import sqlite3, urllib.request
+    from shapely import wkb
+    from PIL import Image, ImageDraw
+    raw = AL / "0_shared_input" / "noise_bcn"; raw.mkdir(parents=True, exist_ok=True)
+    gp = raw / "2017_facanes_mapa_estrategic_soroll_bcn.gpkg"
+    if not gp.exists():
+        urllib.request.urlretrieve(NOISE_URL, gp)
+    con = sqlite3.connect(gp)
+    t = con.execute("select table_name from gpkg_contents where data_type='features'").fetchone()[0]
+    bands = [[] for _ in range(len(NOISE_BANDS) + 1)]
+    x0 = y0 = 1e9; x1 = y1 = -1e9
+    for blob, ln in con.execute(f'select geom, Total_Ln from "{t}"'):
+        if not blob or ln is None or ln <= 0:
+            continue
+        env = {0: 0, 1: 32, 2: 48, 3: 48, 4: 64}[(blob[3] >> 1) & 7]
+        g = wkb.loads(bytes(blob[8 + env:]))
+        for part in getattr(g, "geoms", [g]):
+            c = list(part.coords)
+            bands[sum(ln >= v for v in NOISE_BANDS)].append(c)
+            for x, y, *_ in c:
+                x0, y0, x1, y1 = min(x0, x), min(y0, y), max(x1, x), max(y1, y)
+    M = 4.0                                              # metres a pixel
+    x0, y0, x1, y1 = math.floor(x0 / 100) * 100, math.floor(y0 / 100) * 100, math.ceil(x1 / 100) * 100, math.ceil(y1 / 100) * 100
+    W, H = int((x1 - x0) / M), int((y1 - y0) / M)
+    im = Image.new("P", (W, H), 0)
+    im.putpalette([0, 0, 0] + sum((list(int(c[k:k + 2], 16) for k in (1, 3, 5)) for c in NOISE_COLS), []))
+    d = ImageDraw.Draw(im)
+    for b, lines in enumerate(bands):
+        for c in lines:
+            d.line([((x - x0) / M, (y1 - y) / M) for x, y, *_ in c], fill=b + 1, width=2)
+    # the streets (Alvaro, 9 Dec): open ground (not a building of the 2D map's footprints) within STREET_PX pixels of a facade
+    # takes the colour of the nearest facade, the louder winning, paler than the facades; parks and squares farther off stay clear
+    import base64, numpy as np
+    from array import array
+    a = np.array(im, dtype=np.uint8)
+    blds = Image.new("1", (W, H), 0); db = ImageDraw.Draw(blds)
+    for f in sorted((APP / "data" / "footprints").glob("f_*.json")):
+        for t in json.load(open(f, encoding="utf-8"))["tiles"].values():
+            xy = array("h"); xy.frombytes(base64.b64decode(t["xy"])); k = 0
+            for n in t["n"]:
+                ring = [((t["x0"] + xy[k + 2 * i] / 10 - x0) / M, (y1 - t["y0"] - xy[k + 2 * i + 1] / 10) / M) for i in range(n)]; k += 2 * n
+                if n >= 3: db.polygon(ring, fill=1)
+    free = ~np.array(blds, dtype=bool) & (a == 0)
+    cur = a.copy()
+    for _ in range(STREET_PX):
+        p = np.pad(cur, 1)
+        nb = np.max([p[1 + dy:H + 1 + dy, 1 + dx:W + 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1)], axis=0)
+        grow = free & (cur == 0) & (nb > 0)
+        cur[grow] = np.where(nb[grow] > 7, nb[grow] - 7, nb[grow])
+    street = free & (cur > 0)
+    a[street] = cur[street] + 7                           # palette 8-14: the street shades of bands 1-7
+    im = Image.fromarray(a, "P")
+    pal = [0, 0, 0] + sum((list(int(c[k:k + 2], 16) for k in (1, 3, 5)) for c in NOISE_COLS), [])
+    im.putpalette(pal + pal[3:])
+    im.save(APP / "data" / "noise_map.png", optimize=True, transparency=bytes([0] + [255] * 7 + [STREET_ALPHA] * 7))
+    json.dump({"source": "Ajuntament de Barcelona, Mapa Estratègic de Soroll 2017, noise by facade (Open Data BCN), CC BY 4.0",
+               "metric": "Total_Ln, night (23-7 h), dB(A)", "bands": NOISE_BANDS, "colours": NOISE_COLS,
+               "box": [x0, y0, x1, y1], "m_per_px": M, "lines": sum(map(len, bands))},
+              open(APP / "data" / "noise_map.json", "w", encoding="utf-8"), separators=(",", ":"))
+    print(f"{sum(map(len, bands))} facade lines, {W} x {H} px, {(APP / 'data' / 'noise_map.png').stat().st_size / 1e6:.1f} MB")
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "site"
-    {"sync": sync, "site": site, "provinces": provinces, "footprints": footprints, "cities": cities}.get(cmd, lambda: sys.exit("commands: sync, site, provinces, footprints, cities"))()
+    {"sync": sync, "site": site, "provinces": provinces, "footprints": footprints, "cities": cities, "noise": noise}.get(cmd, lambda: sys.exit("commands: sync, site, provinces, footprints, cities, noise"))()
