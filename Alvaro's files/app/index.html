@@ -811,12 +811,16 @@ body:not(.landing-on) .landing { display: none }
 .ld-t { margin: 0; font: 800 clamp(64px, 11vw, 150px)/.9 var(--display) !important; letter-spacing: -.05em !important; color: var(--ink) }
 .ld-t small { display: block; margin-top: 14px; font: 600 14px var(--mono); letter-spacing: .5em; text-transform: uppercase; color: var(--neon) }
 .ld-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 72px); margin-top: clamp(28px, 6vh, 60px) }
-.ld-side { display: grid; justify-items: center; gap: 22px }
-.ld-orb { all: unset; box-sizing: border-box; cursor: pointer; width: min(380px, 38vw); aspect-ratio: 1; border-radius: 50%; background: #0b0c0b; border: 1px solid var(--line); overflow: hidden; transition: border-color .2s, transform .3s var(--out) }
-.ld-orb:hover { border-color: var(--neon); transform: translateY(-3px) } .ld-orb:focus-visible { outline: 2px solid var(--neon); outline-offset: 4px }
+.ld-side { display: grid; justify-items: center; align-content: start; gap: 22px }
+.ld-orb { all: unset; box-sizing: border-box; cursor: pointer; width: min(460px, 42vw); aspect-ratio: 1; margin: -40px 0 -50px }   /* no circle: the drawing floats on the page (Alvaro, 10 Dec) */
+.ld-orb:focus-visible { outline: 2px solid var(--neon); outline-offset: 4px; border-radius: 50% }
 .ld-orb canvas { display: block; width: 100%; height: 100%; pointer-events: none }
-.ld-go { display: flex; gap: 8px; width: min(380px, 100%) } .ld-go input { flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: #0b0c0b; color: var(--ink); font: 16px var(--body) }
-.ld-go input:focus { outline: none; border-color: var(--neon) } .ld-go .go { flex: none; white-space: nowrap }
+.ld-go { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 8px; width: min(420px, 100%) } .ld-go input { flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: #0b0c0b; color: var(--ink); font: 16px var(--body) }
+.ld-go input:focus { outline: none; border-color: var(--neon) }
+.ld-go .go { height: 46px; min-height: 0; padding: 0 12px; white-space: nowrap; border: 1.5px solid var(--neon) !important; border-radius: 10px; color: var(--ink); box-shadow: none !important;
+  background: linear-gradient(var(--neon), var(--neon)) 0 0 / 0% 100% no-repeat color-mix(in srgb, var(--neon) 14%, #111211); transition: background-size 240ms var(--out), color 140ms ease }   /* the app's main button: yellow line, fills yellow on hover */
+@media (hover: hover) and (pointer: fine) { .ld-go .go:hover { background-size: 100% 100%; color: #111211 } }
+.ld-home { all: unset; cursor: pointer } .ld-home:focus-visible { outline: 2px solid var(--neon); outline-offset: 6px } .ld-t .hl { color: var(--neon) }
 .ld-note { min-height: 18px; margin: -10px 0 0; font: 500 12px var(--mono); color: var(--neon) }
 @media (max-width: 760px) { .ld-two { grid-template-columns: minmax(0, 1fr) } .ld-orb { width: min(300px, 78vw) } }
 .land-in { max-width: 1080px; margin: 0 auto; padding: 56px 24px 40px; text-align: center }
@@ -1528,7 +1532,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
 <!-- the first screen: two starts into the same app -->
 <section class="landing" id="start" data-view="app" aria-labelledby="start-h">
   <div class="ld">
-    <h1 id="start-h" class="ld-t">NOMAD<small>Barcelona</small></h1>
+    <h1 id="start-h" class="ld-t"><button type="button" class="ld-home" id="lhome" aria-label="Open the app on the map"><span class="hl">N</span>OMAD</button><small>Barcelona</small></h1>
     <div class="ld-two">
       <div class="ld-side">
         <button type="button" class="ld-orb" id="lorb-shop" aria-label="Check my shop"><canvas aria-hidden="true"></canvas></button>
@@ -5328,6 +5332,7 @@ function initShell() {
     if (v && !/barcel|bcn/i.test(v)) { $("#lcnote").textContent = "Only Barcelona for now: showing Barcelona"; setTimeout(goCity, 1400); } else goCity(); });
   $("#lorb-city").addEventListener("click", () => $("#lcityf").requestSubmit());
   $("#lorb-shop").addEventListener("click", () => $("#lform").requestSubmit());
+  $("#lhome").addEventListener("click", () => { closeLeft(); rpOpen(false); landing(false); setStage("map2d"); history.replaceState(null, "", location.pathname + location.search); });   // the title: the 2D map, every box closed
   // the steps: + opens, − closes; several can be open
   document.querySelectorAll(".lp .acc").forEach(a => a.querySelector(".acc-h").addEventListener("click", () => {
     if (a.classList.contains("mini")) { setAcc(a, true); return; }   // a folded box unfolds
@@ -5548,7 +5553,7 @@ const JOIN_EMAIL = "";                                           // the team's p
 
   /* ---- 1. facades: four neighbours of Av. Diagonal, as approved in NOMAD */
   const FROW = ["9331706DF2893A", "9331705DF2893A", "9331704DF2893A", "9331703DF2893A"], FL = [], FS = 2.75 / 58.3;
-  async function facades() {
+  async function facades(shops) {
     const A = await FAC, L = FROW.map(q => A[q]); if (L.some(f => !f)) return null; const tot = L.reduce((a, f) => a + f.w, 0), dp = 13; let x = 0; const off = L.map(f => { const q = x; x += f.w; return q; });
     const c = [tot / 2, 10.5, -2]; FL.length = 0; L.forEach((f, i) => FL.push({ x: (off[i] - c[0]) * FS, w: f.w, y: -c[1] * FS, z: (1.6 - c[2]) * FS, t: [f.address.replace(/^Av /, "Av. "), FROW[i], f.ops.filter(o => o[1] !== "balcony").length + " openings"] }));
     return { scale: FS, c, gen(k) { const C = []; L.forEach((F, i) => { const w = F.w, h = F.h, X = off[i], op = F.ops.filter(o => o[1] !== "balcony"), P0 = (a, b, d) => [X + a, b, d];
@@ -5557,6 +5562,7 @@ const JOIN_EMAIL = "";                                           // the team's p
       op.forEach(o => { const [a, b, y0, y1] = [o[2], o[3], o[4], o[5]], d = -.6; loop(C, [P0(a, y0, 0), P0(b, y0, 0), P0(b, y1, 0), P0(a, y1, 0)], .1 * k, 2); loop(C, [P0(a, y0, d), P0(b, y0, d), P0(b, y1, d), P0(a, y1, d)], .24 * k, 2); seg(C, P0((a + b) / 2, y0, d), P0((a + b) / 2, y1, d), .18 * k, 2); });
       F.ops.filter(o => o[1] === "balcony").forEach(o => { const [a, b, y0, y1] = [o[2], o[3], o[4], o[5]], d = .9; loop(C, [P0(a, y0, 0), P0(b, y0, 0), P0(b, y0, d), P0(a, y0, d)], .15 * k, -.1); seg(C, P0(a, y1, d), P0(b, y1, d), .13 * k, -.05); for (let u = a; u <= b + .01; u += .33) seg(C, P0(u, y0, d), P0(u, y1, d), .2 * k, -.45); });
       [0, w].forEach(u => { const nb = u ? L[i + 1] : L[i - 1], from = nb ? Math.min(nb.h, h) : 0; if (from < h) { quad(C, P0(u, from, 0), [0, 0, -dp], [0, h - from, 0], .6 * k, -.7); loop(C, [P0(u, from, 0), P0(u, from, -dp), P0(u, h, -dp), P0(u, h, 0)], .2 * k, -.3); } }); });
+      if (shops) L.forEach((F, i) => { const X = off[i], gf = F.lines[1] || 4.5; box(C, X + .9, 0, -9, X + F.w - .9, gf - .35, -.25, .1 * k, 1); });   // the opening page: a shop in every ground floor
       quad(C, [-5, 0, 13], [tot + 10, 0, 0], [0, 0, -12.5], 1 * k, -.78); return C; } };
   }
 
@@ -5844,34 +5850,49 @@ const JOIN_EMAIL = "";                                           // the team's p
   document.querySelectorAll(".wx-nav button").forEach(q => q.addEventListener("click", () => goto(STOPS.findIndex(x => x.topic === +q.dataset.topic))));
   let replay = false;
   document.addEventListener("click", ev => { if (ev.target.closest('a[href="#workingon"], .vt[data-v="future"]')) replay = true; });   // the 'Working on' tab: the title forms again once the page is there (Alvaro, 10 Dec)
-  window.WX = { STOPS, U, replay() { replay = true; }, forms: { shop, cityPlan }, show(s, i, r = 0) { stopN = s; idx = i || 0; cur = STOPS[s].forms[idx]; nxt = null; e = 0; rest = r; }, get state() { return { stopN, idx, rest, e }; } };   // for testing
+  window.WX = { STOPS, U, replay() { replay = true; }, forms: { shop, cityPlan, facades: () => facades(true) }, show(s, i, r = 0) { stopN = s; idx = i || 0; cur = STOPS[s].forms[idx]; nxt = null; e = 0; rest = r; }, get state() { return { stopN, idx, rest, e }; } };   // for testing
 })();
 
-/* ---------- the opening page's two circles (Alvaro, 10 Dec): the Eixample shop building and Barcelona's plan from Future, in the
-   same points, each standing on a disk of yellow points and turning slowly; a click opens the app at that door ---------- */
+/* ---------- the opening page's two drawings (Alvaro, 10 Dec): the four Av. Diagonal facades with a shop in each, and Barcelona's plan,
+   from Future, in the same points, each on a disk of yellow points. They float on the page (no circle), turn towards the cursor,
+   and on hover a yellow line follows the drawing's contour (the points rendered to a texture, then a ring just outside them) ---------- */
 (() => {
-  const VS = `attribute float w;uniform float t,yaw0,tilt,zm,dpr;varying vec4 c;
-    void main(){vec3 p=position;float a=yaw0+t*.12,ca=cos(a),sa=sin(a);p.xz=vec2(ca*p.x+sa*p.z,-sa*p.x+ca*p.z);float ct=cos(tilt),st=sin(tilt);p.yz=vec2(ct*p.y-st*p.z,st*p.y+ct*p.z);
+  const VS = `attribute float w;uniform float yaw,tilt,zm,dpr;varying vec4 c;
+    void main(){vec3 p=position;float ca=cos(yaw),sa=sin(yaw);p.xz=vec2(ca*p.x+sa*p.z,-sa*p.x+ca*p.z);float ct=cos(tilt),st=sin(tilt);p.yz=vec2(ct*p.y-st*p.z,st*p.y+ct*p.z);
       float z=4.2-p.z;gl_Position=vec4(p.xy*2.6*zm/z,0.,1.);vec3 WH=vec3(.925,.93,.91),YE=vec3(.898,1.,0.);
-      c=w<-.99?vec4(WH,0.):w<0.?vec4(WH,1.+w):vec4(mix(WH,YE,w),1.);gl_PointSize=1.6*dpr*(4.2/z);}`;
+      c=w>1.5?vec4(WH,.8):w<-.99?vec4(WH,0.):w<0.?vec4(WH,1.+w):vec4(mix(WH,YE,w),1.);gl_PointSize=1.6*dpr*(4.2/z);}`;   /* 2 = a facade's openings: white here */
   const FS = `precision mediump float;varying vec4 c;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.25,d)*c.a;if(a<.01)discard;gl_FragColor=vec4(c.rgb*a,a);}`;
-  const disk = (C, y, r, st) => { for (let rr = st; rr <= r; rr += st) { const n = Math.max(8, Math.round((2 * Math.PI) * rr / st)); for (let i = 0; i < n; i++) { const a = (2 * Math.PI) * i / n + rr; C.push([rr * Math.cos(a), y, rr * Math.sin(a), 1]); } } };
+  /* the contour: 'near' = the most ink within r1 (fills the gaps between points), 'far' = within r2; the line is far minus near */
+  const QV = `varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;
+  const QF = `precision mediump float;varying vec2 v;uniform sampler2D tx;uniform vec2 px;uniform float hov;
+    float ring(float r){float m=0.;for(int i=0;i<20;i++){float a=float(i)*.314159;m=max(m,texture2D(tx,v+vec2(cos(a),sin(a))*px*r).a);}return m;}
+    void main(){vec4 s=texture2D(tx,v);float o=0.;if(hov>.01){float n=max(s.a,max(ring(3.),ring(6.)));float f=max(n,ring(9.));o=clamp((f-n)*1.6,0.,1.)*hov;}
+      gl_FragColor=vec4(s.rgb+vec3(.898,1.,0.)*o*(1.-s.a),max(s.a,o));}`;
+  const disk = (C, y, r, st) => { for (let rr = st; rr <= r; rr += st) { const n = Math.max(8, Math.round(2 * Math.PI * rr / st)); for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n + rr; C.push([rr * Math.cos(a), y, rr * Math.sin(a), 1]); } } };
+  const mouse = { x: 0, y: 0 }; addEventListener("pointermove", e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
   const orb = async (id, make, opt) => {
     const btn = $(id), cv = btn && btn.querySelector("canvas"); if (!cv || !window.THREE) return;
-    const o = await make(); if (!o) return; const P0 = o.gen(1), pts = P0.map(p => [(p[0] - o.c[0]) * o.scale, (p[1] - o.c[1]) * o.scale, (p[2] - o.c[2]) * o.scale, p[3]]);
+    const o = await make(); if (!o) return; const pts = o.gen(1).map(p => [(p[0] - o.c[0]) * o.scale, (p[1] - o.c[1]) * o.scale, (p[2] - o.c[2]) * o.scale, p[3]]);
     let y0 = 1e9; pts.forEach(p => { if (p[3] > -.99 && p[1] < y0) y0 = p[1]; }); disk(pts, y0 - .04, opt.disk, .045);   // the yellow platform under it
     const pos = new Float32Array(pts.length * 3), w = new Float32Array(pts.length); pts.forEach((p, i) => { pos.set([p[0], p[1] - opt.lift, p[2]], i * 3); w[i] = p[3]; });
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("w", new THREE.BufferAttribute(w, 1));
-    const U = { t: { value: 0 }, yaw0: { value: opt.yaw }, tilt: { value: opt.tilt }, zm: { value: opt.zm }, dpr: { value: Math.min(2, devicePixelRatio || 1) } };
-    const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false }), sc = new THREE.Scene(), cam = new THREE.Camera();
-    sc.add(new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, transparent: true, depthTest: false })));
-    const still = matchMedia("(prefers-reduced-motion: reduce)");
-    const frame = tm => { requestAnimationFrame(frame); if (!document.body.classList.contains("landing-on")) return;
-      const s = cv.clientWidth, d = U.dpr.value; if (cv.width !== Math.round(s * d)) R.setSize(s, s, false), R.setPixelRatio(d);
-      U.t.value = still.matches ? 0 : tm / 1000; R.render(sc, cam); };
+    const dpr = Math.min(2, devicePixelRatio || 1), U = { yaw: { value: opt.yaw }, tilt: { value: opt.tilt }, zm: { value: opt.zm }, dpr: { value: dpr } };
+    const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false, premultipliedAlpha: true }), cam = new THREE.Camera();
+    const sc = new THREE.Scene(); sc.add(new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, transparent: true, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })));
+    let rt = null; const QU = { tx: { value: null }, px: { value: new THREE.Vector2() }, hov: { value: 0 } };
+    const qs = new THREE.Scene(); qs.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: QV, fragmentShader: QF, uniforms: QU, transparent: true, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })));
+    let over = false, yaw = opt.yaw, tilt = opt.tilt; btn.addEventListener("pointerenter", () => { over = true; }); btn.addEventListener("pointerleave", () => { over = false; });
+    const still = matchMedia("(prefers-reduced-motion: reduce)"); let last = 0;
+    const frame = tm => { requestAnimationFrame(frame); if (!document.body.classList.contains("landing-on")) return; const dt = Math.min(.05, (tm - last) / 1000 || .016); last = tm;
+      const s = cv.clientWidth, n = Math.round(s * dpr); if (!s) return;
+      if (cv.width !== n) { R.setPixelRatio(dpr); R.setSize(s, s, false); rt && rt.dispose(); rt = new THREE.WebGLRenderTarget(n, n); QU.tx.value = rt.texture; QU.px.value.set(1 / n, 1 / n); }
+      const b = cv.getBoundingClientRect(), mx = Math.max(-1, Math.min(1, (mouse.x - b.left - b.width / 2) / (innerWidth / 2))), my = Math.max(-1, Math.min(1, (mouse.y - b.top - b.height / 2) / (innerHeight / 2)));
+      const k = still.matches ? 1 : 1 - Math.exp(-dt * 3); yaw += (opt.yaw + mx * .7 - yaw) * k; tilt += (opt.tilt + my * .22 - tilt) * k; U.yaw.value = yaw; U.tilt.value = tilt;   // it turns towards the cursor
+      QU.hov.value += ((over ? 1 : 0) - QU.hov.value) * (still.matches ? 1 : Math.min(1, dt * 8));
+      R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); R.render(sc, cam); R.setRenderTarget(null); R.clear(); R.render(qs, cam); };
     requestAnimationFrame(frame);
   };
   const wait = () => new Promise(ok => { const k = () => window.WX && window.WX.forms && typeof P !== "undefined" && P ? ok() : setTimeout(k, 200); k(); });
-  wait().then(() => { orb("#lorb-shop", window.WX.forms.shop, { yaw: -.5, tilt: .32, zm: 1, disk: 1, lift: -.05 }); orb("#lorb-city", window.WX.forms.cityPlan(0), { yaw: -.25, tilt: .9, zm: .95, disk: 1.32, lift: 0 }); });
+  wait().then(() => { orb("#lorb-shop", window.WX.forms.facades, { yaw: -.35, tilt: .3, zm: .8, disk: 1.25, lift: 0 }); orb("#lorb-city", window.WX.forms.cityPlan(0), { yaw: -.25, tilt: .9, zm: .82, disk: 1.32, lift: 0 }); });
 })();
 </script>
