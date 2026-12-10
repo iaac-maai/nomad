@@ -781,6 +781,9 @@ header.bar .wrap { grid-template-columns: auto auto minmax(0, 1fr) auto }
 .kt-in thead + tbody tr:first-child th, .kt-in thead + tbody tr:first-child td { border-top: 1px solid rgba(255,255,255,.1) }
 .kt-in tbody th { font: 400 13px var(--body); letter-spacing: 0; text-transform: none; white-space: normal; text-align: left; color: var(--slate); overflow-wrap: anywhere }
 .kt-in td { font: 600 13px var(--mono); text-align: right; white-space: nowrap }
+/* narrow panels (Alvaro, 10 Dec): the labels keep at least half the width and wrap between words; long values wrap too, never one letter a line */
+.kt-in tbody th { width: 52%; min-width: 8em; overflow-wrap: normal; word-break: normal; hyphens: auto } .kt-in td { white-space: normal; overflow-wrap: break-word }
+.kt-in thead th:first-child { width: 52% }
 .kt-in thead th { text-transform: none; letter-spacing: 0; padding: 5px 10px; border-top: 0; font: 400 11px var(--mono); text-align: right; color: var(--slate) }
 .kt-sub th { padding-left: 22px; font-size: 12px } .kt-sub td { font-weight: 400; font-size: 12px; color: var(--slate) }
 .kt-sum th, .kt-sum td { border-top: 1px solid rgba(255,255,255,.3) !important; font-weight: 600; color: inherit }

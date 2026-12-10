@@ -221,3 +221,4 @@ engine, see PARKED.md), the metropolitan-area data (Results section), idealista1
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Official app, Your homes: the shared-space option renamed 'Co-living' | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Official app, Your homes: 'What is Co-living?' with Alvaro's definition (homes > 30 m² + shared living rooms + kitchens + outdoor spaces) above the legal note | Kept |
 | 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Official app, Your homes: the 'What is Co-living?' fold-out showed nothing (a rule hid all small text in that row); its text now shows | Kept |
+| 2026-12-10 | Alvaro | Claude Code (Claude Opus 5.5) | Official app, Key figures table: in narrow panels the labels keep half the width and wrap between words; long values wrap too (no more one letter a line) | Kept |
