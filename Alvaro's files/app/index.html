@@ -1322,6 +1322,10 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
 #rpcmp .cmp td.vd { font-size: 11px; padding: 3px 1px; letter-spacing: 0; overflow: hidden; text-overflow: clip; text-align: center }
 #rp .rp-sec.sel { border-color: var(--neon) }
 #rpcmp .cmp td.vd.YES { color: var(--yes) !important } #rpcmp .cmp td.vd.NO { color: var(--no) !important }
+/* video 10 Dec: every figure readable; only the option numbers and the YES verdicts in yellow */
+#rpcmp .cmp td, #rpcmp .cmp td.best { color: var(--ink) !important } #rpcmp .cmp td.best { font-weight: 700 }
+#rpcmp .cmp thead th:not(:first-child) { color: var(--neon) !important } #rpcmp .cmp thead th:nth-child(2) { color: var(--slate) !important }
+#rpcmp .cmp td.vd { border: 0 !important; outline: 0 !important; box-shadow: none !important; background: none !important; color: var(--ink) !important } #rpcmp .cmp td.vd.YES { color: var(--neon) !important } #rpcmp .cmp td.vd { font-size: 10px !important; letter-spacing: -.03em !important; overflow: visible !important }
 
 /* ===== video 2 Dec 16:57: green spaces and housing prices always in the right panel; an icon on each box's title ===== */
 .rp-sec > .rp-t .rp-ic { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 8px; border-radius: 50%; border: 1.5px solid var(--line) }
@@ -3516,8 +3520,7 @@ function drawWorkspace() {
     ["share of shop used", g => Math.round(100 * g.used / (g.shop || 1)), 1, " %"]];
   $("#dcmp").innerHTML = `<table class="cmp"><thead><tr><th></th>${opts.map((o, k) => `<th>${k === 0 ? "as is" : k}</th>`).join("")}</tr></thead><tbody>${rows.map(([l, fn, dir, u]) => {
     const v = F.map(fn), best = Math.max(...v); return `<tr><td>${l}</td>${v.map(x => `<td class="${x === best && x > 0 ? "best" : ""}">${fmt(x)}${u || ""}</td>`).join("")}</tr>`; }).join("")}
-    <tr><td>verdict</td>${F.map(g => `<td class="vd ${g.verdict}">${g.verdict}</td>`).join("")}</tr></tbody></table>
-    <p class="hint2">Each layout is one way of reaching the flats (see its name). Bold: the best in each row.</p>`;
+    <tr><td>verdict</td>${F.map(g => `<td class="vd ${g.verdict}">${g.verdict}</td>`).join("")}</tr></tbody></table>`;
   drawGallery();
   // laws drawer: the same bookmarks as the rulebook, opening its page
   const m = $("#bkmarks");
@@ -3550,7 +3553,7 @@ function drawGallery() {                                       // Finch's ranked
         ${unitSvg(o.rooms, o.swings, o.furniture)}<span><i class="galn">${k + 1}</i><b>${o.lib.score}</b> fit · ${Math.round(100 * o.lib.adaptivity)} % stretched</span>
         ${o.ok ? "" : `<small>fails: ${esc(o.fails.join(", "))}</small>`}</button>`).join("")}</div>
       <ul class="rscore">${(u.room_scores || []).filter(r => r.kind !== "storage").map(r => `<li><span>${esc(r.kind.replace("_", " "))}</span><i style="width:${r.score}%;background:${r.score >= 80 ? "var(--yes)" : r.score >= 60 ? "var(--check)" : "var(--no)"}"></i><small>${r.area} m² · ${r.clear} m clear · ${r.score}</small></li>`).join("")}</ul></div>`;
-  }).join("") + `<p class="hint2">Room scores: 100 = as wide as the median real room of its kind, 60 = as narrow as the 10 % narrowest (lab book E24). Pick another plan to swap it in.</p>`;
+  }).join("");
   box.onclick = e => {
     const b = e.target.closest(".galopt"); if (!b) return;
     const u = it.plan.units[+b.dataset.u], o = u.options[+b.dataset.k];
