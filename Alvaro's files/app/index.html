@@ -812,7 +812,7 @@ body:not(.landing-on) .landing { display: none }
 .ld-t small { display: block; margin-top: 14px; font: 600 14px var(--mono); letter-spacing: .5em; text-transform: uppercase; color: var(--neon) }
 .ld-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 72px); margin-top: clamp(28px, 6vh, 60px) }
 .ld-side { display: grid; justify-items: center; align-content: start; gap: 22px }
-.ld-orb { all: unset; box-sizing: border-box; cursor: pointer; width: min(460px, 42vw); aspect-ratio: 1; margin: -40px 0 -50px }   /* no circle: the drawing floats on the page (Alvaro, 10 Dec) */
+.ld-orb { all: unset; box-sizing: border-box; cursor: pointer; width: min(540px, 46vw); aspect-ratio: 1; margin: -70px 0 -80px }   /* no circle: the drawing floats on the page (Alvaro, 10 Dec) */
 .ld-orb:focus-visible { outline: 2px solid var(--neon); outline-offset: 4px; border-radius: 50% }
 .ld-orb canvas { display: block; width: 100%; height: 100%; pointer-events: none }
 .ld-go { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 8px; width: min(420px, 100%) } .ld-go input { flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: #0b0c0b; color: var(--ink); font: 16px var(--body) }
@@ -5562,7 +5562,7 @@ const JOIN_EMAIL = "";                                           // the team's p
       op.forEach(o => { const [a, b, y0, y1] = [o[2], o[3], o[4], o[5]], d = -.6; loop(C, [P0(a, y0, 0), P0(b, y0, 0), P0(b, y1, 0), P0(a, y1, 0)], .1 * k, 2); loop(C, [P0(a, y0, d), P0(b, y0, d), P0(b, y1, d), P0(a, y1, d)], .24 * k, 2); seg(C, P0((a + b) / 2, y0, d), P0((a + b) / 2, y1, d), .18 * k, 2); });
       F.ops.filter(o => o[1] === "balcony").forEach(o => { const [a, b, y0, y1] = [o[2], o[3], o[4], o[5]], d = .9; loop(C, [P0(a, y0, 0), P0(b, y0, 0), P0(b, y0, d), P0(a, y0, d)], .15 * k, -.1); seg(C, P0(a, y1, d), P0(b, y1, d), .13 * k, -.05); for (let u = a; u <= b + .01; u += .33) seg(C, P0(u, y0, d), P0(u, y1, d), .2 * k, -.45); });
       [0, w].forEach(u => { const nb = u ? L[i + 1] : L[i - 1], from = nb ? Math.min(nb.h, h) : 0; if (from < h) { quad(C, P0(u, from, 0), [0, 0, -dp], [0, h - from, 0], .6 * k, -.7); loop(C, [P0(u, from, 0), P0(u, from, -dp), P0(u, h, -dp), P0(u, h, 0)], .2 * k, -.3); } }); });
-      if (shops) L.forEach((F, i) => { const X = off[i], gf = F.lines[1] || 4.5; box(C, X + .9, 0, -9, X + F.w - .9, gf - .35, -.25, .1 * k, 1); });   // the opening page: a shop in every ground floor
+      if (shops) { const mid = L.map((F, i) => Math.abs(off[i] + F.w / 2 - tot / 2)), i = mid.indexOf(Math.min(...mid)), F = L[i], X = off[i] + F.w * .3, gf = F.lines[1] || 4.5; box(C, X, 0, -9, X + F.w * .4, gf - .35, -.25, .1 * k, 1); }   // the opening page: one shop, in the middle building
       quad(C, [-5, 0, 13], [tot + 10, 0, 0], [0, 0, -12.5], 1 * k, -.78); return C; } };
   }
 
@@ -5873,7 +5873,7 @@ const JOIN_EMAIL = "";                                           // the team's p
   const orb = async (id, make, opt) => {
     const btn = $(id), cv = btn && btn.querySelector("canvas"); if (!cv || !window.THREE) return;
     const o = await make(); if (!o) return; const pts = o.gen(1).map(p => [(p[0] - o.c[0]) * o.scale, (p[1] - o.c[1]) * o.scale, (p[2] - o.c[2]) * o.scale, p[3]]);
-    let y0 = 1e9; pts.forEach(p => { if (p[3] > -.99 && p[1] < y0) y0 = p[1]; }); disk(pts, y0 - .04, opt.disk, .045);   // the yellow platform under it
+    
     const pos = new Float32Array(pts.length * 3), w = new Float32Array(pts.length); pts.forEach((p, i) => { pos.set([p[0], p[1] - opt.lift, p[2]], i * 3); w[i] = p[3]; });
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("w", new THREE.BufferAttribute(w, 1));
     const dpr = Math.min(2, devicePixelRatio || 1), U = { yaw: { value: opt.yaw }, tilt: { value: opt.tilt }, zm: { value: opt.zm }, dpr: { value: dpr } };
@@ -5893,6 +5893,6 @@ const JOIN_EMAIL = "";                                           // the team's p
     requestAnimationFrame(frame);
   };
   const wait = () => new Promise(ok => { const k = () => window.WX && window.WX.forms && typeof P !== "undefined" && P ? ok() : setTimeout(k, 200); k(); });
-  wait().then(() => { orb("#lorb-shop", window.WX.forms.facades, { yaw: -.35, tilt: .3, zm: .8, disk: 1.25, lift: 0 }); orb("#lorb-city", window.WX.forms.cityPlan(0), { yaw: -.25, tilt: .9, zm: .82, disk: 1.32, lift: 0 }); });
+  wait().then(() => { orb("#lorb-shop", window.WX.forms.facades, { yaw: -.35, tilt: .3, zm: .9, disk: 0, lift: 0 }); orb("#lorb-city", window.WX.forms.cityPlan(0), { yaw: -.25, tilt: .9, zm: 1, disk: 0, lift: 0 }); });
 })();
 </script>
