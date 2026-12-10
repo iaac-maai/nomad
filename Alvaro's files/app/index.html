@@ -1103,6 +1103,8 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp .cby input[type=radio], .lp .cby input[type=checkbox] { accent-color: var(--neon) }
 .lp .cby .ckey { margin: 6px 0 2px }
 .lp .cby .cbynote { margin: 4px 0 0; font-size: 12px }
+.cby .cgap { margin-top: 12px }   /* Explore (video 10 Dec 00:46): three groups, NOMAD / the place / the plan */
+.cby .dtag { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font: 600 10px/16px var(--mono); letter-spacing: .06em; color: var(--muted); vertical-align: 1px }
 .lp .cby .whtick { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line) }
 .lp .cby label.off { opacity: .4; cursor: not-allowed }
 
@@ -1577,16 +1579,15 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="city-b"><span class="at"><b>Explore</b></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="city-b" hidden>
         <fieldset class="cby" id="cby"><legend>Buildings coloured by</legend>
-          <label><input type="radio" name="cmode" value="zone" checked>What the zone allows</label>
-          <label><input type="radio" name="cmode" value="typology">NOMAD typology (PGM zone)</label>
-          <label><input type="radio" name="cmode" value="nomad">NOMAD answer for empty shops</label>
-          <label class="only2d"><input type="radio" name="cmode" value="green">Green space access (2D map)</label>
-          <label class="only2d"><input type="radio" name="cmode" value="energy">Energy cut needed (2D map)</label>
-          <label class="only2d"><input type="radio" name="cmode" value="noise">Noise against the street's target (2D map)</label>
-          <label class="only3d"><input type="radio" name="cmode" value="use">use (Catastro)</label>
-          <label class="only3d"><input type="radio" name="cmode" value="height">height</label>
+          <label><input type="radio" name="cmode" value="nomad">NOMAD</label>
+          <label class="only2d cgap"><input type="radio" name="cmode" value="green">Green spaces <span class="dtag">2D</span></label>
+          <label class="only2d"><input type="radio" name="cmode" value="energy">Energy <span class="dtag">2D</span></label>
+          <label class="only2d"><input type="radio" name="cmode" value="noise">Noise <span class="dtag">2D</span></label>
+          <label class="cgap"><input type="radio" name="cmode" value="zone" checked>Zoning</label>
+          <label><input type="radio" name="cmode" value="typology">PGM</label>
+          <label class="only3d"><input type="radio" name="cmode" value="use">Catastro <span class="dtag">3D</span></label>
+          <label class="only3d"><input type="radio" name="cmode" value="height">Height <span class="dtag">3D</span></label>
           <div class="ckey" id="ckey"></div>
-          <p class="hint2 cbynote" id="cbynote">Use and height open the 3D city</p>
           <label class="whtick"><input type="checkbox" id="whtick">Also show empty warehouses and offices (2D map)</label>
         </fieldset>
         <form class="citypanel" id="citypanel" onsubmit="return false"></form>
@@ -2396,7 +2397,7 @@ let keepView = false;                                            // true while a
 const stayOn = f => { keepView = true; try { f(); } finally { keepView = false; } };
 let sel = null, view = null, layers = { YES: true, CHECK: true, NO: true }, mapMode = "zone";
 // NOMAD's answer for each empty shop (src/check/avoid.py): the first reason that applies
-const ANS = [["candidate", "--m-yes", "candidate: homes fit, daylight not dark"], ["not liveable", "--m-no", "avoid: not liveable"], ["needs check", "--m-check", "estimated shape fits no home: check on a real outline"],
+const ANS = [["candidate", "--m-yes", "candidate: homes fit, daylight not dark"], ["needs check", "--m-check", "estimated shape fits no home: check on a real outline"], ["not liveable", "--m-no", "avoid: not liveable"],
   ["keep it a shop", "--m-blue", "avoid: keep it a shop"], ["not allowed", "--m-slate", "avoid: zone does not allow it"], ["not modelled", "--m-yes", "not modelled yet: green ring, no fill"]];
 const ansLayers = Object.fromEntries(ANS.map(([k]) => [k, true]));
 /* display only (Alvaro, 3 Dec): a 'not modelled' shop with Bhavini's estimate (premises.json hest > 0, rule in erule) shows as
@@ -2514,7 +2515,7 @@ function drawLegend() {                                         // the box at th
   const nEst = P.filter(isEst).length, nNo = P.filter(isEstNo).length, LG = typeof LANG !== "undefined" && ["en", "ca", "es"].includes(LANG) ? LANG : "en";
   const sub = { en: "of which", ca: "de les quals", es: "de las cuales" }[LG], estW = { en: "estimated", ca: "estimades", es: "estimadas" }[LG];
   lg.innerHTML = `<div class="lgts">${ANS.map(([k, c, l]) => tile(`data-k="${k}"`, ansLayers[k], `var(${c})`, fmt(P.filter(r => ansKey(r) === k).length),
-      sl(k) + (k === "candidate" && nEst ? ` <small class="lgsub">${sub} ${fmt(nEst)} ${estW}</small>` : "")
+      sl(k)
 )).join("")}</div>`
 ;
 }
