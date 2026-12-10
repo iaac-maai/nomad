@@ -1345,9 +1345,9 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
 #rpopts .rp-sub { margin: 16px 0 8px; font: 700 14px var(--display); color: var(--ink) } #rpopts .rp-sub small { font: 400 12px var(--body); color: var(--muted) }
 #rpopts #dgal { display: flex; flex-direction: column; gap: 10px }
 #rpopts #dgal .galflat { padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); display: flex; flex-direction: column; gap: 8px }
-#rpopts #dgal .galopts { display: flex; flex-direction: column; gap: 8px; margin: 0 }
-#rpopts #dgal .galopt { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 4px 10px; align-items: start; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); color: var(--ink); font-size: 12px }
-#rpopts #dgal .galopt svg { grid-row: 1 / 3; width: 96px; border-radius: 6px }
+#rpopts #dgal .galopts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 }   /* video 10 Dec 00:56: two per row, as big as the box allows */
+#rpopts #dgal .galopt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-items: start; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); color: var(--ink); font-size: 12px }
+#rpopts #dgal .galopt svg { width: 100%; height: auto; aspect-ratio: 1; border-radius: 6px }
 #rpopts #dgal .galopt small { color: var(--muted) }
 #rpopts .galn { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; border: 1px solid var(--line); font: 700 11px var(--mono); font-style: normal }
 #rpopts #dgal > .hint2 { font-size: 12px; margin: 0 }
@@ -3548,7 +3548,7 @@ function drawGallery() {                                       // Finch's ranked
     return `<div class="galflat"><b>Flat ${i + 1} · ${esc(u.type)}</b>
       <div class="galopts">${u.options.map((o, k) => `<button type="button" class="galopt" data-u="${it.plan.units.indexOf(u)}" data-k="${k}" aria-pressed="${String(o.lib.id) === cur}">
         ${unitSvg(o.rooms, o.swings, o.furniture)}<span><i class="galn">${k + 1}</i><b>${o.lib.score}</b> fit · ${Math.round(100 * o.lib.adaptivity)} % stretched</span>
-        <small>${esc(o.lib.source || "")} ${esc(String(o.lib.id))}${o.lib.doors_widened ? ` · ${o.lib.doors_widened} door${o.lib.doors_widened > 1 ? "s" : ""} widened` : ""}${o.ok ? "" : " · fails: " + esc(o.fails.join(", "))}</small></button>`).join("")}</div>
+        ${o.ok ? "" : `<small>fails: ${esc(o.fails.join(", "))}</small>`}</button>`).join("")}</div>
       <ul class="rscore">${(u.room_scores || []).filter(r => r.kind !== "storage").map(r => `<li><span>${esc(r.kind.replace("_", " "))}</span><i style="width:${r.score}%;background:${r.score >= 80 ? "var(--yes)" : r.score >= 60 ? "var(--check)" : "var(--no)"}"></i><small>${r.area} m² · ${r.clear} m clear · ${r.score}</small></li>`).join("")}</ul></div>`;
   }).join("") + `<p class="hint2">Room scores: 100 = as wide as the median real room of its kind, 60 = as narrow as the 10 % narrowest (lab book E24). Pick another plan to swap it in.</p>`;
   box.onclick = e => {
@@ -5214,7 +5214,8 @@ function tabSync() {                                             // the panels a
       : !x.hidden && homes && !$("#ddetail").hidden);
     if (!vis) { app.classList.remove("rp-on"); $("#rp").hidden = true; }
   }
-  document.querySelectorAll(".rb").forEach(b => b.setAttribute("aria-expanded", tabOn(b.dataset.tab)));
+  const homesOpts = stageNow() === "homes" && app.classList.contains("rp-on") && $("#ddetail") && !$("#ddetail").hidden;   // in Your homes, the layout boxes stand for 'Your layouts'
+  document.querySelectorAll(".rb").forEach(b => b.setAttribute("aria-expanded", tabOn(b.dataset.tab) || (b.dataset.tab === "rplay" && homesOpts)));
   const sig = app.className.replace(/\S*peek/g, "").trim();
   if (sig !== TAB.sig) { TAB.sig = sig; requestAnimationFrame(() => dispatchEvent(new Event("resize"))); }   // the map and the 3D take the new width
 }
