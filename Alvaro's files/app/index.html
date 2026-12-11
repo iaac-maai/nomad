@@ -1063,6 +1063,8 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .kth { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #8a8c86; border: 1.5px solid #111211; box-sizing: border-box }
 .kth svg { width: 16px; height: 16px; fill: none; stroke: #111211; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round } .kth.on { background: var(--neon) }
 .lp #pout .pp small em { font-style: normal; color: var(--neon); font-weight: 700 }
+.lp #pout .pp .kth { cursor: pointer } .lp #pout .pp .kth:hover { outline: 2px solid var(--neon); outline-offset: 1px }
+.lp #pout .preset { all: unset; cursor: pointer; font: 700 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--neon); text-decoration: underline }
 .pdl { padding: 8px 4px 4px }
 .pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
 .pp { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px }
@@ -2599,6 +2601,11 @@ function initMap() {
   cv.addEventListener("pointerup", e => {
     const wasDrag = moved; drag = null; if (wasDrag) return;
     const [fx, fy] = at(e), [w, h] = box(), mx = fx * w, my = fy * h;
+    if (mapMode === "plan") {                                      // The city: a click on a thumbnail swaps it in or out
+      const cand = polDist ? polUsable.filter(x => (x.district || "unknown") === polDist) : policySel; let bx = null, bdd = 1e9;
+      cand.forEach(r => { const [px, py] = proj(r.x, r.y, w, h), d = (px - mx) ** 2 + (py - my) ** 2; if (d < bdd) { bdd = d; bx = r; } });
+      if (bx && Math.sqrt(bdd) < 14) { polToggle(bx); return; }
+    }
     let best = null, bd = 1e9;
     mapPts().forEach(r => { if (!dotOn(r)) return; const [px, py] = proj(r.x, r.y, w, h); const d = (px - mx) ** 2 + (py - my) ** 2; if (d < bd) { bd = d; best = r; } });
     if (best && Math.sqrt(bd) < 16) { SELBLD = null; stayOn(() => { if (mapMode === "plan") { best.kind === "shop" ? show(best.src) : showWh(best.src); } else if (mapMode === "wh") showWh(best); else { show(best); $("#q").value = best.street + " " + best.num; } }); return; }
@@ -3778,17 +3785,26 @@ function polBadges(g, pr, k) {                                    /* the places 
   });
 }
 let polUsable = [];
+/* swapping (Alvaro, 11 Dec): a click on a grey thumbnail brings that place in, a click on a yellow one takes it out; NOMAD then fills the
+   rest biggest first, so adding a place drops the smallest chosen ones it no longer needs. Kept until Reset. */
+const polPin = new Set(), polOut = new Set(), polKey = x => x.kind + "|" + x.ref;
+function polToggle(x) {
+  const k = polKey(x);
+  if (policySel.includes(x)) { polPin.delete(k); polOut.add(k); } else { polOut.delete(k); polPin.add(k); }
+  drawPolicy(true);
+}
 let policySel = [], polDist = null, polPrev = null, polFold = false;   /* polDist: the district opened in The city, only its chosen places on the map (Alvaro, 11 Dec) */
-function drawPolicy() {
+function drawPolicy(keep) {
   if (!CITYH || !WH) return;
-  if (polDist) { polDist = null; if (polPrev) { mapMode = polPrev; polPrev = null; } }
+  const keepScroll = keep && $("#pout .pplaces") ? $("#pout .pplaces").scrollTop : 0;
+  if (!keep && polDist) { polDist = null; if (polPrev) { mapMode = polPrev; polPrev = null; } }
   const need = Math.max(1, +$("#pneed").value || 1), check = $("#pcheck").checked, withEst = $("#pest").checked;
   const kinds = new Set([...document.querySelectorAll("#pkinds input:checked")].map(i => i.value));
   const all = policyPlaces().filter(x => kinds.has(x.kind));
   const ok = all.filter(x => !x.avoid && x.homes > 0 && (withEst || !x.est) && (x.housing === "YES" || (check && x.housing === "CHECK")));
   ok.sort((a, b) => b.homes - a.homes);
-  const pick = []; let sum = 0;
-  for (const x of ok) { if (sum >= need) break; pick.push(x); sum += x.homes; }
+  const pick = ok.filter(x => polPin.has(polKey(x))); let sum = pick.reduce((t, x) => t + x.homes, 0);   // your picks first, then the biggest
+  for (const x of ok) { if (sum >= need) break; if (polPin.has(polKey(x)) || polOut.has(polKey(x))) continue; pick.push(x); sum += x.homes; }
   polUsable = ok; policySel = pick; if (mapMode === "plan" && typeof drawMap === "function") { setTimeout(() => { drawLegend(); drawMap(); }); }
   const avoid = {}; all.filter(x => x.avoid).forEach(x => avoid[x.avoid] = (avoid[x.avoid] || 0) + 1);
   const dark = all.filter(x => x.run && !x.est && !x.avoid && x.homes === 0 && x.housing !== "NO").length;
@@ -3807,7 +3823,7 @@ function drawPolicy() {
   $("#pout").innerHTML = `<div class="tally ptally">
       <div><b class="num">${fmt(pick.length)}</b><span>${bldOnly ? "Buildings" : "Places"}</span>${Object.entries(byK).map(([k, n]) => `<span class="pk"><i>${KS[k]}</i><em>${fmt(n)}</em></span>`).join("")}</div>
       <div><b class="num">${fmt(total)}</b><span>Possibility As Per NOMAD${estAll ? ` (≈ ${fmt(estAll)} Estimated)` : ""}</span>
-        <span class="pk ${sum < need ? "short" : "ok"}"><i>Needed</i><em>${fmt(Math.min(sum, need))} / ${fmt(need)}</em></span>${sum < need ? `<span class="pk short"><i>Short</i><em>${fmt(need - sum)}</em></span>` : ""}</div></div>
+        <span class="pk ${sum < need ? "short" : "ok"}"><i>Needed</i><em>${fmt(Math.min(sum, need))} / ${fmt(need)}</em></span>${sum < need ? `<span class="pk short"><i>Short</i><em>${fmt(need - sum)}</em></span>` : ""}${polPin.size + polOut.size ? `<span class="pk"><i>Your Changes</i><em><button type="button" class="preset">Reset</button></em></span>` : ""}</div></div>
     <h4 class="pdh"><span>Homes By District <small>Click One For Its Best Places</small></span><button type="button" class="pdt" aria-expanded="${!polFold}" aria-label="${polFold ? "Show" : "Hide"} the districts">${polFold ? "▾" : "▴"}</button></h4>
     <ul class="pdist"${polFold ? " hidden" : ""}>${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
       <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> Homes</span><span class="pdv">${fmt(v.n)} Places</span><span class="pdv">${pickedD[d] ? `<em>${fmt(pickedD[d])} Chosen</em>` : "&nbsp;"}</span>
@@ -3822,16 +3838,23 @@ function drawPolicy() {
   const chosenSet = new Set(pick);
   const list = (box, d, n) => {                                    // a district's places, best first: five in view, scroll for the rest (Alvaro, 11 Dec)
     const L = DN[d].list.slice().sort((a, b) => b.homes - a.homes), rows = L;
-    box.innerHTML = `<ol class="pplaces">${rows.map(x => { POLX.push(x); return `<li><button type="button" class="pp${chosenSet.has(x) ? " ch" : ""}" data-px="${POLX.length - 1}" aria-expanded="false">${kIcon(x.kind, chosenSet.has(x))}<span>${esc(x.name)}</span><small>${esc(KN[x.kind] || x.kind)}${chosenSet.has(x) ? ' · <em>Chosen</em>' : ""}</small><b>${x.est ? "≈ " : ""}${x.homes}${x.levels > 1 ? ` <small>(${x.levels} Levels)</small>` : ""}</b><i class="ppi" aria-hidden="true">+</i></button>
+    box.innerHTML = `<ol class="pplaces">${rows.map(x => { POLX.push(x); return `<li><button type="button" class="pp${chosenSet.has(x) ? " ch" : ""}" data-px="${POLX.length - 1}" aria-expanded="false">${kIcon(x.kind, chosenSet.has(x)).replace('aria-hidden="true"', 'role="button" tabindex="0" title="' + (chosenSet.has(x) ? "Take Out" : "Bring In") + '"')}<span>${esc(x.name)}</span><small>${esc(KN[x.kind] || x.kind)}${chosenSet.has(x) ? ' · <em>Chosen</em>' : ""}</small><b>${x.est ? "≈ " : ""}${x.homes}${x.levels > 1 ? ` <small>(${x.levels} Levels)</small>` : ""}</b><i class="ppi" aria-hidden="true">+</i></button>
       <div class="ppx" hidden><p class="ppflow">${STEPS(x).map(t => `<span>${t}</span>`).join("<i>→</i>")}</p><ul>${ASSUME(x).map(t => `<li>${t}</li>`).join("")}</ul><button type="button" class="ppgo" data-px="${POLX.length - 1}">Open Building →</button></div></li>`; }).join("")}</ol>`;
   };
+  const openList = (box, d) => { list(box, d); const ol = box.firstElementChild, five = [...ol.children].slice(0, 5); if (ol.children.length > 5) ol.style.maxHeight = (five.reduce((t, e) => t + e.offsetHeight, 0) + 16) + "px"; };
+  if (keep && polDist) {                                           // after a swap: the same district stays open, at the same place in its list
+    const b = [...$("#pout").querySelectorAll(".pd")].find(o => o.dataset.d === polDist);
+    if (b) { b.setAttribute("aria-expanded", true); b.nextElementSibling.hidden = false; openList(b.nextElementSibling, polDist); b.nextElementSibling.firstElementChild.scrollTop = keepScroll; }
+  }
   $("#pout").onclick = e => {
+    const th = e.target.closest(".pp .kth"); if (th) { e.stopPropagation(); const x = POLX[+th.closest(".pp").dataset.px]; if (x) polToggle(x); return; }
     const b = e.target.closest("button"); if (!b) return;
+    if (b.classList.contains("preset")) { polPin.clear(); polOut.clear(); drawPolicy(true); return; }
     if (b.classList.contains("pdt")) { polFold = !polFold; const ul = $("#pout .pdist"); ul.hidden = polFold; b.textContent = polFold ? "▾" : "▴";
       b.setAttribute("aria-expanded", !polFold); b.setAttribute("aria-label", (polFold ? "Show" : "Hide") + " the districts"); return; }
     if (b.classList.contains("pd")) { const open = b.getAttribute("aria-expanded") !== "true", box = b.nextElementSibling;
       $("#pout").querySelectorAll('.pd[aria-expanded="true"]').forEach(o => { if (o !== b) { o.setAttribute("aria-expanded", false); o.nextElementSibling.hidden = true; } });   // one district at a time
-      b.setAttribute("aria-expanded", open); box.hidden = !open; if (open) { list(box, b.dataset.d); const ol = box.firstElementChild, five = [...ol.children].slice(0, 5); if (ol.children.length > 5) ol.style.maxHeight = (five.reduce((t, e) => t + e.offsetHeight, 0) + 16) + "px"; }
+      b.setAttribute("aria-expanded", open); box.hidden = !open; if (open) openList(box, b.dataset.d);
       if (open) {                                                  // the map: only this district's chosen places, the district outlined, zoomed to it
         polDist = b.dataset.d; if (mapMode !== "plan") { polPrev = mapMode; mapMode = "plan"; }
         setStage("map2d"); const bx = window.CS_distBox && window.CS_distBox(polDist);
