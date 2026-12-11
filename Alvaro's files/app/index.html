@@ -1021,6 +1021,9 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .sgo:hover, .sgo:focus-visible { color: var(--neon) }
 /* for the city: every district, bigger bars, its best places on click */
 .pdh { margin: 18px 0 8px; font: 700 14px var(--display) } .pdh small { font: 400 12px var(--body); color: var(--muted) }
+.lp #pout .ptally { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 12px 0 0 } .lp #pout .ptally.p3 { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.lp #pout .ptally div { display: grid; align-content: start; gap: 2px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--ink); background: var(--sheet) }
+.lp #pout .ptally .num { font: 700 18px/1.15 var(--display); color: var(--ink) } .lp #pout .ptally span { font-size: 11px; line-height: 1.3; color: var(--slate) }
 .pdist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
 .pd { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); cursor: pointer }
 .pd:hover, .pd[aria-expanded="true"] { border-color: var(--neon) }
@@ -3740,9 +3743,11 @@ function drawPolicy() {
   ok.forEach(x => { const d = x.district || "unknown"; (DN[d] = DN[d] || { homes: 0, n: 0, list: [] }); DN[d].homes += x.homes; DN[d].n++; DN[d].list.push(x); });
   const pickedD = {}; pick.forEach(x => { const d = x.district || "unknown"; pickedD[d] = (pickedD[d] || 0) + x.homes; });
   const maxH = Math.max(1, ...Object.values(DN).map(v => v.homes)), POLX = [];
-  $("#pout").innerHTML = `<div class="tally"><div><b class="num">${fmt(Math.min(sum, need))}</b><span>of ${fmt(need)} homes${sum < need ? " (all NOMAD can find)" : ""}${estPick ? ` · <span class="pill est">≈ ${fmt(estPick)} estimated</span>` : ""}</span></div>
-      <div><b class="num">${fmt(pick.length)}</b><span>places to convert: ${Object.entries(byK).map(([k, n]) => `${n} ${KN[k]}`).join(", ") || "none"}</span></div>
-      <div><b class="num">${fmt(total)}</b><span>${estAll ? `homes in all usable places, of which ≈ ${fmt(estAll)} estimated` : "legal homes in all usable places"}</span></div></div>
+  /* the summary (Alvaro, 11 Dec): boxes the size of the district cards, a number and two short lines at most;
+     'of 1,000 homes' only shows when NOMAD cannot reach the target */
+  $("#pout").innerHTML = `<div class="ptally${sum < need ? " p3" : ""}">${sum < need ? `<div><b class="num">${fmt(sum)}</b><span>homes found</span><span>${fmt(need - sum)} short</span></div>` : ""}
+      <div><b class="num">${fmt(pick.length)}</b>${Object.entries(byK).map(([k, n]) => `<span>${n} ${KN[k]}</span>`).join("") || "<span>none</span>"}</div>
+      <div><b class="num">${fmt(total)}</b><span>legal homes in all usable places</span>${estAll ? `<span>≈ ${fmt(estAll)} estimated</span>` : ""}</div></div>
     <h4 class="pdh">Homes by district <small>click one for its best places</small></h4>
     <ul class="pdist">${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
       <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> homes · ${fmt(v.n)} places${pickedD[d] ? ` · <em>${fmt(pickedD[d])} chosen</em>` : ""}</span>
