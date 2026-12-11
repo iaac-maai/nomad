@@ -1038,8 +1038,9 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp #pout .pdist > li { grid-column: span 4; min-width: 0 }
 .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4), .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4) ~ li { grid-column: span 3 }
 .lp #pout .pdist > li:has(> .pd[aria-expanded="true"]) { grid-column: 1 / -1 }
-.lp #pout .pd { gap: 2px; align-content: start } .lp #pout .pd[aria-expanded="false"] { height: 100% } .lp #pout .pdn { font-size: 13px; line-height: 1.2; overflow-wrap: anywhere } .lp #pout .pdb { margin-top: 4px; height: 8px }
-@container (max-width: 300px) { .lp #pout .pdist > li, .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4), .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4) ~ li { grid-column: span 6 } }
+.lp #pout .pd { gap: 2px; align-content: start } .lp #pout .pd[aria-expanded="false"] { height: 100% } .lp #pout .pdn { font-size: 13px; line-height: 1.2; overflow-wrap: break-word } .lp #pout .pdb { margin-top: 4px; height: 8px }
+@container (max-width: 440px) { .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4), .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4) ~ li { grid-column: span 6 } }   /* narrower: the last four as 2 + 2, so names never break inside a word */
+@container (max-width: 345px) { .lp #pout .pdist > li, .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4), .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4) ~ li { grid-column: span 6 } }
 .lp #pout .pdh { display: flex; align-items: center; justify-content: space-between; gap: 8px }
 .lp #pout .pdt { all: unset; box-sizing: border-box; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); color: var(--ink); font-size: 13px; cursor: pointer }
 .lp #pout .pdt:hover, .lp #pout .pdt:focus-visible { border-color: var(--neon); color: var(--neon) }
@@ -1071,6 +1072,15 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp #pout .pnomad { margin: 14px 0 6px; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
 .lp #pout .pmore2 { all: unset; cursor: pointer; font: 700 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--neon); text-decoration: underline; white-space: nowrap }
 .lp #pout .pdh .preset { margin-left: auto; margin-right: 8px }
+/* The city: map colours and sun in the same compact style as Use (Alvaro, 11 Dec): small heading, two columns, no boxes */
+#policy .cby, #policy .citypanel fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 22px 0 0; padding: 0; border: 0; border-radius: 0 }
+#policy .cby legend, #policy .citypanel legend { padding: 0; margin: 0 0 10px; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+#policy .cby label { padding: 0; font-size: 13px; min-width: 0 } #policy .cby .dtag { margin-left: 2px } #policy .cby .cgap { margin-top: 0 }
+#policy .cby .ckey, #policy .cby .whtick, #policy .citypanel fieldset > * { grid-column: 1 / -1 }
+#policy .cby .ckey { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; margin: 4px 0 0 } #policy .cby .ckey .hint2 { grid-column: 1 / -1 }
+#policy .cby .ckey span { font-size: 12px; text-transform: capitalize } #policy .cby .whtick { margin-top: 4px; padding-top: 10px }
+#policy .citypanel { margin: 0 } #policy .citypanel label.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px }
+label:has(> input[type=radio]) { text-transform: capitalize }
 .pdl { padding: 8px 4px 4px }
 .pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
 .pp { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px }
@@ -1654,7 +1664,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
           <label class="only3d"><input type="radio" name="cmode" value="use">Catastro <span class="dtag">3D</span></label>
           <label class="only3d"><input type="radio" name="cmode" value="height">Height <span class="dtag">3D</span></label>
           <div class="ckey" id="ckey"></div>
-          <label class="whtick"><input type="checkbox" id="whtick">Also show empty warehouses and offices (2D map)</label>
+          <label class="whtick"><input type="checkbox" id="whtick">Empty Warehouses And Offices (2D)</label>
         </fieldset>
         <form class="citypanel" id="citypanel" onsubmit="return false"></form>
       </div>
@@ -4111,7 +4121,7 @@ function buildPanel() {
 }
 function drawKey() {
   const Z = ZONEC();
-  const items = cityMode === "zone" ? [...["YES", "CHECK", "NO"].map(k => [WORD[k].toLowerCase(), Z[k]]), ["no empty shop", Z[""]]]
+  const items = cityMode === "zone" ? [["Allowed", Z.YES], ["Local Plan Decides", Z.CHECK], ["Not Allowed", Z.NO], ["No Empty Shop", Z[""]]]   /* short, Title Case (Alvaro, 11 Dec) */
     : cityMode === "use" ? USES.map(([, l, c]) => [l, c]) : cityMode === "nomad" ? ANSKEY.map(([k, l]) => [l, NOMADC[k]])
     : cityMode === "height" ? [["1 floor", "#DED6C4"], ["8 floors", "#8B97A3"], ["15+ floors", "#345682"]]
     : cityMode === "energy" ? ["g", "w", "b", "n"].map(k => [ELAB[k], suCss(k)]) : cityMode === "noise" ? NKEYS.map(k => [NLAB[k], suCss(k)])
