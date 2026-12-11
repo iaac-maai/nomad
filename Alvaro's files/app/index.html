@@ -1073,7 +1073,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp #pout .pmore2 { all: unset; cursor: pointer; font: 700 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--neon); text-decoration: underline; white-space: nowrap }
 .lp #pout .pdh .preset { margin-left: auto; margin-right: 8px }
 /* The city: map colours and sun in the same compact style as Use (Alvaro, 11 Dec): small heading, two columns, no boxes */
-#policy .cby { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; column-gap: 10px !important } #policy .cby label:not(.whtick) { gap: 6px; font-size: 12.5px; white-space: nowrap }
+#policy .cby { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; column-gap: 10px !important; row-gap: 6px !important } #policy .cby label:not(.whtick) { gap: 6px; font-size: 12.5px; white-space: nowrap }
 #policy .cby, #policy .citypanel fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 22px 0 0; padding: 0; border: 0; border-radius: 0 }
 #policy .cby legend, #policy .citypanel legend { padding: 0; margin: 0 0 10px; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
 #policy .cby label { padding: 0; font-size: 13px; min-width: 0 } #policy .cby .dtag { margin-left: 2px } #policy .cby .cgap { margin-top: 0 }
@@ -1084,6 +1084,13 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 #policy .cby .cbh { display: flex; align-items: center; gap: 4px; min-height: 18px; font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) } #policy .cby .cbh .dtag { margin: 0; line-height: 14px } #policy .cby .cbw { grid-column: 1 / -1; margin-top: 8px }
 #policy .cby .ckey { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px } #policy .cby .ckey span { gap: 4px; font-size: 10.5px; white-space: nowrap } #policy .cby .ckey span i { width: 9px; height: 9px }
 label:has(> input[type=radio]) { text-transform: capitalize }
+/* The city, tighter (Alvaro, 11 Dec): less space between the blocks, date and time side by side, the sources link inside the box */
+#policy .pq.pq { margin-bottom: 0 } #policy #pout { margin-top: 0 } .lp #pout .pnomad { margin: 10px 0 6px } .lp #pout .ptally { margin-top: 0 } .lp #pout .pdh:not(.pnomad) { margin: 10px 0 6px } #policy .cby { margin-top: 10px !important }
+#policy .citypanel fieldset { margin-top: 12px } #policy .sunrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+#policy .sunrow label { display: grid; gap: 4px; font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+#policy .sunrow input { box-sizing: border-box; width: 100%; height: 36px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 10px; background: rgb(28, 29, 27); color: var(--ink); font: 600 13px var(--body); color-scheme: dark }
+#policy .sunrow input:focus { outline: none; border-color: var(--neon) } #policy #sinfo { margin: 6px 0 0; font-size: 11px }
+#policy .psrc { display: inline-block; margin: 10px 0 0; font-size: 12px; color: var(--ink) }
 .pdl { padding: 8px 4px 4px }
 .pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
 .pp { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px }
@@ -1162,7 +1169,7 @@ label:has(> input[type=radio]) { text-transform: capitalize }
 .cby .cgap { margin-top: 12px }   /* Explore (video 10 Dec 00:46): three groups, NOMAD / the place / the plan */
 .cby .dtag { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font: 600 10px/16px var(--mono); letter-spacing: .06em; color: var(--muted); vertical-align: 1px }
 /* The city (Alvaro, 11 Dec): short labels, one line each, side by side */
-#policy .pq { display: grid; gap: 12px; margin: 0 0 14px }
+#policy .pq { display: grid; gap: 10px; margin: 0 0 14px }
 #policy .pq-need { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 600 14px var(--body); color: var(--ink) }
 #policy .pq-need label { white-space: nowrap } #policy .pq-need input { flex: 0 1 120px; width: 120px; min-width: 84px; height: 38px; box-sizing: border-box; padding: 0 12px; border: 2px solid var(--ink); border-radius: 10px; background: rgb(28, 29, 27); color: var(--ink); font: 600 15px var(--body); text-align: right; appearance: textfield; -moz-appearance: textfield; outline: none } #policy .pq-need input:focus { border-color: var(--neon) } #policy .pq-need input::-webkit-inner-spin-button, #policy .pq-need input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
 #lp .acc > .acc-h .at b, #rp .rp-sec > .rp-t { font: 600 14px "JetBrains Mono", "Courier New", monospace !important; letter-spacing: .04em; text-transform: uppercase }
@@ -1671,6 +1678,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
           <label class="whtick"><input type="checkbox" id="whtick">Empty Warehouses And Offices (2D)</label>
         </fieldset>
         <form class="citypanel" id="citypanel" onsubmit="return false"></form>
+        <a class="psrc" href="#sources">Sources And Licences</a>
       </div>
     </section>
 
@@ -1752,7 +1760,6 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
         <a class="go lawbtn" href="#rules">Open the law book</a>
       </div>
     </section>
-    <p class="lp-foot">NOMAD is a research prototype: a first check, not a licence. <a href="#sources">Sources and licences</a></p>
   </aside>
 
   <div class="stg" id="stage">
@@ -3814,7 +3821,7 @@ function polToggle(x) {
   if (policySel.includes(x)) { polPin.delete(k); polOut.add(k); } else { polOut.delete(k); polPin.add(k); }
   drawPolicy(true);
 }
-let policySel = [], polDist = null, polPrev = null, polFold = false;   /* polDist: the district opened in The city, only its chosen places on the map (Alvaro, 11 Dec) */
+let policySel = [], polDist = null, polPrev = null, polFold = true;   /* the districts start folded so The city fits one screen; See More opens them */   /* polDist: the district opened in The city, only its chosen places on the map (Alvaro, 11 Dec) */
 function drawPolicy(keep) {
   if (!CITYH || !WH) return;
   const keepScroll = keep && $("#pout .pplaces") ? $("#pout .pplaces").scrollTop : 0;
@@ -4101,7 +4108,7 @@ function initCity() {
     }).catch(e => console.error("loadWH", e));
   });
 }
-let cityPick = 0;
+let cityPick = 0, sunUser = false;
 function buildPanel() {
   const today = new Date(), iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const lay = [["buildings", "buildings"], ["facades", "facades (approved solid, drafts pale)"], ["shops", "empty shops (ground floor)"], ["trees", "trees (222,918)"], ...Object.entries(GROUND).map(([k, [l]]) => [k, l]), ["zoning", "zoning tint: can it take housing?"]];
@@ -4110,8 +4117,7 @@ function buildPanel() {
   if ($("#citylayers")) { $("#citylayers").innerHTML = layHtml; $("#citylayers").addEventListener("change", e => { const l = e.target.dataset.l; if (l) { city.show[l] = e.target.checked; applyLayers(); } }); }
   $("#citypanel").innerHTML = `
     <fieldset><legend>Sun and shadows</legend>
-      <label class="row"><span>Date</span><input type="date" id="sdate" value="${iso}"></label>
-      <label class="row"><span>Time <b id="stime-v"></b></span><input type="range" id="stime" min="5" max="22" step="0.25" value="12.50"></label>
+      <div class="sunrow"><label><span>Date</span><input type="date" id="sdate" value="${iso}"></label><label><span>Time</span><input type="time" id="stime" step="300" value="${String(today.getHours()).padStart(2, "0")}:${String(today.getMinutes()).padStart(2, "0")}"></label></div>
       <div class="hint2" id="sinfo"></div></fieldset>`;
   $("#citypanel").addEventListener("change", e => {
     const l = e.target.dataset.l;
@@ -4119,7 +4125,10 @@ function buildPanel() {
     if (e.target.id === "sshadow") { city.sun.castShadow = e.target.checked; }
     if (e.target.id === "sdate") setSun();
   });
-  $("#citypanel").addEventListener("input", e => { if (e.target.id === "stime") setSun(); });
+  $("#citypanel").addEventListener("input", e => { if (e.target.id === "stime" || e.target.id === "sdate") { sunUser = true; setSun(); } });
+  setInterval(() => { if (sunUser) return; const n = new Date();   /* date and time follow the user's clock until they change one (Alvaro, 11 Dec) */
+    $("#sdate").value = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    $("#stime").value = `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`; setSun(); }, 60000);
   $("#citypanel").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return; $("#sdate").value = new Date().getFullYear() + "-" + b.dataset.p; setSun(); });
   drawKey(); setSun();
 }
@@ -4135,9 +4144,7 @@ function drawKey() {
     + (cityMode === "typology" ? `<div class="hint2">zones outside the census shops are estimated from the base map</div>` : "");
 }
 function setSun() {
-  const date = $("#sdate").value || "2026-06-21", h = +$("#stime").value, s = sunAt(date, h);
-  const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
-  $("#stime-v").textContent = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  const [th, tm] = ($("#stime").value || "12:30").split(":").map(Number), date = $("#sdate").value || "2026-06-21", h = th + (tm || 0) / 60, s = sunAt(date, h);
   const up = Math.sin(s.el), flat = Math.cos(s.el);
   city.sunDir = new THREE.Vector3(Math.sin(s.az) * flat, Math.max(0.02, up), -Math.cos(s.az) * flat).normalize();
   const day = s.el > 0;
