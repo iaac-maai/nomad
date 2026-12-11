@@ -1049,6 +1049,8 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 @container (max-width: 300px) {
   #policy .pq-row, #policy .pq-grid { grid-template-columns: minmax(0, 1fr) }
 }
+.lp #pout .pmaprow { margin: 16px 0 0 } .lp #pout .pmaprow .chip { width: 100%; justify-content: center; white-space: nowrap }
+#policy #cby { margin-top: 22px }
 .pdl { padding: 8px 4px 4px }
 .pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
 .pp { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px }
@@ -3773,7 +3775,7 @@ function drawPolicy() {
     <ul class="pdist"${polFold ? " hidden" : ""}>${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
       <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> Homes</span><span class="pdv">${fmt(v.n)} Places</span><span class="pdv">${pickedD[d] ? `<em>${fmt(pickedD[d])} Chosen</em>` : "&nbsp;"}</span>
       <span class="pdb"><i style="width:${(100 * v.homes / maxH).toFixed(1)}%"></i><i class="pk" style="width:${(100 * (pickedD[d] || 0) / maxH).toFixed(1)}%"></i></span></button><div class="pdl" hidden></div></li>`).join("")}</ul>
-    <div class="reqrow"><button type="button" class="chip" id="pmap">Show the chosen places on the map</button></div>`;
+    <div class="reqrow pmaprow"><button type="button" class="chip" id="pmap">Show Chosen Places On Map</button></div>`;
   if ($("#pavoid")) $("#pavoid").innerHTML = `<p>${Object.entries(avoid).map(([k, n]) => `<b>${fmt(n)}</b> ${esc(k)}`).join(" · ") || "nothing"} · <b>${fmt(dark)}</b> where no legal home fits (too narrow, too deep or too dark).</p>`;
   const list = (box, d, n) => {                                    // a district's best places, five at a time
     const L = DN[d].list.slice().sort((a, b) => b.homes - a.homes), rows = L.slice(0, n);
