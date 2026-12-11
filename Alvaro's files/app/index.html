@@ -1068,6 +1068,9 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp #pout .pdist > li { position: relative } .lp #pout .pdc { position: absolute; top: 10px; right: 10px; z-index: 1; margin: 0; width: 15px; height: 15px; cursor: pointer }
 .lp #pout .pdist > li.off .pd { opacity: .45 } .lp #pout .pdist > li .pdn { padding-right: 20px }
 .sv-map2d .lgplan { display: grid; gap: 2px; min-width: 0 } .sv-map2d .lgplan b { display: flex; flex-wrap: wrap; column-gap: 4px } .sv-map2d .lgplan i { font-style: normal; white-space: nowrap } .sv-map2d .lgplan b { font-weight: 700; color: var(--ink) } .sv-map2d .lgplan > span { font-size: 11px }
+.lp #pout .pnomad { margin: 14px 0 6px; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.lp #pout .pmore2 { all: unset; cursor: pointer; font: 700 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--neon); text-decoration: underline; white-space: nowrap }
+.lp #pout .pdh .preset { margin-left: auto; margin-right: 8px }
 .pdl { padding: 8px 4px 4px }
 .pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
 .pp { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px }
@@ -3825,11 +3828,11 @@ function drawPolicy(keep) {
   /* the summary (Alvaro, 11 Dec): one box, two cells. Left: how many places, by kind with its number.
      Right: the homes possible in the whole city, then how many of the homes needed NOMAD reaches (and how many are short) */
   const KS = { shop: "Shops", warehouse: "Warehouses", commercial: "Commercial", office: "Office" }, bldOnly = Object.keys(byK).every(k => k === "commercial" || k === "office");
-  $("#pout").innerHTML = `<div class="tally ptally">
+  $("#pout").innerHTML = `<h4 class="pdh pnomad">As Per NOMAD</h4><div class="tally ptally">
       <div><b class="num">${fmt(pick.length)}</b><span>${bldOnly ? "Buildings" : "Places"}</span>${Object.entries(byK).map(([k, n]) => `<span class="pk"><i>${KS[k]}</i><em>${fmt(n)}</em></span>`).join("")}</div>
-      <div><b class="num">${fmt(total)}</b><span>Possibility As Per NOMAD${estAll ? ` (≈ ${fmt(estAll)} Estimated)` : ""}</span>
-        <span class="pk ${sum < need ? "short" : "ok"}"><i>Needed</i><em>${fmt(Math.min(sum, need))} / ${fmt(need)}</em></span>${sum < need ? `<span class="pk short"><i>Short</i><em>${fmt(need - sum)}</em></span>` : ""}${polPin.size + polOut.size ? `<span class="pk"><i>Your Changes</i><em><button type="button" class="preset">Reset</button></em></span>` : ""}</div></div>
-    <h4 class="pdh"><span>Homes By District <small>Tick To Use · Click For Places</small></span><button type="button" class="pdt" aria-expanded="${!polFold}" aria-label="${polFold ? "Show" : "Hide"} the districts">${polFold ? "▾" : "▴"}</button></h4>
+      <div><b class="num">${fmt(total)}</b><span>Possibility${estAll ? ` (≈ ${fmt(estAll)} Estimated)` : ""}</span>
+        <span class="pk ${sum < need ? "short" : "ok"}"><i>Needed</i><em>${fmt(Math.min(sum, need))} / ${fmt(need)}</em></span>${sum < need ? `<span class="pk short"><i>Short</i><em>${fmt(need - sum)}</em></span>` : ""}<span class="pk"><i></i><em><button type="button" class="pmore2">See More ▾</button></em></span></div></div>
+    <h4 class="pdh"><span>Homes By District <small>Tick To Use · Click For Places</small></span>${polPin.size + polOut.size ? `<button type="button" class="preset" title="Back to NOMAD\'s own choice">Reset</button>` : ""}<button type="button" class="pdt" aria-expanded="${!polFold}" aria-label="${polFold ? "Show" : "Hide"} the districts">${polFold ? "▾" : "▴"}</button></h4>
     <ul class="pdist"${polFold ? " hidden" : ""}>${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li class="${polOffD.has(d) ? "off" : ""}"><input type="checkbox" class="pdc" data-d="${esc(d)}" ${polOffD.has(d) ? "" : "checked"} aria-label="Use ${esc(d)}" title="Use ${esc(d)}"><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
       <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> Homes</span><span class="pdv">${fmt(v.n)} Places</span><span class="pdv">${pickedD[d] ? `<em>${fmt(pickedD[d])} Chosen</em>` : "&nbsp;"}</span>
       <span class="pdb"><i style="width:${(100 * v.homes / maxH).toFixed(1)}%"></i><i class="pk" style="width:${(100 * (pickedD[d] || 0) / maxH).toFixed(1)}%"></i></span></button><div class="pdl" hidden></div></li>`).join("")}</ul>`;
@@ -3856,6 +3859,9 @@ function drawPolicy(keep) {
     if (e.target.closest(".pdc")) return;
     const th = e.target.closest(".pp .kth"); if (th) { e.stopPropagation(); const x = POLX[+th.closest(".pp").dataset.px]; if (x) polToggle(x); return; }
     const b = e.target.closest("button"); if (!b) return;
+    if (b.classList.contains("pmore2")) {                          // See More: the districts open below, and the panel scrolls to them
+      if (polFold) $("#pout .pdt").click();
+      $("#pout .pdh:not(.pnomad)").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (b.classList.contains("preset")) { polPin.clear(); polOut.clear(); drawPolicy(true); return; }
     if (b.classList.contains("pdt")) { polFold = !polFold; const ul = $("#pout .pdist"); ul.hidden = polFold; b.textContent = polFold ? "▾" : "▴";
       b.setAttribute("aria-expanded", !polFold); b.setAttribute("aria-label", (polFold ? "Show" : "Hide") + " the districts"); return; }
