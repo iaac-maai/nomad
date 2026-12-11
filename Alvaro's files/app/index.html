@@ -1031,6 +1031,15 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .pdn { font: 700 14px var(--display) } .pdv { font-size: 12px; color: var(--slate) } .pdv em { font-style: normal; color: var(--neon) }
 .pdb { grid-column: 1 / -1; position: relative; height: 12px; border-radius: 6px; background: var(--sheet); overflow: hidden }
 .pdb i { position: absolute; left: 0; top: 0; bottom: 0; background: #5F615D; border-radius: 6px } .pdb i.pk { background: var(--neon) }
+/* Homes by district (Alvaro, 11 Dec): 3 cards a row, the last row takes 4 when there are 10 (3 + 3 + 4); 2 a row when the panel is narrow;
+   an opened district spans the whole row so its list of places stays readable */
+.lp #pout { container-type: inline-size }
+.lp #pout .pdist { grid-template-columns: repeat(12, minmax(0, 1fr)) }
+.lp #pout .pdist > li { grid-column: span 4; min-width: 0 }
+.lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4), .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4) ~ li { grid-column: span 3 }
+.lp #pout .pdist > li:has(> .pd[aria-expanded="true"]) { grid-column: 1 / -1 }
+.lp #pout .pd { gap: 2px; align-content: start } .lp #pout .pd[aria-expanded="false"] { height: 100% } .lp #pout .pdn { font-size: 13px; line-height: 1.2; overflow-wrap: anywhere } .lp #pout .pdb { margin-top: 4px; height: 8px }
+@container (max-width: 300px) { .lp #pout .pdist > li, .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4), .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4) ~ li { grid-column: span 6 } }
 .pdl { padding: 8px 4px 4px }
 .pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
 .pp { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px }
@@ -3736,7 +3745,7 @@ function drawPolicy() {
   const dark = all.filter(x => x.run && !x.est && !x.avoid && x.homes === 0 && x.housing !== "NO").length;
   const estN = a => a.filter(x => x.est).reduce((t, x) => t + x.homes, 0), estPick = estN(pick), estAll = estN(ok);
   const byD = {}; pick.forEach(x => { const d = x.district || "unknown"; byD[d] = byD[d] || [0, 0]; byD[d][0]++; byD[d][1] += x.homes; });
-  const KN = { shop: "shops", warehouse: "warehouses", commercial: "commercial buildings", office: "office buildings" };
+  const KN = { shop: "Shop", warehouse: "Warehouse", commercial: "Commercial Building", office: "Office Building" };
   const byK = {}; pick.forEach(x => byK[x.kind] = (byK[x.kind] || 0) + 1);
   const total = ok.reduce((a, x) => a + x.homes, 0), maxD = Math.max(1, ...Object.values(byD).map(v => v[1]));
   const DN = {};                                                   // every usable place, by district: the homes it could give
@@ -3750,16 +3759,16 @@ function drawPolicy() {
       <div><b class="num">${fmt(pick.length)}</b><span>${bldOnly ? "Buildings" : "Places"}</span>${Object.entries(byK).map(([k, n]) => `<span class="pk"><i>${KS[k]}</i><em>${fmt(n)}</em></span>`).join("")}</div>
       <div><b class="num">${fmt(total)}</b><span>Possibility As Per NOMAD${estAll ? ` (≈ ${fmt(estAll)} Estimated)` : ""}</span>
         <span class="pk ${sum < need ? "short" : "ok"}"><i>Needed</i><em>${fmt(Math.min(sum, need))} / ${fmt(need)}</em></span>${sum < need ? `<span class="pk short"><i>Short</i><em>${fmt(need - sum)}</em></span>` : ""}</div></div>
-    <h4 class="pdh">Homes by district <small>click one for its best places</small></h4>
+    <h4 class="pdh">Homes By District <small>Click One For Its Best Places</small></h4>
     <ul class="pdist">${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
-      <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> homes · ${fmt(v.n)} places${pickedD[d] ? ` · <em>${fmt(pickedD[d])} chosen</em>` : ""}</span>
+      <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> Homes</span><span class="pdv">${fmt(v.n)} Places</span><span class="pdv">${pickedD[d] ? `<em>${fmt(pickedD[d])} Chosen</em>` : "&nbsp;"}</span>
       <span class="pdb"><i style="width:${(100 * v.homes / maxH).toFixed(1)}%"></i><i class="pk" style="width:${(100 * (pickedD[d] || 0) / maxH).toFixed(1)}%"></i></span></button><div class="pdl" hidden></div></li>`).join("")}</ul>
     <div class="reqrow"><button type="button" class="chip" id="pmap">Show the chosen places on the map</button></div>`;
   if ($("#pavoid")) $("#pavoid").innerHTML = `<p>${Object.entries(avoid).map(([k, n]) => `<b>${fmt(n)}</b> ${esc(k)}`).join(" · ") || "nothing"} · <b>${fmt(dark)}</b> where no legal home fits (too narrow, too deep or too dark).</p>`;
   const list = (box, d, n) => {                                    // a district's best places, five at a time
     const L = DN[d].list.slice().sort((a, b) => b.homes - a.homes), rows = L.slice(0, n);
-    box.innerHTML = `<ol class="pplaces">${rows.map(x => { POLX.push(x); return `<li><button type="button" class="pp" data-px="${POLX.length - 1}"><span>${esc(x.name)}</span><small>${esc(KN[x.kind] || x.kind)}</small><b>${x.est ? "≈ " : ""}${x.homes}${x.levels > 1 ? ` <small>(${x.levels} levels)</small>` : ""}</b></button></li>`; }).join("")}</ol>
-      ${L.length > n ? `<button type="button" class="chip pmore" data-d="${esc(d)}" data-n="${n + 5}">5 more (${L.length - n} left)</button>` : ""}`;
+    box.innerHTML = `<ol class="pplaces">${rows.map(x => { POLX.push(x); return `<li><button type="button" class="pp" data-px="${POLX.length - 1}"><span>${esc(x.name)}</span><small>${esc(KN[x.kind] || x.kind)}</small><b>${x.est ? "≈ " : ""}${x.homes}${x.levels > 1 ? ` <small>(${x.levels} Levels)</small>` : ""}</b></button></li>`; }).join("")}</ol>
+      ${L.length > n ? `<button type="button" class="chip pmore" data-d="${esc(d)}" data-n="${n + 5}">5 More (${L.length - n} Left)</button>` : ""}`;
   };
   $("#pout").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;

@@ -230,3 +230,4 @@ engine, see PARKED.md), the metropolitan-area data (Results section), idealista1
 | 2026-12-11 | Alvaro | Claude Code (Claude Opus 5.5) | Official app, The city: summary back to one box with two cells: places by kind with their numbers (Office 14, Commercial 3); homes possible in the city with Needed x / target and Short when the target cannot be reached | Kept |
 | 2026-12-11 | Alvaro | Claude Code (Claude Opus 5.5) | Official app, The city: summary captions in Title Case (Buildings / Places, Possible In The City) | Kept |
 | 2026-12-11 | Alvaro | Claude Code (Claude Opus 5.5) | Official app, The city: summary caption 'Possible In The City' renamed 'Possibility As Per NOMAD' | Kept |
+| 2026-12-11 | Alvaro | Claude Code (Claude Opus 5.5) | Official app, The city: Homes By District as a grid, 3 cards a row (3 + 3 + 4 for the 10 districts), 2 a row when the panel is narrow; an opened district spans the row; labels in Title Case | Kept |
