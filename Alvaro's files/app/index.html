@@ -788,7 +788,7 @@ header.bar .wrap { grid-template-columns: auto auto minmax(0, 1fr) auto }
 /* ===== map-first app (30 Nov 2026, after the team's review of MiraTuZona): a first screen with two starts, then one app:
    the steps on the left (one open at a time, + and −), the map in the middle (2D map, 3D city, your homes, the law book),
    the building on the right. Dark paper, one neon accent, mono labels, Inter Tight titles: the NOMAD look. ===== */
-:root { --hh: 60px; --lpw: clamp(290px, 24vw, 420px); --rpw: clamp(290px, 26vw, 440px); --ease: cubic-bezier(.2, .8, .2, 1) }
+:root { --hh: 60px; --lpw: clamp(340px, 24vw, 420px); --rpw: clamp(290px, 26vw, 440px); --ease: cubic-bezier(.2, .8, .2, 1) }
 html, body { background: var(--paper) }
 body[data-view="app"] { overflow: hidden; height: 100vh; height: 100dvh }
 body[data-view="app"] footer, body[data-view="app"] main.research { display: none }
@@ -1043,6 +1043,12 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp #pout .pdh { display: flex; align-items: center; justify-content: space-between; gap: 8px }
 .lp #pout .pdt { all: unset; box-sizing: border-box; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); color: var(--ink); font-size: 13px; cursor: pointer }
 .lp #pout .pdt:hover, .lp #pout .pdt:focus-visible { border-color: var(--neon); color: var(--neon) }
+/* The city fits its panel (Alvaro, 11 Dec): the panel never goes under 340 px (initResize); on a screen too small for that,
+   the rows stack instead of running out of the box */
+#policy-body { container-type: inline-size }
+@container (max-width: 300px) {
+  #policy .pq-row, #policy .pq-grid { grid-template-columns: minmax(0, 1fr) }
+}
 .pdl { padding: 8px 4px 4px }
 .pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
 .pp { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px }
@@ -1123,7 +1129,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 /* The city (Alvaro, 11 Dec): short labels, one line each, side by side */
 #policy .pq { display: grid; gap: 12px; margin: 0 0 14px }
 #policy .pq-need { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 600 14px var(--body); color: var(--ink) }
-#policy .pq-need input { width: 120px; height: 38px; box-sizing: border-box; padding: 0 12px; border: 2px solid var(--ink); border-radius: 10px; background: rgb(28, 29, 27); color: var(--ink); font: 600 15px var(--body); text-align: right; appearance: textfield; -moz-appearance: textfield; outline: none } #policy .pq-need input:focus { border-color: var(--neon) } #policy .pq-need input::-webkit-inner-spin-button, #policy .pq-need input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
+#policy .pq-need label { white-space: nowrap } #policy .pq-need input { flex: 0 1 120px; width: 120px; min-width: 84px; height: 38px; box-sizing: border-box; padding: 0 12px; border: 2px solid var(--ink); border-radius: 10px; background: rgb(28, 29, 27); color: var(--ink); font: 600 15px var(--body); text-align: right; appearance: textfield; -moz-appearance: textfield; outline: none } #policy .pq-need input:focus { border-color: var(--neon) } #policy .pq-need input::-webkit-inner-spin-button, #policy .pq-need input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
 #lp .acc > .acc-h .at b, #rp .rp-sec > .rp-t { font: 600 14px "JetBrains Mono", "Courier New", monospace !important; letter-spacing: .04em; text-transform: uppercase }
 #policy .pq-row, #policy .pq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px }
 #policy .pq label { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; color: var(--ink); cursor: pointer }
@@ -5353,10 +5359,10 @@ function landing(on) {
   else requestAnimationFrame(() => { drawMap(); dispatchEvent(new Event("resize")); });
 }
 function initResize() {                                            // the steps panel and the results panel: drag their inner edge to resize
-  const app = $("#app"), K = { l: "--lpw", r: "--rpw" }, MIN = 280, RAIL = 98, other = k => k === "l" ? (app.classList.contains("rp-on") ? get("r") : 0) : (app.classList.contains("lp-on") ? get("l") : 0),
-    MAX = k => Math.max(MIN, Math.min(Math.round(innerWidth * 0.48), innerWidth - 2 * RAIL - other(k) - 280));   // the map always keeps 280 px
+  const app = $("#app"), K = { l: "--lpw", r: "--rpw" }, MINW = { l: 340, r: 280 }, RAIL = 98, other = k => k === "l" ? (app.classList.contains("rp-on") ? get("r") : 0) : (app.classList.contains("lp-on") ? get("l") : 0),
+    MAX = k => Math.max(MINW[k], Math.min(Math.round(innerWidth * 0.48), innerWidth - 2 * RAIL - other(k) - 280));   // the map always keeps 280 px
   const get = k => $(k === "l" ? "#lp" : "#rp").getBoundingClientRect().width || 400;   // the real width (the default is a clamp())
-  const set = (k, v, keep) => { v = Math.round(Math.max(MIN, Math.min(MAX(k), v))); app.style.setProperty(K[k], v + "px");
+  const set = (k, v, keep) => { v = Math.round(Math.max(MINW[k], Math.min(MAX(k), v))); app.style.setProperty(K[k], v + "px");
     if (keep) { try { localStorage.setItem("nomad-" + k + "w", v); } catch (e) {} dispatchEvent(new Event("resize")); } };
   ["l", "r"].forEach(k => { let v = null; try { v = +localStorage.getItem("nomad-" + k + "w"); } catch (e) {} if (v) set(k, v); });
   document.querySelectorAll(".rsz").forEach(h => {
