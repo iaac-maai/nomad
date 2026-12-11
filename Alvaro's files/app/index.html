@@ -1065,6 +1065,9 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp #pout .pp small em { font-style: normal; color: var(--neon); font-weight: 700 }
 .lp #pout .pp .kth { cursor: pointer } .lp #pout .pp .kth:hover { outline: 2px solid var(--neon); outline-offset: 1px }
 .lp #pout .preset { all: unset; cursor: pointer; font: 700 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--neon); text-decoration: underline }
+.lp #pout .pdist > li { position: relative } .lp #pout .pdc { position: absolute; top: 10px; right: 10px; z-index: 1; margin: 0; width: 15px; height: 15px; cursor: pointer }
+.lp #pout .pdist > li.off .pd { opacity: .45 } .lp #pout .pdist > li .pdn { padding-right: 20px }
+.sv-map2d .lgplan { display: grid; gap: 2px; min-width: 0 } .sv-map2d .lgplan b { display: flex; flex-wrap: wrap; column-gap: 4px } .sv-map2d .lgplan i { font-style: normal; white-space: nowrap } .sv-map2d .lgplan b { font-weight: 700; color: var(--ink) } .sv-map2d .lgplan > span { font-size: 11px }
 .pdl { padding: 8px 4px 4px }
 .pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
 .pp { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px }
@@ -2539,7 +2542,7 @@ function drawLegend() {                                         // the box at th
     lg.innerHTML = `<div class="lgts">${(mapMode === "noise" ? NKEYS : ["g", "w", "b", "n"]).filter(k => n[k]).map(k => tile(`data-k="${k}"`, LL[k] !== false, suCss(k), fmt(n[k]), LB[k])).join("")}</div>`;
     return;
   }
-  if (mapMode === "plan") { const pp = mapPts(); lg.innerHTML = `<span class="hint2 lgnote">${fmt(pp.length)} Places Chosen${polDist ? " In " + esc(polDist) : ""} · ${fmt(pp.reduce((a, x) => a + x.homes, 0))} Homes</span>`; return; }
+  if (mapMode === "plan") { const pp = mapPts(); lg.innerHTML = `<span class="hint2 lgnote lgplan"><b><i>${fmt(pp.length)} Places ·</i> <i>${fmt(pp.reduce((a, x) => a + x.homes, 0))} Homes</i></b><span>Chosen${polDist ? " In " + esc(polDist) : " In The City"}</span></span>`; return; }
   if (mapMode === "wh") {
     const n = k => (WH || []).filter(r => r.housing === k && whKinds[r.kind] && (!whUnused || r.status !== "active business")).length;
     lg.innerHTML = `<div class="lgts">${["YES", "CHECK", "NO"].map(k => tile(`data-k="${k}"`, whLayers[k], ZC(k), fmt(n(k)), sl(k))).join("")}</div>`
@@ -3787,6 +3790,7 @@ function polBadges(g, pr, k) {                                    /* the places 
 let polUsable = [];
 /* swapping (Alvaro, 11 Dec): a click on a grey thumbnail brings that place in, a click on a yellow one takes it out; NOMAD then fills the
    rest biggest first, so adding a place drops the smallest chosen ones it no longer needs. Kept until Reset. */
+const polOffD = new Set();                                        /* districts unticked in Homes By District: no homes there (Alvaro, 11 Dec) */
 const polPin = new Set(), polOut = new Set(), polKey = x => x.kind + "|" + x.ref;
 function polToggle(x) {
   const k = polKey(x);
@@ -3801,11 +3805,12 @@ function drawPolicy(keep) {
   const need = Math.max(1, +$("#pneed").value || 1), check = $("#pcheck").checked, withEst = $("#pest").checked;
   const kinds = new Set([...document.querySelectorAll("#pkinds input:checked")].map(i => i.value));
   const all = policyPlaces().filter(x => kinds.has(x.kind));
-  const ok = all.filter(x => !x.avoid && x.homes > 0 && (withEst || !x.est) && (x.housing === "YES" || (check && x.housing === "CHECK")));
-  ok.sort((a, b) => b.homes - a.homes);
+  const okAll = all.filter(x => !x.avoid && x.homes > 0 && (withEst || !x.est) && (x.housing === "YES" || (check && x.housing === "CHECK")));
+  okAll.sort((a, b) => b.homes - a.homes);
+  const ok = okAll.filter(x => !polOffD.has(x.district || "unknown"));    // only the ticked districts count
   const pick = ok.filter(x => polPin.has(polKey(x))); let sum = pick.reduce((t, x) => t + x.homes, 0);   // your picks first, then the biggest
   for (const x of ok) { if (sum >= need) break; if (polPin.has(polKey(x)) || polOut.has(polKey(x))) continue; pick.push(x); sum += x.homes; }
-  polUsable = ok; policySel = pick; if (mapMode === "plan" && typeof drawMap === "function") { setTimeout(() => { drawLegend(); drawMap(); }); }
+  polUsable = okAll; policySel = pick; if (mapMode === "plan" && typeof drawMap === "function") { setTimeout(() => { drawLegend(); drawMap(); }); }
   const avoid = {}; all.filter(x => x.avoid).forEach(x => avoid[x.avoid] = (avoid[x.avoid] || 0) + 1);
   const dark = all.filter(x => x.run && !x.est && !x.avoid && x.homes === 0 && x.housing !== "NO").length;
   const estN = a => a.filter(x => x.est).reduce((t, x) => t + x.homes, 0), estPick = estN(pick), estAll = estN(ok);
@@ -3814,7 +3819,7 @@ function drawPolicy(keep) {
   const byK = {}; pick.forEach(x => byK[x.kind] = (byK[x.kind] || 0) + 1);
   const total = ok.reduce((a, x) => a + x.homes, 0), maxD = Math.max(1, ...Object.values(byD).map(v => v[1]));
   const DN = {};                                                   // every usable place, by district: the homes it could give
-  ok.forEach(x => { const d = x.district || "unknown"; (DN[d] = DN[d] || { homes: 0, n: 0, list: [] }); DN[d].homes += x.homes; DN[d].n++; DN[d].list.push(x); });
+  okAll.forEach(x => { const d = x.district || "unknown"; (DN[d] = DN[d] || { homes: 0, n: 0, list: [] }); DN[d].homes += x.homes; DN[d].n++; DN[d].list.push(x); });
   const pickedD = {}; pick.forEach(x => { const d = x.district || "unknown"; pickedD[d] = (pickedD[d] || 0) + x.homes; });
   const maxH = Math.max(1, ...Object.values(DN).map(v => v.homes)), POLX = [];
   /* the summary (Alvaro, 11 Dec): one box, two cells. Left: how many places, by kind with its number.
@@ -3824,8 +3829,8 @@ function drawPolicy(keep) {
       <div><b class="num">${fmt(pick.length)}</b><span>${bldOnly ? "Buildings" : "Places"}</span>${Object.entries(byK).map(([k, n]) => `<span class="pk"><i>${KS[k]}</i><em>${fmt(n)}</em></span>`).join("")}</div>
       <div><b class="num">${fmt(total)}</b><span>Possibility As Per NOMAD${estAll ? ` (≈ ${fmt(estAll)} Estimated)` : ""}</span>
         <span class="pk ${sum < need ? "short" : "ok"}"><i>Needed</i><em>${fmt(Math.min(sum, need))} / ${fmt(need)}</em></span>${sum < need ? `<span class="pk short"><i>Short</i><em>${fmt(need - sum)}</em></span>` : ""}${polPin.size + polOut.size ? `<span class="pk"><i>Your Changes</i><em><button type="button" class="preset">Reset</button></em></span>` : ""}</div></div>
-    <h4 class="pdh"><span>Homes By District <small>Click One For Its Best Places</small></span><button type="button" class="pdt" aria-expanded="${!polFold}" aria-label="${polFold ? "Show" : "Hide"} the districts">${polFold ? "▾" : "▴"}</button></h4>
-    <ul class="pdist"${polFold ? " hidden" : ""}>${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
+    <h4 class="pdh"><span>Homes By District <small>Tick To Use · Click For Places</small></span><button type="button" class="pdt" aria-expanded="${!polFold}" aria-label="${polFold ? "Show" : "Hide"} the districts">${polFold ? "▾" : "▴"}</button></h4>
+    <ul class="pdist"${polFold ? " hidden" : ""}>${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li class="${polOffD.has(d) ? "off" : ""}"><input type="checkbox" class="pdc" data-d="${esc(d)}" ${polOffD.has(d) ? "" : "checked"} aria-label="Use ${esc(d)}" title="Use ${esc(d)}"><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
       <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> Homes</span><span class="pdv">${fmt(v.n)} Places</span><span class="pdv">${pickedD[d] ? `<em>${fmt(pickedD[d])} Chosen</em>` : "&nbsp;"}</span>
       <span class="pdb"><i style="width:${(100 * v.homes / maxH).toFixed(1)}%"></i><i class="pk" style="width:${(100 * (pickedD[d] || 0) / maxH).toFixed(1)}%"></i></span></button><div class="pdl" hidden></div></li>`).join("")}</ul>`;
   if ($("#pavoid")) $("#pavoid").innerHTML = `<p>${Object.entries(avoid).map(([k, n]) => `<b>${fmt(n)}</b> ${esc(k)}`).join(" · ") || "nothing"} · <b>${fmt(dark)}</b> where no legal home fits (too narrow, too deep or too dark).</p>`;
@@ -3846,7 +3851,9 @@ function drawPolicy(keep) {
     const b = [...$("#pout").querySelectorAll(".pd")].find(o => o.dataset.d === polDist);
     if (b) { b.setAttribute("aria-expanded", true); b.nextElementSibling.hidden = false; openList(b.nextElementSibling, polDist); b.nextElementSibling.firstElementChild.scrollTop = keepScroll; }
   }
+  $("#pout").onchange = e => { const c = e.target.closest(".pdc"); if (!c) return; c.checked ? polOffD.delete(c.dataset.d) : polOffD.add(c.dataset.d); drawPolicy(true); policyShow(); };
   $("#pout").onclick = e => {
+    if (e.target.closest(".pdc")) return;
     const th = e.target.closest(".pp .kth"); if (th) { e.stopPropagation(); const x = POLX[+th.closest(".pp").dataset.px]; if (x) polToggle(x); return; }
     const b = e.target.closest("button"); if (!b) return;
     if (b.classList.contains("preset")) { polPin.clear(); polOut.clear(); drawPolicy(true); return; }
