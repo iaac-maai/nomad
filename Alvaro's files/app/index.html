@@ -1092,6 +1092,14 @@ label:has(> input[type=radio]) { text-transform: capitalize }
 #policy .sunrow input:focus { outline: none; border-color: var(--neon) } #policy #sinfo { margin: 6px 0 0; font-size: 11px }
 #policy .sunrow .stl input { height: 36px; padding: 0; border: 0; background: none; accent-color: var(--neon) } #policy .sunrow .stl b { color: var(--ink); font-weight: 700; letter-spacing: 0 }
 #policy .psrc { display: inline-block; margin: 10px 0 0; font-size: 12px; color: var(--ink) }
+/* Your shop holds Your homes (Alvaro, 11 Dec): one tab, the homes part as a sub-block with a small heading and a fold, no box of its own */
+#check #design { margin: 14px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none }
+#check #design > .acc-h { padding: 0 0 8px; min-height: 0; border: 0; background: none } #check #design > .acc-h .at b { font: 700 11px var(--mono) !important; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+#check #design > .acc-b { padding: 0; border: 0 } #check #design .wiz { margin: 0; padding: 0 } #check #design.acc:not(.open) { display: block !important }
+#check #design > .acc-h .pm { transform: none !important; width: 22px; height: 22px } #check #design:not(.open) > .acc-h .pm::after { transform: translate(-50%, -50%) rotate(90deg) !important } #check #design.open:not(.mini) > .acc-h .pm::after { transform: translate(-50%, -50%) rotate(0deg) !important } #check #design.mini > .acc-h .pm::after { transform: translate(-50%, -50%) rotate(90deg) !important }
+#check #design .kindrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; align-items: center }
+#check #design .kindrow > span { grid-column: 1 / -1; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) } #check #design .kindrow > details { grid-column: 1 / -1 }
+#check #design #w2 > h3 { margin: 0 0 8px; font: 700 13px var(--display) }
 .pdl { padding: 8px 4px 4px }
 .pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
 .pp { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px }
@@ -1369,7 +1377,7 @@ body:has(.app[data-stage="homes"]) #rpopts { display: block }
 .sv-homes .hv .viewer .stage { height: clamp(380px, 72vh, 820px) }
 .lp .back-map { position: sticky; top: 0; z-index: 5; display: none; width: 100%; justify-content: center; margin: 0 0 12px; background: var(--paper) !important; color: var(--neon) !important; border: 1px solid var(--neon) !important }
 body:has(.app[data-stage="homes"]) .lp .back-map { display: inline-flex }
-body:has(.app[data-stage="homes"]) .lp > :not(#design):not(#drawings):not(.back-map):not(.rsz) { display: none !important }
+body:has(.app[data-stage="homes"]) .lp > :not(#check):not(#drawings):not(.back-map):not(.rsz) { display: none !important }
 .lp #drawings { display: none }
 body:has(.app[data-stage="homes"]) .lp #drawings { display: block }
 #drawplan #bldgcol .bstage, #drawplan #bldgcol .bhead { display: none !important }
@@ -1636,7 +1644,6 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <nav class="rail rail-l" aria-label="Tools">
       <button type="button" class="rb" data-tab="policy" aria-expanded="false" aria-controls="policy"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V9h5v11M10 20V4h5v16M15 20v-8h4v8M12.5 8v0M12.5 12v0M7.5 13v0"/></svg></span><span class="rn">The city</span></button>
       <button type="button" class="rb" data-tab="check" aria-expanded="false" aria-controls="check"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/></svg></span><span class="rn">Your shop</span></button>
-      <button type="button" class="rb" data-tab="design" aria-expanded="false" aria-controls="design"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11v9h16v-9M2.5 12 12 4l9.5 8M10 20v-6h4v6"/></svg></span><span class="rn">Your homes</span></button>
       <button type="button" class="rb" data-tab="saved" aria-expanded="false" aria-controls="saved"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg></span><span class="rn">Saved</span></button>
       <button type="button" class="rb" data-tab="lawbox" aria-expanded="false" aria-controls="lawbox"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6a2.7 2.7 0 0 0 5 0zM19 7l-2.5 6a2.7 2.7 0 0 0 5 0z"/></svg></span><span class="rn">Laws</span></button>
     </nav>
@@ -1684,7 +1691,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     </section>
 
     <section class="acc" id="check" data-view="app" data-go="map">
-      <button type="button" class="acc-h" aria-expanded="false" aria-controls="check-b"><span class="at"><b>Your shop</b></span><span class="pm" aria-hidden="true"></span></button>
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="check-b"><span class="at"><b>Your Shop</b></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="check-b" hidden>
         <div class="search">
           <label for="q">Address or cadastral reference</label>
@@ -1693,42 +1700,40 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
         </div>
         <div class="examples" hidden>Try: <button class="chip" data-ex="València 640">València 640</button><button class="chip" data-ex="Gaiarre 84">Gaiarre 84</button><button class="chip" id="ex-check">a 22@ shop</button><button class="chip" id="ex-no">a shop that cannot</button></div>
         <article class="answer panel" id="answer" aria-live="polite"></article>
-        <div class="acc-next"><button type="button" class="go" data-open="design">Next: which homes fit →</button></div>
-      </div>
-    </section>
-
-    <section class="acc" id="design" data-view="app" data-go="homes">
-      <button type="button" class="acc-h" aria-expanded="false" aria-controls="design-b"><span class="at"><b>Your homes</b></span><span class="pm" aria-hidden="true"></span></button>
-      <div class="acc-b" id="design-b" hidden>
-        <ol class="wiz" id="wiz">
-          <li class="wstep" id="w1" hidden><h3><span class="wn">a</span> Your shop</h3>
-            <div class="search"><label for="dq">An empty shop's address in Barcelona, or a cadastral reference</label>
-              <input id="dq" type="search" autocomplete="off" spellcheck="false" placeholder="Santaló 115"><ul class="sugg" id="dsugg" role="listbox" hidden></ul></div>
-            <div class="examples"><span data-t="or_test">Or a test shop:</span> <span id="dtest"></span></div>
-            <details class="upload" id="upbox"><summary data-t="upload_sum">Or upload a plan drawing of your shop</summary>
-              <div class="reqrow"><input type="file" id="upfile" accept="image/png,image/jpeg,image/webp" aria-label="Plan drawing (PNG or JPG)"></div>
-              <div id="upview" class="upview"></div>
-              <div class="reqrow" id="uprow" hidden><label for="upm" data-t="up_len">Length of the blue street façade (m)</label><input id="upm" type="number" min="1" max="200" step="0.1"><button type="button" class="chip" id="upuse" data-t="up_use">Use this plan</button><button type="button" class="chip" id="updraw" data-t="up_draw">Outline wrong? Draw it</button></div>
-              <p class="hint2" data-t="up_hint">NOMAD reads the outline from the dark lines of the drawing (the method that did best on 398 real scans). Click the outline's edges that face the street, then give the length of one of them.</p>
-            </details>
-            <div class="shopcard" id="dshop"></div></li>
-          <li class="wstep" id="w2"><h3>How many homes, of which size?</h3>
-            <div class="req" id="req"></div>
-            <div class="reqrow"><label for="hgt" id="hgtlab">Clear height of the shop (m)</label><input id="hgt" type="number" min="2" max="8" step="0.05" value="3.00"><span class="hint2">a shop conversion needs 2,40 m (Decret 141/2012, Annex 4 Grups B, C and D)</span><span class="hint2" id="hgtsrc"></span></div>
-            <div class="reqrow" role="radiogroup" aria-label="Kind of homes"><span>Kind of homes:</span>
-              <label><input type="radio" name="scheme" value="" checked> full flats</label>
-              <label><input type="radio" name="scheme" value="shared"> Co-living</label>
-              <details class="more"><summary>What is Co-living?</summary><p class="hint2"><b>Homes &gt; 30 m² + shared living rooms + kitchens + outdoor spaces.</b></p><p class="hint2">Co-living, shared-space homes ("allotjaments amb espais comuns complementaris", Llei 18/2007 art. 18 bis): a fast, small-home route for people who need a home now. The whole shop stays one property. In Barcelona each home needs 40 m² of private space plus its share of the shared rooms. Density may be exceeded for homes for groups needing social attention (MPGM 2004 DA2). "Temporary protection housing" is only allowed on public land for facilities, not in a private shop.</p></details></div>
-            <div class="weights" id="wts" hidden><p class="hint2"><b>Five layouts, each made for one thing.</b> 1 The flats you asked for. 2 As many homes as fit. 3 How well real plans fit. 4 Best circulation. 5 Most daylight. Every one must pass the same rules.</p></div>
-            <div class="reqrow"><button class="go" id="go">Make layouts</button><button type="button" class="go" id="viewlay">View layouts</button><span id="status" class="hint2" aria-live="polite"></span></div></li>
-          <li class="wstep" id="w3" hidden><div class="agent" id="agent" hidden>
-              <h4>Ask NOMAD</h4>
-              <p class="hint2">Ask for changes in plain words, for example "make it all 2-bedroom flats", "favour more homes", or "in every flat, use the plan that stretched least". NOMAD's assistant changes the request, makes the layouts and swaps plans for you. It runs on your own Claude account.</p>
-              <div class="agentlog" id="agentlog" aria-live="polite"></div>
-              <form class="agentrow" id="agentform"><label for="agentq" class="sr">Your request</label><textarea id="agentq" rows="2" placeholder="What should change?"></textarea>
-                <button class="go" id="agentgo" type="submit">Ask</button><button class="chip" id="agentstop" type="button" hidden>Stop</button></form>
-            </div></li>
-        </ol>
+        <section class="acc" id="design" data-view="app" data-go="homes">
+          <button type="button" class="acc-h" aria-expanded="false" aria-controls="design-b"><span class="at"><b>Your Homes</b></span><span class="pm" aria-hidden="true"></span></button>
+          <div class="acc-b" id="design-b" hidden>
+            <ol class="wiz" id="wiz">
+              <li class="wstep" id="w1" hidden><h3><span class="wn">a</span> Your shop</h3>
+                <div class="search"><label for="dq">An empty shop's address in Barcelona, or a cadastral reference</label>
+                  <input id="dq" type="search" autocomplete="off" spellcheck="false" placeholder="Santaló 115"><ul class="sugg" id="dsugg" role="listbox" hidden></ul></div>
+                <div class="examples"><span data-t="or_test">Or a test shop:</span> <span id="dtest"></span></div>
+                <details class="upload" id="upbox"><summary data-t="upload_sum">Or upload a plan drawing of your shop</summary>
+                  <div class="reqrow"><input type="file" id="upfile" accept="image/png,image/jpeg,image/webp" aria-label="Plan drawing (PNG or JPG)"></div>
+                  <div id="upview" class="upview"></div>
+                  <div class="reqrow" id="uprow" hidden><label for="upm" data-t="up_len">Length of the blue street façade (m)</label><input id="upm" type="number" min="1" max="200" step="0.1"><button type="button" class="chip" id="upuse" data-t="up_use">Use this plan</button><button type="button" class="chip" id="updraw" data-t="up_draw">Outline wrong? Draw it</button></div>
+                  <p class="hint2" data-t="up_hint">NOMAD reads the outline from the dark lines of the drawing (the method that did best on 398 real scans). Click the outline's edges that face the street, then give the length of one of them.</p>
+                </details>
+                <div class="shopcard" id="dshop"></div></li>
+              <li class="wstep" id="w2"><h3>Homes By Size</h3>
+                <div class="req" id="req"></div>
+                <div class="reqrow"><label for="hgt" id="hgtlab">Clear Height (m)</label><input id="hgt" type="number" min="2" max="8" step="0.05" value="3.00"><span class="hint2">a shop conversion needs 2,40 m (Decret 141/2012, Annex 4 Grups B, C and D)</span><span class="hint2" id="hgtsrc"></span></div>
+                <div class="reqrow kindrow" role="radiogroup" aria-label="Kind of homes"><span>Kind Of Homes</span>
+                  <label><input type="radio" name="scheme" value="" checked> full flats</label>
+                  <label><input type="radio" name="scheme" value="shared"> Co-living</label>
+                  <details class="more"><summary>What Is Co-Living?</summary><p class="hint2"><b>Homes &gt; 30 m² + shared living rooms + kitchens + outdoor spaces.</b></p><p class="hint2">Co-living, shared-space homes ("allotjaments amb espais comuns complementaris", Llei 18/2007 art. 18 bis): a fast, small-home route for people who need a home now. The whole shop stays one property. In Barcelona each home needs 40 m² of private space plus its share of the shared rooms. Density may be exceeded for homes for groups needing social attention (MPGM 2004 DA2). "Temporary protection housing" is only allowed on public land for facilities, not in a private shop.</p></details></div>
+                <div class="weights" id="wts" hidden><p class="hint2"><b>Five layouts, each made for one thing.</b> 1 The flats you asked for. 2 As many homes as fit. 3 How well real plans fit. 4 Best circulation. 5 Most daylight. Every one must pass the same rules.</p></div>
+                <div class="reqrow"><button class="go" id="go">Make layouts</button><button type="button" class="go" id="viewlay">View layouts</button><span id="status" class="hint2" aria-live="polite"></span></div></li>
+              <li class="wstep" id="w3" hidden><div class="agent" id="agent" hidden>
+                  <h4>Ask NOMAD</h4>
+                  <p class="hint2">Ask for changes in plain words, for example "make it all 2-bedroom flats", "favour more homes", or "in every flat, use the plan that stretched least". NOMAD's assistant changes the request, makes the layouts and swaps plans for you. It runs on your own Claude account.</p>
+                  <div class="agentlog" id="agentlog" aria-live="polite"></div>
+                  <form class="agentrow" id="agentform"><label for="agentq" class="sr">Your request</label><textarea id="agentq" rows="2" placeholder="What should change?"></textarea>
+                    <button class="go" id="agentgo" type="submit">Ask</button><button class="chip" id="agentstop" type="button" hidden>Stop</button></form>
+                </div></li>
+            </ol>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -1782,7 +1787,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     </div>
 
     <div class="sv sv-homes" id="homes">
-      <div class="homes-empty" id="homesempty"><p class="fig"><b>FIG.4</b>&nbsp; your homes</p><h3>No layouts yet</h3><p class="hint2">Open <b>Your homes</b> and press <b>Make layouts</b>. The plans, the 3D model and every rule check appear here.</p><button type="button" class="go" data-open="design">Go to Your homes</button></div>
+      <div class="homes-empty" id="homesempty"><p class="fig"><b>FIG.4</b>&nbsp; your homes</p><h3>No layouts yet</h3><p class="hint2">Open <b>Your Shop</b> and press <b>Make layouts</b>. The plans, the 3D model and every rule check appear here.</p><button type="button" class="go" data-open="design">Go to Your homes</button></div>
       <div class="detail ws hv" id="ddetail" hidden>
         <div class="viewer panel"><div class="fig" id="dviewfig"><b>FIG.4</b>&nbsp; 3D</div>
           <div class="stage" id="dstage"><canvas id="dthree" role="img" aria-label="3D model of the selected layout. The plans and rule cards give the same information as text."></canvas><span class="hint">drag to turn · scroll to zoom</span><div class="hv-rsz" id="hvrsz" role="separator" aria-orientation="horizontal" aria-label="Drag to make the 3D taller or shorter" tabindex="0"></div></div>
@@ -2249,7 +2254,7 @@ function pickWh(r) {
                                            ["Stair and lift", "new core drawn by NOMAD", false], ["Windows", "assumed on every street wall", false]]),
             source: `${r.street ? r.street + " " + r.num + ", " : ""}${WHKIND[s.kind]} (Catastro ${r.ref})`, zoning: { zone: r.zone, pgm_key: r.key, housing: r.housing, why: r.why } };
   useHeight(r.ref, s.kind, dShop.height);
-  $("#hgtlab").textContent = wh ? "Clear height inside the warehouse (m)" : "Height of one storey, floor to floor (m)";
+  $("#hgtlab").textContent = wh ? "Clear Height (m)" : "Storey Height (m)";
   shopCard(dShop, `<b>${r.street ? esc(r.street) + " " + esc(r.num) : "Catastro " + esc(r.ref)}</b><div class="meta">${esc(WHKIND[s.kind])} · Catastro ${esc(r.ref)}</div>
     <div>${fmt(r.ground_m2)} m² a floor · ${s.floors} storey${s.floors > 1 ? "s" : ""} · ${zoneLabel(r)}</div>
     <div class="hint2">${wh ? "A warehouse with 5,10 m or more of clear height gets a mezzanine: two levels of homes (2,40 m each and a floor)." : "Every storey gets the same layout, with a stair and lift core."} Deep floors get patios cut through them. Whole building = Decret 141/2012 Annex 4 Group B.</div>`);
@@ -3369,7 +3374,7 @@ function pickDemoShop(i) {
     dShop = { outline: s.outline, facade: s.facade, street: s.facade, height: s.height, name: d.id, source: src,
               basis: basisRows("plan", [["Shape", "a real plan (Swiss Dwellings test shop)", true], ["Hall and stair", "none in this test shop", true],
                                         ["Windows", "assumed on every façade wall", false]]) };
-    $("#hgtlab").textContent = "Clear height of the shop (m)";
+    $("#hgtlab").textContent = "Clear Height (m)";
     $("#hgt").value = s.height.toFixed(2); $("#hgtsrc").textContent = "";
     shopCard(dShop, `<b>${esc(d.title)}</b><div class="meta">${esc(src)}</div><div>${fmt(Math.round(d.shop_m2))} m² · test shop (Swiss Dwellings)</div>`);
   });
@@ -3382,7 +3387,7 @@ async function pickRealShop(r) {
   const ref = (r.ref || "").slice(0, 14), key = `${ref}|${r.x}|${r.y}`, u = unitShells[key], cut = !u && cutShells[key], foot = shells[ref];
   const s = u ? { floors: (foot || {}).floors, ...u } : cut ? { floors: (foot || {}).floors, ...cut } : foot;
   if (!s) { $("#dshop").innerHTML = `<p>${esc(r.street)} ${esc(r.num)}: this premises was left out when the data was cleaned (its door is far from its building's façade, or the building is a whole block). Try another address.</p>`; dShop = null; return; }
-  $("#hgtlab").textContent = "Clear height of the shop (m)";
+  $("#hgtlab").textContent = "Clear Height (m)";
   const grup = await grupOf(r);
   const realCore = s.existing && s.existing.length, cores = !u && !realCore ? ((await CORES)[ref] || []) : [];
   const basis = basisRows(u ? "unit" : cut ? "assumed" : "footprint", [
@@ -5321,7 +5326,7 @@ function setStage(st) {
   if (st === "homes" && $("#ddetail") && !$("#ddetail").hidden) { rpOpen(true); const rb = $("#rp .rp-b"); if (rb) rb.scrollTop = 0; }
   if (st === "homes" && $("#rpbldg")) $("#rpbldg").classList.remove("open");   // Your homes opens with its own boxes; Building opens on a click
   bldgPlace();
-  if (st === "homes") { setAcc($("#design"), true); ["#rpsel", "#rpopts", "#rpcmp"].forEach(q => { $(q).hidden = false; }); }
+  if (st === "homes") { setAcc($("#check"), true); setAcc($("#design"), true); ["#rpsel", "#rpopts", "#rpcmp"].forEach(q => { $(q).hidden = false; }); }
   tabSync();
   if (st === "map2d") requestAnimationFrame(drawMap);
   if (st === "book" && typeof BK !== "undefined" && BK.idx) { BK.shown = true; requestAnimationFrame(() => bookShow()); }
@@ -5432,6 +5437,7 @@ function initTabs() {
 }
 function openStep(id, opt = {}) {
   const acc = document.getElementById(id); if (!acc || !acc.classList.contains("acc")) return false;
+  if (id === "design" && !$("#check").classList.contains("open")) setAcc($("#check"), true);   /* Your homes lives inside Your shop (Alvaro, 11 Dec) */
   if (document.body.dataset.view !== "app") setView("app");
   landing(false);
   peekEnd();
