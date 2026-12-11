@@ -1057,6 +1057,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp #pout .pp[aria-expanded="true"] { background: var(--sheet) }
 .lp #pout .ppx { margin: 2px 0 6px; padding: 8px 10px; border-left: 2px solid var(--neon); font-size: 12px; color: var(--slate) } .lp #pout .ppx ul { margin: 0 0 6px; padding: 0 0 0 14px; display: grid; gap: 2px }
 .lp #pout .ppgo { all: unset; cursor: pointer; font: 600 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--neon) } .lp #pout .ppgo:hover { text-decoration: underline }
+.lp #pout .ppflow { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; margin: 0 0 8px; font: 600 11px var(--mono); letter-spacing: .02em; color: var(--ink) } .lp #pout .ppflow i { font-style: normal; color: var(--neon) }
 .pdl { padding: 8px 4px 4px }
 .pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
 .pp { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px }
@@ -3790,10 +3791,13 @@ function drawPolicy() {
   const ASSUME = x => x.kind === "shop"                            /* why this number: what NOMAD assumes, short (Alvaro, 11 Dec) */
     ? [x.est ? "Estimated, Not Checked" : "Ground Floor Only", "Shop Treated As Empty", "Fire, Structure, Cost, Owner: Not Checked", "Outline As Per Catastro"]
     : ["Every Floor The Same", "Whole Building Treated As Empty", "Fire, Structure, Cost, Owner: Not Checked", "Floor Count As Per Catastro"];
+  const STEPS = x => x.kind === "shop" || x.levels <= 1       /* how the number is made, one word a step (Alvaro, 11 Dec) */
+    ? ["Catastro", "Floor Plan", "Law Check", "Best Layout"]
+    : ["Catastro", "Floor Plans", "Law Check", "Building Check", "Density", "Best Layout", `× ${x.levels} Floors`];
   const list = (box, d, n) => {                                    // a district's places, best first: five in view, scroll for the rest (Alvaro, 11 Dec)
     const L = DN[d].list.slice().sort((a, b) => b.homes - a.homes), rows = L;
     box.innerHTML = `<ol class="pplaces">${rows.map(x => { POLX.push(x); return `<li><button type="button" class="pp" data-px="${POLX.length - 1}" aria-expanded="false"><span>${esc(x.name)}</span><small>${esc(KN[x.kind] || x.kind)}</small><b>${x.est ? "≈ " : ""}${x.homes}${x.levels > 1 ? ` <small>(${x.levels} Levels)</small>` : ""}</b><i class="ppi" aria-hidden="true">+</i></button>
-      <div class="ppx" hidden><ul>${ASSUME(x).map(t => `<li>${t}</li>`).join("")}</ul><button type="button" class="ppgo" data-px="${POLX.length - 1}">Open Building →</button></div></li>`; }).join("")}</ol>`;
+      <div class="ppx" hidden><p class="ppflow">${STEPS(x).map(t => `<span>${t}</span>`).join("<i>→</i>")}</p><ul>${ASSUME(x).map(t => `<li>${t}</li>`).join("")}</ul><button type="button" class="ppgo" data-px="${POLX.length - 1}">Open Building →</button></div></li>`; }).join("")}</ol>`;
   };
   $("#pout").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
