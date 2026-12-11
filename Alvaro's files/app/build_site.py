@@ -411,6 +411,11 @@ NOISE_URL = ("https://opendata-ajuntament.barcelona.cat/data/dataset/8aeb17f9-65
 NOISE_BANDS = [45, 50, 55, 60, 65, 70]                  # dB(A) Ln: < 45, 45-50 ... 65-70, >= 70 (the official map's 5 dB steps)
 STREET_PX, STREET_ALPHA = 7, 120                        # 7 px = 28 m each side (the Diagonal is about 50 m); streets at 47 % opacity
 NOISE_COLS = ["#b8e186", "#7fbc41", "#fee08b", "#fdae61", "#f46d43", "#d73027", "#8e0152"]   # quiet green to loud purple
+ZONES_URL = ("https://opendata-ajuntament.barcelona.cat/data/dataset/ee4c2a18-92a6-4513-8d41-f5ae7d28a4ae/resource/"
+             "3e13282a-6d41-446c-953c-08e04db658fd/download/2022_capacitat_trams_mapa_estrategic_soroll_bcn.csv")
+# Decret 176/2009 annex A quality targets (Ld, Le, Ln, dB(A)) by acoustic zone; ZUT from the OMA 2022: copied from Bars's 11_noise/code/noise.py
+NOISE_ZONES = {"A2": (55, 55, 45), "A3": (57, 57, 47), "A4": (60, 60, 50), "B1": (65, 65, 55), "B2": (65, 65, 55), "B3": (65, 65, 55),
+               "C1": (68, 68, 58), "ZUT": (55, 55, 45)}
 
 
 def noise():
@@ -479,6 +484,90 @@ def noise():
               open(APP / "data" / "noise_map.json", "w", encoding="utf-8"), separators=(",", ":"))
     print(f"{sum(map(len, bands))} facade lines, {W} x {H} px, {(APP / 'data' / 'noise_map.png').stat().st_size / 1e6:.1f} MB")
 
+def noise_streets():
+    """data/noise_streets.json for the Noise card's street map (Alvaro, 11 Dec): every street section of the Ajuntament's
+    acoustic capacity map 2022 with its noise class against its own target (Decret 176/2009 annex A, the same zone table as
+    Bars's 11_noise/code/noise.py), and street-name anchors from OpenStreetMap. A section's level: the 75th percentile of the
+    2017 facade levels (Ld, Ln) whose midpoint is within 30 m of it, our assumption, not law; the class is the louder of day
+    and night over the target, in the same steps as the map's 'Noise' colours (meets / 0-5 / 5-10 / 10-20 / > 20 dB over)."""
+    import sqlite3, statistics, urllib.request
+    from shapely import wkb
+    raw = AL / "0_shared_input" / "noise_bcn"
+    zp = raw / "2022_capacitat_trams_mapa_estrategic_soroll_bcn.csv"
+    if not zp.exists():
+        urllib.request.urlretrieve(ZONES_URL, zp)
+    csv.field_size_limit(10 ** 9)
+    secs, grid = [], defaultdict(list)
+    for r in csv.DictReader(open(zp, encoding="utf-8-sig")):
+        for part in re.findall(r"\(([^()]+)\)", r["WKT"]):
+            pts = [tuple(float(v) for v in p.split()[:2]) for p in part.split(",")]
+            if len(pts) < 2: continue
+            j = len(secs); secs.append([pts, r["CAPACITAT"].strip(), [], []])
+            for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+                for gx in range(int(min(x1, x2) // 50), int(max(x1, x2) // 50) + 1):
+                    for gy in range(int(min(y1, y2) // 50), int(max(y1, y2) // 50) + 1):
+                        grid[(gx, gy)].append(j)
+    def dist(px, py, a, b):
+        (x1, y1), (x2, y2) = a, b; dx, dy = x2 - x1, y2 - y1; L = dx * dx + dy * dy
+        t = 0 if L == 0 else max(0, min(1, ((px - x1) * dx + (py - y1) * dy) / L))
+        return math.hypot(px - x1 - t * dx, py - y1 - t * dy)
+    con = sqlite3.connect(raw / "2017_facanes_mapa_estrategic_soroll_bcn.gpkg")
+    t = con.execute("select table_name from gpkg_contents where data_type='features'").fetchone()[0]
+    for blob, ld, ln in con.execute(f'select geom, Total_Ld, Total_Ln from "{t}"'):
+        if not blob or ln is None or ln <= 0 or ld is None:
+            continue
+        env = {0: 0, 1: 32, 2: 48, 3: 48, 4: 64}[(blob[3] >> 1) & 7]
+        c = wkb.loads(bytes(blob[8 + env:])).centroid
+        if c.is_empty: continue
+        px, py = c.x, c.y
+        best, bd = None, 30.0
+        for j in {j for dx in (-1, 0, 1) for dy in (-1, 0, 1) for j in grid.get((int(px // 50) + dx, int(py // 50) + dy), ())}:
+            pts = secs[j][0]
+            d = min(dist(px, py, a, b) for a, b in zip(pts, pts[1:]))
+            if d < bd: best, bd = j, d
+        if best is not None:
+            secs[best][2].append(ld); secs[best][3].append(ln)
+    q75 = lambda v: statistics.quantiles(v, n=4)[2] if len(v) > 1 else v[0]
+    KEYS = ["g", "w", "o", "b", "x", "n"]; out = []; nk = defaultdict(int)
+    for pts, z, lds, lns in secs:
+        tg = NOISE_ZONES.get(z)
+        if not tg or not lds: k = 5
+        else:
+            o = max(q75(lds) - tg[0], q75(lns) - tg[2])
+            k = 0 if o <= 0 else 1 if o <= 5 else 2 if o <= 10 else 3 if o <= 20 else 4
+        nk[KEYS[k]] += 1
+        xy = [(round(x), round(y)) for x, y in pts]
+        flat = [k, xy[0][0], xy[0][1]] + [v for (a, b), (c, d) in zip(xy, xy[1:]) for v in (c - a, d - b)]
+        out.append(flat)
+    # street names: OpenStreetMap ways with a name, cut every 70 m into label anchors [name, x, y, angle in degrees]
+    osm = AL / "8_report_and_city" / "green_space_access" / "input" / "osm_raw" / "streets.json"
+    import numpy as np
+    sys.path.insert(0, str(AL / "8_report_and_city" / "green_space_access" / "code"))
+    from green_access import to_utm31
+    names, idx, lab = [], {}, []
+    for w in json.load(open(osm, encoding="utf-8"))["elements"]:
+        n = (w.get("tags") or {}).get("name"); g = w.get("geometry")
+        if not n or not g or w["tags"].get("highway") in ("footway", "path", "steps", "cycleway", "service", "track"): continue
+        X, Y = to_utm31([p["lat"] for p in g], [p["lon"] for p in g])
+        acc = 35.0
+        for x1, y1, x2, y2 in zip(X, Y, X[1:], Y[1:]):
+            L = math.hypot(x2 - x1, y2 - y1); s = 0.0
+            while acc <= s + L and L > 0:
+                f = (acc - s) / L
+                a = math.degrees(math.atan2(-(y2 - y1), x2 - x1))
+                a = a + 180 if a > 90 else a - 180 if a < -90 else a
+                if n not in idx: idx[n] = len(names); names.append(n)
+                lab.append([idx[n], round(x1 + f * (x2 - x1)), round(y1 + f * (y2 - y1)), round(a)])
+                acc += 70.0
+            acc -= L
+    json.dump({"source": "Ajuntament de Barcelona: acoustic capacity map 2022 by street section and Strategic Noise Map 2017 by "
+                         "facade (Open Data BCN), CC BY 4.0. Street names: OpenStreetMap contributors, ODbL.",
+               "method": "class = the louder of day and night over the section's Decret 176/2009 target; level = 75th percentile "
+                         "of the facades within 30 m (our assumption, not law)",
+               "keys": KEYS, "zones": NOISE_ZONES, "s": out, "names": names, "lab": lab},
+              open(APP / "data" / "noise_streets.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"{len(out)} sections {dict(nk)}, {len(lab)} name anchors, {(APP / 'data' / 'noise_streets.json').stat().st_size / 1e6:.1f} MB")
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "site"
-    {"sync": sync, "site": site, "provinces": provinces, "footprints": footprints, "cities": cities, "noise": noise}.get(cmd, lambda: sys.exit("commands: sync, site, provinces, footprints, cities, noise"))()
+    {"sync": sync, "site": site, "provinces": provinces, "footprints": footprints, "cities": cities, "noise": noise, "noise_streets": noise_streets}.get(cmd, lambda: sys.exit("commands: sync, site, provinces, footprints, cities, noise, noise_streets"))()
