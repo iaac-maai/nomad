@@ -1090,6 +1090,7 @@ label:has(> input[type=radio]) { text-transform: capitalize }
 #policy .sunrow label { display: grid; gap: 4px; font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
 #policy .sunrow input { box-sizing: border-box; width: 100%; height: 36px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 10px; background: rgb(28, 29, 27); color: var(--ink); font: 600 13px var(--body); color-scheme: dark }
 #policy .sunrow input:focus { outline: none; border-color: var(--neon) } #policy #sinfo { margin: 6px 0 0; font-size: 11px }
+#policy .sunrow .stl input { height: 36px; padding: 0; border: 0; background: none; accent-color: var(--neon) } #policy .sunrow .stl b { color: var(--ink); font-weight: 700; letter-spacing: 0 }
 #policy .psrc { display: inline-block; margin: 10px 0 0; font-size: 12px; color: var(--ink) }
 .pdl { padding: 8px 4px 4px }
 .pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
@@ -4117,7 +4118,7 @@ function buildPanel() {
   if ($("#citylayers")) { $("#citylayers").innerHTML = layHtml; $("#citylayers").addEventListener("change", e => { const l = e.target.dataset.l; if (l) { city.show[l] = e.target.checked; applyLayers(); } }); }
   $("#citypanel").innerHTML = `
     <fieldset><legend>Sun and shadows</legend>
-      <div class="sunrow"><label><span>Date</span><input type="date" id="sdate" value="${iso}"></label><label><span>Time</span><input type="time" id="stime" step="300" value="${String(today.getHours()).padStart(2, "0")}:${String(today.getMinutes()).padStart(2, "0")}"></label></div>
+      <div class="sunrow"><label><span>Date</span><input type="date" id="sdate" value="${iso}"></label><label class="stl"><span>Time <b id="stime-v"></b></span><input type="range" id="stime" min="0" max="23.9167" step="0.08333" value="${(today.getHours() + today.getMinutes() / 60).toFixed(4)}"></label></div>
       <div class="hint2" id="sinfo"></div></fieldset>`;
   $("#citypanel").addEventListener("change", e => {
     const l = e.target.dataset.l;
@@ -4128,7 +4129,7 @@ function buildPanel() {
   $("#citypanel").addEventListener("input", e => { if (e.target.id === "stime" || e.target.id === "sdate") { sunUser = true; setSun(); } });
   setInterval(() => { if (sunUser) return; const n = new Date();   /* date and time follow the user's clock until they change one (Alvaro, 11 Dec) */
     $("#sdate").value = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
-    $("#stime").value = `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`; setSun(); }, 60000);
+    $("#stime").value = (n.getHours() + n.getMinutes() / 60).toFixed(4); setSun(); }, 60000);
   $("#citypanel").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return; $("#sdate").value = new Date().getFullYear() + "-" + b.dataset.p; setSun(); });
   drawKey(); setSun();
 }
@@ -4144,14 +4145,15 @@ function drawKey() {
     + (cityMode === "typology" ? `<div class="hint2">zones outside the census shops are estimated from the base map</div>` : "");
 }
 function setSun() {
-  const [th, tm] = ($("#stime").value || "12:30").split(":").map(Number), date = $("#sdate").value || "2026-06-21", h = th + (tm || 0) / 60, s = sunAt(date, h);
+  const date = $("#sdate").value || "2026-06-21", h = +$("#stime").value, s = sunAt(date, h);
+  const hh = Math.floor(h + 1e-6), mm = Math.round((h - hh) * 60) % 60; $("#stime-v").textContent = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
   const up = Math.sin(s.el), flat = Math.cos(s.el);
   city.sunDir = new THREE.Vector3(Math.sin(s.az) * flat, Math.max(0.02, up), -Math.cos(s.az) * flat).normalize();
   const day = s.el > 0;
   city.sun.intensity = day ? 0.25 + 0.5 * Math.min(1, s.el / 0.6) : 0;
   city.hemi.intensity = day ? 0.5 : 0.28;
   const sky = day ? 0xBFCBD5 : 0x39424D; city.scene.background.setHex(sky); city.scene.fog.color.setHex(sky);
-  $("#sinfo").textContent = day ? `Sun ${Math.round(s.el * 180 / Math.PI)}° high, from ${Math.round(s.az * 180 / Math.PI)}° (0° = north) · ${s.summer ? "summer time" : "winter time"}` : "The sun is down at this time.";
+  $("#sinfo").textContent = day ? `Sun ${Math.round(s.el * 180 / Math.PI)}° high, from ${Math.round(s.az * 180 / Math.PI)}° (0° = north) · ${s.summer ? "summer time" : "winter time"}` : `Sun ${Math.abs(Math.round(s.el * 180 / Math.PI))}° below the horizon, from ${Math.round(s.az * 180 / Math.PI)}° (0° = north) · ${s.summer ? "summer time" : "winter time"}`;   /* the numbers at night too (Alvaro, 11 Dec) */
 }
 function cityFacades() {                                        /* every facade on the 3D map: approved solid, automatic drafts pale */
   if (!city || !window.THREE) return;
