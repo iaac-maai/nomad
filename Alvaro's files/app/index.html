@@ -1073,6 +1073,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp #pout .pmore2 { all: unset; cursor: pointer; font: 700 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--neon); text-decoration: underline; white-space: nowrap }
 .lp #pout .pdh .preset { margin-left: auto; margin-right: 8px }
 /* The city: map colours and sun in the same compact style as Use (Alvaro, 11 Dec): small heading, two columns, no boxes */
+#policy .cby { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; column-gap: 10px !important } #policy .cby label:not(.whtick) { gap: 6px; font-size: 12.5px; white-space: nowrap }
 #policy .cby, #policy .citypanel fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 22px 0 0; padding: 0; border: 0; border-radius: 0 }
 #policy .cby legend, #policy .citypanel legend { padding: 0; margin: 0 0 10px; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
 #policy .cby label { padding: 0; font-size: 13px; min-width: 0 } #policy .cby .dtag { margin-left: 2px } #policy .cby .cgap { margin-top: 0 }
@@ -1080,7 +1081,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 #policy .cby .ckey { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; margin: 4px 0 0 } #policy .cby .ckey .hint2 { grid-column: 1 / -1 }
 #policy .cby .ckey span { font-size: 12px; text-transform: capitalize } #policy .cby .whtick { margin-top: 4px; padding-top: 10px }
 #policy .citypanel { margin: 0 } #policy .citypanel label.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px }
-#policy .cby .cbh { font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 2px } #policy .cby .cbw { grid-column: 1 / -1; margin-top: 8px }
+#policy .cby .cbh { display: flex; align-items: center; gap: 4px; min-height: 18px; font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) } #policy .cby .cbh .dtag { margin: 0; line-height: 14px } #policy .cby .cbw { grid-column: 1 / -1; margin-top: 8px }
 #policy .cby .ckey { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px } #policy .cby .ckey span { gap: 4px; font-size: 10.5px; white-space: nowrap } #policy .cby .ckey span i { width: 9px; height: 9px }
 label:has(> input[type=radio]) { text-transform: capitalize }
 .pdl { padding: 8px 4px 4px }
@@ -1657,16 +1658,15 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
         </div>
         <div id="pout" aria-live="polite"><p class="hint2">Loading NOMAD's city results…</p></div>
         <fieldset class="cby" id="cby"><legend>Buildings coloured by</legend>
-          <span class="cbh">Planning</span><span class="cbh">Environment <span class="dtag">2D</span></span>
+          <span class="cbh">Planning</span><span class="cbh">Environment <span class="dtag">2D</span></span><span class="cbh">Buildings <span class="dtag">3D</span></span>
           <label><input type="radio" name="cmode" value="nomad">NOMAD</label>
           <label class="only2d"><input type="radio" name="cmode" value="green">Green spaces</label>
+          <label class="only3d"><input type="radio" name="cmode" value="use">Catastro</label>
           <label><input type="radio" name="cmode" value="zone" checked>Zoning</label>
           <label class="only2d"><input type="radio" name="cmode" value="energy">Energy</label>
+          <label class="only3d"><input type="radio" name="cmode" value="height">Height</label>
           <label><input type="radio" name="cmode" value="typology">PGM</label>
           <label class="only2d"><input type="radio" name="cmode" value="noise">Noise</label>
-          <span class="cbh cbw">Buildings <span class="dtag">3D</span></span>
-          <label class="only3d"><input type="radio" name="cmode" value="use">Catastro</label>
-          <label class="only3d"><input type="radio" name="cmode" value="height">Height</label>
           <div class="ckey" id="ckey"></div>
           <label class="whtick"><input type="checkbox" id="whtick">Empty Warehouses And Offices (2D)</label>
         </fieldset>
