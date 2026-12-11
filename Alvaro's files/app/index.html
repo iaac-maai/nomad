@@ -362,7 +362,7 @@ footer .wrap { padding-block: 16px 22px; display: flex; justify-content: space-b
 .savedlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 18px }
 .saved { padding: 12px 14px; display: grid; gap: 6px; font-size: 13px }
 .saved label { display: flex; gap: 8px; align-items: center; font-weight: 600 }
-body.simple #steps, body.simple #shops, body.simple .rtabs, body.simple #rp-rules, body.simple #experiments, body.simple #city, body.simple #real,
+body.simple #steps, body.simple #shops, body.simple .rtabs, body.simple #rp-rules, body.simple #experiments, body.simple #city, body.simple #cby, body.simple #citypanel, body.simple #real,
 body.simple .viewer, body.simple #ddetail .viewer, body.simple .mapbox .mapctl #to3d { display: none !important }
 body.simple #ddetail { grid-template-columns: minmax(0, 1fr) }
 body.simple .cards { display: none } body.simple .cards.open { display: block } body.simple .ws-right .drawer:not(:first-child) { display: none }
@@ -1559,7 +1559,6 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
 <div class="app" id="app" data-view="app" data-stage="map2d">
   <div class="rails">
     <nav class="rail rail-l" aria-label="Tools">
-      <button type="button" class="rb" data-tab="city" aria-expanded="false" aria-controls="city"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="rn">Explore</span></button>
       <button type="button" class="rb" data-tab="check" aria-expanded="false" aria-controls="check"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/></svg></span><span class="rn">Your shop</span></button>
       <button type="button" class="rb" data-tab="design" aria-expanded="false" aria-controls="design"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11v9h16v-9M2.5 12 12 4l9.5 8M10 20v-6h4v6"/></svg></span><span class="rn">Your homes</span></button>
       <button type="button" class="rb" data-tab="saved" aria-expanded="false" aria-controls="saved"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg></span><span class="rn">Saved</span></button>
@@ -1578,25 +1577,6 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
   </div>
   <aside class="lp" id="lp" tabindex="-1" aria-label="Steps">
     <button type="button" class="go back-map" id="backmap" onclick="setStage('map2d')">← Back to the map</button>
-
-    <section class="acc" id="city" data-view="app" data-go="map3d">
-      <button type="button" class="acc-h" aria-expanded="false" aria-controls="city-b"><span class="at"><b>Explore</b></span><span class="pm" aria-hidden="true"></span></button>
-      <div class="acc-b" id="city-b" hidden>
-        <fieldset class="cby" id="cby"><legend>Buildings coloured by</legend>
-          <label><input type="radio" name="cmode" value="nomad">NOMAD</label>
-          <label class="only2d cgap"><input type="radio" name="cmode" value="green">Green spaces <span class="dtag">2D</span></label>
-          <label class="only2d"><input type="radio" name="cmode" value="energy">Energy <span class="dtag">2D</span></label>
-          <label class="only2d"><input type="radio" name="cmode" value="noise">Noise <span class="dtag">2D</span></label>
-          <label class="cgap"><input type="radio" name="cmode" value="zone" checked>Zoning</label>
-          <label><input type="radio" name="cmode" value="typology">PGM</label>
-          <label class="only3d"><input type="radio" name="cmode" value="use">Catastro <span class="dtag">3D</span></label>
-          <label class="only3d"><input type="radio" name="cmode" value="height">Height <span class="dtag">3D</span></label>
-          <div class="ckey" id="ckey"></div>
-          <label class="whtick"><input type="checkbox" id="whtick">Also show empty warehouses and offices (2D map)</label>
-        </fieldset>
-        <form class="citypanel" id="citypanel" onsubmit="return false"></form>
-      </div>
-    </section>
 
     <section class="acc" id="check" data-view="app" data-go="map">
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="check-b"><span class="at"><b>Your shop</b></span><span class="pm" aria-hidden="true"></span></button>
@@ -1680,6 +1660,19 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
           <label><input type="checkbox" value="shop" checked> empty shops</label><label><input type="checkbox" value="warehouse" checked> warehouses</label>
           <label><input type="checkbox" value="commercial" checked> commercial buildings</label><label><input type="checkbox" value="office" checked> office buildings</label></div>
         <div id="pout" aria-live="polite"><p class="hint2">Loading NOMAD's city results…</p></div>
+        <fieldset class="cby" id="cby"><legend>Buildings coloured by</legend>
+          <label><input type="radio" name="cmode" value="nomad">NOMAD</label>
+          <label class="only2d cgap"><input type="radio" name="cmode" value="green">Green spaces <span class="dtag">2D</span></label>
+          <label class="only2d"><input type="radio" name="cmode" value="energy">Energy <span class="dtag">2D</span></label>
+          <label class="only2d"><input type="radio" name="cmode" value="noise">Noise <span class="dtag">2D</span></label>
+          <label class="cgap"><input type="radio" name="cmode" value="zone" checked>Zoning</label>
+          <label><input type="radio" name="cmode" value="typology">PGM</label>
+          <label class="only3d"><input type="radio" name="cmode" value="use">Catastro <span class="dtag">3D</span></label>
+          <label class="only3d"><input type="radio" name="cmode" value="height">Height <span class="dtag">3D</span></label>
+          <div class="ckey" id="ckey"></div>
+          <label class="whtick"><input type="checkbox" id="whtick">Also show empty warehouses and offices (2D map)</label>
+        </fieldset>
+        <form class="citypanel" id="citypanel" onsubmit="return false"></form>
       </div>
     </section>
 
@@ -5210,7 +5203,7 @@ function tabOn(id) {
 }
 function tabSync() {                                             // the panels and the circles follow the open tabs
   const app = $("#app"); if (!app) return;
-  const L = ["city", "check", "design", "saved", "policy", "lawbox"].some(tabOn);
+  const L = ["check", "design", "saved", "policy", "lawbox"].some(tabOn);
   app.classList.toggle("lp-on", L);
   if (app.classList.contains("rp-on") && SHELL.ready) {
     const homes = stageNow() === "homes", vis = [...document.querySelectorAll("#rp .rp-sec")].some(x => x.classList.contains("tab") ? x.classList.contains("open") && !(homes && ONMAP.includes(x.id))
@@ -5333,7 +5326,7 @@ function initShell() {
     if (v) { const q = $("#q"); q.value = v; q.dispatchEvent(new Event("input", { bubbles: true })); q.focus(); }
     else $("#q").focus();
   });
-  const goCity = () => { closeLeft(); $("#lcnote").textContent = ""; openStep("city", { scroll: false }); openStep("policy"); };   // The city, with Explore open too (Alvaro, 10 Dec)
+  const goCity = () => { closeLeft(); $("#lcnote").textContent = ""; openStep("policy"); };   // The city, with the map colours inside it (Alvaro, 11 Dec)
   $("#lcityf").addEventListener("submit", e => { e.preventDefault(); const v = $("#lcq").value.trim();
     if (v && !/barcel|bcn/i.test(v)) { $("#lcnote").textContent = "Only Barcelona for now: showing Barcelona"; setTimeout(goCity, 1400); } else goCity(); });
   $("#lorb-city").addEventListener("click", () => $("#lcityf").requestSubmit());
