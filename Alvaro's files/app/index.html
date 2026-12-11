@@ -1053,6 +1053,10 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp #pout .pdist > li:has(> .pd[aria-expanded="true"]) { border: 1px solid var(--neon); border-radius: 10px; background: var(--paper); overflow: hidden }
 .lp #pout .pd[aria-expanded="true"] { border-color: transparent }
 .lp #pout .pdl { padding: 0 12px 12px } .lp #pout .pplaces { margin: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--neon) transparent; padding-right: 4px }
+.lp #pout .pp { grid-template-columns: minmax(0, 1fr) auto 18px } .lp #pout .pp > .ppi { grid-column: 3; grid-row: 1 / 3; align-self: center; font-style: normal; font-weight: 700; color: var(--neon); text-align: center }
+.lp #pout .pp[aria-expanded="true"] { background: var(--sheet) }
+.lp #pout .ppx { margin: 2px 0 6px; padding: 8px 10px; border-left: 2px solid var(--neon); font-size: 12px; color: var(--slate) } .lp #pout .ppx ul { margin: 0 0 6px; padding: 0 0 0 14px; display: grid; gap: 2px }
+.lp #pout .ppgo { all: unset; cursor: pointer; font: 600 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--neon) } .lp #pout .ppgo:hover { text-decoration: underline }
 .pdl { padding: 8px 4px 4px }
 .pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
 .pp { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px }
@@ -3783,9 +3787,13 @@ function drawPolicy() {
       <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> Homes</span><span class="pdv">${fmt(v.n)} Places</span><span class="pdv">${pickedD[d] ? `<em>${fmt(pickedD[d])} Chosen</em>` : "&nbsp;"}</span>
       <span class="pdb"><i style="width:${(100 * v.homes / maxH).toFixed(1)}%"></i><i class="pk" style="width:${(100 * (pickedD[d] || 0) / maxH).toFixed(1)}%"></i></span></button><div class="pdl" hidden></div></li>`).join("")}</ul>`;
   if ($("#pavoid")) $("#pavoid").innerHTML = `<p>${Object.entries(avoid).map(([k, n]) => `<b>${fmt(n)}</b> ${esc(k)}`).join(" · ") || "nothing"} · <b>${fmt(dark)}</b> where no legal home fits (too narrow, too deep or too dark).</p>`;
+  const ASSUME = x => x.kind === "shop"                            /* why this number: what NOMAD assumes, short (Alvaro, 11 Dec) */
+    ? [x.est ? "Estimated, Not Checked" : "Ground Floor Only", "Shop Treated As Empty", "Fire, Structure, Cost, Owner: Not Checked", "Outline As Per Catastro"]
+    : ["Every Floor The Same", "Whole Building Treated As Empty", "Fire, Structure, Cost, Owner: Not Checked", "Floor Count As Per Catastro"];
   const list = (box, d, n) => {                                    // a district's places, best first: five in view, scroll for the rest (Alvaro, 11 Dec)
     const L = DN[d].list.slice().sort((a, b) => b.homes - a.homes), rows = L;
-    box.innerHTML = `<ol class="pplaces">${rows.map(x => { POLX.push(x); return `<li><button type="button" class="pp" data-px="${POLX.length - 1}"><span>${esc(x.name)}</span><small>${esc(KN[x.kind] || x.kind)}</small><b>${x.est ? "≈ " : ""}${x.homes}${x.levels > 1 ? ` <small>(${x.levels} Levels)</small>` : ""}</b></button></li>`; }).join("")}</ol>`;
+    box.innerHTML = `<ol class="pplaces">${rows.map(x => { POLX.push(x); return `<li><button type="button" class="pp" data-px="${POLX.length - 1}" aria-expanded="false"><span>${esc(x.name)}</span><small>${esc(KN[x.kind] || x.kind)}</small><b>${x.est ? "≈ " : ""}${x.homes}${x.levels > 1 ? ` <small>(${x.levels} Levels)</small>` : ""}</b><i class="ppi" aria-hidden="true">+</i></button>
+      <div class="ppx" hidden><ul>${ASSUME(x).map(t => `<li>${t}</li>`).join("")}</ul><button type="button" class="ppgo" data-px="${POLX.length - 1}">Open Building →</button></div></li>`; }).join("")}</ol>`;
   };
   $("#pout").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
@@ -3800,6 +3808,8 @@ function drawPolicy() {
         if (bx) { view.cx = (bx[0] + bx[2]) / 2; view.cy = (bx[1] + bx[3]) / 2; view.s = Math.max(bx[2] - bx[0], bx[3] - bx[1]) * 1.6; }
       } else { polDist = null; if (polPrev) { mapMode = polPrev; polPrev = null; } }
       drawLegend(); drawMap(); return; }
+    if (b.classList.contains("pp")) { const open = b.getAttribute("aria-expanded") !== "true", px = b.nextElementSibling;   // the assumptions open and close
+      b.setAttribute("aria-expanded", open); px.hidden = !open; b.querySelector(".ppi").textContent = open ? "−" : "+"; return; }
     const x = POLX[+b.dataset.px]; if (!x) return;
     if (x.kind === "shop") show(x.src); else showWh(x.src);
   };
