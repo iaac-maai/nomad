@@ -3747,8 +3747,8 @@ function drawPolicy() {
      Right: the homes possible in the whole city, then how many of the homes needed NOMAD reaches (and how many are short) */
   const KS = { shop: "Shops", warehouse: "Warehouses", commercial: "Commercial", office: "Office" }, bldOnly = Object.keys(byK).every(k => k === "commercial" || k === "office");
   $("#pout").innerHTML = `<div class="tally ptally">
-      <div><b class="num">${fmt(pick.length)}</b><span>${bldOnly ? "buildings" : "places"}</span>${Object.entries(byK).map(([k, n]) => `<span class="pk"><i>${KS[k]}</i><em>${fmt(n)}</em></span>`).join("")}</div>
-      <div><b class="num">${fmt(total)}</b><span>possible in the city${estAll ? ` (≈ ${fmt(estAll)} estimated)` : ""}</span>
+      <div><b class="num">${fmt(pick.length)}</b><span>${bldOnly ? "Buildings" : "Places"}</span>${Object.entries(byK).map(([k, n]) => `<span class="pk"><i>${KS[k]}</i><em>${fmt(n)}</em></span>`).join("")}</div>
+      <div><b class="num">${fmt(total)}</b><span>Possible In The City${estAll ? ` (≈ ${fmt(estAll)} Estimated)` : ""}</span>
         <span class="pk ${sum < need ? "short" : "ok"}"><i>Needed</i><em>${fmt(Math.min(sum, need))} / ${fmt(need)}</em></span>${sum < need ? `<span class="pk short"><i>Short</i><em>${fmt(need - sum)}</em></span>` : ""}</div></div>
     <h4 class="pdh">Homes by district <small>click one for its best places</small></h4>
     <ul class="pdist">${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
