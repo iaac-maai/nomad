@@ -1212,6 +1212,16 @@ label:has(> input[type=checkbox]) { text-transform: capitalize }
 .ck[disabled] { cursor: default } .ck:not([disabled]):hover { border-color: var(--neon) } .ck:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px }
 .cs-grade.su-g { width: auto; min-width: 42px; padding: 0 7px; font-size: 16px }
 .su-line { margin: 0; font-size: 12px; line-height: 1.45; color: var(--slate) } .su-line b { color: var(--ink) }
+.su-big { font-size: 34px !important; color: var(--neon) !important }
+.su-dl svg { margin: 4px 0 0 } .su-dl .v, .su-sun { text-align: center } .su-sun { align-content: center !important }
+.su-box { display: grid; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line) } .su-box .cs-h { margin: 0 }
+.su-line { margin: 0; font-size: 13px; color: var(--ink) } .su-line b { color: var(--neon) }
+.cs-box svg text.su-st { font: 600 12px var(--body); fill: #e9eae6; stroke: #111211; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round }
+.su-sq { aspect-ratio: 1; display: grid; place-items: center }
+.su-vol { display: flex; align-items: flex-start; gap: 10px } .cs-box svg.su-spk { flex: none; width: 22px; height: 22px; margin-top: -2px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
+.su-vr { flex: 1; min-width: 0 } .su-seg { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px } .su-seg b { height: 18px; border-radius: 3px }
+.su-vax { position: relative; display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: var(--muted) } .su-tg { position: absolute; top: 0; transform: translateX(-50%); color: #fff; white-space: nowrap }
+.su-inv { margin-top: 10px } #rpnoise-b .cs-srow { grid-template-columns: 118px minmax(0, 1fr) 64px }
 .su-meters { display: grid; gap: 6px }
 .su-m { display: grid; grid-template-columns: 74px minmax(0, 1fr) 52px; gap: 8px; align-items: center; font-size: 12px; color: var(--slate) }
 .su-m i { position: relative; height: 9px; border-radius: 4px; background: #262825 } .su-m i b { display: block; height: 100%; border-radius: 4px }
@@ -1656,8 +1666,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <button type="button" class="rb" data-tab="rpgreen" aria-expanded="false" aria-controls="rpgreen"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 16c-4 0-6-3-6-6a6 6 0 0 1 12 0c0 3-2 6-6 6z"/></svg></span><span class="rn">Green spaces</span></button>
       <button type="button" class="rb" data-tab="rpprices" aria-expanded="false" aria-controls="rpprices"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8.5 8.5-9 9z"/><circle cx="8" cy="8" r="1.4"/></svg></span><span class="rn">Housing prices</span></button>
       <button type="button" class="rb" data-tab="rpsust" aria-expanded="false" aria-controls="rpsust"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-3 2-7 8-9M6 16C3 9 9 4 20 4c0 11-5 16-12 13"/></svg></span><span class="rn">Sustainability</span></button>
-      <button type="button" class="rb" data-tab="rpnoise" aria-expanded="false" aria-controls="rpnoise"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg></span><span class="rn">Noise</span></button>
-      <button type="button" class="rb" data-tab="rpcost" aria-expanded="false" aria-controls="rpcost"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15 8.6a4 4 0 1 0 0 6.8M7 10.8h6M7 13.2h6"/></svg></span><span class="rn">Cost</span></button>
+      <button type="button" class="rb" data-tab="rpnoise" aria-expanded="false" aria-controls="rpnoise"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg></span><span class="rn">Noise</span></button>
     </nav>
   </div>
   <aside class="lp" id="lp" tabindex="-1" aria-label="Steps">
@@ -1818,10 +1827,9 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <div class="reqrow" id="dacts" hidden><button type="button" class="chip" id="dsave" data-t="save">Save this shop</button><button type="button" class="chip" id="dpdf" data-t="report">Download the report (PDF)</button><button type="button" class="chip" data-st-go="homes">See it in full ↗</button><span id="dactmsg" class="hint2" aria-live="polite"></span></div>
       <div id="dvalue" class="value"></div></section>
       <section class="rp-sec rp-city tab" id="rpgreen"><h3 class="rp-t">Green spaces</h3><div id="rpgreen-b" class="cs-box"></div></section>
-      <section class="rp-sec rp-city tab" id="rpprices"><h3 class="rp-t">Housing prices</h3><label class="cs-k" for="parea">Area</label><select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select><div id="rpprices-b" class="cs-box"></div></section>
+      <section class="rp-sec rp-city tab" id="rpprices"><h3 class="rp-t">Housing prices</h3><label class="cs-k" for="parea">Area</label><select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select><div id="rpprices-b" class="cs-box"></div><div id="rpinvest-b" class="cs-box su-inv"></div></section>
       <section class="rp-sec rp-city tab" id="rpsust"><h3 class="rp-t">Sustainability</h3><div id="rpsust-b" class="cs-box"></div></section>
-      <section class="rp-sec rp-city tab" id="rpnoise"><h3 class="rp-t">Noise</h3><div id="rpnoise-b" class="cs-box"></div></section>
-      <section class="rp-sec rp-city tab" id="rpcost"><h3 class="rp-t">Cost</h3><div id="rpcost-b" class="cs-box"></div></section></div>
+      <section class="rp-sec rp-city tab" id="rpnoise"><h3 class="rp-t">Noise</h3><div id="rpnoise-b" class="cs-box"></div></section></div>
   </aside>
 </div>
 
@@ -5605,60 +5613,123 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
     if (o.dot != null) s += `<circle cx="${X(o.dot)}" cy="24" r="6.5" fill="var(--neon)" stroke="#111211" stroke-width="1.5"><title>${esc(o.label)}: ${nf(o.dot)} ${unit}</title></circle>`;
     return s + `<text x="8" y="48">${nf(lo)} ${unit}</text><text x="${W - 8}" y="48" text-anchor="end">${nf(hi)} ${unit}</text></svg>`;
   }
+  /* the cards in the Green spaces style (Bars's brief, 11 Dec): tiles, one box, the city per district in stacked bars */
+  const cityRows = (key, keys, okKeys) => {                       // every district's empty shops by class, sorted by the share in okKeys
+    const by = {}; P.forEach(x => { if (!x.district || !x._su) return; const k = key(x._su); if (!k) return; (by[x.district] = by[x.district] || {})[k] = (by[x.district][k] || 0) + 1; });
+    return Object.entries(by).map(([dn, c]) => { const t = keys.reduce((s, k) => s + (c[k] || 0), 0); return { dn, c, t, a: okKeys.reduce((s, k) => s + (c[k] || 0), 0) / (t || 1) }; }).sort((a, b) => b.a - a.a);
+  };
+  const stack = (r, rows, keys, col, lab, em) => `<div class="cs-stack">${rows.map(x => `<div class="cs-srow${r && r.district === x.dn ? " on" : ""}"><span>${esc(x.dn)}</span><i>${keys.filter(k => x.c[k]).map(k => `<b style="width:${(x.c[k] / x.t * 100).toFixed(1)}%;background:${col(k)}" title="${esc(lab[k])}: ${x.c[k]} (${nf(x.c[k] / x.t * 100)} %)"></b>`).join("")}</i><em>${em(x)}</em></div>`).join("")}</div>`;
+  function gauge(v) {                                            // daylight: a half circle 0-40 % VSC, risk / borderline / good, the needle at the shop
+    const cx = 100, cy = 96, R = 78, mx = 40, ang = t => Math.PI * (1 - Math.max(0, Math.min(mx, t)) / mx), P2 = (t, rr) => [cx + rr * Math.cos(ang(t)), cy - rr * Math.sin(ang(t))];
+    const arc = (a, b, c) => { const [x1, y1] = P2(a, R), [x2, y2] = P2(b, R); return `<path d="M${x1.toFixed(1)},${y1.toFixed(1)}A${R},${R} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${c}" stroke-width="14" fill="none"/>`; };
+    let s = `<svg viewBox="0 0 200 122" role="img" aria-label="Daylight, VSC ${v == null ? "not checked" : nf(v, 1) + " %"}">` + arc(0, 14.6, suCss("b")) + arc(15.4, 26.6, suCss("w")) + arc(27.4, 40, suCss("g"));
+    [[15, "15"], [27, "27"]].forEach(([t, l]) => { const [x, y] = P2(t, R + 18); s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${l}</text>`; });
+    if (v != null) { const [x, y] = P2(v, R - 2); s += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--neon)" stroke-width="3.5" stroke-linecap="round"/>`; }
+    return s + `<circle cx="${cx}" cy="${cy}" r="6" fill="var(--neon)"/><text x="${cx}" y="${cy + 22}" text-anchor="middle" class="hi">${v == null ? "n/a" : "VSC " + nf(v, 1) + " %"}</text></svg>`;
+  }
+  function energyAxis(s) {                                       // the shop's p25-p75 as an orange band, the legal limit as a dashed green line
+    const hi = Math.max(300, Math.ceil(((s.e75 || 0) + 30) / 50) * 50), W = 400, X = v => 10 + Math.max(0, Math.min(hi, v)) / hi * (W - 20), lim = s.he0 !== "outside" && s.lim;
+    let g = `<svg viewBox="0 0 ${W} 62" role="img" aria-label="Energy, kWh per m2 a year"><line x1="10" x2="${W - 10}" y1="40" y2="40" class="gl" stroke-width="2"/>`;
+    for (let v = 0; v <= hi; v += 50) g += `<line x1="${X(v)}" x2="${X(v)}" y1="37" y2="43" class="gl"/><text x="${X(v)}" y="58" text-anchor="middle">${v}</text>`;
+    if (s.e25 != null) { const a = X(s.e25), b = X(s.e75), m = (a + b) / 2;
+      g += `<rect x="${a.toFixed(1)}" y="32" width="${Math.max(4, b - a).toFixed(1)}" height="16" rx="4" fill="#eb6834"/><text x="${Math.min(W - 60, Math.max(60, m)).toFixed(1)}" y="24" text-anchor="middle" style="fill:#eb6834;font-weight:700">this shop ${nf(s.e25)}–${nf(s.e75)}</text>`; }
+    if (lim) g += `<line x1="${X(lim)}" x2="${X(lim)}" y1="12" y2="50" stroke="${suCss("g")}" stroke-width="2" stroke-dasharray="4 3"/><text x="${X(lim) + 5}" y="20" style="fill:${suCss("g")};font-weight:700">legal limit ${nf(lim)}</text>`;
+    return g + `</svg>`;
+  }
   function renderSust(r) {
-    const s = suOf(r); if (!s) return empty(r, "Sustainability");
-    const e = EBAND(s), lvl = { building: "the same building", barri: "the same barri", district: "the same district", city: "the city" }[s.lvl] || s.lvl;
-    const scope = s.he0 === "uncertain" ? "; whether the limit applies is uncertain (useful area near 50 m²)" : s.he0 === "unknown" ? "; whether the limit applies is not known" : "";
-    let h = e === "n" ? head("n", "—", s.he0 === "outside" ? "No change-of-use energy limit applies" : "No comparable certificates nearby", s.he0 === "outside" ? "useful area of 50 m² or less (CTE DB-HE HE0)" : "the energy of similar homes is not known here")
-      : head(e, r5(s.c50) + "%", `About ${cutTxt(s)} energy cut needed`, `to meet the legal limit for a change of use, ${nf(s.lim)} kWh/m²·year (CTE DB-HE HE0)${scope}`);
-    const dl = r.vsc == null ? "not checked" : r.vsc >= 27 ? "good" : r.vsc >= 15 ? "borderline" : "daylight risk";
-    if (s.e50 != null) h += `<div class="cs-tiles">
-      ${tile("Similar homes today", `${nf(s.e25)}–${nf(s.e75)}`, `kWh/m²·year · ${pc(s.efg)} of their certificates are class E–G`)}
-      ${tile("CO₂ today", `${nf(s.co2)} kg`, "per m² a year, similar homes (median)")}
-      ${tile("Heating nearby", `${pc(s.gas)} gas`, `${pc(s.ele)} electric · ${pc(Math.max(0, 1 - s.gas - s.ele))} other`)}
-      ${tile("Daylight", r.vsc == null ? "n/a" : `VSC ${nf(r.vsc, 1)} %`, `${dl}${s.sun != null ? ` · about ${nf(s.sun, 1)} h of winter sun a day` : ""}`)}</div>
-      <h4 class="cs-h">Energy today against the limit <small>kWh/m²·year</small></h4>
-      ${scale(0, Math.max(300, Math.ceil((s.e75 + 20) / 50) * 50), "", { label: "Similar homes today, median", band: [s.e25, s.e75], dot: s.e50, marks: s.lim ? [[s.lim, "limit " + nf(s.lim), "#eb6834"]] : [] })}
-      <div class="cs-legend"><span><i style="background:var(--neon)"></i>this shop's similar homes (middle half, median)</span><span><i style="background:#eb6834"></i>legal limit for a change of use</span></div>`;
-    return h + `<p class="cs-note"><a href="#citysust">Research</a></p>`;
+    const s = suOf(r);
+    let h = "";
+    if (s) {
+      const dl = r.vsc == null ? ["n", "Not checked"] : r.vsc >= 27 ? ["g", "Good"] : r.vsc >= 15 ? ["w", "Borderline"] : ["b", "Risk"];
+      h += `<div class="cs-tiles">
+        <div class="cs-tile su-dl"><span class="k">Daylight</span>${gauge(r.vsc)}<span class="v" style="color:${suCss(dl[0])}">${dl[1]}</span></div>
+        <div class="cs-tile su-sun"><span class="k">Winter sun</span><span class="v su-big">${s.sun == null ? "n/a" : nf(s.sun) + " h"}</span><span class="s">a day</span></div></div>`;
+      const W = SU.renovation.by_works, sv = [["Windows", W.windows], ["Heating", W.installations], ["All", W["insulation + windows + installations"]]].filter(x => x[1]);
+      h += `<div class="su-box"><h4 class="cs-h">Energy, kWh/m² a year</h4>${energyAxis(s)}
+        <p class="su-line">${s.he0 === "outside" ? "No legal limit (50 m² or smaller)" : s.c25 == null ? "No similar homes nearby to compare" : `Needs a <b>${cutTxt(s)}</b> cut`}</p>
+        <p class="cs-note">Real renovations in Barcelona save</p>
+        <div class="cs-bars">${sv.map(([l, w]) => `<div class="cs-bar"><span>${l}</span><i><b style="width:${Math.min(100, -w.median_change_pct).toFixed(1)}%;background:${suCss("g")}"></b></i><em>−${nf(-w.median_change_pct)} %</em></div>`).join("")}</div></div>
+        <div class="cs-tiles"><div class="cs-tile"><span class="k">CO₂, 50 m²</span><span class="v">${s.co2 == null ? "n/a" : nf(s.co2 * 50 / 1000, 1) + " t"}</span><span class="s">a year</span></div></div>`;
+    } else h += empty(r, "Sustainability");
+    if (SU) {
+      const DK = { d: "deep retrofit", l: "lighter work" }, col = k => suCss(k === "d" ? "b" : "g");
+      const rows = cityRows(x => x.c50 == null ? null : x.c50 > 60 ? "d" : "l", ["d", "l"], ["d"]);
+      h += `<h4 class="cs-h">The city: deep retrofit needed, per district</h4>${stack(r, rows, ["d", "l"], col, DK, x => nf(x.a * 100) + " %")}
+        <div class="cs-legend">${["d", "l"].map(k => `<span><i style="background:${col(k)}"></i>${DK[k]}${k === "d" ? " (cut over 60 %)" : ""}</span>`).join("")}</div>
+        <p class="cs-note">Sources and method: <a href="#citysust">Research</a>.</p>`;
+    }
+    return h;
+  }
+  /* Noise: the street map (data/noise_streets.json, build_site.py noise_streets), loaded the first time */
+  let NS = null, NSP = null;
+  const loadNS = () => NSP || (NSP = fetch("data/noise_streets.json").then(x => x.json()).then(j => {
+    j.sec = j.s.map(a => { const pts = [[a[1], a[2]]]; for (let i = 3; i < a.length; i += 2) { const q = pts[pts.length - 1]; pts.push([q[0] + a[i], q[1] + a[i + 1]]); }
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return { k: j.keys[a[0]], pts, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }; });
+    NS = j; return j; }).catch(e => { NSP = null; throw e; }));
+  function noiseMap(r) {
+    const R = 170, W = 400, X = x => (x - r.x + R) / (2 * R) * W, Y = y => W - (y - r.y + R) / (2 * R) * W, inB = b => !(b[2] < r.x - R || b[0] > r.x + R || b[3] < r.y - R || b[1] > r.y + R);
+    let svg = `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="Streets around ${esc(name(r))} by noise class">`;
+    const keys = []; for (let tx = Math.floor((r.x - R) / 1000); tx <= Math.floor((r.x + R) / 1000); tx++) for (let ty = Math.floor((r.y - R) / 1000); ty <= Math.floor((r.y + R) / 1000); ty++) keys.push(`${tx}_${ty}`);
+    let selB = null, bd = 25;
+    const pip = (x, y, q) => { let a = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; };
+    keys.forEach(k => { const t = T2D[k]; if (!t) return; t.blds.forEach(b => { if (!inB(b.box)) return;
+      if (b.parts.some(p => pip(r.x, r.y, p.pts))) { selB = b; bd = 0; } else if (bd > 0) { const d = Math.hypot(Math.max(b.box[0] - r.x, 0, r.x - b.box[2]), Math.max(b.box[1] - r.y, 0, r.y - b.box[3])); if (d < bd) { bd = d; selB = b; } } }); });
+    let blds = "";
+    keys.forEach(k => { const t = T2D[k]; if (!t) return; t.blds.forEach(b => { if (!inB(b.box) || b === selB) return;
+      blds += b.parts.map(p => "M" + p.pts.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join("L") + "Z").join(""); }); });
+    svg += `<path d="${blds}" fill="#4a4c48" stroke="#151614" stroke-width=".6"/>`;
+    NS.sec.forEach(s => { if (!inB(s.box)) return; svg += `<path d="M${s.pts.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join("L")}" stroke="${suCss(s.k)}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9"><title>${esc(NLAB[s.k])}</title></path>`; });
+    if (selB) svg += `<path d="${selB.parts.map(p => "M" + p.pts.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join("L") + "Z").join("")}" fill="var(--neon)" stroke="#111211" stroke-width="1.5"/>`;
+    else svg += `<circle cx="${W / 2}" cy="${W / 2}" r="7" fill="var(--neon)" stroke="#111211" stroke-width="2"/>`;
+    const placed = [];                                           // street names: a few, apart from each other, inside the frame
+    NS.lab.forEach(([ni, x, y, a]) => { if (Math.abs(x - r.x) > R - 40 || Math.abs(y - r.y) > R - 14) return;
+      if (placed.some(p => Math.hypot(p[1] - x, p[2] - y) < (p[0] === ni ? 260 : 55))) return; placed.push([ni, x, y, a]); });
+    placed.slice(0, 12).forEach(([ni, x, y, a]) => { svg += `<text class="su-st" x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" transform="rotate(${a} ${X(x).toFixed(1)} ${Y(y).toFixed(1)})" text-anchor="middle" dominant-baseline="middle">${esc(NS.names[ni])}</text>`; });
+    return svg + `</svg>`;
+  }
+  function volume(s, k) {                                        // like a computer's volume pop-up: 10 segments of 5 dB, from 15 dB under the target
+    const day = s.old != null && s.old >= s.oln, L = day ? s.ld : s.ln, T = s.nzt && s.nzt.length ? (day ? s.nzt[0] : s.nzt[2]) : null;
+    const base = T != null ? T - 15 : 35, cls = i => { if (T == null) return "n"; const o = base + 5 * (i + 1) - T; return o <= 0 ? "g" : o <= 5 ? "w" : o <= 10 ? "o" : o <= 20 ? "b" : "x"; };
+    const segs = Array.from({ length: 10 }, (_, i) => `<b style="background:${L > base + 5 * i ? suCss(cls(i)) : "#2a2c29"}" title="${base + 5 * i}–${base + 5 * i + 5} dB"></b>`).join("");
+    return `<div class="su-vol"><svg class="su-spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>
+      <div class="su-vr"><div class="su-seg" role="img" aria-label="${day ? "Day" : "Night"} noise ${nf(L, 1)} dB${T != null ? `, target ${T} dB` : ""}">${segs}</div>
+      <div class="su-vax"><span>quiet</span>${T != null ? `<span class="su-tg" style="left:30%">▲ target</span>` : ""}<span>very loud</span></div></div></div>
+      <p class="su-line">${k === "g" ? "Meets the target" : k === "n" ? "No target checked for this street" : `<b>+${nf(NOVER(s), 1)} dB</b> louder than the street's target`}</p>`;
   }
   function renderNoise(r) {
-    const s = suOf(r); if (!s) return empty(r, "Noise");
-    if (s.ln == null) return `<p class="cs-empty">No facade noise for this building in Barcelona's 2017 noise map.</p>`;
-    const k = NBAND(s), t = s.nzt || [], q = s.quiet != null ? s.ld - s.quiet : null;
-    const o = NOVER(s), title = k === "g" ? "Meets the street's noise target" : k === "n" ? "No checked target for this street yet" : `${nf(o, 1)} dB over the street's target`;
-    let h = head(k, { g: "OK", w: "0–5", o: "5–10", b: "10–20", x: "&gt;20", n: "—" }[k], title, t.length ? `night ${nf(s.ln, 1)} dB against ${t[2]} dB, day ${nf(s.ld, 1)} dB against ${t[0]} dB (street zone ${esc(s.nz)})` : `street zone ${esc(s.nz || "not found")}`);
-    h += `<div class="cs-tiles">
-      ${tile("Night at the facade", `${nf(s.ln, 1)} dB`, t.length ? `target ${t[2]} dB` : "no target checked")}
-      ${tile("Day", `${nf(s.ld, 1)} dB`, t.length ? `target ${t[0]} dB` : "no target checked")}
-      ${tile("Main source at night", esc(s.nsrc || "n/a"), "from the 2017 noise map")}
-      ${tile("Quiet side", s.quiet != null ? `${nf(s.quiet, 1)} dB` : "n/a", q == null ? "no other facade" : q >= 3 ? `the back is ${nf(q)} dB quieter: bedrooms there` : "about as loud as the front")}</div>
-      <h4 class="cs-h">Night noise at the facade <small>dB(A)</small></h4>
-      ${scale(40, 75, "dB", { label: "Night noise at this facade", dot: s.ln, marks: [[45, "WHO 45", "#9ec5f4"]].concat(t.length ? [[t[2], "target " + t[2], "#eb6834"]] : []) })}
-      <div class="cs-legend"><span><i style="background:var(--neon)"></i>this shop</span><span><i style="background:#eb6834"></i>the street's night target</span><span><i style="background:#9ec5f4"></i>WHO night guideline</span></div>`;
-    return h + `<p class="cs-note"><a href="#sources">Research</a></p>`;
+    const s = suOf(r); let h = "";
+    if (!s) h += empty(r, "Noise");
+    else if (s.ln == null) h += `<p class="cs-empty">No facade noise for this building in Barcelona's 2017 noise map.</p>`;
+    else {
+      const k = NBAND(s);
+      if (!NS) { h += `<div class="cs-map su-sq"><p class="cs-empty">Loading the streets…</p></div>`; loadNS().then(() => { if (sel === r) $("#rpnoise-b").innerHTML = renderNoise(r); }).catch(() => {}); }
+      else {
+        const miss = []; for (let tx = Math.floor((r.x - 170) / 1000); tx <= Math.floor((r.x + 170) / 1000); tx++) for (let ty = Math.floor((r.y - 170) / 1000); ty <= Math.floor((r.y + 170) / 1000); ty++) { const kk = `${tx}_${ty}`; if (!T2D[kk]) { tile2d(kk); if (T2DLOAD[kk]) miss.push(T2DLOAD[kk]); } }
+        if (miss.length) Promise.all(miss).then(() => { if (sel === r) $("#rpnoise-b").innerHTML = renderNoise(r); });
+        h += `<div class="cs-map">${noiseMap(r)}</div>`;
+      }
+      h += `<div class="cs-legend">${NKEYS.map(q => `<span><i style="background:${suCss(q)}"></i>${NLAB[q]}</span>`).join("")}</div>` + volume(s, k);
+    }
+    if (SU) {
+      const rows = cityRows(x => NBAND(x), NKEYS, ["g"]);
+      h += `<h4 class="cs-h">The city: empty shops by noise, per district</h4>${stack(r, rows, NKEYS, suCss, NLAB, x => nf(x.a * 100) + " % ok")}
+        <p class="cs-note">Green = meets the target. Sources and method: <a href="#sources">Research</a>.</p>`;
+    }
+    return h;
   }
-  function renderCost(r) {
-    const s = suOf(r); if (!s) return empty(r, "Cost");
-    const per = SU.cost && SU.cost.per_home, tot = per ? per.total_EUR : null, kE = v => nf(Math.round(v / 100) * 100) + " €";
-    const rk = s.rsh == null ? "n" : s.rsh > 0.3 ? "b" : "g", bsh = s.bill != null && s.inc ? s.bill / s.inc : null;
-    let h = s.rent == null ? head("n", "—", "No rent figure for this barri", "the cost of the works and the bill are below")
-      : head(rk, Math.round(s.rsh * 100) + "%", `A 50 m² home here rents for about ${nf(s.rent)} € a month`, `${pc(s.rsh)} of a local income per person (30 % is the usual affordability line)`);
-    h += `<div class="cs-tiles">
-      ${tile("Cost of the works, 50 m² home", tot ? `${nf(Math.round(tot[0] / 100) * 100)}–${kE(tot[1])}` : "n/a", "works, ICIO tax, change-of-use fee and architect; excl. VAT; the same for every shop")}
-      ${tile("Yearly energy bill, 50 m² home", s.bill != null ? `about ${nf(s.bill)} €` : "n/a", s.billg != null ? `${nf(s.billg)} € all-gas to ${nf(s.bille)} € all-electric` : "")}
-      ${tile("Bill over local income", s.shg != null ? `${pc(s.shg, 1)}–${pc(s.she, 1)}` : "n/a", "over 10 % = energy poverty risk")}
-      ${tile("Income per person here", s.inc != null ? `${nf(s.inc)} €` : "n/a", "a year, this census section, 2023")}</div>
-      <h4 class="cs-h">Share of a local income <small>one person</small></h4>
-      <div class="su-meters">${[["Rent", s.rsh, 0.3, "30 % affordability line"], ["Energy bill", bsh, 0.1, "10 % energy poverty line"]].map(([l, v, line, lt]) => `<div class="su-m"><span>${l}</span><i><b style="width:${v == null ? 0 : Math.min(100, v * 100).toFixed(1)}%;background:${v != null && v > line ? "var(--m-no)" : "var(--neon)"}"></b><u style="left:${line * 100}%" title="${lt}"></u></i><em>${pc(v)}</em></div>`).join("")}</div>`;
-    return h + `<p class="cs-note"><a href="#citysust">Research</a></p>`;
+  function renderInvest(r) {                                     // Housing prices > Investing: the conversion and the yearly bill of a 50 m² home
+    const s = suOf(r), per = SU && SU.cost && SU.cost.per_home, tot = per ? per.total_EUR : null, k100 = v => nf(Math.round(v / 100) * 100);
+    return `<h4 class="cs-h">Investing</h4><div class="cs-tiles">
+      <div class="cs-tile"><span class="k">Converting a 50 m² home</span><span class="v">${tot ? `${k100(tot[0])}–${k100(tot[1])} €` : "n/a"}</span><span class="s">about, without VAT</span></div>
+      <div class="cs-tile"><span class="k">Yearly energy bill</span><span class="v">${s && s.billg != null ? `${nf(s.billg)}–${nf(s.bille)} €` : "n/a"}</span><span class="s">${s ? "about, 50 m² home" : "pick a shop"}</span></div></div>
+      <p class="cs-note"><a href="#citysust">Research</a></p>`;
   }
-  const BOX = { rpsust: renderSust, rpnoise: renderNoise, rpcost: renderCost };
+  const BOX = { rpsust: renderSust, rpnoise: renderNoise, rpinvest: renderInvest };
   const paint = () => Object.entries(BOX).forEach(([id, f]) => { const b = $("#" + id + "-b"); if (b) b.innerHTML = f(sel); });
   window.SU_refresh = () => {
-    if (!SU) ["rpsust", "rpnoise", "rpcost"].forEach(id => { const b = $("#" + id + "-b"); if (b) b.innerHTML = `<p class="hint2">Loading Bars's data…</p>`; });
+    if (!SU) ["rpsust", "rpnoise", "rpinvest"].forEach(id => { const b = $("#" + id + "-b"); if (b) b.innerHTML = `<p class="hint2">Loading Bars's data…</p>`; });
     loadSU().then(() => { paint(); window.SU_chips(); })
-      .catch(e => ["rpsust", "rpnoise", "rpcost"].forEach(id => { const b = $("#" + id + "-b"); if (b) b.innerHTML = `<p class="hint2">The data did not load (${esc(e.message)}).</p>`; }));
+      .catch(e => ["rpsust", "rpnoise", "rpinvest"].forEach(id => { const b = $("#" + id + "-b"); if (b) b.innerHTML = `<p class="hint2">The data did not load (${esc(e.message)}).</p>`; }));
   };
   paint();
 })();
