@@ -362,7 +362,7 @@ footer .wrap { padding-block: 16px 22px; display: flex; justify-content: space-b
 .savedlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 18px }
 .saved { padding: 12px 14px; display: grid; gap: 6px; font-size: 13px }
 .saved label { display: flex; gap: 8px; align-items: center; font-weight: 600 }
-body.simple #steps, body.simple #shops, body.simple .rtabs, body.simple #rp-rules, body.simple #experiments, body.simple #city, body.simple #real,
+body.simple #steps, body.simple #shops, body.simple .rtabs, body.simple #rp-rules, body.simple #experiments, body.simple #city, body.simple #cby, body.simple #citypanel, body.simple #real,
 body.simple .viewer, body.simple #ddetail .viewer, body.simple .mapbox .mapctl #to3d { display: none !important }
 body.simple #ddetail { grid-template-columns: minmax(0, 1fr) }
 body.simple .cards { display: none } body.simple .cards.open { display: block } body.simple .ws-right .drawer:not(:first-child) { display: none }
@@ -781,6 +781,9 @@ header.bar .wrap { grid-template-columns: auto auto minmax(0, 1fr) auto }
 .kt-in thead + tbody tr:first-child th, .kt-in thead + tbody tr:first-child td { border-top: 1px solid rgba(255,255,255,.1) }
 .kt-in tbody th { font: 400 13px var(--body); letter-spacing: 0; text-transform: none; white-space: normal; text-align: left; color: var(--slate); overflow-wrap: anywhere }
 .kt-in td { font: 600 13px var(--mono); text-align: right; white-space: nowrap }
+/* narrow panels (Alvaro, 10 Dec): the labels keep at least half the width and wrap between words; long values wrap too, never one letter a line */
+.kt-in tbody th { width: 52%; min-width: 8em; overflow-wrap: normal; word-break: normal; hyphens: auto } .kt-in td { white-space: normal; overflow-wrap: break-word }
+.kt-in thead th:first-child { width: 52% }
 .kt-in thead th { text-transform: none; letter-spacing: 0; padding: 5px 10px; border-top: 0; font: 400 11px var(--mono); text-align: right; color: var(--slate) }
 .kt-sub th { padding-left: 22px; font-size: 12px } .kt-sub td { font-weight: 400; font-size: 12px; color: var(--slate) }
 .kt-sum th, .kt-sum td { border-top: 1px solid rgba(255,255,255,.3) !important; font-weight: 600; color: inherit }
@@ -788,7 +791,7 @@ header.bar .wrap { grid-template-columns: auto auto minmax(0, 1fr) auto }
 /* ===== map-first app (30 Nov 2026, after the team's review of MiraTuZona): a first screen with two starts, then one app:
    the steps on the left (one open at a time, + and −), the map in the middle (2D map, 3D city, your homes, the law book),
    the building on the right. Dark paper, one neon accent, mono labels, Inter Tight titles: the NOMAD look. ===== */
-:root { --hh: 60px; --lpw: clamp(290px, 24vw, 420px); --rpw: clamp(290px, 26vw, 440px); --ease: cubic-bezier(.2, .8, .2, 1) }
+:root { --hh: 60px; --lpw: clamp(340px, 24vw, 420px); --rpw: clamp(290px, 26vw, 440px); --ease: cubic-bezier(.2, .8, .2, 1) }
 html, body { background: var(--paper) }
 body[data-view="app"] { overflow: hidden; height: 100vh; height: 100dvh }
 body[data-view="app"] footer, body[data-view="app"] main.research { display: none }
@@ -1021,6 +1024,9 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .sgo:hover, .sgo:focus-visible { color: var(--neon) }
 /* for the city: every district, bigger bars, its best places on click */
 .pdh { margin: 18px 0 8px; font: 700 14px var(--display) } .pdh small { font: 400 12px var(--body); color: var(--muted) }
+.lp #pout .ptally { grid-template-columns: repeat(2, minmax(0, 1fr)) } .lp #pout .ptally div { display: grid; align-content: start; gap: 2px }
+.lp #pout .ptally .pk { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; font-size: 12px; color: var(--ink) } .lp #pout .ptally .pk i { font-style: normal; color: var(--slate) } .lp #pout .ptally .pk em { font-style: normal; font-weight: 700; white-space: nowrap }
+.lp #pout .ptally .pk.ok em { color: var(--neon) } .lp #pout .ptally .pk.short em { color: var(--m-no) } .lp #pout .ptally span:nth-of-type(2) { margin-top: 4px }
 .pdist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
 .pd { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); cursor: pointer }
 .pd:hover, .pd[aria-expanded="true"] { border-color: var(--neon) }
@@ -1028,6 +1034,75 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .pdn { font: 700 14px var(--display) } .pdv { font-size: 12px; color: var(--slate) } .pdv em { font-style: normal; color: var(--neon) }
 .pdb { grid-column: 1 / -1; position: relative; height: 12px; border-radius: 6px; background: var(--sheet); overflow: hidden }
 .pdb i { position: absolute; left: 0; top: 0; bottom: 0; background: #5F615D; border-radius: 6px } .pdb i.pk { background: var(--neon) }
+/* Homes by district (Alvaro, 11 Dec): 3 cards a row, the last row takes 4 when there are 10 (3 + 3 + 4); 2 a row when the panel is narrow;
+   an opened district spans the whole row so its list of places stays readable */
+.lp #pout { container-type: inline-size }
+.lp #pout .pdist { grid-template-columns: repeat(12, minmax(0, 1fr)) }
+.lp #pout .pdist > li { grid-column: span 4; min-width: 0 }
+.lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4), .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4) ~ li { grid-column: span 3 }
+.lp #pout .pdist > li:has(> .pd[aria-expanded="true"]) { grid-column: 1 / -1 }
+.lp #pout .pd { gap: 2px; align-content: start } .lp #pout .pd[aria-expanded="false"] { height: 100% } .lp #pout .pdn { font-size: 13px; line-height: 1.2; overflow-wrap: break-word } .lp #pout .pdb { margin-top: 4px; height: 8px }
+@container (max-width: 440px) { .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4), .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4) ~ li { grid-column: span 6 } }   /* narrower: the last four as 2 + 2, so names never break inside a word */
+@container (max-width: 345px) { .lp #pout .pdist > li, .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4), .lp #pout .pdist > li:nth-last-child(-n+4):nth-child(3n+1):nth-last-child(4) ~ li { grid-column: span 6 } }
+.lp #pout .pdh { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.lp #pout .pdt { all: unset; box-sizing: border-box; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); color: var(--ink); font-size: 13px; cursor: pointer }
+.lp #pout .pdt:hover, .lp #pout .pdt:focus-visible { border-color: var(--neon); color: var(--neon) }
+/* The city fits its panel (Alvaro, 11 Dec): the panel never goes under 340 px (initResize); on a screen too small for that,
+   the rows stack instead of running out of the box */
+#policy-body { container-type: inline-size }
+@container (max-width: 300px) {
+  #policy .pq-row, #policy .pq-grid { grid-template-columns: minmax(0, 1fr) }
+}
+#policy #cby { margin-top: 22px }
+.lp #pout .pdist > li:has(> .pd[aria-expanded="true"]) { border: 1px solid var(--neon); border-radius: 10px; background: var(--paper); overflow: hidden }
+.lp #pout .pd[aria-expanded="true"] { border-color: transparent }
+.lp #pout .pdl { padding: 0 12px 12px } .lp #pout .pplaces { margin: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--neon) transparent; padding-right: 4px }
+.lp #pout .pp { grid-template-columns: minmax(0, 1fr) auto 18px } .lp #pout .pp > .ppi { grid-column: 3; grid-row: 1 / 3; align-self: center; font-style: normal; font-weight: 700; color: var(--neon); text-align: center }
+.lp #pout .pp[aria-expanded="true"] { background: var(--sheet) }
+.lp #pout .ppx { margin: 2px 0 6px; padding: 8px 10px; border-left: 2px solid var(--neon); font-size: 12px; color: var(--slate) } .lp #pout .ppx ul { margin: 0 0 6px; padding: 0 0 0 14px; display: grid; gap: 2px }
+.lp #pout .ppgo { all: unset; cursor: pointer; font: 600 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--neon) } .lp #pout .ppgo:hover { text-decoration: underline }
+.lp #pout .ppflow { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; margin: 0 0 8px; font: 600 11px var(--mono); letter-spacing: .02em; color: var(--ink) } .lp #pout .ppflow i { font-style: normal; color: var(--neon) }
+.lp #pout .pp { grid-template-columns: 30px minmax(0, 1fr) auto 18px } .lp #pout .pp > .kth { grid-column: 1; grid-row: 1 / 3; align-self: center }
+.lp #pout .pp > span:not(.kth) { grid-column: 2 } .lp #pout .pp > small { grid-column: 2 } .lp #pout .pp > b { grid-column: 3 } .lp #pout .pp > .ppi { grid-column: 4 }
+.kth { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #8a8c86; border: 1.5px solid #111211; box-sizing: border-box }
+.kth svg { width: 16px; height: 16px; fill: none; stroke: #111211; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round } .kth.on { background: var(--neon) }
+.lp #pout .pp small em { font-style: normal; color: var(--neon); font-weight: 700 }
+.lp #pout .pp .kth { cursor: pointer } .lp #pout .pp .kth:hover { outline: 2px solid var(--neon); outline-offset: 1px }
+.lp #pout .preset { all: unset; cursor: pointer; font: 700 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--neon); text-decoration: underline }
+.lp #pout .pdist > li { position: relative } .lp #pout .pdc { position: absolute; top: 10px; right: 10px; z-index: 1; margin: 0; width: 15px; height: 15px; cursor: pointer }
+.lp #pout .pdist > li.off .pd { opacity: .45 } .lp #pout .pdist > li .pdn { padding-right: 20px }
+.sv-map2d .lgplan { display: grid; gap: 2px; min-width: 0 } .sv-map2d .lgplan b { display: flex; flex-wrap: wrap; column-gap: 4px } .sv-map2d .lgplan i { font-style: normal; white-space: nowrap } .sv-map2d .lgplan b { font-weight: 700; color: var(--ink) } .sv-map2d .lgplan > span { font-size: 11px }
+.lp #pout .pnomad { margin: 14px 0 6px; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.lp #pout .pmore2 { all: unset; cursor: pointer; font: 700 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--neon); text-decoration: underline; white-space: nowrap }
+.lp #pout .pdh .preset { margin-left: auto; margin-right: 8px }
+/* The city: map colours and sun in the same compact style as Use (Alvaro, 11 Dec): small heading, two columns, no boxes */
+#policy .cby { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; column-gap: 10px !important; row-gap: 6px !important } #policy .cby label:not(.whtick) { gap: 6px; font-size: 12.5px; white-space: nowrap }
+#policy .cby, #policy .citypanel fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 22px 0 0; padding: 0; border: 0; border-radius: 0 }
+#policy .cby legend, #policy .citypanel legend { padding: 0; margin: 0 0 10px; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+#policy .cby label { padding: 0; font-size: 13px; min-width: 0 } #policy .cby .dtag { margin-left: 2px } #policy .cby .cgap { margin-top: 0 }
+#policy .cby .ckey, #policy .cby .whtick, #policy .citypanel fieldset > * { grid-column: 1 / -1 }
+#policy .cby .ckey { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; margin: 4px 0 0 } #policy .cby .ckey .hint2 { grid-column: 1 / -1 }
+#policy .cby .ckey span { font-size: 12px; text-transform: capitalize } #policy .cby .whtick { margin-top: 4px; padding-top: 10px }
+#policy .citypanel { margin: 0 } #policy .citypanel label.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px }
+#policy .cby .cbh { display: flex; align-items: center; gap: 4px; min-height: 18px; font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) } #policy .cby .cbh .dtag { margin: 0; line-height: 14px } #policy .cby .cbw { grid-column: 1 / -1; margin-top: 8px }
+#policy .cby .ckey { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px } #policy .cby .ckey span { gap: 4px; font-size: 10.5px; white-space: nowrap } #policy .cby .ckey span i { width: 9px; height: 9px }
+label:has(> input[type=radio]) { text-transform: capitalize }
+/* The city, tighter (Alvaro, 11 Dec): less space between the blocks, date and time side by side, the sources link inside the box */
+#policy .pq.pq { margin-bottom: 0 } #policy #pout { margin-top: 0 } .lp #pout .pnomad { margin: 10px 0 6px } .lp #pout .ptally { margin-top: 0 } .lp #pout .pdh:not(.pnomad) { margin: 10px 0 6px } #policy .cby { margin-top: 10px !important }
+#policy .citypanel fieldset { margin-top: 12px } #policy .sunrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+#policy .sunrow label { display: grid; gap: 4px; font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+#policy .sunrow input { box-sizing: border-box; width: 100%; height: 36px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 10px; background: rgb(28, 29, 27); color: var(--ink); font: 600 13px var(--body); color-scheme: dark }
+#policy .sunrow input:focus { outline: none; border-color: var(--neon) } #policy #sinfo { margin: 6px 0 0; font-size: 11px }
+#policy .sunrow .stl input { height: 36px; padding: 0; border: 0; background: none; accent-color: var(--neon) } #policy .sunrow .stl b { color: var(--ink); font-weight: 700; letter-spacing: 0 }
+#policy .psrc { display: inline-block; margin: 10px 0 0; font-size: 12px; color: var(--ink) }
+/* Your shop holds Your homes (Alvaro, 11 Dec): one tab, the homes part as a sub-block with a small heading and a fold, no box of its own */
+#check #design { margin: 14px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none }
+#check #design > .acc-h { padding: 0 0 8px; min-height: 0; border: 0; background: none } #check #design > .acc-h .at b { font: 700 11px var(--mono) !important; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+#check #design > .acc-b { padding: 0; border: 0 } #check #design .wiz { margin: 0; padding: 0 } #check #design.acc:not(.open) { display: block !important }
+#check #design > .acc-h .pm { transform: none !important; width: 22px; height: 22px } #check #design:not(.open) > .acc-h .pm::after { transform: translate(-50%, -50%) rotate(90deg) !important } #check #design.open:not(.mini) > .acc-h .pm::after { transform: translate(-50%, -50%) rotate(0deg) !important } #check #design.mini > .acc-h .pm::after { transform: translate(-50%, -50%) rotate(90deg) !important }
+#check #design .kindrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; align-items: center }
+#check #design .kindrow > span { grid-column: 1 / -1; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) } #check #design .kindrow > details { grid-column: 1 / -1 }
+#check #design #w2 > h3 { margin: 0 0 8px; font: 700 13px var(--display) }
 .pdl { padding: 8px 4px 4px }
 .pplaces { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px }
 .pp { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px }
@@ -1105,6 +1180,17 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp .cby .cbynote { margin: 4px 0 0; font-size: 12px }
 .cby .cgap { margin-top: 12px }   /* Explore (video 10 Dec 00:46): three groups, NOMAD / the place / the plan */
 .cby .dtag { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font: 600 10px/16px var(--mono); letter-spacing: .06em; color: var(--muted); vertical-align: 1px }
+/* The city (Alvaro, 11 Dec): short labels, one line each, side by side */
+#policy .pq { display: grid; gap: 10px; margin: 0 0 14px }
+#policy .pq-need { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 600 14px var(--body); color: var(--ink) }
+#policy .pq-need label { white-space: nowrap } #policy .pq-need input { flex: 0 1 120px; width: 120px; min-width: 84px; height: 38px; box-sizing: border-box; padding: 0 12px; border: 2px solid var(--ink); border-radius: 10px; background: rgb(28, 29, 27); color: var(--ink); font: 600 15px var(--body); text-align: right; appearance: textfield; -moz-appearance: textfield; outline: none } #policy .pq-need input:focus { border-color: var(--neon) } #policy .pq-need input::-webkit-inner-spin-button, #policy .pq-need input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
+#lp .acc > .acc-h .at b, #rp .rp-sec > .rp-t { font: 600 14px "JetBrains Mono", "Courier New", monospace !important; letter-spacing: .04em; text-transform: uppercase }
+#policy .pq-row, #policy .pq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px }
+#policy .pq label { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; color: var(--ink); cursor: pointer }
+#policy .pq label input { margin: 0; flex: none }
+#policy .pq-k { margin: 2px 0 -4px; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+/* every checkbox label on the site: each word starts with a capital (Alvaro, 11 Dec) */
+label:has(> input[type=checkbox]) { text-transform: capitalize }
 .lp .cby .whtick { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line) }
 .lp .cby label.off { opacity: .4; cursor: not-allowed }
 
@@ -1126,6 +1212,16 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .ck[disabled] { cursor: default } .ck:not([disabled]):hover { border-color: var(--neon) } .ck:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px }
 .cs-grade.su-g { width: auto; min-width: 42px; padding: 0 7px; font-size: 16px }
 .su-line { margin: 0; font-size: 12px; line-height: 1.45; color: var(--slate) } .su-line b { color: var(--ink) }
+.su-big { font-size: 34px !important; color: var(--neon) !important }
+.su-dl svg { margin: 4px 0 0 } .su-dl .v, .su-sun { text-align: center } .su-sun { align-content: center !important }
+.su-box { display: grid; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line) } .su-box .cs-h { margin: 0 }
+.su-line { margin: 0; font-size: 13px; color: var(--ink) } .su-line b { color: var(--neon) }
+.cs-box svg text.su-st { font: 600 12px var(--body); fill: #e9eae6; stroke: #111211; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round }
+.su-sq { aspect-ratio: 1; display: grid; place-items: center }
+.su-vol { display: flex; align-items: flex-start; gap: 10px } .cs-box svg.su-spk { flex: none; width: 22px; height: 22px; margin-top: -2px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
+.su-vr { flex: 1; min-width: 0 } .su-seg { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px } .su-seg b { height: 18px; border-radius: 3px }
+.su-vax { position: relative; display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: var(--muted) } .su-tg { position: absolute; top: 0; transform: translateX(-50%); color: #fff; white-space: nowrap }
+.su-inv { margin-top: 10px } #rpnoise-b .cs-srow { grid-template-columns: 118px minmax(0, 1fr) 64px }
 .su-meters { display: grid; gap: 6px }
 .su-m { display: grid; grid-template-columns: 74px minmax(0, 1fr) 52px; gap: 8px; align-items: center; font-size: 12px; color: var(--slate) }
 .su-m i { position: relative; height: 9px; border-radius: 4px; background: #262825 } .su-m i b { display: block; height: 100%; border-radius: 4px }
@@ -1294,7 +1390,7 @@ body:has(.app[data-stage="homes"]) #rpopts { display: block }
 .sv-homes .hv .viewer .stage { height: clamp(380px, 72vh, 820px) }
 .lp .back-map { position: sticky; top: 0; z-index: 5; display: none; width: 100%; justify-content: center; margin: 0 0 12px; background: var(--paper) !important; color: var(--neon) !important; border: 1px solid var(--neon) !important }
 body:has(.app[data-stage="homes"]) .lp .back-map { display: inline-flex }
-body:has(.app[data-stage="homes"]) .lp > :not(#design):not(#drawings):not(.back-map):not(.rsz) { display: none !important }
+body:has(.app[data-stage="homes"]) .lp > :not(#check):not(#drawings):not(.back-map):not(.rsz) { display: none !important }
 .lp #drawings { display: none }
 body:has(.app[data-stage="homes"]) .lp #drawings { display: block }
 #drawplan #bldgcol .bstage, #drawplan #bldgcol .bhead { display: none !important }
@@ -1559,11 +1655,9 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
 <div class="app" id="app" data-view="app" data-stage="map2d">
   <div class="rails">
     <nav class="rail rail-l" aria-label="Tools">
-      <button type="button" class="rb" data-tab="city" aria-expanded="false" aria-controls="city"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="rn">Explore</span></button>
-      <button type="button" class="rb" data-tab="check" aria-expanded="false" aria-controls="check"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/></svg></span><span class="rn">Your shop</span></button>
-      <button type="button" class="rb" data-tab="design" aria-expanded="false" aria-controls="design"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11v9h16v-9M2.5 12 12 4l9.5 8M10 20v-6h4v6"/></svg></span><span class="rn">Your homes</span></button>
-      <button type="button" class="rb" data-tab="saved" aria-expanded="false" aria-controls="saved"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg></span><span class="rn">Saved</span></button>
       <button type="button" class="rb" data-tab="policy" aria-expanded="false" aria-controls="policy"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V9h5v11M10 20V4h5v16M15 20v-8h4v8M12.5 8v0M12.5 12v0M7.5 13v0"/></svg></span><span class="rn">The city</span></button>
+      <button type="button" class="rb" data-tab="check" aria-expanded="false" aria-controls="check"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/></svg></span><span class="rn">Your shop</span></button>
+      <button type="button" class="rb" data-tab="saved" aria-expanded="false" aria-controls="saved"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg></span><span class="rn">Saved</span></button>
       <button type="button" class="rb" data-tab="lawbox" aria-expanded="false" aria-controls="lawbox"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6a2.7 2.7 0 0 0 5 0zM19 7l-2.5 6a2.7 2.7 0 0 0 5 0z"/></svg></span><span class="rn">Laws</span></button>
     </nav>
     <nav class="rail rail-r" aria-label="About this place">
@@ -1572,34 +1666,44 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <button type="button" class="rb" data-tab="rpgreen" aria-expanded="false" aria-controls="rpgreen"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 16c-4 0-6-3-6-6a6 6 0 0 1 12 0c0 3-2 6-6 6z"/></svg></span><span class="rn">Green spaces</span></button>
       <button type="button" class="rb" data-tab="rpprices" aria-expanded="false" aria-controls="rpprices"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8.5 8.5-9 9z"/><circle cx="8" cy="8" r="1.4"/></svg></span><span class="rn">Housing prices</span></button>
       <button type="button" class="rb" data-tab="rpsust" aria-expanded="false" aria-controls="rpsust"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-3 2-7 8-9M6 16C3 9 9 4 20 4c0 11-5 16-12 13"/></svg></span><span class="rn">Sustainability</span></button>
-      <button type="button" class="rb" data-tab="rpnoise" aria-expanded="false" aria-controls="rpnoise"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg></span><span class="rn">Noise</span></button>
-      <button type="button" class="rb" data-tab="rpcost" aria-expanded="false" aria-controls="rpcost"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15 8.6a4 4 0 1 0 0 6.8M7 10.8h6M7 13.2h6"/></svg></span><span class="rn">Cost</span></button>
+      <button type="button" class="rb" data-tab="rpnoise" aria-expanded="false" aria-controls="rpnoise"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg></span><span class="rn">Noise</span></button>
     </nav>
   </div>
   <aside class="lp" id="lp" tabindex="-1" aria-label="Steps">
     <button type="button" class="go back-map" id="backmap" onclick="setStage('map2d')">← Back to the map</button>
 
-    <section class="acc" id="city" data-view="app" data-go="map3d">
-      <button type="button" class="acc-h" aria-expanded="false" aria-controls="city-b"><span class="at"><b>Explore</b></span><span class="pm" aria-hidden="true"></span></button>
-      <div class="acc-b" id="city-b" hidden>
+    <section class="acc" id="policy" data-view="app" data-go="map2d">
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="policy-body"><span class="at"><b>The city</b></span><span class="pm" aria-hidden="true"></span></button>
+      <div class="acc-b" id="policy-body" hidden>
+        <div class="pq">
+          <div class="pq-need"><label for="pneed">Homes the city needs</label><input id="pneed" type="number" min="1" step="50" value="1000"></div>
+          <div class="pq-row"><label title="Also count places where the zone's own plan decides: to confirm with the Ajuntament"><input type="checkbox" id="pcheck">As Per Zone</label>
+            <label title="Also count shops with no clean outline yet: their homes are estimated (≈), not checked"><input type="checkbox" id="pest">Estimated Homes</label></div>
+          <span class="pq-k">Use</span>
+          <div class="pq-grid" id="pkinds"><label><input type="checkbox" value="shop" checked>Empty Shops</label><label><input type="checkbox" value="warehouse" checked>Warehouses</label>
+            <label><input type="checkbox" value="commercial" checked>Commercial Buildings</label><label><input type="checkbox" value="office" checked>Office Buildings</label></div>
+        </div>
+        <div id="pout" aria-live="polite"><p class="hint2">Loading NOMAD's city results…</p></div>
         <fieldset class="cby" id="cby"><legend>Buildings coloured by</legend>
+          <span class="cbh">Planning</span><span class="cbh">Environment <span class="dtag">2D</span></span><span class="cbh">Buildings <span class="dtag">3D</span></span>
           <label><input type="radio" name="cmode" value="nomad">NOMAD</label>
-          <label class="only2d cgap"><input type="radio" name="cmode" value="green">Green spaces <span class="dtag">2D</span></label>
-          <label class="only2d"><input type="radio" name="cmode" value="energy">Energy <span class="dtag">2D</span></label>
-          <label class="only2d"><input type="radio" name="cmode" value="noise">Noise <span class="dtag">2D</span></label>
-          <label class="cgap"><input type="radio" name="cmode" value="zone" checked>Zoning</label>
+          <label class="only2d"><input type="radio" name="cmode" value="green">Green spaces</label>
+          <label class="only3d"><input type="radio" name="cmode" value="use">Catastro</label>
+          <label><input type="radio" name="cmode" value="zone" checked>Zoning</label>
+          <label class="only2d"><input type="radio" name="cmode" value="energy">Energy</label>
+          <label class="only3d"><input type="radio" name="cmode" value="height">Height</label>
           <label><input type="radio" name="cmode" value="typology">PGM</label>
-          <label class="only3d"><input type="radio" name="cmode" value="use">Catastro <span class="dtag">3D</span></label>
-          <label class="only3d"><input type="radio" name="cmode" value="height">Height <span class="dtag">3D</span></label>
+          <label class="only2d"><input type="radio" name="cmode" value="noise">Noise</label>
           <div class="ckey" id="ckey"></div>
-          <label class="whtick"><input type="checkbox" id="whtick">Also show empty warehouses and offices (2D map)</label>
+          <label class="whtick"><input type="checkbox" id="whtick">Empty Warehouses And Offices (2D)</label>
         </fieldset>
         <form class="citypanel" id="citypanel" onsubmit="return false"></form>
+        <a class="psrc" href="#sources">Sources And Licences</a>
       </div>
     </section>
 
     <section class="acc" id="check" data-view="app" data-go="map">
-      <button type="button" class="acc-h" aria-expanded="false" aria-controls="check-b"><span class="at"><b>Your shop</b></span><span class="pm" aria-hidden="true"></span></button>
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="check-b"><span class="at"><b>Your Shop</b></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="check-b" hidden>
         <div class="search">
           <label for="q">Address or cadastral reference</label>
@@ -1608,42 +1712,40 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
         </div>
         <div class="examples" hidden>Try: <button class="chip" data-ex="València 640">València 640</button><button class="chip" data-ex="Gaiarre 84">Gaiarre 84</button><button class="chip" id="ex-check">a 22@ shop</button><button class="chip" id="ex-no">a shop that cannot</button></div>
         <article class="answer panel" id="answer" aria-live="polite"></article>
-        <div class="acc-next"><button type="button" class="go" data-open="design">Next: which homes fit →</button></div>
-      </div>
-    </section>
-
-    <section class="acc" id="design" data-view="app" data-go="homes">
-      <button type="button" class="acc-h" aria-expanded="false" aria-controls="design-b"><span class="at"><b>Your homes</b></span><span class="pm" aria-hidden="true"></span></button>
-      <div class="acc-b" id="design-b" hidden>
-        <ol class="wiz" id="wiz">
-          <li class="wstep" id="w1" hidden><h3><span class="wn">a</span> Your shop</h3>
-            <div class="search"><label for="dq">An empty shop's address in Barcelona, or a cadastral reference</label>
-              <input id="dq" type="search" autocomplete="off" spellcheck="false" placeholder="Santaló 115"><ul class="sugg" id="dsugg" role="listbox" hidden></ul></div>
-            <div class="examples"><span data-t="or_test">Or a test shop:</span> <span id="dtest"></span></div>
-            <details class="upload" id="upbox"><summary data-t="upload_sum">Or upload a plan drawing of your shop</summary>
-              <div class="reqrow"><input type="file" id="upfile" accept="image/png,image/jpeg,image/webp" aria-label="Plan drawing (PNG or JPG)"></div>
-              <div id="upview" class="upview"></div>
-              <div class="reqrow" id="uprow" hidden><label for="upm" data-t="up_len">Length of the blue street façade (m)</label><input id="upm" type="number" min="1" max="200" step="0.1"><button type="button" class="chip" id="upuse" data-t="up_use">Use this plan</button><button type="button" class="chip" id="updraw" data-t="up_draw">Outline wrong? Draw it</button></div>
-              <p class="hint2" data-t="up_hint">NOMAD reads the outline from the dark lines of the drawing (the method that did best on 398 real scans). Click the outline's edges that face the street, then give the length of one of them.</p>
-            </details>
-            <div class="shopcard" id="dshop"></div></li>
-          <li class="wstep" id="w2"><h3>How many homes, of which size?</h3>
-            <div class="req" id="req"></div>
-            <div class="reqrow"><label for="hgt" id="hgtlab">Clear height of the shop (m)</label><input id="hgt" type="number" min="2" max="8" step="0.05" value="3.00"><span class="hint2">a shop conversion needs 2,40 m (Decret 141/2012, Annex 4 Grups B, C and D)</span><span class="hint2" id="hgtsrc"></span></div>
-            <div class="reqrow" role="radiogroup" aria-label="Kind of homes"><span>Kind of homes:</span>
-              <label><input type="radio" name="scheme" value="" checked> full flats</label>
-              <label><input type="radio" name="scheme" value="shared"> Co-living</label>
-              <details class="more"><summary>What is Co-living?</summary><p class="hint2"><b>Homes &gt; 30 m² + shared living rooms + kitchens + outdoor spaces.</b></p><p class="hint2">Co-living, shared-space homes ("allotjaments amb espais comuns complementaris", Llei 18/2007 art. 18 bis): a fast, small-home route for people who need a home now. The whole shop stays one property. In Barcelona each home needs 40 m² of private space plus its share of the shared rooms. Density may be exceeded for homes for groups needing social attention (MPGM 2004 DA2). "Temporary protection housing" is only allowed on public land for facilities, not in a private shop.</p></details></div>
-            <div class="weights" id="wts" hidden><p class="hint2"><b>Five layouts, each made for one thing.</b> 1 The flats you asked for. 2 As many homes as fit. 3 How well real plans fit. 4 Best circulation. 5 Most daylight. Every one must pass the same rules.</p></div>
-            <div class="reqrow"><button class="go" id="go">Make layouts</button><button type="button" class="go" id="viewlay">View layouts</button><span id="status" class="hint2" aria-live="polite"></span></div></li>
-          <li class="wstep" id="w3" hidden><div class="agent" id="agent" hidden>
-              <h4>Ask NOMAD</h4>
-              <p class="hint2">Ask for changes in plain words, for example "make it all 2-bedroom flats", "favour more homes", or "in every flat, use the plan that stretched least". NOMAD's assistant changes the request, makes the layouts and swaps plans for you. It runs on your own Claude account.</p>
-              <div class="agentlog" id="agentlog" aria-live="polite"></div>
-              <form class="agentrow" id="agentform"><label for="agentq" class="sr">Your request</label><textarea id="agentq" rows="2" placeholder="What should change?"></textarea>
-                <button class="go" id="agentgo" type="submit">Ask</button><button class="chip" id="agentstop" type="button" hidden>Stop</button></form>
-            </div></li>
-        </ol>
+        <section class="acc" id="design" data-view="app" data-go="homes">
+          <button type="button" class="acc-h" aria-expanded="false" aria-controls="design-b"><span class="at"><b>Your Homes</b></span><span class="pm" aria-hidden="true"></span></button>
+          <div class="acc-b" id="design-b" hidden>
+            <ol class="wiz" id="wiz">
+              <li class="wstep" id="w1" hidden><h3><span class="wn">a</span> Your shop</h3>
+                <div class="search"><label for="dq">An empty shop's address in Barcelona, or a cadastral reference</label>
+                  <input id="dq" type="search" autocomplete="off" spellcheck="false" placeholder="Santaló 115"><ul class="sugg" id="dsugg" role="listbox" hidden></ul></div>
+                <div class="examples"><span data-t="or_test">Or a test shop:</span> <span id="dtest"></span></div>
+                <details class="upload" id="upbox"><summary data-t="upload_sum">Or upload a plan drawing of your shop</summary>
+                  <div class="reqrow"><input type="file" id="upfile" accept="image/png,image/jpeg,image/webp" aria-label="Plan drawing (PNG or JPG)"></div>
+                  <div id="upview" class="upview"></div>
+                  <div class="reqrow" id="uprow" hidden><label for="upm" data-t="up_len">Length of the blue street façade (m)</label><input id="upm" type="number" min="1" max="200" step="0.1"><button type="button" class="chip" id="upuse" data-t="up_use">Use this plan</button><button type="button" class="chip" id="updraw" data-t="up_draw">Outline wrong? Draw it</button></div>
+                  <p class="hint2" data-t="up_hint">NOMAD reads the outline from the dark lines of the drawing (the method that did best on 398 real scans). Click the outline's edges that face the street, then give the length of one of them.</p>
+                </details>
+                <div class="shopcard" id="dshop"></div></li>
+              <li class="wstep" id="w2"><h3>Homes By Size</h3>
+                <div class="req" id="req"></div>
+                <div class="reqrow"><label for="hgt" id="hgtlab">Clear Height (m)</label><input id="hgt" type="number" min="2" max="8" step="0.05" value="3.00"><span class="hint2">a shop conversion needs 2,40 m (Decret 141/2012, Annex 4 Grups B, C and D)</span><span class="hint2" id="hgtsrc"></span></div>
+                <div class="reqrow kindrow" role="radiogroup" aria-label="Kind of homes"><span>Kind Of Homes</span>
+                  <label><input type="radio" name="scheme" value="" checked> full flats</label>
+                  <label><input type="radio" name="scheme" value="shared"> Co-living</label>
+                  <details class="more"><summary>What Is Co-Living?</summary><p class="hint2"><b>Homes &gt; 30 m² + shared living rooms + kitchens + outdoor spaces.</b></p><p class="hint2">Co-living, shared-space homes ("allotjaments amb espais comuns complementaris", Llei 18/2007 art. 18 bis): a fast, small-home route for people who need a home now. The whole shop stays one property. In Barcelona each home needs 40 m² of private space plus its share of the shared rooms. Density may be exceeded for homes for groups needing social attention (MPGM 2004 DA2). "Temporary protection housing" is only allowed on public land for facilities, not in a private shop.</p></details></div>
+                <div class="weights" id="wts" hidden><p class="hint2"><b>Five layouts, each made for one thing.</b> 1 The flats you asked for. 2 As many homes as fit. 3 How well real plans fit. 4 Best circulation. 5 Most daylight. Every one must pass the same rules.</p></div>
+                <div class="reqrow"><button class="go" id="go">Make layouts</button><button type="button" class="go" id="viewlay">View layouts</button><span id="status" class="hint2" aria-live="polite"></span></div></li>
+              <li class="wstep" id="w3" hidden><div class="agent" id="agent" hidden>
+                  <h4>Ask NOMAD</h4>
+                  <p class="hint2">Ask for changes in plain words, for example "make it all 2-bedroom flats", "favour more homes", or "in every flat, use the plan that stretched least". NOMAD's assistant changes the request, makes the layouts and swaps plans for you. It runs on your own Claude account.</p>
+                  <div class="agentlog" id="agentlog" aria-live="polite"></div>
+                  <form class="agentrow" id="agentform"><label for="agentq" class="sr">Your request</label><textarea id="agentq" rows="2" placeholder="What should change?"></textarea>
+                    <button class="go" id="agentgo" type="submit">Ask</button><button class="chip" id="agentstop" type="button" hidden>Stop</button></form>
+                </div></li>
+            </ol>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -1669,21 +1771,6 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       </div>
     </section>
 
-    <section class="acc" id="policy" data-view="app" data-go="map2d">
-      <button type="button" class="acc-h" aria-expanded="false" aria-controls="policy-body"><span class="at"><b>The city</b></span><span class="pm" aria-hidden="true"></span></button>
-      <div class="acc-b" id="policy-body" hidden>
-        <p class="lede">Set how many homes the city needs: NOMAD picks the fewest places that reach it.</p>
-        <div class="reqrow"><label for="pneed">Homes the city needs</label><input id="pneed" type="number" min="1" step="50" value="1000">
-          <label><input type="checkbox" id="pcheck"> also where the zone's own plan decides (to confirm)</label>
-          <label><input type="checkbox" id="pest"> also estimated homes (shops with no clean outline yet: ≈, not checked)</label></div>
-        <div class="reqrow" id="pkinds"><span>Use:</span>
-          <label><input type="checkbox" value="shop" checked> empty shops</label><label><input type="checkbox" value="warehouse" checked> warehouses</label>
-          <label><input type="checkbox" value="commercial" checked> commercial buildings</label><label><input type="checkbox" value="office" checked> office buildings</label></div>
-        <div id="pout" aria-live="polite"><p class="hint2">Loading NOMAD's city results…</p></div>
-      </div>
-    </section>
-
-
     <section class="acc" id="lawbox" data-view="app">
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="lawbox-b"><span class="at"><b>Laws</b></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="lawbox-b" hidden>
@@ -1691,7 +1778,6 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
         <a class="go lawbtn" href="#rules">Open the law book</a>
       </div>
     </section>
-    <p class="lp-foot">NOMAD is a research prototype: a first check, not a licence. <a href="#sources">Sources and licences</a></p>
   </aside>
 
   <div class="stg" id="stage">
@@ -1713,7 +1799,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     </div>
 
     <div class="sv sv-homes" id="homes">
-      <div class="homes-empty" id="homesempty"><p class="fig"><b>FIG.4</b>&nbsp; your homes</p><h3>No layouts yet</h3><p class="hint2">Open <b>Your homes</b> and press <b>Make layouts</b>. The plans, the 3D model and every rule check appear here.</p><button type="button" class="go" data-open="design">Go to Your homes</button></div>
+      <div class="homes-empty" id="homesempty"><p class="fig"><b>FIG.4</b>&nbsp; your homes</p><h3>No layouts yet</h3><p class="hint2">Open <b>Your Shop</b> and press <b>Make layouts</b>. The plans, the 3D model and every rule check appear here.</p><button type="button" class="go" data-open="design">Go to Your homes</button></div>
       <div class="detail ws hv" id="ddetail" hidden>
         <div class="viewer panel"><div class="fig" id="dviewfig"><b>FIG.4</b>&nbsp; 3D</div>
           <div class="stage" id="dstage"><canvas id="dthree" role="img" aria-label="3D model of the selected layout. The plans and rule cards give the same information as text."></canvas><span class="hint">drag to turn · scroll to zoom</span><div class="hv-rsz" id="hvrsz" role="separator" aria-orientation="horizontal" aria-label="Drag to make the 3D taller or shorter" tabindex="0"></div></div>
@@ -1741,10 +1827,9 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <div class="reqrow" id="dacts" hidden><button type="button" class="chip" id="dsave" data-t="save">Save this shop</button><button type="button" class="chip" id="dpdf" data-t="report">Download the report (PDF)</button><button type="button" class="chip" data-st-go="homes">See it in full ↗</button><span id="dactmsg" class="hint2" aria-live="polite"></span></div>
       <div id="dvalue" class="value"></div></section>
       <section class="rp-sec rp-city tab" id="rpgreen"><h3 class="rp-t">Green spaces</h3><div id="rpgreen-b" class="cs-box"></div></section>
-      <section class="rp-sec rp-city tab" id="rpprices"><h3 class="rp-t">Housing prices</h3><label class="cs-k" for="parea">Area</label><select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select><div id="rpprices-b" class="cs-box"></div></section>
+      <section class="rp-sec rp-city tab" id="rpprices"><h3 class="rp-t">Housing prices</h3><label class="cs-k" for="parea">Area</label><select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select><div id="rpprices-b" class="cs-box"></div><div id="rpinvest-b" class="cs-box su-inv"></div></section>
       <section class="rp-sec rp-city tab" id="rpsust"><h3 class="rp-t">Sustainability</h3><div id="rpsust-b" class="cs-box"></div></section>
-      <section class="rp-sec rp-city tab" id="rpnoise"><h3 class="rp-t">Noise</h3><div id="rpnoise-b" class="cs-box"></div></section>
-      <section class="rp-sec rp-city tab" id="rpcost"><h3 class="rp-t">Cost</h3><div id="rpcost-b" class="cs-box"></div></section></div>
+      <section class="rp-sec rp-city tab" id="rpnoise"><h3 class="rp-t">Noise</h3><div id="rpnoise-b" class="cs-box"></div></section></div>
   </aside>
 </div>
 
@@ -2180,7 +2265,7 @@ function pickWh(r) {
                                            ["Stair and lift", "new core drawn by NOMAD", false], ["Windows", "assumed on every street wall", false]]),
             source: `${r.street ? r.street + " " + r.num + ", " : ""}${WHKIND[s.kind]} (Catastro ${r.ref})`, zoning: { zone: r.zone, pgm_key: r.key, housing: r.housing, why: r.why } };
   useHeight(r.ref, s.kind, dShop.height);
-  $("#hgtlab").textContent = wh ? "Clear height inside the warehouse (m)" : "Height of one storey, floor to floor (m)";
+  $("#hgtlab").textContent = wh ? "Clear Height (m)" : "Storey Height (m)";
   shopCard(dShop, `<b>${r.street ? esc(r.street) + " " + esc(r.num) : "Catastro " + esc(r.ref)}</b><div class="meta">${esc(WHKIND[s.kind])} · Catastro ${esc(r.ref)}</div>
     <div>${fmt(r.ground_m2)} m² a floor · ${s.floors} storey${s.floors > 1 ? "s" : ""} · ${zoneLabel(r)}</div>
     <div class="hint2">${wh ? "A warehouse with 5,10 m or more of clear height gets a mezzanine: two levels of homes (2,40 m each and a floor)." : "Every storey gets the same layout, with a stair and lift core."} Deep floors get patios cut through them. Whole building = Decret 141/2012 Annex 4 Group B.</div>`);
@@ -2428,7 +2513,7 @@ async function loadWH() {
   WH.shells = j.shells;
   return WH;
 }
-function mapPts() { return mapMode === "wh" ? (WH || []) : mapMode === "plan" ? policySel : P; }
+function mapPts() { return mapMode === "wh" ? (WH || []) : mapMode === "plan" ? (polDist ? policySel.filter(x => (x.district || "unknown") === polDist) : policySel) : P; }
 function dotKey(r) { return mapMode === "ans" ? ansKey(r) : mapMode === "typo" ? typoKey(r) : mapMode === "green" ? (r._g ? r._g[0] : "?") : mapMode === "energy" ? EBAND(r._su) : mapMode === "noise" ? NBAND(r._su) : r.housing; }
 function dotOn(r) {
   if (mapMode === "plan") return true;
@@ -2498,7 +2583,7 @@ function drawLegend() {                                         // the box at th
     lg.innerHTML = `<div class="lgts">${(mapMode === "noise" ? NKEYS : ["g", "w", "b", "n"]).filter(k => n[k]).map(k => tile(`data-k="${k}"`, LL[k] !== false, suCss(k), fmt(n[k]), LB[k])).join("")}</div>`;
     return;
   }
-  if (mapMode === "plan") { lg.innerHTML = `<span class="hint2 lgnote">${fmt(policySel.length)} places chosen for ${fmt(policySel.reduce((a, x) => a + x.homes, 0))} homes (For the city)</span>`; return; }
+  if (mapMode === "plan") { const pp = mapPts(); lg.innerHTML = `<span class="hint2 lgnote lgplan"><b><i>${fmt(pp.length)} Places ·</i> <i>${fmt(pp.reduce((a, x) => a + x.homes, 0))} Homes</i></b><span>Chosen${polDist ? " In " + esc(polDist) : " In The City"}</span></span>`; return; }
   if (mapMode === "wh") {
     const n = k => (WH || []).filter(r => r.housing === k && whKinds[r.kind] && (!whUnused || r.status !== "active business")).length;
     lg.innerHTML = `<div class="lgts">${["YES", "CHECK", "NO"].map(k => tile(`data-k="${k}"`, whLayers[k], ZC(k), fmt(n(k)), sl(k))).join("")}</div>`
@@ -2560,6 +2645,11 @@ function initMap() {
   cv.addEventListener("pointerup", e => {
     const wasDrag = moved; drag = null; if (wasDrag) return;
     const [fx, fy] = at(e), [w, h] = box(), mx = fx * w, my = fy * h;
+    if (mapMode === "plan") {                                      // The city: a click on a thumbnail swaps it in or out
+      const cand = polDist ? polUsable.filter(x => (x.district || "unknown") === polDist) : policySel; let bx = null, bdd = 1e9;
+      cand.forEach(r => { const [px, py] = proj(r.x, r.y, w, h), d = (px - mx) ** 2 + (py - my) ** 2; if (d < bdd) { bdd = d; bx = r; } });
+      if (bx && Math.sqrt(bdd) < 14) { polToggle(bx); return; }
+    }
     let best = null, bd = 1e9;
     mapPts().forEach(r => { if (!dotOn(r)) return; const [px, py] = proj(r.x, r.y, w, h); const d = (px - mx) ** 2 + (py - my) ** 2; if (d < bd) { bd = d; best = r; } });
     if (best && Math.sqrt(bd) < 16) { SELBLD = null; stayOn(() => { if (mapMode === "plan") { best.kind === "shop" ? show(best.src) : showWh(best.src); } else if (mapMode === "wh") showWh(best); else { show(best); $("#q").value = best.street + " " + best.num; } }); return; }
@@ -2689,16 +2779,18 @@ function drawMap() {
   }
   const groups = mapMode === "noise" ? [...NKEYS].reverse().map(k => [k, SUCOL[k]]) : mapMode === "energy" ? [["n", "#3a3b39"], ["b", "--m-no"], ["w", "--m-check"], ["g", "--m-yes"]] : mapMode === "green" ? [["?", "#3a3b39"], ["D", "#5a5955"], ["C", "#256abf"], ["B", "#5598e7"], ["A", "#9ec5f4"]] : mapMode === "typo" ? TYPO.map(([, c], i) => [String(i), c]) : mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
   for (const [k, col] of groups) {
-    if (mapMode !== "wh" && mapMode !== "plan" && LAY()[k] === false) continue;
+    if (mapMode === "plan") break;                                  /* The city: thumbnails, drawn below (polBadges) */
+    if (mapMode !== "wh" && LAY()[k] === false) continue;
     g.fillStyle = col.startsWith("--") ? css(col) : col;
     g.beginPath();
     const rr = (k === "YES" || k === "candidate") ? r0 : r0 * 1.25;
     mapPts().forEach(r => { if (dotKey(r) !== k || (mapMode === "wh" && !dotOn(r))) return; const [px, py] = proj(r.x, r.y, W, H); g.moveTo(px + rr, py); g.arc(px, py, rr, 0, 7); });
     if (k === "not modelled") { g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(1, r0 * 0.55); g.stroke(); } else g.fill();
-    if (mapMode === "noise") { g.strokeStyle = "#111211"; g.lineWidth = Math.max(1, r0 * 0.4); g.stroke(); }   // a dark ring: the shops stand out from the noise colours   // not modelled: hollow green rings
+    if (mapMode === "noise" || mapMode === "plan") { g.strokeStyle = "#111211"; g.lineWidth = Math.max(1, r0 * 0.4); g.stroke(); }   // a dark ring: the shops stand out from the noise colours   // not modelled: hollow green rings
   }
   if (window.CS_outline) window.CS_outline(g, (x, y) => proj(x, y, W, H));   // steps 6 and 7: the chosen place's district
-  if (sel) {
+  if (mapMode === "plan") polBadges(g, (x, y) => proj(x, y, W, H), dpr);
+  if (sel && !(mapMode === "plan" && polDist)) {
     const [px, py] = proj(sel.x, sel.y, W, H);
     g.lineWidth = 2.5 * dpr; g.strokeStyle = "#111211"; g.fillStyle = "#E5FF00";   // the chosen place: NOMAD yellow, black outline (Alvaro, 9 Dec)
     g.beginPath(); g.arc(px, py, 8 * dpr, 0, 7); g.fill(); g.stroke();
@@ -3293,7 +3385,7 @@ function pickDemoShop(i) {
     dShop = { outline: s.outline, facade: s.facade, street: s.facade, height: s.height, name: d.id, source: src,
               basis: basisRows("plan", [["Shape", "a real plan (Swiss Dwellings test shop)", true], ["Hall and stair", "none in this test shop", true],
                                         ["Windows", "assumed on every façade wall", false]]) };
-    $("#hgtlab").textContent = "Clear height of the shop (m)";
+    $("#hgtlab").textContent = "Clear Height (m)";
     $("#hgt").value = s.height.toFixed(2); $("#hgtsrc").textContent = "";
     shopCard(dShop, `<b>${esc(d.title)}</b><div class="meta">${esc(src)}</div><div>${fmt(Math.round(d.shop_m2))} m² · test shop (Swiss Dwellings)</div>`);
   });
@@ -3306,7 +3398,7 @@ async function pickRealShop(r) {
   const ref = (r.ref || "").slice(0, 14), key = `${ref}|${r.x}|${r.y}`, u = unitShells[key], cut = !u && cutShells[key], foot = shells[ref];
   const s = u ? { floors: (foot || {}).floors, ...u } : cut ? { floors: (foot || {}).floors, ...cut } : foot;
   if (!s) { $("#dshop").innerHTML = `<p>${esc(r.street)} ${esc(r.num)}: this premises was left out when the data was cleaned (its door is far from its building's façade, or the building is a whole block). Try another address.</p>`; dShop = null; return; }
-  $("#hgtlab").textContent = "Clear height of the shop (m)";
+  $("#hgtlab").textContent = "Clear Height (m)";
   const grup = await grupOf(r);
   const realCore = s.existing && s.existing.length, cores = !u && !realCore ? ((await CORES)[ref] || []) : [];
   const basis = basisRows(u ? "unit" : cut ? "assumed" : "footprint", [
@@ -3663,12 +3755,17 @@ async function startAgent() {
 
 /* ---------- for the city: target homes -> the fewest places that reach it, and what to avoid (src/check/city_runs.py) ---------- */
 let CITYH = null;
+function policyShow() {                                           /* the 2D map: only the places NOMAD chose for the homes the city needs */
+  mapMode = "plan"; if ($("#whtick")) $("#whtick").checked = false;
+  if (stageNow() !== "map2d") setStage("map2d"); drawLegend(); drawMap();
+}
 async function initPolicy() {
   try { CITYH = await (await fetch("data/city_homes.json")).json(); } catch (e) { $("#pout").innerHTML = `<p class="hint2">NOMAD's city results are not available.</p>`; return; }
   await loadWH();
   drawAMB();
-  ["#pneed", "#pcheck", "#pest"].forEach(q => $(q).addEventListener("input", drawPolicy));
-  $("#pkinds").addEventListener("change", drawPolicy);
+  const auto = () => { drawPolicy(); policyShow(); };              /* every change shows the chosen places on the map at once (Alvaro, 11 Dec) */
+  ["#pneed", "#pcheck", "#pest"].forEach(q => $(q).addEventListener("input", auto));
+  $("#pkinds").addEventListener("change", auto);
   drawPolicy();
 }
 function policyPlaces() {
@@ -3714,48 +3811,109 @@ function nearDistrict(x, y) {                                     // a building 
     const d = (r.x - x) ** 2 + (r.y - y) ** 2; if (d < bd) { bd = d; best = r; } });
   return best ? best.district : "";
 }
-let policySel = [];
-function drawPolicy() {
+/* one thumbnail per kind of place (Alvaro, 11 Dec): drawn in the district list and on the 2D map, neon yellow when NOMAD chose it, grey when not */
+const KICON = { shop: "M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5",
+  warehouse: "M3 21V9l9-5 9 5v12M3 21h18M7 21v-8h10v8M7 17h10",
+  commercial: "M3 21V10h18v11M2 21h20M3 10l2-5h14l2 5M7 14h4v4H7zM14 14h3v7",
+  office: "M6 21V3h12v18M3 21h18M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2" };
+const KPATH = {};
+const kIcon = (kind, on) => `<span class="kth${on ? " on" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${KICON[kind] || KICON.shop}"/></svg></span>`;
+function polBadges(g, pr, k) {                                    /* the places on the map as thumbnails: the district's other usable places grey, the chosen ones yellow on top */
+  const chosen = new Set(policySel), inD = x => !polDist || (x.district || "unknown") === polDist;
+  const grey = polDist ? polUsable.filter(x => inD(x) && !chosen.has(x)) : [], yel = policySel.filter(inD), R0 = 12 * k;
+  for (const [list, on] of [[grey, false], [yel, true]]) list.forEach(x => {
+    const [px, py] = pr(x.x, x.y), R = on ? R0 : R0 * .62;   /* the chosen ones bigger, on top */
+    g.beginPath(); g.arc(px, py, R, 0, 7); g.fillStyle = on ? "#E5FF00" : "#8a8c86"; g.fill(); g.lineWidth = 2 * k; g.strokeStyle = "#111211"; g.stroke();
+    const P = KPATH[x.kind] || (KPATH[x.kind] = new Path2D(KICON[x.kind] || KICON.shop)), sc = R * 1.25 / 24;
+    g.save(); g.translate(px - 12 * sc, py - 12 * sc); g.scale(sc, sc); g.lineWidth = 2.2; g.lineJoin = "round"; g.lineCap = "round"; g.strokeStyle = "#111211"; g.stroke(P); g.restore();
+  });
+}
+let polUsable = [];
+/* swapping (Alvaro, 11 Dec): a click on a grey thumbnail brings that place in, a click on a yellow one takes it out; NOMAD then fills the
+   rest biggest first, so adding a place drops the smallest chosen ones it no longer needs. Kept until Reset. */
+const polOffD = new Set();                                        /* districts unticked in Homes By District: no homes there (Alvaro, 11 Dec) */
+const polPin = new Set(), polOut = new Set(), polKey = x => x.kind + "|" + x.ref;
+function polToggle(x) {
+  const k = polKey(x);
+  if (policySel.includes(x)) { polPin.delete(k); polOut.add(k); } else { polOut.delete(k); polPin.add(k); }
+  drawPolicy(true);
+}
+let policySel = [], polDist = null, polPrev = null, polFold = true;   /* the districts start folded so The city fits one screen; See More opens them */   /* polDist: the district opened in The city, only its chosen places on the map (Alvaro, 11 Dec) */
+function drawPolicy(keep) {
   if (!CITYH || !WH) return;
+  const keepScroll = keep && $("#pout .pplaces") ? $("#pout .pplaces").scrollTop : 0;
+  if (!keep && polDist) { polDist = null; if (polPrev) { mapMode = polPrev; polPrev = null; } }
   const need = Math.max(1, +$("#pneed").value || 1), check = $("#pcheck").checked, withEst = $("#pest").checked;
   const kinds = new Set([...document.querySelectorAll("#pkinds input:checked")].map(i => i.value));
   const all = policyPlaces().filter(x => kinds.has(x.kind));
-  const ok = all.filter(x => !x.avoid && x.homes > 0 && (withEst || !x.est) && (x.housing === "YES" || (check && x.housing === "CHECK")));
-  ok.sort((a, b) => b.homes - a.homes);
-  const pick = []; let sum = 0;
-  for (const x of ok) { if (sum >= need) break; pick.push(x); sum += x.homes; }
-  policySel = pick;
+  const okAll = all.filter(x => !x.avoid && x.homes > 0 && (withEst || !x.est) && (x.housing === "YES" || (check && x.housing === "CHECK")));
+  okAll.sort((a, b) => b.homes - a.homes);
+  const ok = okAll.filter(x => !polOffD.has(x.district || "unknown"));    // only the ticked districts count
+  const pick = ok.filter(x => polPin.has(polKey(x))); let sum = pick.reduce((t, x) => t + x.homes, 0);   // your picks first, then the biggest
+  for (const x of ok) { if (sum >= need) break; if (polPin.has(polKey(x)) || polOut.has(polKey(x))) continue; pick.push(x); sum += x.homes; }
+  polUsable = okAll; policySel = pick; if (mapMode === "plan" && typeof drawMap === "function") { setTimeout(() => { drawLegend(); drawMap(); }); }
   const avoid = {}; all.filter(x => x.avoid).forEach(x => avoid[x.avoid] = (avoid[x.avoid] || 0) + 1);
   const dark = all.filter(x => x.run && !x.est && !x.avoid && x.homes === 0 && x.housing !== "NO").length;
   const estN = a => a.filter(x => x.est).reduce((t, x) => t + x.homes, 0), estPick = estN(pick), estAll = estN(ok);
   const byD = {}; pick.forEach(x => { const d = x.district || "unknown"; byD[d] = byD[d] || [0, 0]; byD[d][0]++; byD[d][1] += x.homes; });
-  const KN = { shop: "shops", warehouse: "warehouses", commercial: "commercial buildings", office: "office buildings" };
+  const KN = { shop: "Shop", warehouse: "Warehouse", commercial: "Commercial Building", office: "Office Building" };
   const byK = {}; pick.forEach(x => byK[x.kind] = (byK[x.kind] || 0) + 1);
   const total = ok.reduce((a, x) => a + x.homes, 0), maxD = Math.max(1, ...Object.values(byD).map(v => v[1]));
   const DN = {};                                                   // every usable place, by district: the homes it could give
-  ok.forEach(x => { const d = x.district || "unknown"; (DN[d] = DN[d] || { homes: 0, n: 0, list: [] }); DN[d].homes += x.homes; DN[d].n++; DN[d].list.push(x); });
+  okAll.forEach(x => { const d = x.district || "unknown"; (DN[d] = DN[d] || { homes: 0, n: 0, list: [] }); DN[d].homes += x.homes; DN[d].n++; DN[d].list.push(x); });
   const pickedD = {}; pick.forEach(x => { const d = x.district || "unknown"; pickedD[d] = (pickedD[d] || 0) + x.homes; });
   const maxH = Math.max(1, ...Object.values(DN).map(v => v.homes)), POLX = [];
-  $("#pout").innerHTML = `<div class="tally"><div><b class="num">${fmt(Math.min(sum, need))}</b><span>of ${fmt(need)} homes${sum < need ? " (all NOMAD can find)" : ""}${estPick ? ` · <span class="pill est">≈ ${fmt(estPick)} estimated</span>` : ""}</span></div>
-      <div><b class="num">${fmt(pick.length)}</b><span>places to convert: ${Object.entries(byK).map(([k, n]) => `${n} ${KN[k]}`).join(", ") || "none"}</span></div>
-      <div><b class="num">${fmt(total)}</b><span>${estAll ? `homes in all usable places, of which ≈ ${fmt(estAll)} estimated` : "legal homes in all usable places"}</span></div></div>
-    <h4 class="pdh">Homes by district <small>click one for its best places</small></h4>
-    <ul class="pdist">${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
-      <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> homes · ${fmt(v.n)} places${pickedD[d] ? ` · <em>${fmt(pickedD[d])} chosen</em>` : ""}</span>
-      <span class="pdb"><i style="width:${(100 * v.homes / maxH).toFixed(1)}%"></i><i class="pk" style="width:${(100 * (pickedD[d] || 0) / maxH).toFixed(1)}%"></i></span></button><div class="pdl" hidden></div></li>`).join("")}</ul>
-    <div class="reqrow"><button type="button" class="chip" id="pmap">Show the chosen places on the map</button></div>`;
+  /* the summary (Alvaro, 11 Dec): one box, two cells. Left: how many places, by kind with its number.
+     Right: the homes possible in the whole city, then how many of the homes needed NOMAD reaches (and how many are short) */
+  const KS = { shop: "Shops", warehouse: "Warehouses", commercial: "Commercial", office: "Office" }, bldOnly = Object.keys(byK).every(k => k === "commercial" || k === "office");
+  $("#pout").innerHTML = `<h4 class="pdh pnomad">As Per NOMAD</h4><div class="tally ptally">
+      <div><b class="num">${fmt(pick.length)}</b><span>${bldOnly ? "Buildings" : "Places"}</span>${Object.entries(byK).map(([k, n]) => `<span class="pk"><i>${KS[k]}</i><em>${fmt(n)}</em></span>`).join("")}</div>
+      <div><b class="num">${fmt(total)}</b><span>Possibility${estAll ? ` (≈ ${fmt(estAll)} Estimated)` : ""}</span>
+        <span class="pk ${sum < need ? "short" : "ok"}"><i>Needed</i><em>${fmt(Math.min(sum, need))} / ${fmt(need)}</em></span>${sum < need ? `<span class="pk short"><i>Short</i><em>${fmt(need - sum)}</em></span>` : ""}<span class="pk"><i></i><em><button type="button" class="pmore2">See More ▾</button></em></span></div></div>
+    <h4 class="pdh"><span>Homes By District <small>Tick To Use · Click For Places</small></span>${polPin.size + polOut.size ? `<button type="button" class="preset" title="Back to NOMAD\'s own choice">Reset</button>` : ""}<button type="button" class="pdt" aria-expanded="${!polFold}" aria-label="${polFold ? "Show" : "Hide"} the districts">${polFold ? "▾" : "▴"}</button></h4>
+    <ul class="pdist"${polFold ? " hidden" : ""}>${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li class="${polOffD.has(d) ? "off" : ""}"><input type="checkbox" class="pdc" data-d="${esc(d)}" ${polOffD.has(d) ? "" : "checked"} aria-label="Use ${esc(d)}" title="Use ${esc(d)}"><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
+      <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> Homes</span><span class="pdv">${fmt(v.n)} Places</span><span class="pdv">${pickedD[d] ? `<em>${fmt(pickedD[d])} Chosen</em>` : "&nbsp;"}</span>
+      <span class="pdb"><i style="width:${(100 * v.homes / maxH).toFixed(1)}%"></i><i class="pk" style="width:${(100 * (pickedD[d] || 0) / maxH).toFixed(1)}%"></i></span></button><div class="pdl" hidden></div></li>`).join("")}</ul>`;
   if ($("#pavoid")) $("#pavoid").innerHTML = `<p>${Object.entries(avoid).map(([k, n]) => `<b>${fmt(n)}</b> ${esc(k)}`).join(" · ") || "nothing"} · <b>${fmt(dark)}</b> where no legal home fits (too narrow, too deep or too dark).</p>`;
-  const list = (box, d, n) => {                                    // a district's best places, five at a time
-    const L = DN[d].list.slice().sort((a, b) => b.homes - a.homes), rows = L.slice(0, n);
-    box.innerHTML = `<ol class="pplaces">${rows.map(x => { POLX.push(x); return `<li><button type="button" class="pp" data-px="${POLX.length - 1}"><span>${esc(x.name)}</span><small>${esc(KN[x.kind] || x.kind)}</small><b>${x.est ? "≈ " : ""}${x.homes}${x.levels > 1 ? ` <small>(${x.levels} levels)</small>` : ""}</b></button></li>`; }).join("")}</ol>
-      ${L.length > n ? `<button type="button" class="chip pmore" data-d="${esc(d)}" data-n="${n + 5}">5 more (${L.length - n} left)</button>` : ""}`;
+  const ASSUME = x => x.kind === "shop"                            /* why this number: what NOMAD assumes, short (Alvaro, 11 Dec) */
+    ? [x.est ? "Estimated, Not Checked" : "Ground Floor Only", "Shop Treated As Empty", "Fire, Structure, Cost, Owner: Not Checked", "Outline As Per Catastro"]
+    : ["Every Floor The Same", "Whole Building Treated As Empty", "Fire, Structure, Cost, Owner: Not Checked", "Floor Count As Per Catastro"];
+  const STEPS = x => x.kind === "shop" || x.levels <= 1       /* how the number is made, one word a step (Alvaro, 11 Dec) */
+    ? ["Catastro", "Floor Plan", "Law Check", "Best Layout"]
+    : ["Catastro", "Floor Plans", "Law Check", "Building Check", "Density", "Best Layout", `× ${x.levels} Floors`];
+  const chosenSet = new Set(pick);
+  const list = (box, d, n) => {                                    // a district's places, best first: five in view, scroll for the rest (Alvaro, 11 Dec)
+    const L = DN[d].list.slice().sort((a, b) => b.homes - a.homes), rows = L;
+    box.innerHTML = `<ol class="pplaces">${rows.map(x => { POLX.push(x); return `<li><button type="button" class="pp${chosenSet.has(x) ? " ch" : ""}" data-px="${POLX.length - 1}" aria-expanded="false">${kIcon(x.kind, chosenSet.has(x)).replace('aria-hidden="true"', 'role="button" tabindex="0" title="' + (chosenSet.has(x) ? "Take Out" : "Bring In") + '"')}<span>${esc(x.name)}</span><small>${esc(KN[x.kind] || x.kind)}${chosenSet.has(x) ? ' · <em>Chosen</em>' : ""}</small><b>${x.est ? "≈ " : ""}${x.homes}${x.levels > 1 ? ` <small>(${x.levels} Levels)</small>` : ""}</b><i class="ppi" aria-hidden="true">+</i></button>
+      <div class="ppx" hidden><p class="ppflow">${STEPS(x).map(t => `<span>${t}</span>`).join("<i>→</i>")}</p><ul>${ASSUME(x).map(t => `<li>${t}</li>`).join("")}</ul><button type="button" class="ppgo" data-px="${POLX.length - 1}">Open Building →</button></div></li>`; }).join("")}</ol>`;
   };
+  const openList = (box, d) => { list(box, d); const ol = box.firstElementChild, five = [...ol.children].slice(0, 5); if (ol.children.length > 5) ol.style.maxHeight = (five.reduce((t, e) => t + e.offsetHeight, 0) + 16) + "px"; };
+  if (keep && polDist) {                                           // after a swap: the same district stays open, at the same place in its list
+    const b = [...$("#pout").querySelectorAll(".pd")].find(o => o.dataset.d === polDist);
+    if (b) { b.setAttribute("aria-expanded", true); b.nextElementSibling.hidden = false; openList(b.nextElementSibling, polDist); b.nextElementSibling.firstElementChild.scrollTop = keepScroll; }
+  }
+  $("#pout").onchange = e => { const c = e.target.closest(".pdc"); if (!c) return; c.checked ? polOffD.delete(c.dataset.d) : polOffD.add(c.dataset.d); drawPolicy(true); policyShow(); };
   $("#pout").onclick = e => {
+    if (e.target.closest(".pdc")) return;
+    const th = e.target.closest(".pp .kth"); if (th) { e.stopPropagation(); const x = POLX[+th.closest(".pp").dataset.px]; if (x) polToggle(x); return; }
     const b = e.target.closest("button"); if (!b) return;
-    if (b.id === "pmap") { mapMode = "plan"; if ($("#whtick")) $("#whtick").checked = false; drawLegend(); setStage("map2d"); drawMap(); return; }
+    if (b.classList.contains("pmore2")) {                          // See More: the districts open below, and the panel scrolls to them
+      if (polFold) $("#pout .pdt").click();
+      $("#pout .pdh:not(.pnomad)").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (b.classList.contains("preset")) { polPin.clear(); polOut.clear(); drawPolicy(true); return; }
+    if (b.classList.contains("pdt")) { polFold = !polFold; const ul = $("#pout .pdist"); ul.hidden = polFold; b.textContent = polFold ? "▾" : "▴";
+      b.setAttribute("aria-expanded", !polFold); b.setAttribute("aria-label", (polFold ? "Show" : "Hide") + " the districts"); return; }
     if (b.classList.contains("pd")) { const open = b.getAttribute("aria-expanded") !== "true", box = b.nextElementSibling;
-      b.setAttribute("aria-expanded", open); box.hidden = !open; if (open) list(box, b.dataset.d, 5); return; }
-    if (b.classList.contains("pmore")) { list(b.parentElement, b.dataset.d, +b.dataset.n); return; }
+      $("#pout").querySelectorAll('.pd[aria-expanded="true"]').forEach(o => { if (o !== b) { o.setAttribute("aria-expanded", false); o.nextElementSibling.hidden = true; } });   // one district at a time
+      b.setAttribute("aria-expanded", open); box.hidden = !open; if (open) openList(box, b.dataset.d);
+      if (open) {                                                  // the map: only this district's chosen places, the district outlined, zoomed to it
+        polDist = b.dataset.d; if (mapMode !== "plan") { polPrev = mapMode; mapMode = "plan"; }
+        setStage("map2d"); const bx = window.CS_distBox && window.CS_distBox(polDist);
+        if (bx) { view.cx = (bx[0] + bx[2]) / 2; view.cy = (bx[1] + bx[3]) / 2; view.s = Math.max(bx[2] - bx[0], bx[3] - bx[1]) * 1.6; }
+      } else { polDist = null; if (polPrev) { mapMode = polPrev; polPrev = null; } }
+      drawLegend(); drawMap(); return; }
+    if (b.classList.contains("pp")) { const open = b.getAttribute("aria-expanded") !== "true", px = b.nextElementSibling;   // the assumptions open and close
+      b.setAttribute("aria-expanded", open); px.hidden = !open; b.querySelector(".ppi").textContent = open ? "−" : "+"; return; }
     const x = POLX[+b.dataset.px]; if (!x) return;
     if (x.kind === "shop") show(x.src); else showWh(x.src);
   };
@@ -3967,7 +4125,7 @@ function initCity() {
     }).catch(e => console.error("loadWH", e));
   });
 }
-let cityPick = 0;
+let cityPick = 0, sunUser = false;
 function buildPanel() {
   const today = new Date(), iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const lay = [["buildings", "buildings"], ["facades", "facades (approved solid, drafts pale)"], ["shops", "empty shops (ground floor)"], ["trees", "trees (222,918)"], ...Object.entries(GROUND).map(([k, [l]]) => [k, l]), ["zoning", "zoning tint: can it take housing?"]];
@@ -3976,8 +4134,7 @@ function buildPanel() {
   if ($("#citylayers")) { $("#citylayers").innerHTML = layHtml; $("#citylayers").addEventListener("change", e => { const l = e.target.dataset.l; if (l) { city.show[l] = e.target.checked; applyLayers(); } }); }
   $("#citypanel").innerHTML = `
     <fieldset><legend>Sun and shadows</legend>
-      <label class="row"><span>Date</span><input type="date" id="sdate" value="${iso}"></label>
-      <label class="row"><span>Time <b id="stime-v"></b></span><input type="range" id="stime" min="5" max="22" step="0.25" value="12.50"></label>
+      <div class="sunrow"><label><span>Date</span><input type="date" id="sdate" value="${iso}"></label><label class="stl"><span>Time <b id="stime-v"></b></span><input type="range" id="stime" min="0" max="23.9167" step="0.08333" value="${(today.getHours() + today.getMinutes() / 60).toFixed(4)}"></label></div>
       <div class="hint2" id="sinfo"></div></fieldset>`;
   $("#citypanel").addEventListener("change", e => {
     const l = e.target.dataset.l;
@@ -3985,13 +4142,16 @@ function buildPanel() {
     if (e.target.id === "sshadow") { city.sun.castShadow = e.target.checked; }
     if (e.target.id === "sdate") setSun();
   });
-  $("#citypanel").addEventListener("input", e => { if (e.target.id === "stime") setSun(); });
+  $("#citypanel").addEventListener("input", e => { if (e.target.id === "stime" || e.target.id === "sdate") { sunUser = true; setSun(); } });
+  setInterval(() => { if (sunUser) return; const n = new Date();   /* date and time follow the user's clock until they change one (Alvaro, 11 Dec) */
+    $("#sdate").value = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    $("#stime").value = (n.getHours() + n.getMinutes() / 60).toFixed(4); setSun(); }, 60000);
   $("#citypanel").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return; $("#sdate").value = new Date().getFullYear() + "-" + b.dataset.p; setSun(); });
   drawKey(); setSun();
 }
 function drawKey() {
   const Z = ZONEC();
-  const items = cityMode === "zone" ? [...["YES", "CHECK", "NO"].map(k => [WORD[k].toLowerCase(), Z[k]]), ["no empty shop", Z[""]]]
+  const items = cityMode === "zone" ? [["Allowed", Z.YES], ["Local Plan Decides", Z.CHECK], ["Not Allowed", Z.NO], ["No Empty Shop", Z[""]]]   /* short, Title Case (Alvaro, 11 Dec) */
     : cityMode === "use" ? USES.map(([, l, c]) => [l, c]) : cityMode === "nomad" ? ANSKEY.map(([k, l]) => [l, NOMADC[k]])
     : cityMode === "height" ? [["1 floor", "#DED6C4"], ["8 floors", "#8B97A3"], ["15+ floors", "#345682"]]
     : cityMode === "energy" ? ["g", "w", "b", "n"].map(k => [ELAB[k], suCss(k)]) : cityMode === "noise" ? NKEYS.map(k => [NLAB[k], suCss(k)])
@@ -4002,15 +4162,14 @@ function drawKey() {
 }
 function setSun() {
   const date = $("#sdate").value || "2026-06-21", h = +$("#stime").value, s = sunAt(date, h);
-  const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
-  $("#stime-v").textContent = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  const hh = Math.floor(h + 1e-6), mm = Math.round((h - hh) * 60) % 60; $("#stime-v").textContent = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
   const up = Math.sin(s.el), flat = Math.cos(s.el);
   city.sunDir = new THREE.Vector3(Math.sin(s.az) * flat, Math.max(0.02, up), -Math.cos(s.az) * flat).normalize();
   const day = s.el > 0;
   city.sun.intensity = day ? 0.25 + 0.5 * Math.min(1, s.el / 0.6) : 0;
   city.hemi.intensity = day ? 0.5 : 0.28;
   const sky = day ? 0xBFCBD5 : 0x39424D; city.scene.background.setHex(sky); city.scene.fog.color.setHex(sky);
-  $("#sinfo").textContent = day ? `Sun ${Math.round(s.el * 180 / Math.PI)}° high, from ${Math.round(s.az * 180 / Math.PI)}° (0° = north) · ${s.summer ? "summer time" : "winter time"}` : "The sun is down at this time.";
+  $("#sinfo").textContent = day ? `Sun ${Math.round(s.el * 180 / Math.PI)}° high, from ${Math.round(s.az * 180 / Math.PI)}° (0° = north) · ${s.summer ? "summer time" : "winter time"}` : `Sun ${Math.abs(Math.round(s.el * 180 / Math.PI))}° below the horizon, from ${Math.round(s.az * 180 / Math.PI)}° (0° = north) · ${s.summer ? "summer time" : "winter time"}`;   /* the numbers at night too (Alvaro, 11 Dec) */
 }
 function cityFacades() {                                        /* every facade on the 3D map: approved solid, automatic drafts pale */
   if (!city || !window.THREE) return;
@@ -4845,7 +5004,18 @@ async function makeReport() {
   const loadD = () => DIST ? Promise.resolve() : fetch("data/districts.json").then(r => r.ok ? r.json() : null).then(j => { DIST = j ? j.districts : {}; }).catch(() => { DIST = {}; });
   const inRingD = (x, y, r) => { let a = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; };
   const districtOf = r => !DIST || !r || r.x == null ? null : Object.values(DIST).find(d => d.rings.some(ring => inRingD(r.x, r.y, ring))) || null;
+  window.CS_distBox = name => { const d = DIST && Object.values(DIST).find(v => v.name === name); if (!d) return null; let b = [Infinity, Infinity, -Infinity, -Infinity];
+    d.rings.forEach(r => r.forEach(([x, y]) => { b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]; })); return b; };
   window.CS_outline = (g, pr) => {
+    if (mapMode === "plan" && polDist && DIST) {                  // the opened district (Alvaro, 11 Dec): the rest of the city dimmed, a thick yellow line
+      const d = Object.values(DIST).find(v => v.name === polDist); if (!d) return;
+      const k = g.canvas.width / (g.canvas.clientWidth || g.canvas.width), path = new Path2D();
+      d.rings.forEach(ring => ring.forEach(([x, y], i) => { const [px, py] = pr(x, y); i ? path.lineTo(px, py) : path.moveTo(px, py); }));
+      path.closePath(); const all = new Path2D(); all.rect(0, 0, g.canvas.width, g.canvas.height); all.addPath(path);
+      g.save(); g.fillStyle = "rgba(17,18,17,.45)"; g.fill(all, "evenodd");
+      g.lineJoin = "round"; g.strokeStyle = "#111211"; g.lineWidth = 6 * k; g.stroke(path); g.strokeStyle = "#E5FF00"; g.lineWidth = 3 * k; g.stroke(path);
+      g.restore(); return;
+    }
     if (!sel || !DIST) return; const d = districtOf(sel); if (!d) return;
     const k = g.canvas.width / (g.canvas.clientWidth || g.canvas.width);
     g.beginPath(); d.rings.forEach(ring => ring.forEach(([x, y], i) => { const [px, py] = pr(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); }));
@@ -5167,7 +5337,7 @@ function setStage(st) {
   if (st === "homes" && $("#ddetail") && !$("#ddetail").hidden) { rpOpen(true); const rb = $("#rp .rp-b"); if (rb) rb.scrollTop = 0; }
   if (st === "homes" && $("#rpbldg")) $("#rpbldg").classList.remove("open");   // Your homes opens with its own boxes; Building opens on a click
   bldgPlace();
-  if (st === "homes") { setAcc($("#design"), true); ["#rpsel", "#rpopts", "#rpcmp"].forEach(q => { $(q).hidden = false; }); }
+  if (st === "homes") { setAcc($("#check"), true); setAcc($("#design"), true); ["#rpsel", "#rpopts", "#rpcmp"].forEach(q => { $(q).hidden = false; }); }
   tabSync();
   if (st === "map2d") requestAnimationFrame(drawMap);
   if (st === "book" && typeof BK !== "undefined" && BK.idx) { BK.shown = true; requestAnimationFrame(() => bookShow()); }
@@ -5210,7 +5380,7 @@ function tabOn(id) {
 }
 function tabSync() {                                             // the panels and the circles follow the open tabs
   const app = $("#app"); if (!app) return;
-  const L = ["city", "check", "design", "saved", "policy", "lawbox"].some(tabOn);
+  const L = ["check", "design", "saved", "policy", "lawbox"].some(tabOn);
   app.classList.toggle("lp-on", L);
   if (app.classList.contains("rp-on") && SHELL.ready) {
     const homes = stageNow() === "homes", vis = [...document.querySelectorAll("#rp .rp-sec")].some(x => x.classList.contains("tab") ? x.classList.contains("open") && !(homes && ONMAP.includes(x.id))
@@ -5278,6 +5448,7 @@ function initTabs() {
 }
 function openStep(id, opt = {}) {
   const acc = document.getElementById(id); if (!acc || !acc.classList.contains("acc")) return false;
+  if (id === "design" && !$("#check").classList.contains("open")) setAcc($("#check"), true);   /* Your homes lives inside Your shop (Alvaro, 11 Dec) */
   if (document.body.dataset.view !== "app") setView("app");
   landing(false);
   peekEnd();
@@ -5307,10 +5478,10 @@ function landing(on) {
   else requestAnimationFrame(() => { drawMap(); dispatchEvent(new Event("resize")); });
 }
 function initResize() {                                            // the steps panel and the results panel: drag their inner edge to resize
-  const app = $("#app"), K = { l: "--lpw", r: "--rpw" }, MIN = 280, RAIL = 98, other = k => k === "l" ? (app.classList.contains("rp-on") ? get("r") : 0) : (app.classList.contains("lp-on") ? get("l") : 0),
-    MAX = k => Math.max(MIN, Math.min(Math.round(innerWidth * 0.48), innerWidth - 2 * RAIL - other(k) - 280));   // the map always keeps 280 px
+  const app = $("#app"), K = { l: "--lpw", r: "--rpw" }, MINW = { l: 340, r: 280 }, RAIL = 98, other = k => k === "l" ? (app.classList.contains("rp-on") ? get("r") : 0) : (app.classList.contains("lp-on") ? get("l") : 0),
+    MAX = k => Math.max(MINW[k], Math.min(Math.round(innerWidth * 0.48), innerWidth - 2 * RAIL - other(k) - 280));   // the map always keeps 280 px
   const get = k => $(k === "l" ? "#lp" : "#rp").getBoundingClientRect().width || 400;   // the real width (the default is a clamp())
-  const set = (k, v, keep) => { v = Math.round(Math.max(MIN, Math.min(MAX(k), v))); app.style.setProperty(K[k], v + "px");
+  const set = (k, v, keep) => { v = Math.round(Math.max(MINW[k], Math.min(MAX(k), v))); app.style.setProperty(K[k], v + "px");
     if (keep) { try { localStorage.setItem("nomad-" + k + "w", v); } catch (e) {} dispatchEvent(new Event("resize")); } };
   ["l", "r"].forEach(k => { let v = null; try { v = +localStorage.getItem("nomad-" + k + "w"); } catch (e) {} if (v) set(k, v); });
   document.querySelectorAll(".rsz").forEach(h => {
@@ -5333,7 +5504,7 @@ function initShell() {
     if (v) { const q = $("#q"); q.value = v; q.dispatchEvent(new Event("input", { bubbles: true })); q.focus(); }
     else $("#q").focus();
   });
-  const goCity = () => { closeLeft(); $("#lcnote").textContent = ""; openStep("city", { scroll: false }); openStep("policy"); };   // The city, with Explore open too (Alvaro, 10 Dec)
+  const goCity = () => { closeLeft(); $("#lcnote").textContent = ""; openStep("policy"); policyShow(); };   // The city, with the map colours inside it (Alvaro, 11 Dec)
   $("#lcityf").addEventListener("submit", e => { e.preventDefault(); const v = $("#lcq").value.trim();
     if (v && !/barcel|bcn/i.test(v)) { $("#lcnote").textContent = "Only Barcelona for now: showing Barcelona"; setTimeout(goCity, 1400); } else goCity(); });
   $("#lorb-city").addEventListener("click", () => $("#lcityf").requestSubmit());
@@ -5442,60 +5613,123 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
     if (o.dot != null) s += `<circle cx="${X(o.dot)}" cy="24" r="6.5" fill="var(--neon)" stroke="#111211" stroke-width="1.5"><title>${esc(o.label)}: ${nf(o.dot)} ${unit}</title></circle>`;
     return s + `<text x="8" y="48">${nf(lo)} ${unit}</text><text x="${W - 8}" y="48" text-anchor="end">${nf(hi)} ${unit}</text></svg>`;
   }
+  /* the cards in the Green spaces style (Bars's brief, 11 Dec): tiles, one box, the city per district in stacked bars */
+  const cityRows = (key, keys, okKeys) => {                       // every district's empty shops by class, sorted by the share in okKeys
+    const by = {}; P.forEach(x => { if (!x.district || !x._su) return; const k = key(x._su); if (!k) return; (by[x.district] = by[x.district] || {})[k] = (by[x.district][k] || 0) + 1; });
+    return Object.entries(by).map(([dn, c]) => { const t = keys.reduce((s, k) => s + (c[k] || 0), 0); return { dn, c, t, a: okKeys.reduce((s, k) => s + (c[k] || 0), 0) / (t || 1) }; }).sort((a, b) => b.a - a.a);
+  };
+  const stack = (r, rows, keys, col, lab, em) => `<div class="cs-stack">${rows.map(x => `<div class="cs-srow${r && r.district === x.dn ? " on" : ""}"><span>${esc(x.dn)}</span><i>${keys.filter(k => x.c[k]).map(k => `<b style="width:${(x.c[k] / x.t * 100).toFixed(1)}%;background:${col(k)}" title="${esc(lab[k])}: ${x.c[k]} (${nf(x.c[k] / x.t * 100)} %)"></b>`).join("")}</i><em>${em(x)}</em></div>`).join("")}</div>`;
+  function gauge(v) {                                            // daylight: a half circle 0-40 % VSC, risk / borderline / good, the needle at the shop
+    const cx = 100, cy = 96, R = 78, mx = 40, ang = t => Math.PI * (1 - Math.max(0, Math.min(mx, t)) / mx), P2 = (t, rr) => [cx + rr * Math.cos(ang(t)), cy - rr * Math.sin(ang(t))];
+    const arc = (a, b, c) => { const [x1, y1] = P2(a, R), [x2, y2] = P2(b, R); return `<path d="M${x1.toFixed(1)},${y1.toFixed(1)}A${R},${R} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${c}" stroke-width="14" fill="none"/>`; };
+    let s = `<svg viewBox="0 0 200 122" role="img" aria-label="Daylight, VSC ${v == null ? "not checked" : nf(v, 1) + " %"}">` + arc(0, 14.6, suCss("b")) + arc(15.4, 26.6, suCss("w")) + arc(27.4, 40, suCss("g"));
+    [[15, "15"], [27, "27"]].forEach(([t, l]) => { const [x, y] = P2(t, R + 18); s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${l}</text>`; });
+    if (v != null) { const [x, y] = P2(v, R - 2); s += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--neon)" stroke-width="3.5" stroke-linecap="round"/>`; }
+    return s + `<circle cx="${cx}" cy="${cy}" r="6" fill="var(--neon)"/><text x="${cx}" y="${cy + 22}" text-anchor="middle" class="hi">${v == null ? "n/a" : "VSC " + nf(v, 1) + " %"}</text></svg>`;
+  }
+  function energyAxis(s) {                                       // the shop's p25-p75 as an orange band, the legal limit as a dashed green line
+    const hi = Math.max(300, Math.ceil(((s.e75 || 0) + 30) / 50) * 50), W = 400, X = v => 10 + Math.max(0, Math.min(hi, v)) / hi * (W - 20), lim = s.he0 !== "outside" && s.lim;
+    let g = `<svg viewBox="0 0 ${W} 62" role="img" aria-label="Energy, kWh per m2 a year"><line x1="10" x2="${W - 10}" y1="40" y2="40" class="gl" stroke-width="2"/>`;
+    for (let v = 0; v <= hi; v += 50) g += `<line x1="${X(v)}" x2="${X(v)}" y1="37" y2="43" class="gl"/><text x="${X(v)}" y="58" text-anchor="middle">${v}</text>`;
+    if (s.e25 != null) { const a = X(s.e25), b = X(s.e75), m = (a + b) / 2;
+      g += `<rect x="${a.toFixed(1)}" y="32" width="${Math.max(4, b - a).toFixed(1)}" height="16" rx="4" fill="#eb6834"/><text x="${Math.min(W - 60, Math.max(60, m)).toFixed(1)}" y="24" text-anchor="middle" style="fill:#eb6834;font-weight:700">this shop ${nf(s.e25)}–${nf(s.e75)}</text>`; }
+    if (lim) g += `<line x1="${X(lim)}" x2="${X(lim)}" y1="12" y2="50" stroke="${suCss("g")}" stroke-width="2" stroke-dasharray="4 3"/><text x="${X(lim) + 5}" y="20" style="fill:${suCss("g")};font-weight:700">legal limit ${nf(lim)}</text>`;
+    return g + `</svg>`;
+  }
   function renderSust(r) {
-    const s = suOf(r); if (!s) return empty(r, "Sustainability");
-    const e = EBAND(s), lvl = { building: "the same building", barri: "the same barri", district: "the same district", city: "the city" }[s.lvl] || s.lvl;
-    const scope = s.he0 === "uncertain" ? "; whether the limit applies is uncertain (useful area near 50 m²)" : s.he0 === "unknown" ? "; whether the limit applies is not known" : "";
-    let h = e === "n" ? head("n", "—", s.he0 === "outside" ? "No change-of-use energy limit applies" : "No comparable certificates nearby", s.he0 === "outside" ? "useful area of 50 m² or less (CTE DB-HE HE0)" : "the energy of similar homes is not known here")
-      : head(e, r5(s.c50) + "%", `About ${cutTxt(s)} energy cut needed`, `to meet the legal limit for a change of use, ${nf(s.lim)} kWh/m²·year (CTE DB-HE HE0)${scope}`);
-    const dl = r.vsc == null ? "not checked" : r.vsc >= 27 ? "good" : r.vsc >= 15 ? "borderline" : "daylight risk";
-    if (s.e50 != null) h += `<div class="cs-tiles">
-      ${tile("Similar homes today", `${nf(s.e25)}–${nf(s.e75)}`, `kWh/m²·year · ${pc(s.efg)} of their certificates are class E–G`)}
-      ${tile("CO₂ today", `${nf(s.co2)} kg`, "per m² a year, similar homes (median)")}
-      ${tile("Heating nearby", `${pc(s.gas)} gas`, `${pc(s.ele)} electric · ${pc(Math.max(0, 1 - s.gas - s.ele))} other`)}
-      ${tile("Daylight", r.vsc == null ? "n/a" : `VSC ${nf(r.vsc, 1)} %`, `${dl}${s.sun != null ? ` · about ${nf(s.sun, 1)} h of winter sun a day` : ""}`)}</div>
-      <h4 class="cs-h">Energy today against the limit <small>kWh/m²·year</small></h4>
-      ${scale(0, Math.max(300, Math.ceil((s.e75 + 20) / 50) * 50), "", { label: "Similar homes today, median", band: [s.e25, s.e75], dot: s.e50, marks: s.lim ? [[s.lim, "limit " + nf(s.lim), "#eb6834"]] : [] })}
-      <div class="cs-legend"><span><i style="background:var(--neon)"></i>this shop's similar homes (middle half, median)</span><span><i style="background:#eb6834"></i>legal limit for a change of use</span></div>`;
-    return h + `<p class="cs-note"><a href="#citysust">Research</a></p>`;
+    const s = suOf(r);
+    let h = "";
+    if (s) {
+      const dl = r.vsc == null ? ["n", "Not checked"] : r.vsc >= 27 ? ["g", "Good"] : r.vsc >= 15 ? ["w", "Borderline"] : ["b", "Risk"];
+      h += `<div class="cs-tiles">
+        <div class="cs-tile su-dl"><span class="k">Daylight</span>${gauge(r.vsc)}<span class="v" style="color:${suCss(dl[0])}">${dl[1]}</span></div>
+        <div class="cs-tile su-sun"><span class="k">Winter sun</span><span class="v su-big">${s.sun == null ? "n/a" : nf(s.sun) + " h"}</span><span class="s">a day</span></div></div>`;
+      const W = SU.renovation.by_works, sv = [["Windows", W.windows], ["Heating", W.installations], ["All", W["insulation + windows + installations"]]].filter(x => x[1]);
+      h += `<div class="su-box"><h4 class="cs-h">Energy, kWh/m² a year</h4>${energyAxis(s)}
+        <p class="su-line">${s.he0 === "outside" ? "No legal limit (50 m² or smaller)" : s.c25 == null ? "No similar homes nearby to compare" : `Needs a <b>${cutTxt(s)}</b> cut`}</p>
+        <p class="cs-note">Real renovations in Barcelona save</p>
+        <div class="cs-bars">${sv.map(([l, w]) => `<div class="cs-bar"><span>${l}</span><i><b style="width:${Math.min(100, -w.median_change_pct).toFixed(1)}%;background:${suCss("g")}"></b></i><em>−${nf(-w.median_change_pct)} %</em></div>`).join("")}</div></div>
+        <div class="cs-tiles"><div class="cs-tile"><span class="k">CO₂, 50 m²</span><span class="v">${s.co2 == null ? "n/a" : nf(s.co2 * 50 / 1000, 1) + " t"}</span><span class="s">a year</span></div></div>`;
+    } else h += empty(r, "Sustainability");
+    if (SU) {
+      const DK = { d: "deep retrofit", l: "lighter work" }, col = k => suCss(k === "d" ? "b" : "g");
+      const rows = cityRows(x => x.c50 == null ? null : x.c50 > 60 ? "d" : "l", ["d", "l"], ["d"]);
+      h += `<h4 class="cs-h">The city: deep retrofit needed, per district</h4>${stack(r, rows, ["d", "l"], col, DK, x => nf(x.a * 100) + " %")}
+        <div class="cs-legend">${["d", "l"].map(k => `<span><i style="background:${col(k)}"></i>${DK[k]}${k === "d" ? " (cut over 60 %)" : ""}</span>`).join("")}</div>
+        <p class="cs-note">Sources and method: <a href="#citysust">Research</a>.</p>`;
+    }
+    return h;
+  }
+  /* Noise: the street map (data/noise_streets.json, build_site.py noise_streets), loaded the first time */
+  let NS = null, NSP = null;
+  const loadNS = () => NSP || (NSP = fetch("data/noise_streets.json").then(x => x.json()).then(j => {
+    j.sec = j.s.map(a => { const pts = [[a[1], a[2]]]; for (let i = 3; i < a.length; i += 2) { const q = pts[pts.length - 1]; pts.push([q[0] + a[i], q[1] + a[i + 1]]); }
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return { k: j.keys[a[0]], pts, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }; });
+    NS = j; return j; }).catch(e => { NSP = null; throw e; }));
+  function noiseMap(r) {
+    const R = 170, W = 400, X = x => (x - r.x + R) / (2 * R) * W, Y = y => W - (y - r.y + R) / (2 * R) * W, inB = b => !(b[2] < r.x - R || b[0] > r.x + R || b[3] < r.y - R || b[1] > r.y + R);
+    let svg = `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="Streets around ${esc(name(r))} by noise class">`;
+    const keys = []; for (let tx = Math.floor((r.x - R) / 1000); tx <= Math.floor((r.x + R) / 1000); tx++) for (let ty = Math.floor((r.y - R) / 1000); ty <= Math.floor((r.y + R) / 1000); ty++) keys.push(`${tx}_${ty}`);
+    let selB = null, bd = 25;
+    const pip = (x, y, q) => { let a = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; };
+    keys.forEach(k => { const t = T2D[k]; if (!t) return; t.blds.forEach(b => { if (!inB(b.box)) return;
+      if (b.parts.some(p => pip(r.x, r.y, p.pts))) { selB = b; bd = 0; } else if (bd > 0) { const d = Math.hypot(Math.max(b.box[0] - r.x, 0, r.x - b.box[2]), Math.max(b.box[1] - r.y, 0, r.y - b.box[3])); if (d < bd) { bd = d; selB = b; } } }); });
+    let blds = "";
+    keys.forEach(k => { const t = T2D[k]; if (!t) return; t.blds.forEach(b => { if (!inB(b.box) || b === selB) return;
+      blds += b.parts.map(p => "M" + p.pts.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join("L") + "Z").join(""); }); });
+    svg += `<path d="${blds}" fill="#4a4c48" stroke="#151614" stroke-width=".6"/>`;
+    NS.sec.forEach(s => { if (!inB(s.box)) return; svg += `<path d="M${s.pts.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join("L")}" stroke="${suCss(s.k)}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9"><title>${esc(NLAB[s.k])}</title></path>`; });
+    if (selB) svg += `<path d="${selB.parts.map(p => "M" + p.pts.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join("L") + "Z").join("")}" fill="var(--neon)" stroke="#111211" stroke-width="1.5"/>`;
+    else svg += `<circle cx="${W / 2}" cy="${W / 2}" r="7" fill="var(--neon)" stroke="#111211" stroke-width="2"/>`;
+    const placed = [];                                           // street names: a few, apart from each other, inside the frame
+    NS.lab.forEach(([ni, x, y, a]) => { if (Math.abs(x - r.x) > R - 40 || Math.abs(y - r.y) > R - 14) return;
+      if (placed.some(p => Math.hypot(p[1] - x, p[2] - y) < (p[0] === ni ? 260 : 55))) return; placed.push([ni, x, y, a]); });
+    placed.slice(0, 12).forEach(([ni, x, y, a]) => { svg += `<text class="su-st" x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" transform="rotate(${a} ${X(x).toFixed(1)} ${Y(y).toFixed(1)})" text-anchor="middle" dominant-baseline="middle">${esc(NS.names[ni])}</text>`; });
+    return svg + `</svg>`;
+  }
+  function volume(s, k) {                                        // like a computer's volume pop-up: 10 segments of 5 dB, from 15 dB under the target
+    const day = s.old != null && s.old >= s.oln, L = day ? s.ld : s.ln, T = s.nzt && s.nzt.length ? (day ? s.nzt[0] : s.nzt[2]) : null;
+    const base = T != null ? T - 15 : 35, cls = i => { if (T == null) return "n"; const o = base + 5 * (i + 1) - T; return o <= 0 ? "g" : o <= 5 ? "w" : o <= 10 ? "o" : o <= 20 ? "b" : "x"; };
+    const segs = Array.from({ length: 10 }, (_, i) => `<b style="background:${L > base + 5 * i ? suCss(cls(i)) : "#2a2c29"}" title="${base + 5 * i}–${base + 5 * i + 5} dB"></b>`).join("");
+    return `<div class="su-vol"><svg class="su-spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>
+      <div class="su-vr"><div class="su-seg" role="img" aria-label="${day ? "Day" : "Night"} noise ${nf(L, 1)} dB${T != null ? `, target ${T} dB` : ""}">${segs}</div>
+      <div class="su-vax"><span>quiet</span>${T != null ? `<span class="su-tg" style="left:30%">▲ target</span>` : ""}<span>very loud</span></div></div></div>
+      <p class="su-line">${k === "g" ? "Meets the target" : k === "n" ? "No target checked for this street" : `<b>+${nf(NOVER(s), 1)} dB</b> louder than the street's target`}</p>`;
   }
   function renderNoise(r) {
-    const s = suOf(r); if (!s) return empty(r, "Noise");
-    if (s.ln == null) return `<p class="cs-empty">No facade noise for this building in Barcelona's 2017 noise map.</p>`;
-    const k = NBAND(s), t = s.nzt || [], q = s.quiet != null ? s.ld - s.quiet : null;
-    const o = NOVER(s), title = k === "g" ? "Meets the street's noise target" : k === "n" ? "No checked target for this street yet" : `${nf(o, 1)} dB over the street's target`;
-    let h = head(k, { g: "OK", w: "0–5", o: "5–10", b: "10–20", x: "&gt;20", n: "—" }[k], title, t.length ? `night ${nf(s.ln, 1)} dB against ${t[2]} dB, day ${nf(s.ld, 1)} dB against ${t[0]} dB (street zone ${esc(s.nz)})` : `street zone ${esc(s.nz || "not found")}`);
-    h += `<div class="cs-tiles">
-      ${tile("Night at the facade", `${nf(s.ln, 1)} dB`, t.length ? `target ${t[2]} dB` : "no target checked")}
-      ${tile("Day", `${nf(s.ld, 1)} dB`, t.length ? `target ${t[0]} dB` : "no target checked")}
-      ${tile("Main source at night", esc(s.nsrc || "n/a"), "from the 2017 noise map")}
-      ${tile("Quiet side", s.quiet != null ? `${nf(s.quiet, 1)} dB` : "n/a", q == null ? "no other facade" : q >= 3 ? `the back is ${nf(q)} dB quieter: bedrooms there` : "about as loud as the front")}</div>
-      <h4 class="cs-h">Night noise at the facade <small>dB(A)</small></h4>
-      ${scale(40, 75, "dB", { label: "Night noise at this facade", dot: s.ln, marks: [[45, "WHO 45", "#9ec5f4"]].concat(t.length ? [[t[2], "target " + t[2], "#eb6834"]] : []) })}
-      <div class="cs-legend"><span><i style="background:var(--neon)"></i>this shop</span><span><i style="background:#eb6834"></i>the street's night target</span><span><i style="background:#9ec5f4"></i>WHO night guideline</span></div>`;
-    return h + `<p class="cs-note"><a href="#sources">Research</a></p>`;
+    const s = suOf(r); let h = "";
+    if (!s) h += empty(r, "Noise");
+    else if (s.ln == null) h += `<p class="cs-empty">No facade noise for this building in Barcelona's 2017 noise map.</p>`;
+    else {
+      const k = NBAND(s);
+      if (!NS) { h += `<div class="cs-map su-sq"><p class="cs-empty">Loading the streets…</p></div>`; loadNS().then(() => { if (sel === r) $("#rpnoise-b").innerHTML = renderNoise(r); }).catch(() => {}); }
+      else {
+        const miss = []; for (let tx = Math.floor((r.x - 170) / 1000); tx <= Math.floor((r.x + 170) / 1000); tx++) for (let ty = Math.floor((r.y - 170) / 1000); ty <= Math.floor((r.y + 170) / 1000); ty++) { const kk = `${tx}_${ty}`; if (!T2D[kk]) { tile2d(kk); if (T2DLOAD[kk]) miss.push(T2DLOAD[kk]); } }
+        if (miss.length) Promise.all(miss).then(() => { if (sel === r) $("#rpnoise-b").innerHTML = renderNoise(r); });
+        h += `<div class="cs-map">${noiseMap(r)}</div>`;
+      }
+      h += `<div class="cs-legend">${NKEYS.map(q => `<span><i style="background:${suCss(q)}"></i>${NLAB[q]}</span>`).join("")}</div>` + volume(s, k);
+    }
+    if (SU) {
+      const rows = cityRows(x => NBAND(x), NKEYS, ["g"]);
+      h += `<h4 class="cs-h">The city: empty shops by noise, per district</h4>${stack(r, rows, NKEYS, suCss, NLAB, x => nf(x.a * 100) + " % ok")}
+        <p class="cs-note">Green = meets the target. Sources and method: <a href="#sources">Research</a>.</p>`;
+    }
+    return h;
   }
-  function renderCost(r) {
-    const s = suOf(r); if (!s) return empty(r, "Cost");
-    const per = SU.cost && SU.cost.per_home, tot = per ? per.total_EUR : null, kE = v => nf(Math.round(v / 100) * 100) + " €";
-    const rk = s.rsh == null ? "n" : s.rsh > 0.3 ? "b" : "g", bsh = s.bill != null && s.inc ? s.bill / s.inc : null;
-    let h = s.rent == null ? head("n", "—", "No rent figure for this barri", "the cost of the works and the bill are below")
-      : head(rk, Math.round(s.rsh * 100) + "%", `A 50 m² home here rents for about ${nf(s.rent)} € a month`, `${pc(s.rsh)} of a local income per person (30 % is the usual affordability line)`);
-    h += `<div class="cs-tiles">
-      ${tile("Cost of the works, 50 m² home", tot ? `${nf(Math.round(tot[0] / 100) * 100)}–${kE(tot[1])}` : "n/a", "works, ICIO tax, change-of-use fee and architect; excl. VAT; the same for every shop")}
-      ${tile("Yearly energy bill, 50 m² home", s.bill != null ? `about ${nf(s.bill)} €` : "n/a", s.billg != null ? `${nf(s.billg)} € all-gas to ${nf(s.bille)} € all-electric` : "")}
-      ${tile("Bill over local income", s.shg != null ? `${pc(s.shg, 1)}–${pc(s.she, 1)}` : "n/a", "over 10 % = energy poverty risk")}
-      ${tile("Income per person here", s.inc != null ? `${nf(s.inc)} €` : "n/a", "a year, this census section, 2023")}</div>
-      <h4 class="cs-h">Share of a local income <small>one person</small></h4>
-      <div class="su-meters">${[["Rent", s.rsh, 0.3, "30 % affordability line"], ["Energy bill", bsh, 0.1, "10 % energy poverty line"]].map(([l, v, line, lt]) => `<div class="su-m"><span>${l}</span><i><b style="width:${v == null ? 0 : Math.min(100, v * 100).toFixed(1)}%;background:${v != null && v > line ? "var(--m-no)" : "var(--neon)"}"></b><u style="left:${line * 100}%" title="${lt}"></u></i><em>${pc(v)}</em></div>`).join("")}</div>`;
-    return h + `<p class="cs-note"><a href="#citysust">Research</a></p>`;
+  function renderInvest(r) {                                     // Housing prices > Investing: the conversion and the yearly bill of a 50 m² home
+    const s = suOf(r), per = SU && SU.cost && SU.cost.per_home, tot = per ? per.total_EUR : null, k100 = v => nf(Math.round(v / 100) * 100);
+    return `<h4 class="cs-h">Investing</h4><div class="cs-tiles">
+      <div class="cs-tile"><span class="k">Converting a 50 m² home</span><span class="v">${tot ? `${k100(tot[0])}–${k100(tot[1])} €` : "n/a"}</span><span class="s">about, without VAT</span></div>
+      <div class="cs-tile"><span class="k">Yearly energy bill</span><span class="v">${s && s.billg != null ? `${nf(s.billg)}–${nf(s.bille)} €` : "n/a"}</span><span class="s">${s ? "about, 50 m² home" : "pick a shop"}</span></div></div>
+      <p class="cs-note"><a href="#citysust">Research</a></p>`;
   }
-  const BOX = { rpsust: renderSust, rpnoise: renderNoise, rpcost: renderCost };
+  const BOX = { rpsust: renderSust, rpnoise: renderNoise, rpinvest: renderInvest };
   const paint = () => Object.entries(BOX).forEach(([id, f]) => { const b = $("#" + id + "-b"); if (b) b.innerHTML = f(sel); });
   window.SU_refresh = () => {
-    if (!SU) ["rpsust", "rpnoise", "rpcost"].forEach(id => { const b = $("#" + id + "-b"); if (b) b.innerHTML = `<p class="hint2">Loading Bars's data…</p>`; });
+    if (!SU) ["rpsust", "rpnoise", "rpinvest"].forEach(id => { const b = $("#" + id + "-b"); if (b) b.innerHTML = `<p class="hint2">Loading Bars's data…</p>`; });
     loadSU().then(() => { paint(); window.SU_chips(); })
-      .catch(e => ["rpsust", "rpnoise", "rpcost"].forEach(id => { const b = $("#" + id + "-b"); if (b) b.innerHTML = `<p class="hint2">The data did not load (${esc(e.message)}).</p>`; }));
+      .catch(e => ["rpsust", "rpnoise", "rpinvest"].forEach(id => { const b = $("#" + id + "-b"); if (b) b.innerHTML = `<p class="hint2">The data did not load (${esc(e.message)}).</p>`; }));
   };
   paint();
 })();
