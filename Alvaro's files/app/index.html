@@ -5975,7 +5975,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
     $("#fxkey").innerHTML = [["window", "Window"], ["balcony door", "Balcony Door"], ["door", "Door"], ["shopfront", "Shopfront"], ["gallery", "Gallery"]].map(([k, l]) => `<span><i style="background:${colOf(k)}"></i>${l}</span>`).join("")
       + `<span><i style="border:2px solid ${colOf("balcony")}"></i>Balcony</span><span><i style="border:2px dashed var(--slate)"></i>Filled In By The Rules</span>`;
     const cat = ALL.filter(x => /Catastro facade photo/.test(x[1].source || "")).length;
-    $("#fxsrc").textContent = `${ALL.length} facades so far, most of them on Avinguda Diagonal. Openings read by NOMAD from Google Street View (${ALL.length - cat}) and Catastro photos (${cat}); drawings only, no photos. Heights are the 3D city's estimate (4.5 m ground floor, 3 m each floor above), not a survey.`;
+    $("#fxsrc").textContent = `${ALL.length} facades so far, most of them on Avinguda Diagonal. Openings read by NOMAD from Google Street View (${ALL.length - cat}) and Catastro photos (${cat}); open a facade to see its booklet page with the photos it was read from. Heights are the 3D city's estimate (4.5 m ground floor, 3 m each floor above), not a survey.`;
     lib();
   }).catch(e => { console.error("facades", e); $("#fxlib").innerHTML = `<p class="hint2">The facades did not load.</p>`; });
 })();
