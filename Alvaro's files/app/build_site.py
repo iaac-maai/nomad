@@ -29,7 +29,8 @@ Copied from Bhavini's files/ (same paths inside Alvaro's files/, never edited by
   7_floor_plans/output/generation/room_programs.json, 4_laws_and_rules/input/plain_words.json
 The law book, from Bars's files/app/rulebook/ (built by Bars's 4_laws_and_rules/code/get_rulebook.py; the three belong together):
   index.json + anchors.json -> 4_laws_and_rules/output/rulebook/ (in git)
-  parts/00.pdf ... -> 4_laws_and_rules/output/rulebook/parts/ (never in git: `site` adds them in their own step, and stops if any is missing)
+  parts/00.pdf ... -> 4_laws_and_rules/output/rulebook/parts/ (never in git: `site` adds them in their own step, and stops if any is missing;
+  the host takes no .pdf files, so the site holds each as parts/NN.json, base64 text, and its index.json names those; the page decodes them)
 Alvaro's own files in app/data/ (green.json, green_parks.json, prices.json, districts.json, green_city/) are never overwritten.
 Made from Bars's files/ (Alvaro, 9 Dec 2026): app/data/sustainability.json, the columns the Sustainability, Noise and Cost
 circles read, cut from Bars's 10_sustainability/output/sustainability.json and 12_housing/output/housing.json (one row per
@@ -42,7 +43,7 @@ Compile rules applied by `sync` to app/data/premises.json (NOMAD design choices,
                                a real outline with homes -> candidate; no real outline -> not modelled, with Bhavini's
                                estimate from app/data/city_homes_cut.json when there is one.
 """
-import csv, json, math, re, shutil, subprocess, sys
+import base64, csv, json, math, re, shutil, subprocess, sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -262,8 +263,13 @@ def site():
     missing = [f for f in book_parts(index) if not (AL / BOOK / f).exists()]
     if missing:
         sys.exit(f"law book: {len(missing)} PDFs missing in Alvaro's files/{BOOK}/ ({', '.join(missing[:3])} ...): run sync")
-    for f in book_parts(index):
-        files[f"{BOOK}/{f}"] = AL / BOOK / f
+    packed = dict(index, parts=[dict(p, file=p["file"][:-4] + ".json") for p in index["parts"]])   # the host takes no .pdf files:
+    (OUT / BOOK / "parts").mkdir(parents=True, exist_ok=True)                                     # each PDF goes as base64 text, decoded by the page
+    for p, q in zip(index["parts"], packed["parts"]):
+        (OUT / BOOK / q["file"]).write_text(json.dumps(base64.b64encode((AL / BOOK / p["file"]).read_bytes()).decode("ascii")), encoding="ascii")
+        files[f"{BOOK}/{q['file']}"] = OUT / BOOK / q["file"]
+    (OUT / BOOK / "index.json").write_text(json.dumps(packed, ensure_ascii=False, indent=1), encoding="utf-8")
+    files[f"{BOOK}/index.json"] = OUT / BOOK / "index.json"                                       # the site's copy names the .json parts
     if len(files) > MAX_FILES:
         sys.exit(f"{len(files)} files: the published site holds at most {MAX_FILES}")
     for served, src in files.items():
