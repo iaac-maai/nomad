@@ -2019,6 +2019,17 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
   </div>
   <p class="hint2" id="bknote">Click a page to magnify it, click again to go back. Turn pages with the curling corner, the arrows or the arrow keys. The pages are the official documents; NOMAD only added the index, the dividers and the page numbers.</p>
   </div>
+  <h3 class="fx-h">How The Book Is Made</h3>
+  <ol class="fx-steps" id="rbsteps"></ol>
+  <p class="fx-cap" id="rbcap"></p>
+  <h3 class="fx-h">The Main Rules</h3>
+  <ul class="fx-rules">
+    <li><b>Only The Official Text</b><span>Every page is the official document itself, never retyped.</span></li>
+    <li><b>The Pinned Version</b><span>A new version is taken only after its changed articles are read.</span></li>
+    <li><b>Every Number Has A Page</b><span>Each check NOMAD makes points to the page and lines it comes from.</span></li>
+    <li><b>Plain Words Are Not Law</b><span>They explain the rule; the official page decides.</span></li>
+    <li><b>Scans Are Framed</b><span>A scanned page has no text to mark, so the whole page is framed.</span></li>
+  </ul>
 </div></section>
 
 <section class="sheet" id="citydata" data-view="research"><div class="wrap">
@@ -4675,11 +4686,50 @@ function lawOn(reveal) {                                        // the law open 
   if (it) side.scrollTop += it.getBoundingClientRect().top - side.getBoundingClientRect().top - 12;
 }
 function bkOne() { return window.matchMedia("(max-width: 860px)").matches; }
+/* How the law book is made (13 Dec 2026): 8 steps, like the facade process; each drawing is drawn from the real book (index.json, anchors.json) */
+function bookProcess(idx, an) {
+  const ol = $("#rbsteps"); if (!ol) return;
+  const docs = idx.docs.filter(d => d.pages > 0), orig = docs.reduce((t, d) => t + d.pages, 0), added = idx.pages - orig, scans = docs.filter(d => d.scan).length;
+  const marks = Object.values(an), cards = (typeof D !== "undefined" && D && D.rules) ? D.rules : [];
+  const ex = marks.filter(m => m.rects && m.rects.length && m.page_size).sort((a, b) => b.rects.length - a.rects.length)[0] || marks[0];
+  const svg = inner => `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="#111211" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
+  const txt = (x, y, t, o = "") => `<text x="${x}" y="${y}" fill="#111211" stroke="none" font-family="JetBrains Mono, monospace" font-size="7" ${o}>${esc(t)}</text>`;
+  const page = (x, y, w, h, lines = 6) => `<path d="M${x} ${y}h${w}v${h}H${x}z" fill="#F6F5F1"/>` + Array.from({ length: lines }, (_, i) => `<path d="M${x + 6} ${y + 10 + i * (h - 16) / lines}h${w - 12}" stroke-opacity=".35" stroke-width="1"/>`).join("");
+  const SHORT = { national: "Spain", catalonia: "Catalonia", pgm: "Metro plan", barcelona: "Barcelona" }, LV = idx.levels.map(l => [l.id, SHORT[l.id] || (l.name || "").split("·").pop().trim()]), shade = [0.18, 0.34, 0.5, 0.68];
+  const per = LV.map(([id]) => idx.docs.filter(d => d.level === id).length), most = Math.max(...per, 1);
+  // 1 the four levels, bars as long as their number of documents
+  const g1 = LV.map(([, n], i) => `${txt(12, 22 + i * 20, n)}<path d="M68 ${15 + i * 20}h${Math.max(4, 80 * per[i] / most)}v10H68z" fill="#111211" fill-opacity="${shade[i]}" stroke="none"/>${txt(74 + Math.max(4, 80 * per[i] / most), 23 + i * 20, per[i])}`).join("");
+  // 4 the whole book: each document as wide as its pages, a neon divider before each level
+  let x = 8; const W = 144 / idx.pages; let g4 = `<path d="M8 34h4v32H8z" fill="#E5FF00" stroke="none"/>`; x += 4;
+  LV.forEach(([id], i) => { if (i) { g4 += `<path d="M${x} 34h2v32h-2z" fill="#E5FF00" stroke="none"/>`; x += 2; }
+    docs.filter(d => d.level === id).forEach(d => { const w = d.pages * W * (144 - 4 - 2 * (LV.length - 1)) / 144; g4 += `<path d="M${x.toFixed(2)} 34h${w.toFixed(2)}v32h-${w.toFixed(2)}z" fill="#111211" fill-opacity="${shade[i]}" stroke="#F6F5F1" stroke-width=".4"/>`; x += w; }); });
+  g4 += txt(8, 80, `${fmt(idx.pages)} pages`) + txt(152, 80, `${idx.docs.length} documents`, 'text-anchor="end"');
+  // 6 the real marked lines of one law, on its page
+  const pw = 56, ph = ex && ex.page_size ? pw * ex.page_size[1] / ex.page_size[0] : 80, px = 52, py = (100 - Math.min(ph, 86)) / 2;
+  const g6 = page(px, py, pw, Math.min(ph, 86), 9) + ((ex && ex.rects) || []).map(r => `<path d="M${(px + r[0] / ex.page_size[0] * pw).toFixed(1)} ${(py + r[1] / ex.page_size[1] * ph).toFixed(1)}h${((r[2] - r[0]) / ex.page_size[0] * pw).toFixed(1)}v${Math.max(1.2, (r[3] - r[1]) / ex.page_size[1] * ph).toFixed(1)}h-${((r[2] - r[0]) / ex.page_size[0] * pw).toFixed(1)}z" fill="#E5FF00" fill-opacity=".85" stroke="none"/>`).join("");
+  const STEPS = [
+    ["Pick The Laws", `${idx.docs.length} documents at four levels: Spain, Catalonia, the metropolitan plan and Barcelona.`, svg(g1)],
+    ["Only Official Sources", "Each PDF comes from the body that publishes it: BOE, Código Técnico, Portal Jurídic, the planning register, AMB.",
+      svg(`${page(22, 14, 40, 58)}${page(60, 22, 40, 58)}${page(98, 30, 40, 58)}<circle cx="128" cy="76" r="11" fill="#E5FF00"/><path d="m122 76 4 4 8-8"/>`)],
+    ["Pin The Version", "Each file is fingerprinted. A check compares it with today's official text and lists what changed before it is taken.",
+      svg(`${page(18, 20, 40, 60)}${page(102, 20, 40, 60)}<path d="M66 50h28m-6-6 6 6-6 6"/><path d="M71 34h18v12H71z" fill="#E5FF00"/><path d="M75 34v-4a5 5 0 0 1 10 0v4"/>`)],
+    ["Bind One Book", `${fmt(orig)} official pages in level order. NOMAD adds only ${added}: the cover, how to read it, the index and the dividers.`, svg(g4)],
+    ["Number Every Page", "One page count runs through the whole book, so a law is cited by its page.",
+      svg(`${page(30, 12, 46, 70, 7)}${page(84, 12, 46, 70, 7)}${txt(53, 92, ex ? ex.page - (ex.page % 2) : 660, 'text-anchor="middle"')}${txt(107, 92, ex ? ex.page - (ex.page % 2) + 1 : 661, 'text-anchor="middle"')}`)],
+    ["Mark The Lines", `${marks.length} laws NOMAD checks are found by their own words; those lines are lit on the page.`, svg(g6)],
+    ["Say It Plainly", "Beside the book, each law is told in plain words, in English, Spanish or Catalan.",
+      svg(`<path d="M24 20h112v42H70l-16 16V62H24z" fill="#F6F5F1"/>${["EN", "ES", "CA"].map((l, i) => `<path d="M${36 + i * 32} 32h24v18H${36 + i * 32}z" fill="${i ? "none" : "#E5FF00"}"/>${txt(48 + i * 32, 44, l, 'text-anchor="middle"')}`).join("")}`)],
+    ["Link The Checks", `Every NOMAD check that cites a law opens its page here${cards.length ? `; ${cards.length} rule cards quote it word for word` : ""}.`,
+      svg(`<path d="M14 30h52v40H14z" fill="#F6F5F1"/><circle cx="26" cy="42" r="5" fill="#E5FF00"/><path d="M36 42h22M22 54h36M22 62h28" stroke-opacity=".4" stroke-width="1"/><path d="M72 50h20m-6-6 6 6-6 6"/>${page(100, 16, 46, 68, 7)}<path d="M106 44h34v6h-34z" fill="#E5FF00" stroke="none"/>`)]];
+  ol.innerHTML = STEPS.map(([t, d, g], i) => `<li>${g}<b><i>${i + 1}</i>${t}</b><span>${d}</span></li>`).join("");
+  $("#rbcap").textContent = `The drawings are the real book: ${idx.docs.length} documents, ${fmt(orig)} official pages${scans ? `; ${scans} documents are scanned plans` : ""}. The lit lines in step 6 are "${ex ? ex.name : ""}", ${ex ? ex.doc : ""} p. ${ex ? ex.page : ""}.`;
+}
 async function initBook() {
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   else $("#bkspread").innerHTML = `<p class="hint2">The page viewer did not load. The index still works: download any document from it.</p>`;
   const [idx, an] = await Promise.all([BOOKDIR + "index.json", BOOKDIR + "anchors.json"].map(u => fetch(u.slice(BASE.length)).then(r => r.json())));
   BK.idx = idx; BK.anchors = an;
+  bookProcess(idx, an);
   $("#bkof").textContent = "of " + fmt(idx.pages);
   $("#bkpage").max = idx.pages;
   drawBookIndex("");
