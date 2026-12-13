@@ -128,7 +128,7 @@ ANCHORS = [
     ("bath", "Bathrooms", "Decret 141/2012", ["3.11 Cambres higièniques."]),
     ("patio", "Ventilation patios", "Decret 141/2012", ["2.5.1 Patis de ventilació."]),
     ("ldk_repealed", "Annex 1 3.7.1 (20 m² living-kitchen) repealed", "Decret 141/2012", ["3.7.1 derogat", "Apartat 3.7.1 derogat"]),
-    ("corridor", "Shared corridor width (accessible route)", "CTE DB-SUA", ["Itinerario accesible"]),
+    ("corridor", "Shared corridor width (accessible route)", "CTE DB-SUA", ["Pasillos y pasos"]),
     ("ventilation", "Indoor air quality and ventilation (HS 3)", "CTE DB-HS", ["Calidad del aire interior"]),
 ]
 
