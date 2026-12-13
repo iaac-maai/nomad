@@ -1679,6 +1679,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     </div>
     <a class="ptab" data-view="research" href="#steps">Workflow</a>
     <a class="ptab" data-view="research" href="#facades">Facades</a>
+    <a class="ptab" data-view="research" href="#planlib">Plans</a>
     <a class="ptab" data-view="research" href="#real">Results</a>
     <a class="ptab" data-view="research" href="#rulecards">Rule cards</a>
     <a class="ptab" data-view="research" href="#experiments">Experiments</a>
@@ -1925,6 +1926,34 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <div class="fxd-top"><p class="fxd-lbl" id="fxdcount"></p><button type="button" class="fxd-x" id="fxdx" aria-label="Close and go back to the library"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button></div>
     <div class="fxd-body"><div class="fxd-draw" id="fxddraw"></div><div class="fxd-side" id="fxdside"></div></div>
     <div class="fxd-foot"><button type="button" class="fxd-nav" id="fxdprev">← Previous</button><button type="button" class="fxd-nav" id="fxdnext">Next →</button><button type="button" class="go fxd-3d" id="fxd3d">See It In 3D →</button></div>
+  </dialog>
+</div></section>
+
+<!-- Plan library (14 Dec 2026): Bhavini's process and library of real flats, from data/plan_library.json (nomad/tools/export_libraries.py) -->
+<section class="sheet" id="planlib" data-view="research"><div class="wrap">
+  <p class="eyebrow">Research · the plans</p>
+  <h2>From real flats to homes in a shop</h2>
+  <p class="lede">NOMAD learns from thousands of real flats, keeps the ones a shop can hold and the law allows, and fits them into each shop. Method by Bhavini.</p>
+  <ol class="fx-steps" id="plsteps"></ol>
+  <p class="fx-cap" id="plcap"></p>
+  <h3 class="fx-h">The Main Rules</h3>
+  <ul class="fx-rules">
+    <li><b>Real Plans First</b><span>A flat someone has lived in comes before an invented one.</span></li>
+    <li><b>The Law Decides</b><span>Only flats that pass Decret 141/2012 are kept.</span></li>
+    <li><b>A Shop Can Hold It</b><span>Windows on the street, door from the street or a shared hall.</span></li>
+    <li><b>Nobody Walks Through A Bedroom</b><span>And no door opens straight into one.</span></li>
+    <li><b>Advice Is Not Law</b><span>What to copy and what to avoid are design notes.</span></li>
+  </ul>
+  <p class="fx-cap">These rules and notes are our own, not law, except where Decret 141/2012 is named.</p>
+  <div class="fx-bar" id="plbar"><h3 class="fx-h">The Library</h3><div class="fx-tools"><div class="fx-seg" id="plseg" role="group" aria-label="Which plans"></div></div></div>
+  <div class="fx-key" id="plkey"></div>
+  <div class="fx-lib" id="pllib" aria-live="polite"><p class="hint2">Loading the plans…</p></div>
+  <div class="fx-more"><button type="button" class="go" id="plmore" hidden></button></div>
+  <p class="fx-cap" id="plsrc"></p>
+  <dialog class="fxd" id="pld" aria-labelledby="pldname">
+    <div class="fxd-top"><p class="fxd-lbl" id="pldcount"></p><button type="button" class="fxd-x" id="pldx" aria-label="Close and go back to the library"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button></div>
+    <div class="fxd-body"><div class="fxd-draw" id="plddraw"></div><div class="fxd-side" id="pldside"></div></div>
+    <div class="fxd-foot"><button type="button" class="fxd-nav" id="pldprev">← Previous</button><button type="button" class="fxd-nav" id="pldnext">Next →</button></div>
   </dialog>
 </div></section>
 
@@ -4686,6 +4715,106 @@ function lawOn(reveal) {                                        // the law open 
   if (it) side.scrollTop += it.getBoundingClientRect().top - side.getBoundingClientRect().top - 12;
 }
 function bkOne() { return window.matchMedia("(max-width: 860px)").matches; }
+/* ---------- Plan library in Research (14 Dec 2026): Bhavini's process (8 steps, each drawn from one real flat) and the library of
+   real street flats that pass the law, from data/plan_library.json (nomad/tools/export_libraries.py). A card opens the plan as a pop-up. ---------- */
+(() => {
+  const sec = $("#planlib"); if (!sec) return;
+  const FEW = 12, COL = { living: "#F09F26", bed_main: "#8078DE", bed: "#B0A8ED", kitchen: "#FAC775", bath: "#85B8EB", hall: "#CCCCCC", storage: "#B5B0A5" };
+  const BED = b => +b === 0 ? "Studio" : `${b} bedroom${+b > 1 ? "s" : ""}`;
+  let PL = null, ALL = [], which = "all", open = false, PAGES = [], AT = 0, FROM = null;
+  const mid = pts => [pts.reduce((t, q) => t + q[0], 0) / pts.length, pts.reduce((t, q) => t + q[1], 0) / pts.length];
+  /* one flat, street side at the bottom. o: fill, windows, doors, entrance, walk, circle, fade, over, label */
+  function draw(p, o = {}) {
+    const W = p.W, D = p.D, m = Math.max(W, D) * 0.08, Y = y => (D - y).toFixed(2), k = n => (+n).toFixed(2);
+    let g = p.rooms.map(([kind, pts]) => `<polygon points="${pts.map(q => k(q[0]) + "," + Y(q[1])).join(" ")}" fill="${o.fill ? COL[kind] || "#ddd" : "#F6F5F1"}" stroke="#111211" stroke-width="${o.fill ? 0.05 : 0.08}"/>`).join("");
+    if (o.windows) g += p.windows.map(([at, w]) => `<rect x="${k(at[0] - w / 2)}" y="${k(D - at[1] - 0.1)}" width="${k(w)}" height=".2" fill="#2C5D8F"/>`).join("");
+    if (o.walk && p.entrance) { const [ex, ey] = p.entrance[0];
+      const h = p.rooms.find(r => r[0] === "hall"), [hx, hy] = h ? mid(h[1]) : [ex, ey];   // through the hall, as people walk
+      g += p.doors.map(([at]) => `<path d="M${k(ex)} ${Y(ey)}L${k(hx)} ${Y(hy)}L${k(at[0])} ${Y(at[1])}" stroke="#111211" stroke-width=".08" stroke-dasharray=".22 .16" fill="none"/>`).join(""); }
+    if (o.doors) g += p.doors.map(([at, w]) => `<circle cx="${k(at[0])}" cy="${Y(at[1])}" r="${k(w / 3)}" fill="#fff" stroke="#111211" stroke-width=".05"/>`).join("");
+    if (o.circle) { const h = p.rooms.find(r => r[0] === "hall") || p.rooms.find(r => r[0] === "living"); if (h) { const [cx, cy] = mid(h[1]);
+      g += `<circle cx="${k(cx)}" cy="${Y(cy)}" r=".6" fill="#E5FF00" fill-opacity=".35" stroke="#111211" stroke-width=".07"/>`; } }
+    if (o.entrance && p.entrance) g += `<circle cx="${k(p.entrance[0][0])}" cy="${Y(p.entrance[0][1])}" r="${k(Math.max(W, D) * 0.035)}" fill="#E5FF00" stroke="#111211" stroke-width=".08"/>`;
+    const street = o.street === false ? "" : `<line x1="${-m}" x2="${k(W + m)}" y1="${k(D + m * 0.45)}" y2="${k(D + m * 0.45)}" stroke="#111211" stroke-width=".12"/>`;
+    return `<svg viewBox="${k(-m)} ${k(-m)} ${k(W + 2 * m)} ${k(D + 2 * m)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(o.label || "Floor plan")}"><g opacity="${o.fade || 1}">${g}</g>${street}${o.over ? o.over(W, D, m) : ""}</svg>`;
+  }
+  const badge = (x, y, r, ok) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${ok ? "#E5FF00" : "#111211"}" stroke="#111211" stroke-width="${r * 0.1}"/>` + (ok
+    ? `<path d="M${x - r * 0.42} ${y + r * 0.03}l${r * 0.3} ${r * 0.3} ${r * 0.55} -${r * 0.6}" stroke="#111211" stroke-width="${r * 0.18}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+    : `<path d="M${x - r * 0.35} ${y - r * 0.35}l${r * 0.7} ${r * 0.7}M${x + r * 0.35} ${y - r * 0.35}l-${r * 0.7} ${r * 0.7}" stroke="#E5FF00" stroke-width="${r * 0.18}" stroke-linecap="round"/>`);
+  function three(p) {                                            /* the same flat three times along one shop front */
+    const W = p.W * 3 + 0.6, D = p.D, m = Math.max(W, D) * 0.06;
+    const one = (dx, f) => p.rooms.map(([kind, pts]) => `<polygon points="${pts.map(q => (q[0] + dx).toFixed(2) + "," + (D - q[1]).toFixed(2)).join(" ")}" fill="${COL[kind] || "#ddd"}" fill-opacity="${f}" stroke="#111211" stroke-width=".05"/>`).join("");
+    return `<svg viewBox="${-m} ${-m} ${W + 2 * m} ${D + 2 * m}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M-0.3 -0.3H${W + 0.3}V${D + 0.3}H-0.3z" fill="none" stroke="#111211" stroke-width=".14" stroke-dasharray=".5 .3"/>${one(0, 1)}${one(p.W + 0.3, 1)}${one(2 * p.W + 0.6, 1)}<line x1="${-m}" x2="${W + m}" y1="${D + m * 0.5}" y2="${D + m * 0.5}" stroke="#111211" stroke-width=".14"/></svg>`;
+  }
+  function steps(ex) {
+    const c = PL.counts, n = ALL.length, grown = ALL.filter(p => /street door added/.test(p.src || "")).length;
+    const swiss = (c.find(x => /Swiss/.test(x.name)) || {}).n || 0, res = (c.find(x => /ResPlan/.test(x.name) && /Real/.test(x.name)) || {}).n || 0;
+    return [
+      ["Read Real Flats", `${fmt(PL.all_real)} real flats: ${fmt(swiss)} from Swiss Dwellings and ${fmt(res)} from ResPlan, as rooms, doors and windows.`, draw(ex, { street: false, label: "A real flat, rooms only" })],
+      ["Name The Rooms", "Living, bedrooms, kitchen, bath, hall and storage, each with its area.", draw(ex, { fill: true, street: false, label: "The rooms by use" })],
+      ["Keep What A Shop Can Hold", `Windows on the street, door from the street or a shared hall: ${n} kept, ${grown} of them with a street door added.`, draw(ex, { fill: true, windows: true, entrance: true, label: "Windows on the street, the entrance in neon" })],
+      ["Check The Law", "Decret 141/2012: room sizes, 1,20 m turning circles, rooms on the façade, the furniture the law asks for.", draw(ex, { fill: true, circle: true, label: "A 1,20 m turning circle in the hall",
+        over: (W, D, m) => badge(W - Math.max(W, D) * 0.02, -m * 0.1, Math.max(W, D) * 0.12, true) })],
+      ["Walk Through It", "From the front door to every room, never through a bedroom.", draw(ex, { fill: true, fade: 0.55, walk: true, doors: true, entrance: true, label: "Walks from the front door to each room" })],
+      ["Read Each Plan", `Uses, sizes, daylight and people. This one: ${ex.type || "a real flat"}, ${ex.people || "?"} people.`, draw(ex, { fill: true, windows: true, doors: true, label: "The plan read" })],
+      ["Copy And Avoid", `Each plan gets what to copy and what to avoid. This one: ${ex.copy.length} to copy, ${ex.avoid.length} to avoid.`, draw(ex, { fill: true, fade: 0.45, label: "What to copy and what to avoid",
+        over: (W, D, m) => { const r = Math.max(W, D) * 0.13; return badge(W * 0.32, D * 0.5, r, true) + badge(W * 0.68, D * 0.5, r, false); } })],
+      ["Fit Into The Shop", "The shop is cut into flats along its front; library plans are fitted into each one (Your homes).", three(ex)]];
+  }
+  const card = p => `<button type="button" class="fx-card" data-id="${esc(p.id)}" title="Open this plan">${draw(p, { fill: true, windows: true, entrance: true, label: `${BED(p.bed)}, ${p.useful} m²` })}
+    <b>${BED(p.bed)} · ${p.useful} m²</b><small><span>${esc(p.src || "")} · ${(+p.W).toFixed(1)} × ${(+p.D).toFixed(1)} m</span><em>Open →</em></small></button>`;
+  const list = () => ALL.filter(p => which === "all" || String(p.bed) === which);
+  function lib() {
+    const L = list(), cnt = b => ALL.filter(p => String(p.bed) === b).length;
+    $("#plseg").innerHTML = [["all", `All ${ALL.length}`], ["0", `Studio ${cnt("0")}`], ["1", `1 Bed ${cnt("1")}`], ["2", `2 Bed ${cnt("2")}`], ["3", `3 Bed ${cnt("3")}`]]
+      .map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === which}">${l}</button>`).join("");
+    $("#pllib").innerHTML = (open ? L : L.slice(0, FEW)).map(card).join("");
+    const b = $("#plmore"); b.hidden = L.length <= FEW; b.textContent = open ? "Show Fewer" : `Show All ${L.length}`;
+  }
+  function page() {
+    const p = PAGES[AT], rooms = Object.entries(p.rooms.reduce((t, r) => (t[r[0]] = (t[r[0]] || 0) + 1, t), {}));
+    const nm = { living: "living", bed_main: "main bedroom", bed: "bedroom", kitchen: "kitchen", bath: "bathroom", hall: "hall", storage: "storage" };
+    $("#pldcount").textContent = `Plan Library · ${AT + 1} / ${PAGES.length}`;
+    $("#plddraw").innerHTML = draw(p, { fill: true, windows: true, doors: true, entrance: true, label: `Plan ${p.id}` });
+    $("#pldside").innerHTML = `<div><h2 id="pldname">${BED(p.bed)} · ${esc(p.useful)} m²</h2><p class="fxd-lbl">Plan ${esc(p.id)} · ${esc(p.src || "")}</p></div>
+      <dl><dt>Size</dt><dd>${(+p.W).toFixed(1)} m wide × ${(+p.D).toFixed(1)} m deep</dd>${p.type ? `<dt>Type</dt><dd>${esc(p.type)}</dd>` : ""}
+      ${p.people ? `<dt>People</dt><dd>${esc(p.people)} usually</dd>` : ""}<dt>Rooms</dt><dd>${rooms.map(([k, v]) => `${v > 1 ? v + " " : ""}${nm[k] || k}${v > 1 ? "s" : ""}`).join(", ")}</dd></dl>
+      ${p.summary ? `<div><h3>The plan read</h3><p>${esc(p.summary)}</p></div>` : ""}
+      ${p.copy.length ? `<div style="display:grid;gap:8px"><h3>To copy</h3>${p.copy.map(t => `<div class="fxd-rule"><p>${esc(t)}</p></div>`).join("")}</div>` : ""}
+      ${p.avoid.length ? `<div style="display:grid;gap:8px"><h3>To avoid</h3>${p.avoid.map(t => `<div class="fxd-rule"><p>${esc(t)}</p></div>`).join("")}</div>` : ""}
+      <p class="fx-cap">Plans: Swiss Dwellings and ResPlan (CC BY 4.0). The reading and notes are NOMAD's design advice, not law.</p>`;
+    $("#pldside").scrollTop = 0; $("#pldprev").disabled = AT === 0; $("#pldnext").disabled = AT >= PAGES.length - 1;
+  }
+  function book(id) {
+    PAGES = list(); AT = Math.max(0, PAGES.findIndex(p => String(p.id) === String(id))); FROM = id;
+    page(); if (!$("#pld").open) $("#pld").showModal(); $("#pldx").focus();
+  }
+  const turn = k => { AT = Math.max(0, Math.min(PAGES.length - 1, AT + k)); page(); };
+  $("#pldprev").addEventListener("click", () => turn(-1)); $("#pldnext").addEventListener("click", () => turn(1));
+  $("#pldx").addEventListener("click", () => $("#pld").close());
+  $("#pld").addEventListener("keydown", e => { if (e.key === "ArrowLeft") turn(-1); if (e.key === "ArrowRight") turn(1); });
+  $("#pld").addEventListener("click", e => { if (e.target === $("#pld")) $("#pld").close(); });
+  $("#pld").addEventListener("close", () => { const c = FROM != null && sec.querySelector(`.fx-card[data-id="${FROM}"]`); if (c) c.focus({ preventScroll: true }); });
+  sec.addEventListener("click", e => {
+    const c = e.target.closest(".fx-card"); if (c) { book(c.dataset.id); return; }
+    const k = e.target.closest("#plseg button"); if (k) { which = k.dataset.k; open = false; lib(); return; }
+    if (e.target.closest("#plmore")) { open = !open; lib(); if (!open) $("#plseg").scrollIntoView({ block: "center" }); }
+  });
+  fetch("data/plan_library.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    PL = d; ALL = (d.plans || []).filter(p => p.rooms && p.rooms.length).sort((a, b) => a.bed - b.bed || a.useful - b.useful);
+    if (!ALL.length) { $("#pllib").innerHTML = `<p class="hint2">No plans in this copy of the site.</p>`; return; }
+    const cover = p => p.rooms.reduce((t, r) => t + (+r[2] || 0), 0) / (p.W * p.D);   // the example: a compact real 2-bedroom flat with clear lessons
+    const ex = ALL.filter(p => +p.bed === 2 && /^Swiss Dwellings$/.test(p.src) && p.copy.length >= 4 && p.avoid.length && p.D / p.W > 0.6 && p.D / p.W < 1.3 && p.rooms.some(r => r[0] === "hall"))
+      .sort((a, b) => cover(b) - cover(a) || a.id - b.id)[0] || ALL[0];
+    $("#plsteps").innerHTML = steps(ex).map(([t, x, g], i) => `<li>${g}<b><i>${i + 1}</i>${t}</b><span>${x}</span></li>`).join("");
+    $("#plcap").textContent = `The drawings are one real flat: plan ${ex.id} (${ex.src}), ${BED(ex.bed).toLowerCase()}, ${ex.useful} m² useful, ${(+ex.W).toFixed(1)} × ${(+ex.D).toFixed(1)} m. The street is at the bottom.`;
+    $("#plkey").innerHTML = [["living", "Living"], ["bed_main", "Main Bedroom"], ["bed", "Bedroom"], ["kitchen", "Kitchen"], ["bath", "Bath"], ["hall", "Hall"], ["storage", "Storage"]]
+      .map(([k, l]) => `<span><i style="background:${COL[k]}"></i>${l}</span>`).join("") + `<span><i style="background:#2C5D8F"></i>Window</span><span><i style="background:#E5FF00"></i>Entrance</span>`;
+    $("#plsrc").textContent = `${ALL.length} real flats that a shop can hold and that pass the law, out of ${fmt(d.all_real)} read. Plans: Swiss Dwellings v3 and ResPlan, CC BY 4.0; read and annotated by NOMAD. The street is at the bottom of each plan.`;
+    lib();
+  }).catch(e => { console.error("plans", e); $("#pllib").innerHTML = `<p class="hint2">The plans did not load.</p>`; });
+})();
+
 /* How the law book is made (13 Dec 2026): 8 steps, like the facade process; each drawing is drawn from the real book (index.json, anchors.json) */
 function bookProcess(idx, an) {
   const ol = $("#rbsteps"); if (!ol) return;
