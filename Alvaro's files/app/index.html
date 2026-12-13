@@ -362,7 +362,7 @@ footer .wrap { padding-block: 16px 22px; display: flex; justify-content: space-b
 .savedlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 18px }
 .saved { padding: 12px 14px; display: grid; gap: 6px; font-size: 13px }
 .saved label { display: flex; gap: 8px; align-items: center; font-weight: 600 }
-body.simple #steps, body.simple #shops, body.simple .rtabs, body.simple #rp-rules, body.simple #experiments, body.simple #city, body.simple #cby, body.simple #citypanel, body.simple #real,
+body.simple #steps, body.simple #facades, body.simple #shops, body.simple .rtabs, body.simple #rp-rules, body.simple #experiments, body.simple #city, body.simple #cby, body.simple #citypanel, body.simple #real,
 body.simple .viewer, body.simple #ddetail .viewer, body.simple .mapbox .mapctl #to3d { display: none !important }
 body.simple #ddetail { grid-template-columns: minmax(0, 1fr) }
 body.simple .cards { display: none } body.simple .cards.open { display: block } body.simple .ws-right .drawer:not(:first-child) { display: none }
@@ -1228,6 +1228,28 @@ label:has(> input[type=checkbox]) { text-transform: capitalize }
 .su-m u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #eb6834 }
 .su-m em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink) }
 .sx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; margin: 18px 0 }
+/* Facades in Research (Alvaro, 13 Dec) */
+.fx-steps { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+.fx-steps li { display: grid; grid-template-rows: auto auto 1fr; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); min-width: 0 }
+.fx-steps svg { display: block; width: 100%; height: 132px; border-radius: 8px; background: #E4E4DF }
+.fx-steps b { display: flex; align-items: baseline; gap: 8px; font: 700 15px/1.25 var(--display); color: var(--ink) } .fx-steps b i { font: 700 12px var(--mono); color: var(--neon) }
+.fx-steps span { font-size: 13px; line-height: 1.45; color: var(--slate) }
+.fx-cap { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted) }
+.fx-h { margin: 40px 0 0; font: 700 20px/1.2 var(--display); color: var(--ink) }
+.fx-rules { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px }
+.fx-rules li { display: grid; align-content: start; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; min-width: 0 }
+.fx-rules b { font: 700 13px/1.3 var(--display); color: var(--ink) } .fx-rules span { font-size: 12px; line-height: 1.45; color: var(--slate) }
+.fx-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 40px; scroll-margin-top: 96px } .fx-bar .fx-h { margin: 0 }
+.fx-seg { display: flex; gap: 6px } .fx-seg button { all: unset; box-sizing: border-box; cursor: pointer; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; font: 600 12px var(--mono); color: var(--slate) }
+.fx-seg button:hover { border-color: var(--neon) } .fx-seg button[aria-pressed="true"] { background: var(--neon); border-color: var(--neon); color: #111211 } .fx-seg button:focus-visible, .fx-card:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px }
+.fx-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 12px; color: var(--slate) } .fx-key span { display: inline-flex; align-items: center; gap: 6px } .fx-key i { width: 12px; height: 12px; border-radius: 3px; box-sizing: border-box }
+.fx-lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 14px }
+.fx-card { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); min-width: 0 } .fx-card:hover { border-color: var(--neon) }
+.fx-card svg { display: block; width: 100%; height: 150px; border-radius: 8px; background: #E4E4DF }
+.fx-card b { font: 700 13px/1.3 var(--display); color: var(--ink); overflow-wrap: anywhere } .fx-card small { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted) } .fx-card small em { font-style: normal; color: var(--slate) } .fx-card:hover small em { color: var(--neon) }
+.fx-more { display: flex; justify-content: center; margin-top: 16px }
+@media (max-width: 900px) { .fx-steps, .fx-rules { grid-template-columns: repeat(2, minmax(0, 1fr)) } .fx-rules li:last-child { grid-column: 1 / -1 } }
+@media (max-width: 480px) { .fx-steps, .fx-lib { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px } .fx-steps li { padding: 8px } .fx-steps svg { height: 96px } .fx-card svg { height: 110px } }
 .sx-card { display: grid; align-content: start; gap: 10px; padding: 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper) }
 .sx-card h3 { margin: 0; font: 700 18px/1.2 var(--display); color: var(--ink) }
 .sx-sub { margin: 0; font-size: 12px; line-height: 1.45; color: var(--slate) }
@@ -1620,6 +1642,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <div class="st-sub" role="group" aria-label="Camera"><button type="button" class="chip" id="cv-top">from above</button><button type="button" class="chip" id="cv-tilt">tilted</button></div>
     </div>
     <a class="ptab" data-view="research" href="#steps">Workflow</a>
+    <a class="ptab" data-view="research" href="#facades">Facades</a>
     <a class="ptab" data-view="research" href="#real">Results</a>
     <a class="ptab" data-view="research" href="#rulecards">Rule cards</a>
     <a class="ptab" data-view="research" href="#experiments">Experiments</a>
@@ -1839,6 +1862,29 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
   <h2>From an empty shop to legal homes in 8 steps</h2>
   <p class="lede">Each step runs on real data, and this page follows them in order: pick a step to jump to it. Five experiments test the steps, each against a simple method or on real cases. Everything runs inside one Rhino + Grasshopper file.</p>
   <div class="steps" id="steplist"></div>
+</div></section>
+
+<!-- Facades (Alvaro, 13 Dec): Bhavini's process and library, from Bhavini's files/docs/facade_workflow.md; drawn from data/facades*.json, no photos -->
+<section class="sheet" id="facades" data-view="research"><div class="wrap">
+  <p class="eyebrow">Research · the facades</p>
+  <h2>From a street photo to a drawn facade</h2>
+  <p class="lede">NOMAD reads the windows, doors and balconies of a building from one photo, and draws them on the 3D city. Method by Bhavini.</p>
+  <ol class="fx-steps" id="fxsteps"></ol>
+  <p class="fx-cap" id="fxcap"></p>
+  <h3 class="fx-h">The Main Rules</h3>
+  <ul class="fx-rules">
+    <li><b>The Model Sets The Size</b><span>Width and floors come from the 3D city, never from the photo.</span></li>
+    <li><b>Winter Photo First</b><span>Bare trees show the lower floors.</span></li>
+    <li><b>Symmetry Is Tested</b><span>Used only if 60 % of the openings have a mirror partner within 0.8 m.</span></li>
+    <li><b>Repetition Fills Gaps</b><span>A hidden window takes the typical one of its column, and is drawn dashed.</span></li>
+    <li><b>A Person Decides</b><span>Nothing is approved without a check by eye.</span></li>
+  </ul>
+  <p class="fx-cap">These rules and limits are our own, not law.</p>
+  <div class="fx-bar" id="fxbar"><h3 class="fx-h">The Library</h3><div class="fx-seg" id="fxseg" role="group" aria-label="Which facades"></div></div>
+  <div class="fx-key" id="fxkey"></div>
+  <div class="fx-lib" id="fxlib" aria-live="polite"><p class="hint2">Loading the facades…</p></div>
+  <div class="fx-more"><button type="button" class="go" id="fxmore" hidden></button></div>
+  <p class="fx-cap" id="fxsrc"></p>
 </div></section>
 
 <section class="sheet" id="real" data-view="research"><div class="wrap">
@@ -2289,7 +2335,7 @@ const FAC = fetch("data/facades.json?v=3").then(r => r.ok ? r.json() : {}).catch
 const SHOW_FACADE = true;                                    // only facades the user approved are in data/facades.json (facade.py approve)
 const FACS = {};
 FAC.then(f => Object.assign(FACS, f));
-const FAC_COL = { window: "#2C5D8F", "balcony door": "#6E9BC6", door: "#C98A2B", shopfront: "#3F8F5A", balcony: "#C4473A" };
+const FAC_COL = { window: "#2C5D8F", "balcony door": "#6E9BC6", door: "#C98A2B", shopfront: "#3F8F5A", balcony: "#C4473A", gallery: "#8A3FA0" };
 let FACA = {};                                                 /* automatic facade drafts (Bhavini's files/3_facade): pale on the 3D city */
 const loadFACA = () => fetch("data/facades_auto.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(f => { FACA = f || {}; return FACA; });
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -4113,6 +4159,7 @@ function initCity() {
       ${shops.length ? shops.slice(0, 3).map(p => `<div>${esc(p.street)} ${esc(p.num)}: empty, zone ${zoneLabel(p)}</div>`).join("") : `<div class="hint2">No empty shop in the 2024 census.</div>`}
       ${st ? `<div>NOMAD: <span class="pill ${/ZONE/.test(st) ? "" : st === "RISK" ? "PARTLY" : st}">${(ANSKEY.find(([k]) => k === st) || [, st])[1]}</span></div>` : ""}
       <div id="hudwh"></div>`;
+    facNote(false);
     const tok = ++cityPick, jump = () => setTimeout(() => { if (tok === cityPick) openStep("check", { stage: false }); }, 300);   // see the yellow first; the answer is in Find your shop
     const far = p => Math.hypot(p.x - wx, p.y - wy), shop = shops.slice().sort((a, c) => far(a) - far(c))[0];
     if (shop) { $("#q").value = shop.street + " " + shop.num; stayOn(() => show(shop)); jump(); return; }
@@ -4126,6 +4173,17 @@ function initCity() {
   });
 }
 let cityPick = 0, sunUser = false;
+/* a facade opened from Research (Alvaro, 13 Dec): trees hidden and midday light if it is night, so the whole front shows; all back as it was on leaving */
+let facSeen = null;
+function facNote(on) {
+  if (on && city && !facSeen) {
+    facSeen = { trees: city.show.trees, time: null, user: sunUser }; city.show.trees = false; applyLayers();
+    if ($("#sdate").value && sunAt($("#sdate").value, +$("#stime").value).el < 0.1) { facSeen.time = $("#stime").value; sunUser = true; $("#stime").value = 12; setSun(); }
+  } else if (!on && facSeen) {
+    const k = facSeen; facSeen = null; city.show.trees = k.trees; applyLayers(); $("#cityhud").classList.remove("show");
+    if (k.time != null) { if (Math.abs($("#stime").value - 12) < 0.05) $("#stime").value = k.time; sunUser = k.user; setSun(); }
+  }
+}
 function buildPanel() {
   const today = new Date(), iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const lay = [["buildings", "buildings"], ["facades", "facades (approved solid, drafts pale)"], ["shops", "empty shops (ground floor)"], ["trees", "trees (222,918)"], ...Object.entries(GROUND).map(([k, [l]]) => [k, l]), ["zoning", "zoning tint: can it take housing?"]];
@@ -4477,7 +4535,7 @@ function initWsTabs() {
 /* step 4: the rule cards and the rulebook are two tabs of one section */
 function ruleTab(k) { setView("app"); }          // the rulebook lives in the app; the rule cards in Research
 /* App | Research: one page, two views. A link to a section of the other view switches to it */
-function setView(v) {                                          // App | Research | Future (Alvaro, 10 Dec): Future is the Research page showing only 'Working on'
+function setView(v) { facNote(false);                         // App | Research | Future (Alvaro, 10 Dec): Future is the Research page showing only 'Working on'
   document.body.dataset.view = v === "future" ? "research" : v; document.body.classList.toggle("fut", v === "future");
   document.querySelectorAll(".vt").forEach(b => b.setAttribute("aria-selected", b.dataset.v === v));
 }
@@ -5327,7 +5385,7 @@ const STEP_STAGE = { lawbox: "map", drawings: "homes", check: "map", saved: "map
 const WHO_OF = { check: "owner", design: "owner", saved: "owner", policy: "city", green: "city", prices: "city" };
 const stageNow = () => ($("#app") || { dataset: {} }).dataset.stage;
 function setStage(st) {
-  const app = $("#app"); if (!app) return;
+  const app = $("#app"); if (!app) return; facNote(false);
   if (st === "map3d" && document.body.classList.contains("simple")) st = "map2d";
   app.dataset.stage = st;
   document.querySelectorAll(".st-tabs [data-st]").forEach(b => b.setAttribute("aria-selected", b.dataset.st === st));
@@ -5732,6 +5790,85 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
       .catch(e => ["rpsust", "rpnoise", "rpinvest"].forEach(id => { const b = $("#" + id + "-b"); if (b) b.innerHTML = `<p class="hint2">The data did not load (${esc(e.message)}).</p>`; }));
   };
   paint();
+})();
+
+/* ---------- Facades in Research (Alvaro, 13 Dec 2026): Bhavini's process (8 steps, each drawn from one real facade's numbers) and the
+   library, every facade of data/facades.json (approved) and facades_auto.json (drafts). Drawn here, so no image files; no photos. ---------- */
+(() => {
+  const sec = $("#facades"); if (!sec) return;
+  const EX = "9933102DF2893D", FEW = 12, colOf = k => FAC_COL[k] || FAC_COL.window;
+  let ALL = [], which = "all", open = false;
+  const opSvg = (o, Y, inf) => { const [, k, a, b, z0, z1] = o, t = k === "balcony" ? z0 + 1 : z1, dash = inf ? ' stroke-dasharray="0.35 0.22"' : "";
+    return `<rect x="${a.toFixed(2)}" y="${Y(t)}" width="${Math.max(0.05, b - a).toFixed(2)}" height="${Math.max(0.05, t - z0).toFixed(2)}" fill="${colOf(k)}" fill-opacity="${k === "balcony" ? 0 : inf ? 0.12 : 0.75}" stroke="${colOf(k)}" stroke-width="${k === "balcony" ? 0.16 : 0.1}"${dash}/>`; };
+  /* o: what to show. floors, seen / inferred openings, fade, wall */
+  function draw(f, o) {
+    const H = Math.max(f.h, ...f.ops.map(q => q[5] || 0)), Y = z => (H - z).toFixed(2), m = Math.max(f.w, H) * 0.06;
+    const ops = f.ops.slice().sort((a, b) => (a[1] === "balcony") - (b[1] === "balcony"));
+    return `<svg viewBox="${-m} ${-m} ${f.w + 2 * m} ${H + 2 * m}" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${esc(o.label || "Facade drawing")}">
+      <g opacity="${o.fade || 1}"><rect x="0" y="${Y(f.h)}" width="${f.w}" height="${f.h}" fill="${o.wall || "#F6F5F1"}" stroke="#111211" stroke-width="0.14"/>
+      ${o.floors === false ? "" : f.lines.slice(1).map(z => `<line x1="0" x2="${f.w}" y1="${Y(z)}" y2="${Y(z)}" stroke="#111211" stroke-opacity="0.25" stroke-width="0.07"/>`).join("")}
+      ${ops.filter(q => q[6] ? o.inferred : o.seen).map(q => opSvg(q, Y, q[6])).join("")}</g>
+      <line x1="${-m}" x2="${f.w + m}" y1="${Y(0)}" y2="${Y(0)}" stroke="#111211" stroke-width="0.25"/>${o.over ? o.over(f, H, Y, m) : ""}</svg>`;
+  }
+  const fig = inner => `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="#111211" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
+  const STEPS = f => [
+    ["Pick The Building", "The 3D city gives its street front and its floors.", draw(f, { label: "The empty front of the building" })],
+    ["Find The Photo", "Street View, winter first: square-on, with nothing in between.",
+      fig(`<path d="M20 18h120v16H20z" fill="#111211" fill-opacity=".12"/><path d="M50 18h60v16H50z" fill="#E5FF00"/><path d="M80 82 50 34M80 82l30-48" stroke-dasharray="4 3"/><circle cx="80" cy="84" r="6" fill="#111211"/><path d="M14 58h132" stroke-opacity=".3"/>`)],
+    ["Straighten It", "The photo is laid flat on the wall, 4 cm a pixel.",
+      fig(`<path d="M16 30 62 18v66L16 72z" fill="#111211" fill-opacity=".08"/><path d="M16 44 62 39M16 58l46 3M31 26v50M46 22v58" stroke-opacity=".5"/><path d="M72 51h14m-5-5 5 5-5 5"/><path d="M98 18h46v66H98z" fill="#111211" fill-opacity=".08"/><path d="M98 40h46M98 62h46M113 18v66M129 18v66" stroke-opacity=".5"/>`)],
+    ["Find The Openings", "An AI model (SAM 3) boxes each window, door, balcony and shopfront.", draw(f, { seen: true, floors: false, label: "Openings seen on the photo" })],
+    ["Apply The Rules", "Columns, symmetry and repetition fill in what the trees hide.", draw(f, { seen: true, inferred: true, label: "Hidden openings added, dashed" })],
+    ["Draw The Draft", "In metres, pale on the 3D city. It takes 3 to 15 seconds.", draw(f, { seen: true, inferred: true, fade: 0.4, label: "The draft, pale" })],
+    ["A Person Checks", "Approve, reject or correct. Approved facades turn solid.", draw(f, { seen: true, inferred: true, label: "The approved facade",
+      over: (q, H, Y, m) => { const r = Math.max(q.w, H) * 0.13, x = q.w - r * 0.7, y = r * 0.5; return `<circle cx="${x}" cy="${y}" r="${r}" fill="#E5FF00" stroke="#111211" stroke-width="0.25"/><path d="M${x - r * 0.42} ${y + r * 0.03}l${r * 0.3} ${r * 0.32}l${r * 0.55} ${-r * 0.62}" fill="none" stroke="#111211" stroke-width="${r * 0.17}" stroke-linecap="round" stroke-linejoin="round"/>`; } })],
+    ["Learn From It", "Each correction becomes a rule, so the next facade is read better.",
+      fig(`<path d="M112 38a36 30 0 1 0 2 22"/><path d="m114 24-1 15-15-2"/><path d="M68 40h24v24H68zM80 40v24M68 52h24" fill="#111211" fill-opacity=".08"/>`)]];
+  const card = ([ref, f, ok]) => { const named = f.address && f.address !== ref;
+    return `<button type="button" class="fx-card" data-ref="${esc(ref)}" title="See it in the 3D city">${draw(f, { seen: true, inferred: true, fade: ok ? 1 : 0.55, label: `Facade of ${named ? f.address : "Catastro " + ref}` })}
+      <b>${named ? esc(f.address) : "Catastro " + esc(ref)}</b><small><span>${f.w.toFixed(1)} × ${f.h.toFixed(1)} m · ${ok ? "Approved" : "Draft"}</span><em>3D →</em></small></button>`; };
+  function lib() {
+    const L = ALL.filter(x => which === "all" || (which === "ok") === x[2]), n = { all: ALL.length, ok: ALL.filter(x => x[2]).length }; n.draft = n.all - n.ok;
+    $("#fxseg").innerHTML = [["all", "All"], ["ok", "Approved"], ["draft", "Drafts"]].map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === which}">${l} ${n[k]}</button>`).join("");
+    $("#fxlib").innerHTML = (open ? L : L.slice(0, FEW)).map(card).join("");
+    const b = $("#fxmore"); b.hidden = L.length <= FEW; b.textContent = open ? "Show Fewer" : `Show All ${L.length}`;
+  }
+  async function in3d(ref) {                                     /* the 3D city, looking straight at this facade from the street */
+    const f = FACS[ref] || FACA[ref]; if (!f || !f.lr) return;
+    const [L, R] = f.lr, x = (L[0] + R[0]) / 2, y = (L[1] + R[1]) / 2, len = Math.hypot(R[0] - L[0], R[1] - L[1]) || 1, n = [(R[1] - L[1]) / len, -(R[0] - L[0]) / len];
+    setView("app"); landing(false); closeLeft(); rpOpen(false); setStage("map3d"); scrollTo(0, 0); history.replaceState(null, "", "#map3d");
+    for (let i = 0; i < 80 && !(city && city.ctl && city.layers); i++) await new Promise(z => setTimeout(z, 150));
+    if (!city || !city.ctl) return;
+    const T = (city.index && city.index.tile) || 1000, key = `${Math.floor(x / T)}_${Math.floor(y / T)}`, a = city.W(x, y), d = Math.max(f.w, f.h) * 1.35 + 10, c = city.W(x + n[0] * d, y + n[1] * d);
+    const look = up => { city.ctl.target.set(a[0], f.h * 0.45, a[1]); city.cam.position.set(c[0], f.h * 0.45 + d * up, c[1]); city.ctl.update(); };
+    look(0.9); loadNear();
+    for (let i = 0; i < 60 && !city.tiles[key]; i++) await new Promise(z => setTimeout(z, 150));
+    if (document.body.dataset.view !== "app") return;
+    /* straight on when the street is wide; higher when the houses across would stand in the way */
+    const ray = new THREE.Raycaster(), ms = Object.values(city.tiles).map(t => t.mesh).filter(m => m && m.visible), pts = [[0.5, 0.2], [0.12, 0.5], [0.88, 0.5]].map(([t, h]) => { const w = city.W(L[0] + (R[0] - L[0]) * t + n[0] * 1.2, L[1] + (R[1] - L[1]) * t + n[1] * 1.2); return new THREE.Vector3(w[0], f.h * h, w[1]); });
+    look([0.15, 0.45, 0.8, 1.2, 1.8].find(up => { const to = new THREE.Vector3(c[0], f.h * 0.45 + d * up, c[1]); return pts.every(q => { const v = to.clone().sub(q), far = v.length(); ray.set(q, v.normalize()); ray.far = far; return !ray.intersectObjects(ms).length; }); }) || 1.8);
+    const named = f.address && f.address !== ref, ok = !!FACS[ref];
+    $("#cityhud").innerHTML = `<b>${named ? esc(f.address) : "Catastro " + esc(ref)}</b><div class="meta">${ok ? "Approved facade" : "Draft facade, not checked yet"} · ${f.w.toFixed(1)} × ${f.h.toFixed(1)} m</div><div><a href="#fxbar">← Back To The Facades</a></div>`; $("#cityhud").classList.add("show"); facNote(true);
+  }
+  sec.addEventListener("click", e => {
+    const c = e.target.closest(".fx-card"); if (c) { in3d(c.dataset.ref); return; }
+    const k = e.target.closest("#fxseg button"); if (k) { which = k.dataset.k; open = false; lib(); return; }
+    if (e.target.closest("#fxmore")) { open = !open; lib(); if (!open) $("#fxseg").scrollIntoView({ block: "center" }); }
+  });
+  Promise.all([FAC, loadFACA()]).then(([A, D]) => {
+    const name = x => x[1].address && x[1].address !== x[0] ? 0 : 1, num = x => +((x[1].address || "").match(/\d+/) || [0])[0];
+    ALL = [...Object.entries(A).map(([r, f]) => [r, f, true]), ...Object.entries(D).filter(([r]) => !A[r]).map(([r, f]) => [r, f, false])].filter(x => x[1].ops && x[1].ops.length)
+      .sort((a, b) => b[2] - a[2] || name(a) - name(b) || num(a) - num(b));
+    if (!ALL.length) { $("#fxlib").innerHTML = `<p class="hint2">No facades in this copy of the site.</p>`; return; }
+    const ex = A[EX] || ALL[0][1];
+    $("#fxsteps").innerHTML = STEPS(ex).map(([t, d, g], i) => `<li>${g}<b><i>${i + 1}</i>${t}</b><span>${d}</span></li>`).join("");
+    $("#fxcap").textContent = `The drawings are one real facade: ${ex.address}, ${ex.ops.length} openings, ${ex.ops.filter(o => o[6]).length} of them filled in by the rules.`;
+    $("#fxkey").innerHTML = [["window", "Window"], ["balcony door", "Balcony Door"], ["door", "Door"], ["shopfront", "Shopfront"], ["gallery", "Gallery"]].map(([k, l]) => `<span><i style="background:${colOf(k)}"></i>${l}</span>`).join("")
+      + `<span><i style="border:2px solid ${colOf("balcony")}"></i>Balcony</span><span><i style="border:2px dashed var(--slate)"></i>Filled In By The Rules</span>`;
+    const cat = ALL.filter(x => /Catastro facade photo/.test(x[1].source || "")).length;
+    $("#fxsrc").textContent = `${ALL.length} facades so far, most of them on Avinguda Diagonal. Openings read by NOMAD from Google Street View (${ALL.length - cat}) and Catastro photos (${cat}); drawings only, no photos. Heights are the 3D city's estimate (4.5 m ground floor, 3 m each floor above), not a survey.`;
+    lib();
+  }).catch(e => { console.error("facades", e); $("#fxlib").innerHTML = `<p class="hint2">The facades did not load.</p>`; });
 })();
 
 /* Research: the city charts (Bars's energy_extra, certificate figures) */
