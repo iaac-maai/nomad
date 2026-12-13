@@ -5910,8 +5910,8 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
      turn the pages of the library as it is filtered; the cross or Escape closes it and the page is where it was */
   let NOTES = null, PAGES = [], AT = 0, FROM = null, BACK = null, TAB = "drawing";
   const PACK = {}, pack = i => PACK[i] || (PACK[i] = fetch(`facade_photos/img${String(i).padStart(2, "0")}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
-  async function pic(p, i) {                                     /* each pack value = one letter for the type (j jpeg, p png) + base64 */
-    if (!p) return ""; const b = (await pack(i))[p]; return b ? `data:image/${b[0] === "j" ? "jpeg" : "png"};base64,${b.slice(1)}` : ""; }
+  async function pic(p, i) {                                     /* each pack value = one letter for the type (j jpeg, p png, w webp) + base64 */
+    if (!p) return ""; const b = (await pack(i))[p]; return b ? `data:image/${{ j: "jpeg", w: "webp" }[b[0]] || "png"};base64,${b.slice(1)}` : ""; }
   const TABS = [["drawing", "Drawing"], ["draft", "Draft"], ["faces", "Faces"], ["photos", "Photos"], ["methods", "Methods"], ["record", "Record"], ["street", "Street"], ["model", "Model 3D"]];
   async function show(ref, f, ok, name, v) {                     /* the left side: the drawing, or one of the booklet's pictures */
     const box = $("#fxddraw"); box.classList.toggle("pics", TAB !== "drawing");
