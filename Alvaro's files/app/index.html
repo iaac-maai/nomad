@@ -4764,7 +4764,8 @@ function bookBar() {                                            // the bar under
   foot.style.left = (off + 60) + "px"; foot.style.right = (off + tw + 68) + "px";
   foot.classList.toggle("tight", room < 260);                      // narrow screens: only the page number, no document name
   const side = $(".bk-side");                                      // the law column and the book end on the same line
-  if (side) side.style.maxHeight = (getComputedStyle($(".bk")).gridTemplateColumns.split(" ").length > 1) ? fbx.offsetHeight + "px" : "";
+  if (side && fbx.offsetHeight) side.style.maxHeight = (getComputedStyle($(".bk")).gridTemplateColumns.split(" ").length > 1) ? fbx.offsetHeight + "px" : "";
+  if (!bookBar.ro && window.ResizeObserver) (bookBar.ro = new ResizeObserver(() => bookBar())).observe(fbx);   // drawn while hidden (App -> Open the law book): measure again once it shows
 }
 function bookMag(on, e) {                                        // magnifier: a click zooms in where you clicked, a second click goes back
   const st = $("#bkstage"); if (!st) return;
