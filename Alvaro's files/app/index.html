@@ -1072,6 +1072,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp #pout .pdist > li { position: relative } .lp #pout .pdc { position: absolute; top: 10px; right: 10px; z-index: 1; margin: 0; width: 15px; height: 15px; cursor: pointer }
 .lp #pout .pdist > li.off .pd { opacity: .45 } .lp #pout .pdist > li .pdn { padding-right: 20px }
 .sv-map2d .lgplan { display: grid; gap: 2px; min-width: 0 } .sv-map2d .lgplan b { display: flex; flex-wrap: wrap; column-gap: 4px } .sv-map2d .lgplan i { font-style: normal; white-space: nowrap } .sv-map2d .lgplan b { font-weight: 700; color: var(--ink) } .sv-map2d .lgplan > span { font-size: 11px }
+.sv-map2d .lgplan i { width: auto; height: auto; border-radius: 0; display: inline }
 .lp #pout .pnomad { margin: 14px 0 6px; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
 .lp #pout .pmore2 { all: unset; cursor: pointer; font: 700 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--neon); text-decoration: underline; white-space: nowrap }
 .lp #pout .pdh .preset { margin-left: auto; margin-right: 8px }
@@ -1094,6 +1095,12 @@ label:has(> input[type=radio]) { text-transform: capitalize }
 #policy .sunrow input { box-sizing: border-box; width: 100%; height: 36px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 10px; background: rgb(28, 29, 27); color: var(--ink); font: 600 13px var(--body); color-scheme: dark }
 #policy .sunrow input:focus { outline: none; border-color: var(--neon) } #policy #sinfo { margin: 6px 0 0; font-size: 11px }
 #policy .sunrow .stl input { height: 36px; padding: 0; border: 0; background: none; accent-color: var(--neon) } #policy .sunrow .stl b { color: var(--ink); font-weight: 700; letter-spacing: 0 }
+/* The city at its narrowest (Alvaro, 13 Dec): the columns take the width their words need, so nothing touches the next one */
+#policy .pq { grid-template-columns: minmax(0, 1fr) }
+@container (max-width: 345px) {
+  #policy .pq .pq-row, #policy .pq .pq-grid { grid-template-columns: max-content minmax(0, 1fr); gap: 8px 10px } #policy .pq label { gap: 6px; font-size: 12px }
+  #policy .cby { grid-template-columns: 1fr 1.35fr 1.05fr !important; column-gap: 6px !important } #policy .cby label:not(.whtick) { gap: 4px; font-size: 12px } #policy .cby .cbh { font-size: 9px; letter-spacing: .02em }
+}
 #policy .psrc { display: inline-block; margin: 10px 0 0; font-size: 12px; color: var(--ink) }
 /* Your shop holds Your homes (Alvaro, 11 Dec): one tab, the homes part as a sub-block with a small heading and a fold, no box of its own */
 #check #design { margin: 14px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none }
@@ -4735,10 +4742,11 @@ function bookMagAt(e) {
   const x = (e.clientX - st.getBoundingClientRect().left - (st.clientWidth - sp.offsetWidth) / 2) / sp.offsetWidth, y = (e.clientY - st.getBoundingClientRect().top) / sp.offsetHeight;
   sp.style.setProperty("--mx", Math.max(0, Math.min(100, x * 100)) + "%"); sp.style.setProperty("--my", Math.max(0, Math.min(100, y * 100)) + "%");
 }
+function bookUrl(f) { return new URL(BOOKDIR + f, location.href).href; }   // PDF.js fetches on its own, so it needs the full address
 function bookPart(n) { return BK.idx.parts.find(p => n >= p.first_page && n <= p.last_page); }
 function bookDoc(n) { return [...BK.idx.docs].reverse().find(d => n >= d.start); }
 function bookPdf(part) {
-  if (!BK.pdfs[part.file]) BK.pdfs[part.file] = pdfjsLib.getDocument({ url: BOOKDIR + part.file }).promise;
+  if (!BK.pdfs[part.file]) BK.pdfs[part.file] = pdfjsLib.getDocument({ url: bookUrl(part.file) }).promise;
   return BK.pdfs[part.file];
 }
 function bookSpread(n) {                                         // the pages on screen for page n: one on phones, else a two-page spread
@@ -4782,7 +4790,7 @@ async function bookShow() {
   $("#bkprev").disabled = BK.at <= 1; $("#bknext").disabled = pages[pages.length - 1] >= BK.idx.pages || BK.at >= BK.idx.pages;
   const d = BK.at >= BK.idx.docs[0].start ? bookDoc(BK.at) : null, part = bookPart(BK.at);
   $("#bkwhere").textContent = d ? `${d.short} · ${d.title}` : "Cover, how to read this book, index";
-  $("#bkdl").href = BOOKDIR + part.file;
+  $("#bkdl").href = bookUrl(part.file);
   $("#bkdl").setAttribute("download", "NOMAD rulebook - " + (d ? d.short.replace(/[^\w\- ]/g, "") : "index") + ".pdf");
   document.querySelectorAll(".bk-doc").forEach(b => b.classList.toggle("on", !!d && +b.dataset.p === d.start));
   await Promise.all([...sp.querySelectorAll(".bk-pg")].filter(s => s.dataset.p).map(s => bookRender(+s.dataset.p, s)));
