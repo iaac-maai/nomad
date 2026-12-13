@@ -4603,7 +4603,7 @@ function initExtras() {
 
 /* ---------- the rulebook flipbook: the compiled official PDFs (4_laws_and_rules/code/compile_rulebook.py), shown with PDF.js ---------- */
 const BOOKDIR = BASE + "../4_laws_and_rules/output/rulebook/";   // the one copy of the law book
-const BK = { idx: null, anchors: null, pdfs: {}, at: 1, hl: null, busy: false };
+const BK = { idx: null, anchors: null, pdfs: {}, bytes: {}, blobs: {}, at: 1, hl: null, busy: false };
 // a rule card's title -> where that rule is written (results/rulebook/anchors.json keys)
 const CARD_ANCHORS = { "Zoning": ["zoning"], "Clear height": ["height", "height_rule"], "Height, wet rooms": ["height_rule"],
   "Façade with windows": ["useful_bcn", "facade"], "Façade": ["facade"], "Number of flats": ["density"], "Useful area": ["useful", "useful_bcn"],
@@ -4746,8 +4746,16 @@ function bookMagAt(e) {
 function bookUrl(f) { return new URL(BOOKDIR + f, location.href).href; }   // PDF.js fetches on its own, so it needs the full address
 function bookPart(n) { return BK.idx.parts.find(p => n >= p.first_page && n <= p.last_page); }
 function bookDoc(n) { return [...BK.idx.docs].reverse().find(d => n >= d.start); }
+const bookPacked = part => /\.json$/.test(part.file);   // the published site keeps each PDF as base64 text in a .json (the host takes no .pdf files); locally it is the PDF itself
+function bookBytes(part) {
+  if (!BK.bytes[part.file]) BK.bytes[part.file] = fetch(bookUrl(part.file)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(t => {
+    const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; });
+  return BK.bytes[part.file];
+}
 function bookPdf(part) {
-  if (!BK.pdfs[part.file]) BK.pdfs[part.file] = pdfjsLib.getDocument({ url: bookUrl(part.file) }).promise;
+  if (!BK.pdfs[part.file]) BK.pdfs[part.file] = bookPacked(part)
+    ? bookBytes(part).then(b => pdfjsLib.getDocument({ data: b.slice() }).promise)   // PDF.js takes over the buffer it gets: give it a copy, keep the bytes for the download button
+    : pdfjsLib.getDocument({ url: bookUrl(part.file) }).promise;
   return BK.pdfs[part.file];
 }
 function bookSpread(n) {                                         // the pages on screen for page n: one on phones, else a two-page spread
@@ -4791,7 +4799,8 @@ async function bookShow() {
   $("#bkprev").disabled = BK.at <= 1; $("#bknext").disabled = pages[pages.length - 1] >= BK.idx.pages || BK.at >= BK.idx.pages;
   const d = BK.at >= BK.idx.docs[0].start ? bookDoc(BK.at) : null, part = bookPart(BK.at);
   $("#bkwhere").textContent = d ? `${d.short} · ${d.title}` : "Cover, how to read this book, index";
-  $("#bkdl").href = bookUrl(part.file);
+  if (!bookPacked(part)) $("#bkdl").href = bookUrl(part.file);
+  else { $("#bkdl").href = BK.blobs[part.file] || "#"; if (!BK.blobs[part.file]) bookBytes(part).then(b => { BK.blobs[part.file] = URL.createObjectURL(new Blob([b], { type: "application/pdf" })); if (bookPart(BK.at) === part) $("#bkdl").href = BK.blobs[part.file]; }).catch(() => {}); }
   $("#bkdl").setAttribute("download", "NOMAD rulebook - " + (d ? d.short.replace(/[^\w\- ]/g, "") : "index") + ".pdf");
   document.querySelectorAll(".bk-doc").forEach(b => b.classList.toggle("on", !!d && +b.dataset.p === d.start));
   await Promise.all([...sp.querySelectorAll(".bk-pg")].filter(s => s.dataset.p).map(s => bookRender(+s.dataset.p, s)));
