@@ -270,6 +270,12 @@ def site():
         files[f"{BOOK}/{q['file']}"] = OUT / BOOK / q["file"]
     (OUT / BOOK / "index.json").write_text(json.dumps(packed, ensure_ascii=False, indent=1), encoding="utf-8")
     files[f"{BOOK}/index.json"] = OUT / BOOK / "index.json"                                       # the site's copy names the .json parts
+    photos = sorted((AL / "app" / "facade_photos").glob("img*.json"))   # the facade pop-up's Street View + Catastro pictures:
+    if len(photos) == 16:                                                 # local packs, never in git, published with the site
+        for f in photos:
+            files[f"app/facade_photos/{f.name}"] = f
+    else:
+        print(f"facade pictures: {len(photos)} of 16 packs in Alvaro's files/app/facade_photos/: the pop-up shows drawings only")
     if len(files) > MAX_FILES:
         sys.exit(f"{len(files)} files: the published site holds at most {MAX_FILES}")
     for served, src in files.items():
