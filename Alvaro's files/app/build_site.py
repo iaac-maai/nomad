@@ -26,8 +26,10 @@ Alvaro runs `sync`, checks the app, and commits the copies. Only files tracked i
 Copied from Bhavini's files/ (same paths inside Alvaro's files/, never edited by hand: `sync` overwrites them):
   app/data/**  app/py/**  app/img/**  app/models/**  app/code/nomad_web.py
   the Python engine's modules (the list in app/py/worker.js), 7_floor_plans/output/library/*.json,
-  7_floor_plans/output/generation/room_programs.json, 4_laws_and_rules/input/plain_words.json,
-  4_laws_and_rules/output/rulebook/index.json + anchors.json
+  7_floor_plans/output/generation/room_programs.json, 4_laws_and_rules/input/plain_words.json
+The law book, from Bars's files/app/rulebook/ (built by Bars's 4_laws_and_rules/code/get_rulebook.py; the three belong together):
+  index.json + anchors.json -> 4_laws_and_rules/output/rulebook/ (in git)
+  parts/00.pdf ... -> 4_laws_and_rules/output/rulebook/parts/ (never in git: `site` adds them in their own step, and stops if any is missing)
 Alvaro's own files in app/data/ (green.json, green_parks.json, prices.json, districts.json, green_city/) are never overwritten.
 Made from Bars's files/ (Alvaro, 9 Dec 2026): app/data/sustainability.json, the columns the Sustainability, Noise and Cost
 circles read, cut from Bars's 10_sustainability/output/sustainability.json and 12_housing/output/housing.json (one row per
@@ -51,6 +53,9 @@ BH = ROOT / "Bhavini's files"
 OUT = APP / "site"
 MINE = {"data/green.json", "data/green_parks.json", "data/prices.json", "data/districts.json", "data/sustainability.json"}
 BA = ROOT / "Bars's files"
+BOOK_SRC = BA / "app" / "rulebook"                      # Bars's law book: index.json + anchors.json (git) and parts/*.pdf (local)
+BOOK = "4_laws_and_rules/output/rulebook"               # where the app reads it (BOOKDIR in index.html), inside Alvaro's folder
+MAX_FILES = 512                                         # the published site holds at most 512 files
 GROUP_M = 50.0                                          # m: 'keep a shop' premises this close form one group
 
 
@@ -70,8 +75,7 @@ def bhavini_files():
     worker = (BH / "app" / "py" / "worker.js").read_text(encoding="utf-8")
     mods = dict(re.findall(r"(\w+):\s*\"([\w/]+)\"", worker.split("const MODULES", 1)[1].split("};", 1)[0]))
     rels += [f"{d}/{m}.py" for m, d in mods.items()] + re.findall(r'get\("([\w/.]+\.json)"\)', worker)
-    rels += ["4_laws_and_rules/input/plain_words.json", "7_floor_plans/output/generation/room_programs.json",
-             "4_laws_and_rules/output/rulebook/index.json", "4_laws_and_rules/output/rulebook/anchors.json"]
+    rels += ["4_laws_and_rules/input/plain_words.json", "7_floor_plans/output/generation/room_programs.json"]
     for rel in rels:
         if not tracked(BH / rel):
             sys.exit(f"not in git: Bhavini's files/{rel}")
@@ -183,6 +187,30 @@ def bars_sustainability():
     return len(rows)
 
 
+def book_parts(index):
+    """The law book's PDFs named in an index.json, as paths relative to the book folder (parts/00.pdf ...)."""
+    return [p["file"] for p in index["parts"]]
+
+
+def sync_book():
+    """Bars's law book into Alvaro's folder: index.json + anchors.json (commit them) and the PDFs (git-ignored)."""
+    for name in ("index.json", "anchors.json"):
+        if not tracked(BOOK_SRC / name):
+            sys.exit(f"not in git: Bars's files/app/rulebook/{name}")
+    index = json.loads((BOOK_SRC / "index.json").read_text(encoding="utf-8"))
+    missing = [f for f in book_parts(index) if not (BOOK_SRC / f).exists()]
+    if missing:
+        sys.exit(f"law book: {len(missing)} PDFs missing in Bars's files/app/rulebook/ ({', '.join(missing[:3])} ...); "
+                 "build them first: python \"Bars's files/4_laws_and_rules/code/get_rulebook.py\"")
+    changed = 0
+    for f in ["index.json", "anchors.json"] + book_parts(index):
+        src, dst = BOOK_SRC / f, AL / BOOK / f
+        if not dst.exists() or dst.read_bytes() != src.read_bytes():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst); changed += 1
+    return len(book_parts(index)), changed
+
+
 def sync():
     """Copy the teammates' files into Alvaro's folder, then Alvaro's compile rules."""
     rels = bhavini_files()
@@ -202,6 +230,8 @@ def sync():
     for r in prem["rows"]:
         ans[r[prem["cols"].index("ans")]] += 1
     print(f"{len(rels)} files from Bhavini's folder, {changed} new or changed")
+    parts, book_changed = sync_book()
+    print(f"law book from Bars's folder: index.json, anchors.json and {parts} PDFs, {book_changed} new or changed")
     print(f"sustainability.json: {bars_sustainability()} empty shops from Bars's sustainability and housing files")
     print("keep a shop, one per group within 50 m:", json.dumps(counts, ensure_ascii=False))
     print("answers now:", json.dumps(dict(ans), ensure_ascii=False))
@@ -220,7 +250,7 @@ def site():
     page = page.replace(old, 'const BASE = "app/";').replace('src="img/', 'src="app/img/')   # pictures written in the page
     (OUT / "index.html").write_text(page, encoding="utf-8", newline="")
     files["index.html"] = OUT / "index.html"
-    rels = bhavini_files()
+    rels = bhavini_files() + [f"{BOOK}/index.json", f"{BOOK}/anchors.json"]
     own = sorted(f.relative_to(AL).as_posix() for f in tracked(APP / "data"))   # Alvaro's own data (green, prices, green_city/...)
     rels = rels + [r for r in own if r not in set(rels)]
     for rel in rels:
@@ -228,6 +258,14 @@ def site():
         if not tracked(src):
             sys.exit(f"not in git yet: Alvaro's files/{rel} (run sync, then commit)")
         files[rel] = src
+    index = json.loads((AL / BOOK / "index.json").read_text(encoding="utf-8"))   # the law book's PDFs: local copies, never in git
+    missing = [f for f in book_parts(index) if not (AL / BOOK / f).exists()]
+    if missing:
+        sys.exit(f"law book: {len(missing)} PDFs missing in Alvaro's files/{BOOK}/ ({', '.join(missing[:3])} ...): run sync")
+    for f in book_parts(index):
+        files[f"{BOOK}/{f}"] = AL / BOOK / f
+    if len(files) > MAX_FILES:
+        sys.exit(f"{len(files)} files: the published site holds at most {MAX_FILES}")
     for served, src in files.items():
         dst = OUT / served
         if dst != src:

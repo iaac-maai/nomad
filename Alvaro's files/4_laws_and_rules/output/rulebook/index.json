@@ -1,7 +1,6 @@
 {
  "title": "NOMAD rulebook",
- "as_of": "2026-11-09",
- "pages": 1408,
+ "pages": 1400,
  "levels": [
   {
    "id": "national",
@@ -33,7 +32,9 @@
    "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1999-21567",
    "scan": false,
    "pages": 23,
-   "start": 6
+   "start": 6,
+   "version_date": "2022-06-15",
+   "version_basis": "Última modificación of the consolidated text (BOE)"
   },
   {
    "level": "national",
@@ -43,7 +44,9 @@
    "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-5515",
    "scan": false,
    "pages": 26,
-   "start": 29
+   "start": 29,
+   "version_date": "2022-06-15",
+   "version_basis": "Última modificación of the consolidated text (BOE)"
   },
   {
    "level": "national",
@@ -53,7 +56,9 @@
    "url": "https://www.codigotecnico.org/pdf/Documentos/SUA/DBSUA.pdf",
    "scan": false,
    "pages": 47,
-   "start": 55
+   "start": 55,
+   "version_date": "2026-08-06",
+   "version_basis": "server date of the file (Last-Modified)"
   },
   {
    "level": "national",
@@ -63,7 +68,9 @@
    "url": "https://www.codigotecnico.org/pdf/Documentos/HS/DBHS.pdf",
    "scan": false,
    "pages": 184,
-   "start": 102
+   "start": 102,
+   "version_date": "2026-08-06",
+   "version_basis": "server date of the file (Last-Modified)"
   },
   {
    "level": "national",
@@ -73,7 +80,9 @@
    "url": "https://www.codigotecnico.org/pdf/Documentos/SI/DBSI.pdf",
    "scan": false,
    "pages": 92,
-   "start": 286
+   "start": 286,
+   "version_date": "2026-08-06",
+   "version_basis": "server date of the file (Last-Modified)"
   },
   {
    "level": "national",
@@ -83,7 +92,9 @@
    "url": "https://www.codigotecnico.org/pdf/Documentos/HR/DBHR.pdf",
    "scan": false,
    "pages": 80,
-   "start": 378
+   "start": 378,
+   "version_date": "2026-08-06",
+   "version_basis": "server date of the file (Last-Modified)"
   },
   {
    "level": "national",
@@ -93,7 +104,9 @@
    "url": "https://www.codigotecnico.org/pdf/Documentos/HE/DBHE.pdf",
    "scan": false,
    "pages": 56,
-   "start": 458
+   "start": 458,
+   "version_date": "2026-08-06",
+   "version_basis": "server date of the file (Last-Modified)"
   },
   {
    "level": "national",
@@ -103,7 +116,9 @@
    "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11723",
    "scan": false,
    "pages": 56,
-   "start": 514
+   "start": 514,
+   "version_date": "2023-05-25",
+   "version_basis": "Última modificación of the consolidated text (BOE)"
   },
   {
    "level": "national",
@@ -113,7 +128,9 @@
    "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2023-12203",
    "scan": false,
    "pages": 54,
-   "start": 570
+   "start": 570,
+   "version_date": "2026-10-07",
+   "version_basis": "Última modificación of the consolidated text (BOE)"
   },
   {
    "level": "national",
@@ -123,7 +140,9 @@
    "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1960-10906",
    "scan": false,
    "pages": 20,
-   "start": 624
+   "start": 624,
+   "version_date": "2026-10-03",
+   "version_basis": "Última modificación of the consolidated text (BOE)"
   },
   {
    "level": "catalonia",
@@ -133,7 +152,9 @@
    "url": "https://portaljuridic.gencat.cat/eli/es-ct/d/2012/10/30/141",
    "scan": false,
    "pages": 25,
-   "start": 645
+   "start": 645,
+   "version_date": "2020-12-12",
+   "version_basis": "Vigència of the consolidated text (Portal Jurídic)"
   },
   {
    "level": "catalonia",
@@ -143,7 +164,9 @@
    "url": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Cedules-habitabilitat/Circulars-informatives/CIRCULAR-NUM.-10-2025.pdf",
    "scan": false,
    "pages": 2,
-   "start": 670
+   "start": 670,
+   "version_date": "2025-04-11",
+   "version_basis": "date of the digital signature"
   },
   {
    "level": "catalonia",
@@ -153,7 +176,9 @@
    "url": "https://habitatge.gencat.cat/web/.content/home/ambits_dactuacio/Cedules-habitabilitat/Circulars-informatives/Circular_informativa_8.pdf",
    "scan": false,
    "pages": 6,
-   "start": 672
+   "start": 672,
+   "version_date": "2021-05-03",
+   "version_basis": "date of the digital signature"
   },
   {
    "level": "catalonia",
@@ -162,8 +187,10 @@
    "plain": "The Catalan Right to Housing Act: quality of dwellings, empty homes, social housing.",
    "url": "https://portaljuridic.gencat.cat/eli/es-ct/l/2007/12/28/18",
    "scan": false,
-   "pages": 135,
-   "start": 678
+   "pages": 136,
+   "start": 678,
+   "version_date": "2026-11-10",
+   "version_basis": "Vigència of the consolidated text (Portal Jurídic)"
   },
   {
    "level": "catalonia",
@@ -173,7 +200,9 @@
    "url": "https://portaljuridic.gencat.cat/eli/es-ct/dl/2020/12/09/50",
    "scan": false,
    "pages": 11,
-   "start": 813
+   "start": 814,
+   "version_date": "2022-11-01",
+   "version_basis": "Vigència of the consolidated text (Portal Jurídic)"
   },
   {
    "level": "catalonia",
@@ -183,7 +212,9 @@
    "url": "https://portaljuridic.gencat.cat/eli/es-ct/dlg/2010/08/03/1",
    "scan": false,
    "pages": 203,
-   "start": 824
+   "start": 825,
+   "version_date": "2026-10-03",
+   "version_basis": "Vigència of the consolidated text (Portal Jurídic)"
   },
   {
    "level": "pgm",
@@ -193,7 +224,9 @@
    "url": "https://planejamenturbanisme.territori.gencat.cat/rpucportal/#/consulta/detallExpedient/96749",
    "scan": true,
    "pages": 11,
-   "start": 1028
+   "start": 1029,
+   "version_date": null,
+   "version_basis": "RPUC document 124324 (the scan carries no date)"
   },
   {
    "level": "pgm",
@@ -203,7 +236,9 @@
    "url": "https://planejamenturbanisme.territori.gencat.cat/rpucportal/#/consulta/detallExpedient/215050",
    "scan": true,
    "pages": 25,
-   "start": 1039
+   "start": 1040,
+   "version_date": null,
+   "version_basis": "RPUC document 126035 (the scan carries no date)"
   },
   {
    "level": "pgm",
@@ -213,7 +248,9 @@
    "url": "https://planejamenturbanisme.territori.gencat.cat/rpucportal/#/consulta/detallExpedient/283290",
    "scan": true,
    "pages": 210,
-   "start": 1064
+   "start": 1065,
+   "version_date": null,
+   "version_basis": "RPUC document 530003 (the scan carries no date)"
   },
   {
    "level": "pgm",
@@ -223,7 +260,9 @@
    "url": "https://planejamenturbanisme.territori.gencat.cat/rpucportal/#/consulta/detallExpedient/283290",
    "scan": false,
    "pages": 2,
-   "start": 1274
+   "start": 1275,
+   "version_date": null,
+   "version_basis": "RPUC document 530002 (the scan carries no date)"
   },
   {
    "level": "pgm",
@@ -233,7 +272,9 @@
    "url": "https://www.amb.cat/web/territori/gestio-i-organitzacio/numamb",
    "scan": false,
    "pages": 105,
-   "start": 1276
+   "start": 1277,
+   "version_date": "2024-09-09",
+   "version_basis": "server date of the file (Last-Modified)"
   },
   {
    "level": "pgm",
@@ -243,7 +284,9 @@
    "url": "https://www.amb.cat/web/territori/gestio-i-organitzacio/numamb",
    "scan": false,
    "pages": 18,
-   "start": 1381
+   "start": 1382,
+   "version_date": "2024-09-09",
+   "version_basis": "server date of the file (Last-Modified)"
   },
   {
    "level": "barcelona",
@@ -251,10 +294,13 @@
    "title": "Informació bàsica per a consultes sobre canvi d'ús de locals a habitatge (Ajuntament de Barcelona, 2025)",
    "plain": "The city's guide: every rule it checks before a shop can become a home (guidance, not a law).",
    "url": "https://ajuntament.barcelona.cat/urbanisme-accio-climatica-mobilitat-pla-barris-serveis-urbans/sites/default/files/2025-03/InforUrb_Canvi-us-habitatge.pdf",
-   "link_only": true,
    "scan": false,
-   "pages": 9,
-   "start": 1400
+   "pages": 0,
+   "start": 1400,
+   "link": "https://ajuntament.barcelona.cat/urbanisme-accio-climatica-mobilitat-pla-barris-serveis-urbans/sites/default/files/2025-03/InforUrb_Canvi-us-habitatge.pdf",
+   "why": "the Ajuntament's guide states no reuse terms; read it on the Ajuntament's site",
+   "version_date": "2025-03",
+   "version_basis": "month in the Ajuntament's URL"
   }
  ],
  "parts": [
@@ -272,7 +318,7 @@
    "file": "parts/01.pdf",
    "first_page": 5,
    "last_page": 28,
-   "mb": 0.27
+   "mb": 0.21
   },
   {
    "level": "national",
@@ -375,96 +421,97 @@
    "doc": "Llei 18/2007",
    "file": "parts/14.pdf",
    "first_page": 678,
-   "last_page": 812,
+   "last_page": 813,
    "mb": 0.53
   },
   {
    "level": "catalonia",
    "doc": "DL 50/2020",
    "file": "parts/15.pdf",
-   "first_page": 813,
-   "last_page": 823,
+   "first_page": 814,
+   "last_page": 824,
    "mb": 0.1
   },
   {
    "level": "catalonia",
    "doc": "TRLU",
    "file": "parts/16.pdf",
-   "first_page": 824,
-   "last_page": 1026,
+   "first_page": 825,
+   "last_page": 1027,
    "mb": 0.75
   },
   {
    "level": "pgm",
    "doc": "MPGM 1999 art. 225",
    "file": "parts/17.pdf",
-   "first_page": 1027,
-   "last_page": 1038,
-   "mb": 0.85
+   "first_page": 1028,
+   "last_page": 1039,
+   "mb": 0.74
   },
   {
    "level": "pgm",
    "doc": "MPGM 2004",
    "file": "parts/18.pdf",
-   "first_page": 1039,
-   "last_page": 1063,
-   "mb": 1.89
+   "first_page": 1040,
+   "last_page": 1064,
+   "mb": 1.61
   },
   {
    "level": "pgm",
    "doc": "MPGM B1600",
    "file": "parts/19.pdf",
-   "first_page": 1064,
-   "last_page": 1133,
-   "mb": 10.34
+   "first_page": 1065,
+   "last_page": 1134,
+   "mb": 8.96
   },
   {
    "level": "pgm",
    "doc": "MPGM B1600",
    "file": "parts/20.pdf",
-   "first_page": 1134,
-   "last_page": 1203,
-   "mb": 8.29
+   "first_page": 1135,
+   "last_page": 1204,
+   "mb": 7.13
   },
   {
    "level": "pgm",
    "doc": "MPGM B1600",
    "file": "parts/21.pdf",
-   "first_page": 1204,
-   "last_page": 1273,
-   "mb": 8.23
+   "first_page": 1205,
+   "last_page": 1274,
+   "mb": 6.98
   },
   {
    "level": "pgm",
    "doc": "B1600 ruling",
    "file": "parts/22.pdf",
-   "first_page": 1274,
-   "last_page": 1275,
+   "first_page": 1275,
+   "last_page": 1276,
    "mb": 0.13
   },
   {
    "level": "pgm",
    "doc": "OME",
    "file": "parts/23.pdf",
-   "first_page": 1276,
-   "last_page": 1380,
+   "first_page": 1277,
+   "last_page": 1381,
    "mb": 7.86
   },
   {
    "level": "pgm",
    "doc": "OM rehabilitació",
    "file": "parts/24.pdf",
-   "first_page": 1381,
-   "last_page": 1398,
+   "first_page": 1382,
+   "last_page": 1399,
    "mb": 4.73
   },
   {
    "level": "barcelona",
    "doc": "Guia canvi d'ús",
    "file": "parts/25.pdf",
-   "first_page": 1399,
-   "last_page": 1408,
-   "mb": 0.54
+   "first_page": 1400,
+   "last_page": 1400,
+   "mb": 0.0
   }
- ]
+ ],
+ "as_of": "2026-12-02"
 }
