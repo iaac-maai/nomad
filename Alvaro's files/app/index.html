@@ -1356,7 +1356,7 @@ label:has(> input[type=checkbox]) { text-transform: capitalize }
 
 /* ===== the zoning label: white text on black, a thin yellow line ===== */
 .zl { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #0b0b0b; border: 1px solid var(--neon); color: #fff; font: 600 12px/1.35 var(--mono); letter-spacing: .02em; max-width: 100%; white-space: normal }
-.zl b { font-weight: 700; color: #fff }
+.zl b { font-weight: 700; color: #fff } .zl b.c-none { color: #B7B9BC }
 .answer .zl { font-size: 13px }
 .rpwhere .zl { justify-self: start; margin-top: 4px }
 
@@ -2177,17 +2177,17 @@ const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).
 const norm = s => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
 const WORD = { YES: "Zoning allows it; other checks not done yet", CHECK: "Maybe: the local plan decides", NO: "Homes not allowed" };   // changed by applyLang
 /* the zoning label (1 Dec 2026): "Zoning: Allowed; Checks: Pending". Zoning from the zone's answer; Checks from NOMAD's answer for the
-   shop (candidate = passed; not liveable, shown as "Keep as a shop" = failed; not modelled yet, warehouses and offices = pending) */
+   shop (candidate = passed; not liveable, shown as "Keep as a shop" = no home found, in grey; not modelled yet, warehouses and offices = pending) */
 const ZL = {
-  en: { z: "Zoning", c: "Checks", YES: "Allowed", CHECK: "Plan decides", NO: "Not allowed", pass: "Passed", fail: "Failed", wait: "Pending" },
-  ca: { z: "Zonificació", c: "Comprovacions", YES: "Permesa", CHECK: "Decideix el pla", NO: "No permesa", pass: "Superades", fail: "No superades", wait: "Pendents" },
-  es: { z: "Zonificación", c: "Comprobaciones", YES: "Permitida", CHECK: "Decide el plan", NO: "No permitida", pass: "Superadas", fail: "No superadas", wait: "Pendientes" } };
+  en: { z: "Zoning", c: "Checks", YES: "Allowed", CHECK: "Plan decides", NO: "Not allowed", pass: "Passed", none: "No home found", wait: "Pending" },
+  ca: { z: "Zonificació", c: "Comprovacions", YES: "Permesa", CHECK: "Decideix el pla", NO: "No permesa", pass: "Superades", none: "no s'ha trobat cap habitatge", wait: "Pendents" },
+  es: { z: "Zonificación", c: "Comprobaciones", YES: "Permitida", CHECK: "Decide el plan", NO: "No permitida", pass: "Superadas", none: "no se ha encontrado ninguna vivienda", wait: "Pendientes" } };
 function zoneLabel(r, short) {                                  // short: zoning only (the checks are chips in Your shop, 9 Dec)
   if (!r || !r.housing) return "";
   const L = ZL[typeof LANG !== "undefined" && ZL[LANG] ? LANG : "en"], a = r.ans || "not modelled";
   if (short) return `<span class="zl" title="${esc(WORD[r.housing] || "")}">${L.z}: <b class="z-${r.housing}">${L[r.housing]}</b></span>`;
-  const chk = r.housing === "NO" ? "—" : a === "candidate" ? L.pass : a === "not liveable" ? L.fail : L.wait;
-  const st = r.housing === "NO" ? "no" : chk === L.pass ? "ok" : chk === L.fail ? "no" : "wait";
+  const chk = r.housing === "NO" ? "—" : a === "candidate" ? L.pass : a === "not liveable" ? L.none : L.wait;
+  const st = r.housing === "NO" ? "no" : chk === L.pass ? "ok" : chk === L.none ? "none" : "wait";
   return `<span class="zl" title="${esc(WORD[r.housing] || "")}">${L.z}: <b class="z-${r.housing}">${L[r.housing]}</b>; ${L.c}: <b class="c-${st}">${chk}</b></span>`;
 }
 let D, P, B, DL = null;
