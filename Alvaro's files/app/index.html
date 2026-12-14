@@ -1414,6 +1414,9 @@ body:has(.app[data-stage="homes"]) .lp .back-map { display: inline-flex }
 /* ===== the counts box: one line per label, the same height for every colour choice ===== */
 .sv-map2d .lgbox .lgt { height: 56px; align-content: center; max-width: none }
 .sv-map2d .lgbox .lgt span { white-space: nowrap }
+/* 14 Dec: what "Keep as a shop" means, under the counts; it takes the counts' width, never widens the box */
+.sv-map2d .lgbox .lgkeep { width: 0; min-width: 100%; box-sizing: border-box; margin: 0; padding: 7px 14px 9px; border-top: 1px solid var(--line); font: 400 11px/1.4 var(--body); letter-spacing: 0; text-transform: none; color: var(--slate) }
+.lgkeep b { font-weight: 600 }
 
 /* ===== video 1 Dec 22:26: right panel order follows the left panel; 'Your homes' = 3D, options, other plans, checks, compare,
    with 'Selected' alone in the right panel; dark text on every yellow background ===== */
@@ -1995,7 +1998,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <tr><td>Barcelona</td><td>Changes of use shop → home granted, 2020-2025</td><td>about 480 (and about 250 office → home)</td><td>Metrópoli Abierta / El Español, from the city's works permits, 7 Jul 2026 · <a href="https://metropoliabierta.elespanol.com/economia/20260707/conversion-locales-oficinas-viviendas-desploma-barcelona-cae-anos/1003742777380_0.html" target="_blank" rel="noopener">secondary</a></td></tr>
       <tr><td>Barcelona</td><td>Legal shop → home conversions in 2025</td><td>68</td><td>Diari de Catalunya · <a href="https://diaricatalunya.cat/en/barcelones/general/converting-commercial-spaces-into-housing-in-barcelona-a-legal-guide" target="_blank" rel="noopener">secondary</a></td></tr>
       <tr><td>Madrid</td><td>Premises turned into homes and/or tourist flats, 2015-2024</td><td>3,306 (both uses counted together)</td><td>El Diario de Madrid quoting the Ayuntamiento, 15 Oct 2026 · <a href="https://www.eldiariodemadrid.es/articulo/vivienda/tienda-vivienda-cambio-uso-miles-locales-transforma-mercado-inmobiliario-madrid/20261015102836144217.html" target="_blank" rel="noopener">secondary</a></td></tr>
-      <tr><td>Madrid</td><td>Plan RESIDE: conversions limited on commercial streets to protect local shops (NOMAD's "keep it a shop")</td><td>policy</td><td>idealista · <a href="https://www.idealista.com/news/inmobiliario/vivienda/2024/07/23/818705-madrid-prohibira-la-transformacion-de-locales-comerciales-en-vivienda-turistica" target="_blank" rel="noopener">secondary</a></td></tr>
+      <tr><td>Madrid</td><td>Plan RESIDE: conversions limited on commercial streets to protect local shops. NOMAD tried a similar retail-protection rule and no longer uses it, because it did not work well. Its class "<span data-t="keep_l">Keep as a shop</span>" means something else: <span data-t="keep_w">NOMAD could not fit a home that passes its checks here (size, façade, windows, room layout), so it should stay a shop. This is an estimate from Catastro data, not from a real floor plan.</span></td><td>policy</td><td>idealista · <a href="https://www.idealista.com/news/inmobiliario/vivienda/2024/07/23/818705-madrid-prohibira-la-transformacion-de-locales-comerciales-en-vivienda-turistica" target="_blank" rel="noopener">secondary</a></td></tr>
       <tr><td>Paris</td><td>Homes created by change of use, mostly offices</td><td>about 900 a year authorised since 2013</td><td>APUR, the Paris urban planning agency · <a href="https://www.apur.org/en/our-works/conversion-business-and-office-premises-housing-paris-choice-sustainability" target="_blank" rel="noopener">official</a></td></tr>
       <tr><td>England</td><td>Permitted development "Class MA" (commercial → residential): the council checks "adequate natural light in all habitable rooms" (MA.2(f)), as NOMAD checks daylight</td><td>no floor-area cap since March 2024</td><td>SI 2021/428 · <a href="https://www.legislation.gov.uk/uksi/2021/428/article/6/made?view=plain" target="_blank" rel="noopener">official</a></td></tr>
       <tr><td>Barcelona</td><td>APROP temporary homes (recycled containers) for families at risk, in their neighbourhood</td><td>54 homes; Glòries: 42 homes, 26 weeks, €5.77 M</td><td>Ajuntament de Barcelona, Drets Socials · <a href="https://ajuntament.barcelona.cat/dretssocials/es/innovacion-social/aprop" target="_blank" rel="noopener">official</a> · <a href="https://www.barcelona.cat/infobarcelona/ca/tema/habitatge/enllestit-el-segon-bloc-dallotjaments-industrialitzats-aprop-a-les-glories_1239068.html" target="_blank" rel="noopener">official</a></td></tr>
@@ -2174,7 +2177,7 @@ const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).
 const norm = s => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
 const WORD = { YES: "Zoning allows it; other checks not done yet", CHECK: "Maybe: the local plan decides", NO: "Homes not allowed" };   // changed by applyLang
 /* the zoning label (1 Dec 2026): "Zoning: Allowed; Checks: Pending". Zoning from the zone's answer; Checks from NOMAD's answer for the
-   shop (candidate = passed; not liveable or keep it a shop = failed; not modelled yet, warehouses and offices = pending) */
+   shop (candidate = passed; not liveable, shown as "Keep as a shop" = failed; not modelled yet, warehouses and offices = pending) */
 const ZL = {
   en: { z: "Zoning", c: "Checks", YES: "Allowed", CHECK: "Plan decides", NO: "Not allowed", pass: "Passed", fail: "Failed", wait: "Pending" },
   ca: { z: "Zonificació", c: "Comprovacions", YES: "Permesa", CHECK: "Decideix el pla", NO: "No permesa", pass: "Superades", fail: "No superades", wait: "Pendents" },
@@ -2183,7 +2186,7 @@ function zoneLabel(r, short) {                                  // short: zoning
   if (!r || !r.housing) return "";
   const L = ZL[typeof LANG !== "undefined" && ZL[LANG] ? LANG : "en"], a = r.ans || "not modelled";
   if (short) return `<span class="zl" title="${esc(WORD[r.housing] || "")}">${L.z}: <b class="z-${r.housing}">${L[r.housing]}</b></span>`;
-  const chk = r.housing === "NO" ? "—" : a === "candidate" ? L.pass : (a === "not liveable" || a === "keep it a shop") ? L.fail : L.wait;
+  const chk = r.housing === "NO" ? "—" : a === "candidate" ? L.pass : a === "not liveable" ? L.fail : L.wait;
   const st = r.housing === "NO" ? "no" : chk === L.pass ? "ok" : chk === L.fail ? "no" : "wait";
   return `<span class="zl" title="${esc(WORD[r.housing] || "")}">${L.z}: <b class="z-${r.housing}">${L[r.housing]}</b>; ${L.c}: <b class="c-${st}">${chk}</b></span>`;
 }
@@ -2220,20 +2223,17 @@ function attachDaylight() {
   });
 }
 /* the map's answer (avoid.py, same order of reasons), daylight step only, as apply_vsc_to_funnel.py: daylight never removes a
-   shop. A shop that the old "dark" rule removed goes on to "keep it a shop" or "candidate"; a candidate's text
+   shop. A shop that the old "dark" rule removed is a "candidate" if homes fit (no retail rule since 14 Dec 2026); a candidate's text
    ends with its VSC label. Every other answer is premises.json's. */
-function quantile(xs, q) { const s = xs.slice().sort((a, b) => a - b), p = (s.length - 1) * q, i = Math.floor(p); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (p - i); }
 function rescoreAnswers() {
   if (!DL) return;
-  const cut = quantile(P.map(r => +r.shops || 0), 0.10);      // avoid.py: retail within 100 m, lowest 10 % of the city
   P.forEach(r => {
     if (!r.dl) return;
     r.ans0 = r.ans;
     const h = r.homes, day = `daylight: ${dlc(r.dl.cls)[0]}`;
     if (r.housing === "NO") return;                              // not allowed: unchanged
     if (r.ans === "not liveable" && /^dark:/.test(r.awhy || "")) {
-      if (r.shops <= cut) { r.ans = "keep it a shop"; r.awhy = `only ${r.shops} shops within 100 m (lowest 10 % of the city)`; }
-      else if (h > 0) { r.ans = "candidate"; r.awhy = `${h} home${h === 1 ? "" : "s"} fit; ${day}`; }
+      if (h > 0) { r.ans = "candidate"; r.awhy = `${h} home${h === 1 ? "" : "s"} fit; ${day}`; }
     } else if (r.ans === "candidate") r.awhy = (r.awhy || "").replace(/; daylight(:.*| [\d.]+ %)$/, "") + `; ${day}`;
   });
 }
@@ -2297,7 +2297,7 @@ function show(r) {
         ${r.dl ? `<dt>DAYLIGHT</dt><dd>${dlHtml(r.dl)} <span class="meta">(${dlThreshold()}; ${dlClasses()}. ${dlNote()})</span></dd>` : ""}
         ${r.shops != null ? `<dt>STREET LIFE</dt><dd>${r.shops} shops within 100 m <span class="meta">(city median 16)</span></dd>` : ""}
 </dl><div id="facts" class="facts"></div></details>
-    <div class="next">${r.housing === "YES" ? "" :
+    <div class="next">${r.ans === "not liveable" ? `<b>${esc(T("keep_l"))}</b>: ${esc(T("keep_w"))}` : r.housing === "YES" ? "" :
       r.housing === "CHECK" ? "Maybe: this zone's own plan decides. Ask the Ajuntament, or see which homes would fit." :
       "This zone does not take homes. Try another shop."}${others ? ` <span class="meta">${others} more empty premises share this cadastral reference.</span>` : ""}</div>`;
   bldgBox(r.ref ? "" : "This premises has no cadastral reference, so NOMAD has no building to draw.");
@@ -2613,8 +2613,10 @@ let keepView = false;                                            // true while a
 const stayOn = f => { keepView = true; try { f(); } finally { keepView = false; } };
 let sel = null, view = null, layers = { YES: true, CHECK: true, NO: true }, mapMode = "zone";
 // NOMAD's answer for each empty shop (src/check/avoid.py): the first reason that applies
-const ANS = [["candidate", "--m-yes", "candidate: homes fit, daylight not dark"], ["needs check", "--m-check", "estimated shape fits no home: check on a real outline"], ["not liveable", "--m-no", "avoid: not liveable"],
-  ["keep it a shop", "--m-blue", "avoid: keep it a shop"], ["not allowed", "--m-slate", "avoid: zone does not allow it"], ["not modelled", "--m-yes", "not modelled yet: green ring, no fill"]];
+const ANS = [["candidate", "--m-yes", "candidate: homes fit, daylight not dark"], ["needs check", "--m-check", "estimated shape fits no home: check on a real outline"], ["not liveable", "--m-no", "keep as a shop: no home passes NOMAD's checks"],
+  ["not allowed", "--m-slate", "avoid: zone does not allow it"], ["not modelled", "--m-yes", "not modelled yet: green ring, no fill"]];
+/* 14 Dec 2026: the answer "not liveable" (its key in the data) is shown as "Keep as a shop": no home passes NOMAD's checks there. It is
+   not the old retail rule "keep it a shop" (few shops nearby), which NOMAD no longer uses. Label and sentence: I18N keep_l, keep_w */
 const ansLayers = Object.fromEntries(ANS.map(([k]) => [k, true]));
 /* display only (Alvaro, 3 Dec): a 'not modelled' shop with Bhavini's estimate (premises.json hest > 0, rule in erule) shows as
    'Likely candidate (estimated shape)', counted apart from the real candidates; premises.json's answer is not changed */
@@ -2625,7 +2627,7 @@ const isEstNo = r => (r.ans || "not modelled") === "not modelled" && r.hest != n
 const ansKey = r => isEst(r) ? "candidate" : isEstNo(r) ? "needs check" : (r.ans || "not modelled");
 /* the note under the counts was removed (Alvaro, 3 Dec): the tiles and the shop card say what each group means */
 const ansName = r => isEst(r) ? ({ ca: "candidata (forma estimada)", es: "candidata (forma estimada)" }[typeof LANG !== "undefined" && LANG] || "candidate (estimated shape)")
-  : isEstNo(r) ? ({ ca: "cal revisar (la forma estimada no hi cap cap habitatge)", es: "revisar (en la forma estimada no cabe ninguna vivienda)" }[typeof LANG !== "undefined" && LANG] || "needs check (the estimated shape fits no home)") : r.ans;
+  : isEstNo(r) ? ({ ca: "cal revisar (la forma estimada no hi cap cap habitatge)", es: "revisar (en la forma estimada no cabe ninguna vivienda)" }[typeof LANG !== "undefined" && LANG] || "needs check (the estimated shape fits no home)") : r.ans === "not liveable" ? T("keep_l") : r.ans;
 const typoLayers = {}; let lastMM = "zone";
 const typoKey = r => { const t = TYPO_OF(r.key); return String(t < 0 ? 10 : t); };
 const greenLayers = {};
@@ -2694,9 +2696,9 @@ function drawLegend() {                                         // the box at th
   const tile = (attrs, on, col, n, label) => `<button type="button" class="lgt" ${attrs} aria-pressed="${on}"><b class="num" style="color:${col}">${n}</b><span><i style="background:${col}"></i>${label}</span></button>`;
   const ZC = k => `var(--m-${k === "YES" ? "yes" : k === "CHECK" ? "check" : "no"})`;
   const SL = {                                                    // short labels: one line each (Alvaro, 1 Dec 2026)
-    en: { YES: "Admitted", CHECK: "Check", NO: "Not admitted", candidate: "Candidate", estimated: "Likely candidate (estimated shape)", "not liveable": "Not liveable", "needs check": "Needs check", "keep it a shop": "Keep a shop", "not allowed": "Zone says no", "not modelled": "Not modelled" },
-    ca: { YES: "Admesa", CHECK: "Revisar", NO: "No admesa", candidate: "Candidata", estimated: "Candidata probable (forma estimada)", "not liveable": "No habitable", "needs check": "Cal revisar", "keep it a shop": "Millor botiga", "not allowed": "La zona diu no", "not modelled": "Sense model" },
-    es: { YES: "Admitida", CHECK: "Revisar", NO: "No admitida", candidate: "Candidata", estimated: "Candidata probable (forma estimada)", "not liveable": "No habitable", "needs check": "Revisar", "keep it a shop": "Mejor tienda", "not allowed": "La zona dice no", "not modelled": "Sin modelo" } }[typeof LANG !== "undefined" && LANG] || null;
+    en: { YES: "Admitted", CHECK: "Check", NO: "Not admitted", candidate: "Candidate", estimated: "Likely candidate (estimated shape)", "not liveable": I18N.en.keep_l, "needs check": "Needs check", "not allowed": "Zone says no", "not modelled": "Not modelled" },
+    ca: { YES: "Admesa", CHECK: "Revisar", NO: "No admesa", candidate: "Candidata", estimated: "Candidata probable (forma estimada)", "not liveable": I18N.ca.keep_l, "needs check": "Cal revisar", "not allowed": "La zona diu no", "not modelled": "Sense model" },
+    es: { YES: "Admitida", CHECK: "Revisar", NO: "No admitida", candidate: "Candidata", estimated: "Candidata probable (forma estimada)", "not liveable": I18N.es.keep_l, "needs check": "Revisar", "not allowed": "La zona dice no", "not modelled": "Sin modelo" } }[typeof LANG !== "undefined" && LANG] || null;
   const sl = k => (SL || {})[k] || ({ YES: "Admitted", CHECK: "Check", NO: "Not admitted" }[k] || k);
   if (mapMode === "green") {                                     // step 6: empty shops by green-space grade
     const n = {}; P.forEach(r => { const k = r._g ? r._g[0] : "?"; n[k] = (n[k] || 0) + 1; });
@@ -2732,7 +2734,7 @@ function drawLegend() {                                         // the box at th
   const sub = { en: "of which", ca: "de les quals", es: "de las cuales" }[LG], estW = { en: "estimated", ca: "estimades", es: "estimadas" }[LG];
   lg.innerHTML = `<div class="lgts">${ANS.map(([k, c, l]) => tile(`data-k="${k}"`, ansLayers[k], `var(${c})`, fmt(P.filter(r => ansKey(r) === k).length),
       sl(k)
-)).join("")}</div>`
+)).join("")}</div><p class="lgkeep"><b>${esc(T("keep_l"))}</b>: ${esc(T("keep_w"))}</p>`
 ;
 }
 function initMap() {
@@ -3543,7 +3545,7 @@ async function pickRealShop(r) {
     <div>${fmt(Math.round(area))} m² ground floor · ${s.floors} floors · ${zoneLabel(r)}</div>
     <div class="hint2">${u ? `Shape: this premises' own Catastro unit (${fmt(s.m2)} m²). Its boundary is from the Catastro; columns and services inside are not known.` : cut ? `<b>Shape: assumed (rule ${cut.rule}).</b> ${esc(cut.why)}. The dashed line is the building's whole ground floor. A real plan replaces this.` : `${(unitSkips || {})[`${ref}|${r.x}|${r.y}`] ? `The Catastro has a unit plan of this building (see The building), but NOMAD cannot tell which unit is this premises: ${esc(unitSkips[`${ref}|${r.x}|${r.y}`])}. ` : ""}Shape: the building's whole ground floor, from its footprint. This premises' own boundary, columns, stairs and services are not known. A real plan replaces this.`}</div>
     ${r.dl ? `<div>Daylight: ${dlHtml(r.dl)}<div class="hint2">${dlThreshold()}. ${dlClasses()}. ${dlNote()} From the street width and the building opposite.</div></div>` : ""}
-    ${r.ans ? `<div class="hint2">NOMAD's city answer: <b>${esc(ansName(r))}</b> (${esc(r.awhy)}).</div>` : ""}
+    ${r.ans ? `<div class="hint2">NOMAD's city answer: <b>${esc(ansName(r))}</b> (${esc(r.awhy)}).${r.ans === "not liveable" ? ` ${esc(T("keep_w"))}` : ""}</div>` : ""}
     ${cores.length ? `<div class="hint2"><b>Communal hall and stair: assumed location (rule C).</b> ${cores.map(c => `${esc(c.why)} (${CORE_HIT[c.way] || ""})`).join("; ")}. Drawn hatched grey; NOMAD keeps homes off it and may use it as the flats' way in. The place is usually right, the outline is rough: replace it with a survey or a real plan when available.</div>` : ""}
     <div class="hint2">Conversion rules: ${grupHtml(grup)}</div>
     <div class="hint2">Blue: street façade. Red dot: this premises' door (city census 2024); white dots: other empty premises; grey: active ones; black square: the building's entrance (Catastro address). Height is below in step 2.</div>`,
@@ -3900,7 +3902,7 @@ function policyPlaces() {
   P.forEach(r => {                                                 // empty shops: one per cadastral reference
     const ref = (r.ref || "").slice(0, 14); if (!ref || seen.has(ref)) return; seen.add(ref);
     const h = CITYH[ref + "|shop"], est = !h && +r.hest > 0;            // no real reading: Bhavini's estimate, if any
-    out.push({ kind: "shop", ref, x: r.x, y: r.y, housing: r.housing, homes: h ? h[0] : est ? +r.hest : 0, est, levels: 1, run: !!h || est, avoid: ["not liveable", "keep it a shop", "not allowed"].includes(r.ans) ? r.ans : "",
+    out.push({ kind: "shop", ref, x: r.x, y: r.y, housing: r.housing, homes: h ? h[0] : est ? +r.hest : 0, est, levels: 1, run: !!h || est, avoid: ["not liveable", "not allowed"].includes(r.ans) ? r.ans : "",
                name: `${r.street} ${r.num}`, district: r.district || "", why: r.awhy || "", src: r });
   });
   (WH || []).forEach(r => {
@@ -4001,7 +4003,7 @@ function drawPolicy(keep) {
     <ul class="pdist"${polFold ? " hidden" : ""}>${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li class="${polOffD.has(d) ? "off" : ""}"><input type="checkbox" class="pdc" data-d="${esc(d)}" ${polOffD.has(d) ? "" : "checked"} aria-label="Use ${esc(d)}" title="Use ${esc(d)}"><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
       <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> Homes</span><span class="pdv">${fmt(v.n)} Places</span><span class="pdv">${pickedD[d] ? `<em>${fmt(pickedD[d])} Chosen</em>` : "&nbsp;"}</span>
       <span class="pdb"><i style="width:${(100 * v.homes / maxH).toFixed(1)}%"></i><i class="pk" style="width:${(100 * (pickedD[d] || 0) / maxH).toFixed(1)}%"></i></span></button><div class="pdl" hidden></div></li>`).join("")}</ul>`;
-  if ($("#pavoid")) $("#pavoid").innerHTML = `<p>${Object.entries(avoid).map(([k, n]) => `<b>${fmt(n)}</b> ${esc(k)}`).join(" · ") || "nothing"} · <b>${fmt(dark)}</b> where no legal home fits (too narrow, too deep or too dark).</p>`;
+  if ($("#pavoid")) $("#pavoid").innerHTML = `<p>${Object.entries(avoid).map(([k, n]) => `<b>${fmt(n)}</b> ${k === "not liveable" ? `<span data-t="keep_l">${esc(T("keep_l"))}</span>` : esc(k)}`).join(" · ") || "nothing"} · <b>${fmt(dark)}</b> where no legal home fits (too narrow, too deep or too dark).</p>${avoid["not liveable"] ? `<p class="hint2"><b data-t="keep_l">${esc(T("keep_l"))}</b>: <span data-t="keep_w">${esc(T("keep_w"))}</span></p>` : ""}`;
   const ASSUME = x => x.kind === "shop"                            /* why this number: what NOMAD assumes, short (Alvaro, 11 Dec) */
     ? [x.est ? "Estimated, Not Checked" : "Ground Floor Only", "Shop Treated As Empty", "Fire, Structure, Cost, Owner: Not Checked", "Outline As Per Catastro"]
     : ["Every Floor The Same", "Whole Building Treated As Empty", "Fire, Structure, Cost, Owner: Not Checked", "Floor Count As Per Catastro"];
@@ -4513,7 +4515,8 @@ function drawReal() {
 
 /* ---------- languages: English, Català, Español ---------- */
 const I18N = {
-  en: { nav_flow: "Workflow", g_find: "Find & check", g_design: "Design", g_report: "Report", g_evid: "Evidence", g_rules: "Rules", g_how: "How it works", nav_check: "Check an address", nav_design: "Design homes", nav_saved: "Saved", nav_city: "City in 3D", nav_real: "Real shops",
+  en: { keep_l: "Keep as a shop", keep_w: "NOMAD could not fit a home that passes its checks here (size, façade, windows, room layout), so it should stay a shop. This is an estimate from Catastro data, not from a real floor plan.",
+    nav_flow: "Workflow", g_find: "Find & check", g_design: "Design", g_report: "Report", g_evid: "Evidence", g_rules: "Rules", g_how: "How it works", nav_check: "Check an address", nav_design: "Design homes", nav_saved: "Saved", nav_city: "City in 3D", nav_real: "Real shops",
     or_test: "Or a test shop:", upload_sum: "Or upload a plan drawing of your shop", up_len: "Length of the blue street façade (m)", up_use: "Use this plan", up_draw: "Outline wrong? Draw it", up_drawhint: "Click each corner of the shop. Click the big blue dot to close the outline.",
     up_hint: "NOMAD reads the outline from the dark lines of the drawing (the method that did best on 398 real scans). Click the outline's edges that face the street, then give the length of one of them.",
     res_hint: "The shop as it is and its layouts appear here, one for each circulation strategy that adds homes: flats on both façades, a corridor to the block interior, or small flats filling the shop.",
@@ -4527,7 +4530,8 @@ const I18N = {
     v_cost: "Your cost of the works (€ per m²)", v_margin: "Value minus works", v_note: "2018 asking prices of ground-floor flats within 800 m (idealista18, ODbL). Not today's market: a first order of magnitude.",
     no_saved: "Nothing saved yet. Make layouts for a shop and press “Save this shop”.", compare: "Compare", saved_ok: "Saved.", saved_local: "Saved in this browser only.",
     rep_ok: "Report ready.", rep_no: "This view cannot save files.", del: "Remove" },
-  ca: { nav_flow: "Procés", g_find: "Troba i comprova", g_design: "Disseny", g_report: "Informe", g_evid: "Proves", g_rules: "Normes", g_how: "Com funciona", nav_check: "Consulta una adreça", nav_design: "Dissenya habitatges", nav_saved: "Desats", nav_city: "Ciutat en 3D", nav_real: "Locals reals",
+  ca: { keep_l: "Mantenir com a local", keep_w: "NOMAD no hi ha pogut encaixar cap habitatge que passi les seves comprovacions (mida, façana, finestres, distribució); per això hauria de continuar sent un local. És una estimació a partir de dades del Cadastre, no d'un plànol real.",
+    nav_flow: "Procés", g_find: "Troba i comprova", g_design: "Disseny", g_report: "Informe", g_evid: "Proves", g_rules: "Normes", g_how: "Com funciona", nav_check: "Consulta una adreça", nav_design: "Dissenya habitatges", nav_saved: "Desats", nav_city: "Ciutat en 3D", nav_real: "Locals reals",
     or_test: "O un local de prova:", upload_sum: "O puja un plànol del teu local", up_len: "Longitud de la façana al carrer, en blau (m)", up_use: "Fes servir aquest plànol", up_draw: "Contorn erroni? Dibuixa'l", up_drawhint: "Fes clic a cada cantonada del local. Fes clic al punt blau gran per tancar el contorn.",
     up_hint: "NOMAD llegeix el contorn a partir de les línies fosques del plànol (el mètode que va funcionar millor en 398 plànols escanejats reals). Clica els costats del contorn que donen al carrer i indica la longitud d'un d'ells.",
     res_hint: "Aquí apareixen el local tal com és i les seves distribucions, una per cada manera d'arribar als habitatges que n'afegeix: pisos a les dues façanes, un passadís cap a l'interior d'illa o pisos petits que omplen el local.",
@@ -4541,7 +4545,8 @@ const I18N = {
     v_cost: "El teu cost d'obra (€ per m²)", v_margin: "Valor menys obra", v_note: "Preus demanats el 2018 per pisos en planta baixa a menys de 800 m (idealista18, ODbL). No és el mercat d'avui: un primer ordre de magnitud.",
     no_saved: "Encara no has desat res. Fes les distribucions d'un local i prem «Desa aquest local».", compare: "Compara", saved_ok: "Desat.", saved_local: "Desat només en aquest navegador.",
     rep_ok: "Informe preparat.", rep_no: "Aquesta vista no pot desar fitxers.", del: "Esborra" },
-  es: { nav_flow: "Proceso", g_find: "Encuentra y comprueba", g_design: "Diseño", g_report: "Informe", g_evid: "Pruebas", g_rules: "Normas", g_how: "Cómo funciona", nav_check: "Consulta una dirección", nav_design: "Diseña viviendas", nav_saved: "Guardados", nav_city: "Ciudad en 3D", nav_real: "Locales reales",
+  es: { keep_l: "Mantener como local", keep_w: "NOMAD no ha podido encajar aquí ninguna vivienda que pase sus comprobaciones (tamaño, fachada, ventanas, distribución); por eso debería seguir siendo un local. Es una estimación a partir de datos del Catastro, no de un plano real.",
+    nav_flow: "Proceso", g_find: "Encuentra y comprueba", g_design: "Diseño", g_report: "Informe", g_evid: "Pruebas", g_rules: "Normas", g_how: "Cómo funciona", nav_check: "Consulta una dirección", nav_design: "Diseña viviendas", nav_saved: "Guardados", nav_city: "Ciudad en 3D", nav_real: "Locales reales",
     or_test: "O un local de prueba:", upload_sum: "O sube un plano de tu local", up_len: "Longitud de la fachada a la calle, en azul (m)", up_use: "Usar este plano", up_draw: "¿Contorno erróneo? Dibújalo", up_drawhint: "Haz clic en cada esquina del local. Haz clic en el punto azul grande para cerrar el contorno.",
     up_hint: "NOMAD lee el contorno a partir de las líneas oscuras del plano (el método que mejor funcionó en 398 planos escaneados reales). Haz clic en los lados del contorno que dan a la calle e indica la longitud de uno de ellos.",
     res_hint: "Aquí aparecen el local tal como está y sus distribuciones, una por cada forma de llegar a las viviendas que añade alguna: pisos en las dos fachadas, un pasillo hacia el interior de manzana o pisos pequeños que llenan el local.",
@@ -4564,6 +4569,7 @@ function applyLang() {
   ["YES", "CHECK", "NO"].forEach(k => { WORD[k] = T(k); });
   $("#mode").textContent = document.body.classList.contains("simple") ? T("expert") : T("simple");
   if (sel) show(sel);
+  try { drawLegend(); } catch (e) {}
   if (dRes) drawDesign();
   drawSaved();
   try { drawRules(); } catch (e) {}
@@ -6172,7 +6178,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
       <div class="sx-rows sx-mk" style="--mk:${(need / 80 * 100).toFixed(1)}%">${keys.map(k => row(NAME[k], -R[k].p75, -R[k].p25, 80, `−${nf(-R[k].median_change_pct)} % <small>n ${R[k].n}</small>`, -R[k].median_change_pct)).join("")}</div>
       <p class="sx-sub">The line: a candidate needs about a ${need} % cut to meet the change-of-use limit (median), so the heating system matters most. Scale 0–80 %.</p></div>`;
     const A = SU.avoided.candidates, mx = Math.max(A.today_MWh[1], A.real_conversions_after_MWh[1]) * 1.05, M = v => nf(Math.round(v / 100) * 100);
-    h += `<div class="sx-card"><h3>Energy a conversion avoids</h3><p class="sx-sub">The candidates of Bars's run (3 Dec, ${nf(A.built_m2)} m² built), primary energy a year, from certificates</p>
+    h += `<div class="sx-card"><h3>Energy a conversion avoids</h3><p class="sx-sub">The candidates of Bars's run (14 Dec, ${nf(A.built_m2)} m² built), primary energy a year, from certificates</p>
       <div class="sx-rows">${row("Typical existing homes", A.today_MWh[0], A.today_MWh[1], mx, `${M(A.today_MWh[0])}–${M(A.today_MWh[1])} MWh`)}
       ${row("Converted at the legal limit", A.legal_limit_after_MWh[0], A.legal_limit_after_MWh[1], mx, `${M(A.legal_limit_after_MWh[0])}–${M(A.legal_limit_after_MWh[1])} MWh`)}
       ${row("Converted like real conversions", A.real_conversions_after_MWh[0], A.real_conversions_after_MWh[1], mx, `${M(A.real_conversions_after_MWh[0])}–${M(A.real_conversions_after_MWh[1])} MWh`)}</div>
@@ -6184,7 +6190,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
       ${all ? `<p class="sx-big">All candidates: <b>${nf(all.works_MEUR_official[0])}–${nf(all.works_MEUR_market[1])} M€</b> for the works</p>` : ""}
       <p class="sx-sub">Cost of the works only, not buying the shops.</p></div>`;
     $("#sxcharts").innerHTML = h;
-    $("#sxnote").textContent = `Estimates and ranges, never one exact number. Data: Bars's files/10_sustainability v${(SU.about.match(/\(v([\d.]+)\)/) || [])[1] || ""}, a snapshot of the 3 Dec 2026 run; renovations and energy from ICAEN certificates, cost from the Ajuntament's ICIO 2026 and OCU 2026. Bars's candidates (his run) differ from the app's by 30 shops (Alvaro's 'keep a shop' rule).`;
+    $("#sxnote").textContent = `Estimates and ranges, never one exact number. Data: Bars's files/10_sustainability v${(SU.about.match(/\(v([\d.]+)\)/) || [])[1] || ""}, a snapshot of the 14 Dec 2026 run; renovations and energy from ICAEN certificates, cost from the Ajuntament's ICIO 2026 and OCU 2026.`;
   }
   const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); loadSU().then(draw).catch(e => { $("#sxcharts").innerHTML = `<p class="hint2">The data did not load (${esc(e.message)}).</p>`; }); }, { rootMargin: "300px" });
   io.observe(sec);
