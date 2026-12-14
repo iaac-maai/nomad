@@ -66,54 +66,54 @@
       ]
     },
     "candidates": {
-      "built_m2": 146900,
+      "built_m2": 156800,
       "today_MWh": [
-        16842,
-        30279
+        18042,
+        32387
       ],
       "today_MWh_metered": [
-        7747,
-        13928
+        8299,
+        14898
       ],
       "legal_limit_after_MWh": [
-        7161,
-        8594
+        7644,
+        9173
       ],
       "legal_limit_saving_MWh": [
-        9681,
-        21685
+        10398,
+        23214
       ],
       "legal_limit_saving_tCO2": [
-        2022,
-        4530
+        2172,
+        4849
       ],
       "legal_limit_saving_MWh_vs_metered": [
-        586,
-        5334
+        655,
+        5725
       ],
       "legal_limit_saving_tCO2_vs_metered": [
-        122,
-        1114
+        137,
+        1196
       ],
       "real_conversions_after_MWh": [
-        8483,
-        10180
+        9055,
+        10866
       ],
       "real_conversions_saving_MWh": [
-        8359,
-        20099
+        8987,
+        21521
       ],
       "real_conversions_saving_tCO2": [
-        1746,
-        4199
+        1877,
+        4496
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        -736,
-        3748
+        -756,
+        4032
       ],
       "real_conversions_saving_tCO2_vs_metered": [
-        -154,
-        783
+        -158,
+        842
       ]
     },
     "candidates:Ciutat Vella": {
@@ -168,156 +168,156 @@
       ]
     },
     "candidates:Eixample": {
-      "built_m2": 50200,
+      "built_m2": 50600,
       "today_MWh": [
-        5383,
-        9686
+        5416,
+        9772
       ],
       "today_MWh_metered": [
-        2476,
-        4456
+        2491,
+        4495
       ],
       "legal_limit_after_MWh": [
-        2447,
-        2937
+        2467,
+        2960
       ],
       "legal_limit_saving_MWh": [
-        2936,
-        6749
+        2949,
+        6812
       ],
       "legal_limit_saving_tCO2": [
-        613,
-        1410
+        616,
+        1423
       ],
       "legal_limit_saving_MWh_vs_metered": [
-        29,
-        1519
+        24,
+        1535
       ],
       "legal_limit_saving_tCO2_vs_metered": [
-        6,
-        317
+        5,
+        321
       ],
       "real_conversions_after_MWh": [
-        2899,
-        3479
+        2922,
+        3507
       ],
       "real_conversions_saving_MWh": [
-        2484,
-        6207
+        2494,
+        6265
       ],
       "real_conversions_saving_tCO2": [
-        519,
-        1297
+        521,
+        1309
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        -423,
-        977
+        -431,
+        988
       ],
       "real_conversions_saving_tCO2_vs_metered": [
-        -88,
-        204
+        -90,
+        206
       ]
     },
     "candidates:Gràcia": {
-      "built_m2": 13500,
+      "built_m2": 13900,
       "today_MWh": [
-        1632,
-        2886
+        1686,
+        2973
       ],
       "today_MWh_metered": [
-        751,
-        1328
+        776,
+        1368
       ],
       "legal_limit_after_MWh": [
-        658,
-        790
+        678,
+        813
       ],
       "legal_limit_saving_MWh": [
-        974,
-        2096
+        1008,
+        2160
       ],
       "legal_limit_saving_tCO2": [
-        203,
-        438
+        211,
+        451
       ],
       "legal_limit_saving_MWh_vs_metered": [
-        93,
-        538
+        98,
+        555
       ],
       "legal_limit_saving_tCO2_vs_metered": [
-        19,
-        112
+        20,
+        116
       ],
       "real_conversions_after_MWh": [
-        780,
-        936
+        803,
+        963
       ],
       "real_conversions_saving_MWh": [
-        852,
-        1950
+        883,
+        2010
       ],
       "real_conversions_saving_tCO2": [
-        178,
-        407
+        184,
+        420
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        -29,
-        392
+        -27,
+        405
       ],
       "real_conversions_saving_tCO2_vs_metered": [
         -6,
-        82
+        85
       ]
     },
     "candidates:Horta-Guinardó": {
-      "built_m2": 9300,
+      "built_m2": 11300,
       "today_MWh": [
-        1178,
-        2086
+        1427,
+        2519
       ],
       "today_MWh_metered": [
-        542,
-        960
+        656,
+        1159
       ],
       "legal_limit_after_MWh": [
-        453,
-        544
+        551,
+        661
       ],
       "legal_limit_saving_MWh": [
-        725,
-        1542
+        876,
+        1858
       ],
       "legal_limit_saving_tCO2": [
-        151,
-        322
+        183,
+        388
       ],
       "legal_limit_saving_MWh_vs_metered": [
-        89,
-        416
+        105,
+        498
       ],
       "legal_limit_saving_tCO2_vs_metered": [
-        19,
-        87
+        22,
+        104
       ],
       "real_conversions_after_MWh": [
-        537,
-        644
+        653,
+        783
       ],
       "real_conversions_saving_MWh": [
-        641,
-        1442
+        774,
+        1736
       ],
       "real_conversions_saving_tCO2": [
-        134,
-        301
+        162,
+        363
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        5,
-        316
+        3,
+        376
       ],
       "real_conversions_saving_tCO2_vs_metered": [
         1,
-        66
+        79
       ]
     },
     "candidates:Les Corts": {
@@ -372,258 +372,258 @@
       ]
     },
     "candidates:Nou Barris": {
-      "built_m2": 9100,
+      "built_m2": 9200,
       "today_MWh": [
-        1157,
-        1978
+        1189,
+        2021
       ],
       "today_MWh_metered": [
-        532,
-        910
+        547,
+        930
       ],
       "legal_limit_after_MWh": [
-        444,
-        532
+        448,
+        538
       ],
       "legal_limit_saving_MWh": [
-        713,
-        1446
+        740,
+        1483
       ],
       "legal_limit_saving_tCO2": [
-        149,
-        302
+        155,
+        310
       ],
       "legal_limit_saving_MWh_vs_metered": [
-        88,
-        378
+        98,
+        392
       ],
       "legal_limit_saving_tCO2_vs_metered": [
-        18,
-        79
+        20,
+        82
       ],
       "real_conversions_after_MWh": [
-        526,
-        631
+        531,
+        638
       ],
       "real_conversions_saving_MWh": [
-        631,
-        1347
+        658,
+        1383
       ],
       "real_conversions_saving_tCO2": [
-        132,
-        281
+        137,
+        289
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        6,
-        279
+        16,
+        292
       ],
       "real_conversions_saving_tCO2_vs_metered": [
-        1,
-        58
+        3,
+        61
       ]
     },
     "candidates:Sant Andreu": {
-      "built_m2": 8500,
+      "built_m2": 9200,
       "today_MWh": [
-        1038,
-        1827
+        1113,
+        1967
       ],
       "today_MWh_metered": [
-        477,
-        840
+        512,
+        905
       ],
       "legal_limit_after_MWh": [
-        414,
-        497
-      ],
-      "legal_limit_saving_MWh": [
-        624,
-        1330
-      ],
-      "legal_limit_saving_tCO2": [
-        130,
-        278
-      ],
-      "legal_limit_saving_MWh_vs_metered": [
-        63,
-        343
-      ],
-      "legal_limit_saving_tCO2_vs_metered": [
-        13,
-        72
-      ],
-      "real_conversions_after_MWh": [
-        491,
-        589
-      ],
-      "real_conversions_saving_MWh": [
-        547,
-        1238
-      ],
-      "real_conversions_saving_tCO2": [
-        114,
-        259
-      ],
-      "real_conversions_saving_MWh_vs_metered": [
-        -14,
-        251
-      ],
-      "real_conversions_saving_tCO2_vs_metered": [
-        -3,
-        52
-      ]
-    },
-    "candidates:Sant Martí": {
-      "built_m2": 9700,
-      "today_MWh": [
-        1135,
-        2032
-      ],
-      "today_MWh_metered": [
-        522,
-        935
-      ],
-      "legal_limit_after_MWh": [
-        473,
-        567
-      ],
-      "legal_limit_saving_MWh": [
-        662,
-        1465
-      ],
-      "legal_limit_saving_tCO2": [
-        138,
-        306
-      ],
-      "legal_limit_saving_MWh_vs_metered": [
-        49,
-        368
-      ],
-      "legal_limit_saving_tCO2_vs_metered": [
-        10,
-        77
-      ],
-      "real_conversions_after_MWh": [
-        560,
-        672
-      ],
-      "real_conversions_saving_MWh": [
-        575,
-        1360
-      ],
-      "real_conversions_saving_tCO2": [
-        120,
-        284
-      ],
-      "real_conversions_saving_MWh_vs_metered": [
-        -38,
-        263
-      ],
-      "real_conversions_saving_tCO2_vs_metered": [
-        -8,
-        55
-      ]
-    },
-    "candidates:Sants-Montjuïc": {
-      "built_m2": 16200,
-      "today_MWh": [
-        1957,
-        3470
-      ],
-      "today_MWh_metered": [
-        900,
-        1596
-      ],
-      "legal_limit_after_MWh": [
-        790,
-        948
-      ],
-      "legal_limit_saving_MWh": [
-        1167,
-        2522
-      ],
-      "legal_limit_saving_tCO2": [
-        244,
-        527
-      ],
-      "legal_limit_saving_MWh_vs_metered": [
-        110,
-        648
-      ],
-      "legal_limit_saving_tCO2_vs_metered": [
-        23,
-        135
-      ],
-      "real_conversions_after_MWh": [
-        936,
-        1123
-      ],
-      "real_conversions_saving_MWh": [
-        1021,
-        2347
-      ],
-      "real_conversions_saving_tCO2": [
-        213,
-        490
-      ],
-      "real_conversions_saving_MWh_vs_metered": [
-        -36,
-        473
-      ],
-      "real_conversions_saving_tCO2_vs_metered": [
-        -8,
-        99
-      ]
-    },
-    "candidates:Sarrià-Sant Gervasi": {
-      "built_m2": 11000,
-      "today_MWh": [
-        1200,
-        2216
-      ],
-      "today_MWh_metered": [
-        552,
-        1019
-      ],
-      "legal_limit_after_MWh": [
-        536,
-        644
+        448,
+        538
       ],
       "legal_limit_saving_MWh": [
         664,
-        1572
+        1429
       ],
       "legal_limit_saving_tCO2": [
         139,
-        328
+        299
       ],
       "legal_limit_saving_MWh_vs_metered": [
-        16,
-        376
+        64,
+        367
       ],
       "legal_limit_saving_tCO2_vs_metered": [
-        3,
-        79
+        13,
+        77
       ],
       "real_conversions_after_MWh": [
-        635,
-        762
+        531,
+        638
       ],
       "real_conversions_saving_MWh": [
-        565,
-        1454
+        582,
+        1329
       ],
       "real_conversions_saving_tCO2": [
-        118,
-        304
+        122,
+        278
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        -83,
-        257
+        -19,
+        267
+      ],
+      "real_conversions_saving_tCO2_vs_metered": [
+        -4,
+        56
+      ]
+    },
+    "candidates:Sant Martí": {
+      "built_m2": 12000,
+      "today_MWh": [
+        1384,
+        2475
+      ],
+      "today_MWh_metered": [
+        637,
+        1138
+      ],
+      "legal_limit_after_MWh": [
+        585,
+        702
+      ],
+      "legal_limit_saving_MWh": [
+        799,
+        1773
+      ],
+      "legal_limit_saving_tCO2": [
+        167,
+        370
+      ],
+      "legal_limit_saving_MWh_vs_metered": [
+        52,
+        436
+      ],
+      "legal_limit_saving_tCO2_vs_metered": [
+        11,
+        91
+      ],
+      "real_conversions_after_MWh": [
+        693,
+        832
+      ],
+      "real_conversions_saving_MWh": [
+        691,
+        1643
+      ],
+      "real_conversions_saving_tCO2": [
+        144,
+        343
+      ],
+      "real_conversions_saving_MWh_vs_metered": [
+        -56,
+        306
+      ],
+      "real_conversions_saving_tCO2_vs_metered": [
+        -12,
+        64
+      ]
+    },
+    "candidates:Sants-Montjuïc": {
+      "built_m2": 19300,
+      "today_MWh": [
+        2324,
+        4140
+      ],
+      "today_MWh_metered": [
+        1069,
+        1904
+      ],
+      "legal_limit_after_MWh": [
+        941,
+        1129
+      ],
+      "legal_limit_saving_MWh": [
+        1383,
+        3011
+      ],
+      "legal_limit_saving_tCO2": [
+        289,
+        629
+      ],
+      "legal_limit_saving_MWh_vs_metered": [
+        128,
+        775
+      ],
+      "legal_limit_saving_tCO2_vs_metered": [
+        27,
+        162
+      ],
+      "real_conversions_after_MWh": [
+        1115,
+        1337
+      ],
+      "real_conversions_saving_MWh": [
+        1209,
+        2803
+      ],
+      "real_conversions_saving_tCO2": [
+        253,
+        586
+      ],
+      "real_conversions_saving_MWh_vs_metered": [
+        -46,
+        567
+      ],
+      "real_conversions_saving_tCO2_vs_metered": [
+        -10,
+        118
+      ]
+    },
+    "candidates:Sarrià-Sant Gervasi": {
+      "built_m2": 12000,
+      "today_MWh": [
+        1330,
+        2421
+      ],
+      "today_MWh_metered": [
+        612,
+        1114
+      ],
+      "legal_limit_after_MWh": [
+        585,
+        702
+      ],
+      "legal_limit_saving_MWh": [
+        745,
+        1719
+      ],
+      "legal_limit_saving_tCO2": [
+        156,
+        359
+      ],
+      "legal_limit_saving_MWh_vs_metered": [
+        27,
+        412
+      ],
+      "legal_limit_saving_tCO2_vs_metered": [
+        6,
+        86
+      ],
+      "real_conversions_after_MWh": [
+        693,
+        832
+      ],
+      "real_conversions_saving_MWh": [
+        637,
+        1589
+      ],
+      "real_conversions_saving_tCO2": [
+        133,
+        332
+      ],
+      "real_conversions_saving_MWh_vs_metered": [
+        -81,
+        282
       ],
       "real_conversions_saving_tCO2_vs_metered": [
         -17,
-        54
+        59
       ]
     },
     "district:Ciutat Vella": {
@@ -1137,564 +1137,564 @@
       ]
     },
     "likely_candidates": {
-      "built_m2": 276300,
+      "built_m2": 366900,
       "today_MWh": [
-        31792,
-        58482
+        42786,
+        79226
       ],
       "today_MWh_metered": [
-        14624,
-        26902
+        19682,
+        36444
       ],
       "legal_limit_after_MWh": [
-        13470,
-        16164
+        17886,
+        21464
       ],
       "legal_limit_saving_MWh": [
-        18322,
-        42318
+        24900,
+        57762
       ],
       "legal_limit_saving_tCO2": [
-        3827,
-        8840
+        5202,
+        12066
       ],
       "legal_limit_saving_MWh_vs_metered": [
-        1154,
-        10738
+        1796,
+        14980
       ],
       "legal_limit_saving_tCO2_vs_metered": [
-        241,
-        2243
+        375,
+        3129
       ],
       "real_conversions_after_MWh": [
-        15956,
-        19148
+        21188,
+        25426
       ],
       "real_conversions_saving_MWh": [
-        15836,
-        39334
+        21598,
+        53800
       ],
       "real_conversions_saving_tCO2": [
-        3308,
-        8217
+        4512,
+        11239
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        -1332,
-        7754
+        -1506,
+        11018
       ],
       "real_conversions_saving_tCO2_vs_metered": [
-        -278,
-        1620
+        -315,
+        2302
       ]
     },
     "likely_candidates:Ciutat Vella": {
-      "built_m2": 16200,
+      "built_m2": 16800,
       "today_MWh": [
-        1849,
-        3502
+        1903,
+        3621
       ],
       "today_MWh_metered": [
-        851,
-        1611
+        875,
+        1666
       ],
       "legal_limit_after_MWh": [
-        790,
-        948
+        819,
+        983
       ],
       "legal_limit_saving_MWh": [
-        1059,
-        2554
+        1084,
+        2638
       ],
       "legal_limit_saving_tCO2": [
-        221,
-        534
+        226,
+        551
       ],
       "legal_limit_saving_MWh_vs_metered": [
-        61,
-        663
+        56,
+        683
       ],
       "legal_limit_saving_tCO2_vs_metered": [
-        13,
-        139
+        12,
+        143
       ],
       "real_conversions_after_MWh": [
-        936,
-        1123
+        970,
+        1164
       ],
       "real_conversions_saving_MWh": [
-        913,
-        2379
+        933,
+        2457
       ],
       "real_conversions_saving_tCO2": [
-        191,
-        497
+        195,
+        513
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        -85,
-        488
+        -95,
+        502
       ],
       "real_conversions_saving_tCO2_vs_metered": [
-        -18,
-        102
+        -20,
+        105
       ]
     },
     "likely_candidates:Eixample": {
-      "built_m2": 68500,
+      "built_m2": 68800,
       "today_MWh": [
-        7502,
-        13394
+        7535,
+        13458
       ],
       "today_MWh_metered": [
-        3451,
-        6161
+        3466,
+        6191
       ],
       "legal_limit_after_MWh": [
-        3339,
-        4007
+        3354,
+        4025
       ],
       "legal_limit_saving_MWh": [
-        4163,
-        9387
+        4181,
+        9433
       ],
       "legal_limit_saving_tCO2": [
-        870,
-        1961
+        873,
+        1971
       ],
       "legal_limit_saving_MWh_vs_metered": [
         112,
-        2154
+        2166
       ],
       "legal_limit_saving_tCO2_vs_metered": [
         23,
-        450
+        452
       ],
       "real_conversions_after_MWh": [
-        3956,
-        4747
+        3973,
+        4768
       ],
       "real_conversions_saving_MWh": [
-        3546,
-        8647
+        3562,
+        8690
       ],
       "real_conversions_saving_tCO2": [
-        741,
-        1806
+        744,
+        1815
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        -505,
-        1414
+        -507,
+        1423
       ],
       "real_conversions_saving_tCO2_vs_metered": [
-        -105,
-        295
+        -106,
+        297
       ]
     },
     "likely_candidates:Gràcia": {
-      "built_m2": 12300,
+      "built_m2": 12500,
       "today_MWh": [
-        1459,
-        2540
+        1492,
+        2584
       ],
       "today_MWh_metered": [
-        671,
-        1168
+        686,
+        1189
       ],
       "legal_limit_after_MWh": [
-        600,
-        720
+        609,
+        731
       ],
       "legal_limit_saving_MWh": [
-        859,
-        1820
+        883,
+        1853
       ],
       "legal_limit_saving_tCO2": [
-        179,
-        380
+        184,
+        387
       ],
       "legal_limit_saving_MWh_vs_metered": [
-        71,
-        448
+        77,
+        458
       ],
       "legal_limit_saving_tCO2_vs_metered": [
-        15,
-        94
+        16,
+        96
       ],
       "real_conversions_after_MWh": [
-        710,
-        852
+        722,
+        866
       ],
       "real_conversions_saving_MWh": [
-        749,
-        1688
+        770,
+        1718
       ],
       "real_conversions_saving_tCO2": [
-        156,
-        353
+        161,
+        359
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        -39,
-        316
+        -36,
+        323
       ],
       "real_conversions_saving_tCO2_vs_metered": [
         -8,
-        66
+        67
       ]
     },
     "likely_candidates:Horta-Guinardó": {
-      "built_m2": 8200,
+      "built_m2": 10100,
       "today_MWh": [
-        1027,
-        1784
+        1276,
+        2216
       ],
       "today_MWh_metered": [
-        472,
-        821
+        587,
+        1019
       ],
       "legal_limit_after_MWh": [
-        400,
-        480
+        492,
+        591
       ],
       "legal_limit_saving_MWh": [
-        627,
-        1304
-      ],
-      "legal_limit_saving_tCO2": [
-        131,
-        272
-      ],
-      "legal_limit_saving_MWh_vs_metered": [
-        72,
-        341
-      ],
-      "legal_limit_saving_tCO2_vs_metered": [
-        15,
-        71
-      ],
-      "real_conversions_after_MWh": [
-        474,
-        568
-      ],
-      "real_conversions_saving_MWh": [
-        553,
-        1216
-      ],
-      "real_conversions_saving_tCO2": [
-        116,
-        254
-      ],
-      "real_conversions_saving_MWh_vs_metered": [
-        -2,
-        253
-      ],
-      "real_conversions_saving_tCO2_vs_metered": [
-        0,
-        53
-      ]
-    },
-    "likely_candidates:Les Corts": {
-      "built_m2": 11800,
-      "today_MWh": [
-        1319,
-        2324
-      ],
-      "today_MWh_metered": [
-        607,
-        1069
-      ],
-      "legal_limit_after_MWh": [
-        575,
-        690
-      ],
-      "legal_limit_saving_MWh": [
-        744,
-        1634
-      ],
-      "legal_limit_saving_tCO2": [
-        155,
-        341
-      ],
-      "legal_limit_saving_MWh_vs_metered": [
-        32,
-        379
-      ],
-      "legal_limit_saving_tCO2_vs_metered": [
-        7,
-        79
-      ],
-      "real_conversions_after_MWh": [
-        681,
-        818
-      ],
-      "real_conversions_saving_MWh": [
-        638,
-        1506
-      ],
-      "real_conversions_saving_tCO2": [
-        133,
-        315
-      ],
-      "real_conversions_saving_MWh_vs_metered": [
-        -74,
-        251
-      ],
-      "real_conversions_saving_tCO2_vs_metered": [
-        -15,
-        52
-      ]
-    },
-    "likely_candidates:Nou Barris": {
-      "built_m2": 8900,
-      "today_MWh": [
-        1146,
-        2000
-      ],
-      "today_MWh_metered": [
-        527,
-        920
-      ],
-      "legal_limit_after_MWh": [
-        434,
-        521
-      ],
-      "legal_limit_saving_MWh": [
-        712,
-        1479
-      ],
-      "legal_limit_saving_tCO2": [
-        149,
-        309
-      ],
-      "legal_limit_saving_MWh_vs_metered": [
-        93,
-        399
-      ],
-      "legal_limit_saving_tCO2_vs_metered": [
-        19,
-        83
-      ],
-      "real_conversions_after_MWh": [
-        514,
-        617
-      ],
-      "real_conversions_saving_MWh": [
-        632,
-        1383
-      ],
-      "real_conversions_saving_tCO2": [
-        132,
-        289
-      ],
-      "real_conversions_saving_MWh_vs_metered": [
-        13,
-        303
-      ],
-      "real_conversions_saving_tCO2_vs_metered": [
-        3,
-        63
-      ]
-    },
-    "likely_candidates:Sant Andreu": {
-      "built_m2": 10700,
-      "today_MWh": [
-        1308,
-        2248
-      ],
-      "today_MWh_metered": [
-        602,
-        1034
-      ],
-      "legal_limit_after_MWh": [
-        522,
-        626
-      ],
-      "legal_limit_saving_MWh": [
-        786,
-        1622
+        784,
+        1625
       ],
       "legal_limit_saving_tCO2": [
         164,
         339
       ],
       "legal_limit_saving_MWh_vs_metered": [
-        80,
-        408
+        95,
+        428
       ],
       "legal_limit_saving_tCO2_vs_metered": [
-        17,
-        85
+        20,
+        89
       ],
       "real_conversions_after_MWh": [
-        618,
-        742
+        583,
+        700
       ],
       "real_conversions_saving_MWh": [
-        690,
-        1506
+        693,
+        1516
       ],
       "real_conversions_saving_tCO2": [
-        144,
-        315
+        145,
+        317
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        -16,
-        292
+        4,
+        319
       ],
       "real_conversions_saving_tCO2_vs_metered": [
-        -3,
-        61
+        1,
+        67
+      ]
+    },
+    "likely_candidates:Les Corts": {
+      "built_m2": 14400,
+      "today_MWh": [
+        1578,
+        2811
+      ],
+      "today_MWh_metered": [
+        726,
+        1293
+      ],
+      "legal_limit_after_MWh": [
+        702,
+        842
+      ],
+      "legal_limit_saving_MWh": [
+        876,
+        1969
+      ],
+      "legal_limit_saving_tCO2": [
+        183,
+        411
+      ],
+      "legal_limit_saving_MWh_vs_metered": [
+        24,
+        451
+      ],
+      "legal_limit_saving_tCO2_vs_metered": [
+        5,
+        94
+      ],
+      "real_conversions_after_MWh": [
+        832,
+        998
+      ],
+      "real_conversions_saving_MWh": [
+        746,
+        1813
+      ],
+      "real_conversions_saving_tCO2": [
+        156,
+        379
+      ],
+      "real_conversions_saving_MWh_vs_metered": [
+        -106,
+        295
+      ],
+      "real_conversions_saving_tCO2_vs_metered": [
+        -22,
+        62
+      ]
+    },
+    "likely_candidates:Nou Barris": {
+      "built_m2": 10400,
+      "today_MWh": [
+        1330,
+        2303
+      ],
+      "today_MWh_metered": [
+        612,
+        1059
+      ],
+      "legal_limit_after_MWh": [
+        507,
+        608
+      ],
+      "legal_limit_saving_MWh": [
+        823,
+        1695
+      ],
+      "legal_limit_saving_tCO2": [
+        172,
+        354
+      ],
+      "legal_limit_saving_MWh_vs_metered": [
+        105,
+        451
+      ],
+      "legal_limit_saving_tCO2_vs_metered": [
+        22,
+        94
+      ],
+      "real_conversions_after_MWh": [
+        601,
+        721
+      ],
+      "real_conversions_saving_MWh": [
+        729,
+        1582
+      ],
+      "real_conversions_saving_tCO2": [
+        152,
+        330
+      ],
+      "real_conversions_saving_MWh_vs_metered": [
+        11,
+        338
+      ],
+      "real_conversions_saving_tCO2_vs_metered": [
+        2,
+        71
+      ]
+    },
+    "likely_candidates:Sant Andreu": {
+      "built_m2": 13900,
+      "today_MWh": [
+        1686,
+        2908
+      ],
+      "today_MWh_metered": [
+        776,
+        1338
+      ],
+      "legal_limit_after_MWh": [
+        678,
+        813
+      ],
+      "legal_limit_saving_MWh": [
+        1008,
+        2095
+      ],
+      "legal_limit_saving_tCO2": [
+        211,
+        438
+      ],
+      "legal_limit_saving_MWh_vs_metered": [
+        98,
+        525
+      ],
+      "legal_limit_saving_tCO2_vs_metered": [
+        20,
+        110
+      ],
+      "real_conversions_after_MWh": [
+        803,
+        963
+      ],
+      "real_conversions_saving_MWh": [
+        883,
+        1945
+      ],
+      "real_conversions_saving_tCO2": [
+        184,
+        406
+      ],
+      "real_conversions_saving_MWh_vs_metered": [
+        -27,
+        375
+      ],
+      "real_conversions_saving_tCO2_vs_metered": [
+        -6,
+        78
       ]
     },
     "likely_candidates:Sant Martí": {
-      "built_m2": 46900,
+      "built_m2": 102400,
       "today_MWh": [
-        6183,
-        12086
+        13080,
+        25425
       ],
       "today_MWh_metered": [
-        2844,
-        5560
+        6017,
+        11696
       ],
       "legal_limit_after_MWh": [
-        2286,
-        2744
+        4992,
+        5990
       ],
       "legal_limit_saving_MWh": [
-        3897,
-        9342
+        8088,
+        19435
       ],
       "legal_limit_saving_tCO2": [
-        814,
-        1952
+        1690,
+        4060
       ],
       "legal_limit_saving_MWh_vs_metered": [
-        558,
-        2816
+        1025,
+        5706
       ],
       "legal_limit_saving_tCO2_vs_metered": [
-        117,
-        588
+        214,
+        1192
       ],
       "real_conversions_after_MWh": [
-        2708,
-        3250
+        5914,
+        7096
       ],
       "real_conversions_saving_MWh": [
-        3475,
-        8836
+        7166,
+        18329
       ],
       "real_conversions_saving_tCO2": [
-        726,
-        1846
+        1497,
+        3829
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        136,
-        2310
+        103,
+        4600
       ],
       "real_conversions_saving_tCO2_vs_metered": [
-        28,
-        483
+        22,
+        961
       ]
     },
     "likely_candidates:Sants-Montjuïc": {
-      "built_m2": 73800,
+      "built_m2": 95700,
       "today_MWh": [
-        7967,
-        14875
+        10572,
+        19588
       ],
       "today_MWh_metered": [
-        3665,
-        6842
+        4863,
+        9010
       ],
       "legal_limit_after_MWh": [
-        3598,
-        4317
+        4665,
+        5598
       ],
       "legal_limit_saving_MWh": [
-        4369,
-        10558
+        5907,
+        13990
       ],
       "legal_limit_saving_tCO2": [
-        913,
-        2206
+        1234,
+        2923
       ],
       "legal_limit_saving_MWh_vs_metered": [
-        67,
-        2525
+        198,
+        3412
       ],
       "legal_limit_saving_tCO2_vs_metered": [
-        14,
-        527
+        41,
+        713
       ],
       "real_conversions_after_MWh": [
-        4262,
-        5114
+        5527,
+        6632
       ],
       "real_conversions_saving_MWh": [
-        3705,
-        9761
+        5045,
+        12956
       ],
       "real_conversions_saving_tCO2": [
-        774,
-        2039
+        1054,
+        2707
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        -597,
-        1728
+        -664,
+        2378
       ],
       "real_conversions_saving_tCO2_vs_metered": [
-        -125,
-        361
+        -139,
+        497
       ]
     },
     "likely_candidates:Sarrià-Sant Gervasi": {
-      "built_m2": 19000,
+      "built_m2": 21900,
       "today_MWh": [
-        2032,
-        3740
+        2335,
+        4302
       ],
       "today_MWh_metered": [
-        935,
-        1720
+        1074,
+        1979
       ],
       "legal_limit_after_MWh": [
-        926,
-        1112
+        1068,
+        1281
       ],
       "legal_limit_saving_MWh": [
-        1106,
-        2628
+        1267,
+        3021
       ],
       "legal_limit_saving_tCO2": [
-        231,
-        549
+        265,
+        631
       ],
       "legal_limit_saving_MWh_vs_metered": [
-        9,
-        608
+        6,
+        698
       ],
       "legal_limit_saving_tCO2_vs_metered": [
-        2,
-        127
+        1,
+        146
       ],
       "real_conversions_after_MWh": [
-        1097,
-        1317
+        1265,
+        1518
       ],
       "real_conversions_saving_MWh": [
-        935,
-        2423
+        1070,
+        2784
       ],
       "real_conversions_saving_tCO2": [
-        195,
-        506
+        224,
+        582
       ],
       "real_conversions_saving_MWh_vs_metered": [
-        -162,
-        403
+        -191,
+        461
       ],
       "real_conversions_saving_tCO2_vs_metered": [
-        -34,
-        84
+        -40,
+        96
       ]
     }
   }
