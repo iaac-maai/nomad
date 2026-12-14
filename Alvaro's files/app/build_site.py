@@ -37,11 +37,11 @@ circles read, cut from Bars's 10_sustainability/output/sustainability.json and 1
 empty shop, the same order as premises.json; the script stops if a key differs), plus his city totals (energy_extra).
 
 Compile rules applied by `sync` to app/data/premises.json (NOMAD design choices, not law):
-  keep a shop, one per group   Bhavini's 'keep it a shop' (few shops within 100 m) marks every empty shop of a quiet street.
-                               Empty shops with that answer within 50 m of each other form one group; the most central
-                               (nearest the group's centre) keeps the answer, the others go to their next answer:
-                               a real outline with homes -> candidate; no real outline -> not modelled, with Bhavini's
-                               estimate from app/data/city_homes_cut.json when there is one.
+  no retail rule               Bhavini's 'keep it a shop' (few shops within 100 m, the lowest 10 % of the city) is not used any
+                               more (14 Dec 2026): it did not work well. Every shop with that answer gets the next answer of
+                               her avoid.py, as if the rule did not exist: a real outline with homes -> candidate; no home
+                               fits -> not liveable; no real outline -> not modelled, with her estimate (premises.json, else
+                               app/data/city_homes_cut.json) when there is one. Until then the app kept one per 50 m group.
 """
 import base64, csv, json, math, re, shutil, subprocess, sys
 from collections import defaultdict
@@ -57,7 +57,6 @@ BA = ROOT / "Bars's files"
 BOOK_SRC = BA / "app" / "rulebook"                      # Bars's law book: index.json + anchors.json (git) and parts/*.pdf (local)
 BOOK = "4_laws_and_rules/output/rulebook"               # where the app reads it (BOOKDIR in index.html), inside Alvaro's folder
 MAX_FILES = 512                                         # the published site holds at most 512 files
-GROUP_M = 50.0                                          # m: 'keep a shop' premises this close form one group
 
 
 def tracked(folder):
@@ -83,60 +82,37 @@ def bhavini_files():
     return sorted(set(rels))
 
 
-def keep_one_per_group(prem):
-    """Alvaro's rule: one 'keep it a shop' per group of such premises within 50 m, the most central; the others move on."""
-    c = prem["cols"]; ix = {k: c.index(k) for k in ("x", "y", "ref", "ans", "awhy", "homes", "hest", "erule")}
-    rows = prem["rows"]
+def release_keep_shop(prem):
+    """No retail rule: every 'keep it a shop' premises gets the next answer of Bhavini's avoid.py."""
+    c = prem["cols"]; ix = {k: c.index(k) for k in ("x", "y", "ref", "ans", "awhy", "homes", "hest", "erule", "daylight")}
     cut = json.load(open(APP / "data" / "city_homes_cut.json", encoding="utf-8"))
-    K = [i for i, r in enumerate(rows) if r[ix["ans"]] == "keep it a shop"]
-    par = {i: i for i in K}
-    def find(i):
-        while par[i] != i:
-            par[i] = par[par[i]]; i = par[i]
-        return i
-    for a in range(len(K)):
-        for b in range(a + 1, len(K)):
-            ra, rb = rows[K[a]], rows[K[b]]
-            if math.hypot(ra[ix["x"]] - rb[ix["x"]], ra[ix["y"]] - rb[ix["y"]]) <= GROUP_M:
-                par[find(K[a])] = find(K[b])
-    groups = defaultdict(list)
-    for i in K:
-        groups[find(i)].append(i)
-    RULE = {"A": "rule A, its own Catastro unit", "B": "rule B, shared ground floor split between doors"}
+    RULE = {"A": "rule A, its own Catastro unit", "B": "rule B, shared ground floor split between doors",
+            "D": "rule D, no shop unit in the Catastro: assumed from other units or the street front at its door",
+            "E": "rule E, assumed: the building's edge nearest its census door"}
     n = defaultdict(int)
-    for g in groups.values():
-        if len(g) == 1:
-            n["kept (alone)"] += 1
+    for r in prem["rows"]:
+        if r[ix["ans"]] != "keep it a shop":
             continue
-        cx = sum(rows[i][ix["x"]] for i in g) / len(g); cy = sum(rows[i][ix["y"]] for i in g) / len(g)
-        keep = min(g, key=lambda i: math.hypot(rows[i][ix["x"]] - cx, rows[i][ix["y"]] - cy))
-        note = f"one shop kept per group of 'keep a shop' premises within {GROUP_M:.0f} m, the most central ({len(g)} in this group; NOMAD choice, not law)"
-        w, sep, est = (rows[keep][ix["awhy"]] or "").partition("; estimate:")     # the rule's note goes before Bhavini's estimate
-        rows[keep][ix["awhy"]] = f"{w}; {note}" + (sep + est if sep else "")
-        n["kept (most central of a group)"] += 1
-        for i in g:
-            if i == keep:
-                continue
-            r = rows[i]; h = r[ix["homes"]]
-            if h:                                                    # a real outline where homes fit
-                r[ix["ans"]] = "candidate"
-                r[ix["awhy"]] = f"{h} home{'s' if h != 1 else ''} fit; released from 'keep it a shop': {note}"
-                n["released -> candidate"] += 1
-            elif h == 0:
-                r[ix["ans"]] = "not liveable"
-                r[ix["awhy"]] = f"no home that passes the rules fits; released from 'keep it a shop': {note}"
-                n["released -> not liveable"] += 1
-            else:                                                    # no real outline: not modelled, with the estimate if any
-                r[ix["ans"]] = "not modelled"
-                why = f"zone and street allow it; no clean outline yet (shared ground floor or no street façade); released from 'keep it a shop': {note}"
-                e = [r[ix["hest"]], r[ix["erule"]]] if r[ix["hest"]] is not None else                     cut.get(f"{(r[ix['ref']] or '')[:14]}|{round(r[ix['x']])}|{round(r[ix['y']])}")   # Bhavini's estimate (premises.json, else city_homes_cut.json)
-                if e is not None:
-                    r[ix["hest"]], r[ix["erule"]] = e[0], e[1]
-                    why += f"; estimate: {e[0]} home{'s' if e[0] != 1 else ''} fit on its estimated shape ({RULE.get(e[1], 'rule ' + str(e[1]))})"
-                    n["released -> not modelled, estimate with homes" if e[0] else "released -> not modelled, estimate: no home"] += 1
-                else:
-                    n["released -> not modelled, no estimate"] += 1
-                r[ix["awhy"]] = why
+        h = r[ix["homes"]]
+        if h:                                                        # a real outline where homes fit
+            r[ix["ans"]] = "candidate"
+            r[ix["awhy"]] = f"{h} home{'s' if h != 1 else ''} fit; daylight: {r[ix['daylight']]}"
+            n["candidate"] += 1
+        elif h == 0:
+            r[ix["ans"]] = "not liveable"
+            r[ix["awhy"]] = "no home that passes the rules fits"
+            n["not liveable"] += 1
+        else:                                                        # no real outline: not modelled, with the estimate if any
+            r[ix["ans"]] = "not modelled"
+            why = "zone and street allow it; no clean outline yet (shared ground floor or no street façade)"
+            e = [r[ix["hest"]], r[ix["erule"]]] if r[ix["hest"]] is not None else \
+                cut.get(f"{(r[ix['ref']] or '')[:14]}|{round(r[ix['x']])}|{round(r[ix['y']])}")
+            if e is not None:
+                r[ix["hest"]], r[ix["erule"]] = e[0], e[1]
+                fit = f"{e[0]} home{'s' if e[0] != 1 else ''} fit" if e[0] else "no home fits"
+                why += f"; estimate: {fit} on its estimated shape ({RULE.get(e[1], 'rule ' + str(e[1]))})"
+            n["not modelled, " + ("no estimate" if e is None else "estimate with homes" if e[0] else "estimate: no home")] += 1
+            r[ix["awhy"]] = why
     return dict(n)
 
 
@@ -225,7 +201,7 @@ def sync():
             shutil.copyfile(src, dst); changed += 1
     prem_path = APP / "data" / "premises.json"
     prem = json.load(open(prem_path, encoding="utf-8"))
-    counts = keep_one_per_group(prem)
+    counts = release_keep_shop(prem)
     prem_path.write_text(json.dumps(prem, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     ans = defaultdict(int)
     for r in prem["rows"]:
@@ -234,7 +210,7 @@ def sync():
     parts, book_changed = sync_book()
     print(f"law book from Bars's folder: index.json, anchors.json and {parts} PDFs, {book_changed} new or changed")
     print(f"sustainability.json: {bars_sustainability()} empty shops from Bars's sustainability and housing files")
-    print("keep a shop, one per group within 50 m:", json.dumps(counts, ensure_ascii=False))
+    print("'keep it a shop' (Bhavini's retail rule, not used) released to:", json.dumps(counts, ensure_ascii=False))
     print("answers now:", json.dumps(dict(ans), ensure_ascii=False))
 
 
