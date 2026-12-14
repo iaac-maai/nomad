@@ -1658,6 +1658,35 @@ section.sheet.wx { padding: 0; height: 640vh }
 @media (hover: hover) and (pointer: fine) { .wx-nav button:hover { color: var(--ink) } .wx-nav button.on:hover { color: var(--neon) } }
 @media (max-width: 900px) { .wx-pin { top: 0; height: 100dvh } .wx-txt { left: 16px; width: calc(100% - 32px); bottom: calc(28px + env(safe-area-inset-bottom, 0px)) } .wx-p h2 { font-size: 28px } .wx-nav { display: none } }
 @media (prefers-reduced-motion: reduce) { .wx-p { transform: none; transition: opacity 200ms ease } }
+/* facade generate / review (14 Dec) */
+.fxrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}
+#fxdlg{width:min(1280px,96vw);max-height:94vh;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink)}
+#fxdlg::backdrop{background:rgba(0,0,0,.55)}
+.fxwrap{padding:16px 24px 24px}
+.fxhead{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.fxhead>div{flex:1}
+.fxbadge{font:600 11px/1 "JetBrains Mono",monospace;text-transform:uppercase;padding:6px 10px;border-radius:6px}
+.fxbadge.ok{background:var(--neon);color:#111}.fxbadge.acc{background:#111;color:var(--neon)}.fxbadge.fail{border:2px solid #C4473A;color:#C4473A}
+.fxtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.fxtools .seg{display:inline-flex;gap:4px}.fxtools [aria-pressed="true"]{background:var(--neon);color:#111}
+.fxsp{flex:1}
+.fxgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:24px}
+@media (max-width:900px){.fxgrid{grid-template-columns:1fr}}
+.fxlab{font:600 11px/1.4 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted);margin:8px 0}
+.fxph{background:#000;border-radius:6px;overflow:hidden}
+#fxsvg{display:block;width:100%;height:auto;max-height:62vh;touch-action:none;user-select:none}
+#fxsvg .fxop{cursor:move}#fxsvg .fxedge{cursor:ew-resize}
+#fxmod{display:block;width:100%;max-height:40vh;background:#fff;border-radius:6px}
+.fxck{list-style:none;padding:0;margin:0;font-size:13px}
+.fxck li{padding:3px 0;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.fxck i{font-style:normal;font-weight:700;width:16px;text-align:center}
+.fxck .pass i{color:#3F8F5A}.fxck .warn i{color:#C98A2B}.fxck .fail i{color:#C4473A}.fxck .fail{font-weight:600}
+.fxfoot{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-top:16px}
+.fxnote{flex:1;min-width:280px}.fxnote textarea{width:100%;margin:8px 0;font:inherit;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.fxnote summary{list-style:none;display:inline-block;cursor:pointer}
+.fxprog ol{padding-left:20px}.fxprog li.now{font-weight:700}.fxprog li.now::after{content:" …"}
+.btn{font:600 12px var(--mono);background:var(--neon);color:#111;border:1px solid #111;border-radius:6px;padding:8px 12px;cursor:pointer;text-decoration:none}
+.btn[disabled]{opacity:.5;cursor:default}
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -2416,6 +2445,188 @@ FAC.then(f => Object.assign(FACS, f));
 const FAC_COL = { window: "#2C5D8F", "balcony door": "#6E9BC6", door: "#C98A2B", shopfront: "#3F8F5A", balcony: "#C4473A", gallery: "#8A3FA0" };
 let FACA = {};                                                 /* automatic facade drafts (Bhavini's files/3_facade): pale on the 3D city */
 const loadFACA = () => fetch("data/facades_auto.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(f => { FACA = f || {}; return FACA; });
+const FACGEN = fetch("data/facades.json?v=fg", { method: "HEAD" }).then(r => r.headers.has("X-Nomad-Facades")).catch(() => false);   /* only the NOMAD computer makes facades (Street View is private) */
+let FACOP = FACGEN.then(g => g ? fetch("data/facade_openings.json?v=1").then(r => r.ok ? r.json() : {}) : {}).catch(() => ({}));   /* accepted / approved facades' ground-floor openings, NOMAD computer only */
+/* ---------- FACADE: generate, review, redraw, accept (user, 14 Dec 2026: "a button which says Generate Facade ... the user
+   has an option to review the facade ... recommend changes, or redraw on the image ... through the final facade, the floor
+   plan is made"). Local NOMAD computer only (Street View stays private): 3_facade/code/library_server.py + facade_review.py ---------- */
+const FX_COL = { window: "#2C5D8F", "balcony door": "#6E9BC6", door: "#C98A2B", shopfront: "#3F8F5A", balcony: "#C4473A", garage: "#7A6A3A", gallery: "#8A3FA0", "full-height window": "#1F4E79", "attic window": "#2C5D8F" };
+const FX = { ref: null, p: null, ops: [], edges: null, sel: -1, tool: "move", kind: "window", dirty: false, drag: null };
+async function facadeClickNomad(ref) {                               /* clicked a building: say what exists and offer the button (no automatic drafting) */
+  await FAC; await loadFACA();
+  const gen = await FACGEN;
+  let st = null, acc = null;
+  if (gen) { try { st = await (await fetch("/api/facade_generate?ref=" + ref)).json(); } catch (e) { st = null; } }
+  if (gen && (FACA[ref] || (st && st.state === "done"))) { try { const r = await fetch("/api/facade_review?ref=" + ref); if (r.ok) acc = (await r.json()).accepted; } catch (e) { /* none */ } }
+  const has = FACA[ref] || (st && st.state === "done");
+  const state = FACS[ref] ? `<b>approved</b> (facade library)` : acc ? `<b>accepted by you</b>, used by the floor plans` : has ? `<b>draft</b>${st && st.review ? `, ${esc(st.review)}` : ""}` : st && /queued|running/.test(st.state) ? `drafting · ${esc(st.step || "")}` : st && st.state === "error" ? `could not be drafted: ${esc(st.msg || "")}` : "none yet";
+  const btn = !gen ? `<span class="hint2">Facades are made on the NOMAD computer only (Street View stays private).</span>`
+    : `<button type="button" class="btn fxgo" data-ref="${ref}">${has || FACS[ref] ? "Review facade" : "Generate facade"}</button>`;
+  const h = `<div class="fxrow"><span>Facade: ${state}</span>${btn}</div>`;
+  const hud = document.getElementById("hudfac"); if (hud) hud.innerHTML = h;
+  const p = document.querySelector("#bldg .bfacstat"); if (p) p.innerHTML = h;
+}
+document.addEventListener("click", e => { const b = e.target.closest(".fxgo"); if (b) { e.preventDefault(); facadeOpen(b.dataset.ref); } });
+function fxDlg() {
+  let d = document.getElementById("fxdlg");
+  if (d) return d;
+  document.body.insertAdjacentHTML("beforeend", `<dialog id="fxdlg" aria-label="Facade"><div class="fxwrap">
+    <div class="fxhead"><div><b id="fxaddr">Facade</b> <span class="meta" id="fxmeta"></span></div><span id="fxbadge" class="fxbadge"></span><button type="button" class="chip" data-fx="close" aria-label="Close">Close ✕</button></div>
+    <div id="fxbody"></div></div></dialog>`);
+  d = document.getElementById("fxdlg");
+  d.addEventListener("click", fxAct); d.addEventListener("change", fxChange);
+  d.addEventListener("keydown", e => { if ((e.key === "Delete" || e.key === "Backspace") && FX.sel >= 0 && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { fxDel(); e.preventDefault(); } });
+  return d;
+}
+async function facadeOpen(ref) {
+  const d = fxDlg(); FX.ref = ref; FX.p = null; FX.sel = -1; FX.dirty = false;
+  if (!d.open) d.showModal();
+  $("#fxaddr").textContent = "Facade"; $("#fxmeta").textContent = "Catastro " + ref; $("#fxbadge").textContent = "";
+  const r = await fetch("/api/facade_review?ref=" + ref).catch(() => null);
+  const j = r && r.ok ? await r.json() : null;
+  if (j && !j.none) return fxShow(j);
+  fxGenerate(ref, false);
+}
+async function fxGenerate(ref, again) {
+  $("#fxbody").innerHTML = `<div class="fxprog"><p><b>Generating the facade…</b></p><ol id="fxsteps"></ol><p class="hint2">Finds the shop's street wall on the City in 3D model, picks the clearest recent Street View photo, straightens it onto the wall, finds the windows, doors and balconies, places them on the 3D building and checks every rule. Usually 10-40 s.</p></div>`;
+  const t0 = Date.now(), seen = [], tok = FX.tok = (FX.tok || 0) + 1;
+  let st;
+  try {
+    const r = await fetch(again ? "/api/facade_review" : "/api/facade_generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(again ? { ref, action: "regenerate" } : { ref }) });
+    st = await r.json();
+  } catch (e) { $("#fxbody").innerHTML = `<p class="hint2">The NOMAD facade server did not answer.</p>`; return; }
+  const tick = async () => {
+    if (FX.ref !== ref || FX.tok !== tok || !fxDlg().open) return;
+    if (st.step && seen[seen.length - 1] !== st.step) seen.push(st.step);
+    const ol = document.getElementById("fxsteps");
+    if (ol) ol.innerHTML = seen.map((s, i) => `<li${i === seen.length - 1 && st.state !== "done" ? ' class="now"' : ""}>${esc(s)}</li>`).join("") + `<li class="meta">${Math.round((Date.now() - t0) / 1000)} s</li>`;
+    if (st.state === "done") { await loadFACA(); cityFacades(); facadeClickNomad(ref); const r = await fetch("/api/facade_review?ref=" + ref); const j = r.ok ? await r.json() : null; if (j && !j.none) return fxShow(j); }
+    if (st.state === "error") { facadeClickNomad(ref); $("#fxbody").innerHTML = `<div class="fxprog"><p><b>The facade could not be drafted.</b></p><p>${esc(st.msg || "")}</p><p class="hint2">NOMAD needs a Street View photo taken from the street in front of this wall. Some buildings have none (a tunnel, trees, a courtyard front).</p></div>`; return; }
+    setTimeout(async () => { try { st = await (await fetch("/api/facade_generate?ref=" + ref)).json(); } catch (e) { /* keep */ } tick(); }, 900);
+  };
+  tick();
+}
+function fxShow(p) {
+  FX.p = p; FX.ops = p.ops.map(o => ({ ...o })); FX.edges = p.edges.slice(); FX.sel = -1; FX.dirty = false;
+  $("#fxaddr").textContent = p.address || "Facade";
+  $("#fxmeta").textContent = `Catastro ${p.ref} · photo ${p.photo.date ? p.photo.date.join("-") : p.photo.tag}${p.photo.season ? " (" + p.photo.season + ")" : ""} · drawn by ${p.by}`;
+  const b = $("#fxbadge"); b.className = "fxbadge " + (p.accepted ? "acc" : p.check.needs_review ? "fail" : "ok");
+  b.textContent = p.accepted ? "Accepted by you" : p.check.needs_review ? `Needs review: ${p.check.why.join("; ")}` : p.check.warns ? `Rules passed · ${p.check.warns} to look at` : "All rules passed";
+  const shop = P.find(x => (x.ref || "").slice(0, 14) === p.ref);
+  $("#fxbody").innerHTML = `
+    <div class="fxtools" role="toolbar" aria-label="Redraw tools">
+      <span class="seg"><button type="button" class="chip" data-fx="tool" data-t="move" aria-pressed="true">Move / resize</button><button type="button" class="chip" data-fx="tool" data-t="draw" aria-pressed="false">Draw a new opening</button></span>
+      <label>Kind <select id="fxkind">${p.kinds.map(k => `<option>${k}</option>`).join("")}</select></label>
+      <button type="button" class="chip" data-fx="del">Delete selected</button>
+      <span class="fxsp"></span>
+      <button type="button" class="chip" data-fx="undo">Undo my changes</button>
+      <button type="button" class="btn" data-fx="save" disabled>Save and check again</button>
+    </div>
+    <div class="fxgrid">
+      <div><div class="fxlab">The photo, straightened onto the wall. Pink lines = the building's edges (drag them). Boxes = what NOMAD read (dashed = guessed, not seen).</div><div class="fxph"><svg id="fxsvg" role="img" aria-label="Straightened photo with the openings"></svg></div>
+        <p class="hint2">Click a box to select it, drag it to move it (up or down changes its floor), drag its left or right side to change its width. Choose <b>Draw a new opening</b> and drag on the photo to add one. Heights follow the floor rules (one ground-floor head height, standard window and door heights).</p></div>
+      <div><div class="fxlab">On the 3D building (${p.draft.W} m wide, ${p.draft.floors} floors: ground 4,5 m + 3 m)</div><svg id="fxmod" role="img" aria-label="The facade on the 3D building"></svg>
+        <div class="fxlab">Rule check</div><ul class="fxck">${p.check.items.map(c => `<li class="${c.result.toLowerCase()}" title="${esc(c.msg)}"><i>${c.result === "PASS" ? "✓" : c.result === "WARN" ? "!" : "✕"}</i>${esc(c.plain)}${c.result !== "PASS" ? `<span class="meta"> · ${esc(c.msg)}</span>` : ""}</li>`).join("")}</ul></div>
+    </div>
+    <div class="fxfoot">
+      <button type="button" class="btn" data-fx="accept"${p.check.fails ? ' title="Some rules failed: you can still accept it if the drawing is right"' : ""}>${p.accepted ? "Accepted ✓ (accept again)" : "I'm satisfied: accept this facade"}</button>
+      <details class="fxnote"><summary class="chip">Suggest changes in words</summary><textarea id="fxtext" rows="3" placeholder="e.g. the second floor has balconies on every window; the shop on the left is a garage"></textarea><button type="button" class="chip" data-fx="note">Send</button>
+        <div class="hint2">Claude applies these at the next check.${p.requests.length ? " Sent: " + p.requests.map(r => `“${esc(r.text)}”${r.done ? " (done)" : ""}`).join(" · ") : ""}</div></details>
+      <button type="button" class="chip" data-fx="again">Generate again from the photos</button>
+      ${p.accepted && shop ? `<button type="button" class="btn" data-fx="plans">Make the floor plans with this facade</button>` : ""}
+    </div>`;
+  $("#fxkind").value = FX.kind;
+  fxDraw(); fxModel();
+}
+const fxZ = (k, f) => {                                          // opening heights on the photo follow the floor rules (as facade_review.payload)
+  const B = FX.p.bands[Math.min(f, FX.p.bands.length - 1)] || [0, 3];
+  if (f === 0) return k === "window" ? [B[0] + 1.0, B[0] + 3.0] : [B[0], B[0] + Math.min(3.4, B[1] - B[0] - 0.3)];
+  const z0 = B[0] + (k === "window" ? 0.9 : 0); return [z0, z0 + (k === "balcony" ? 1.0 : k === "window" ? 1.5 : 2.3)];
+};
+const fxFloor = z => { const bs = FX.p.bands; for (let i = 0; i < bs.length; i++) if (z < bs[i][1]) return i; return bs.length - 1; };
+function fxDraw() {
+  const p = FX.p, ph = p.photo, svg = document.getElementById("fxsvg"); if (!svg) return;
+  const W = ph.x1 - ph.x0, H = ph.z1 - ph.z0;
+  svg.setAttribute("viewBox", `${ph.x0} ${-ph.z1} ${W} ${H}`);
+  const [L, R] = FX.edges, sw = W / 600;
+  svg.innerHTML = `<image href="${ph.url}" x="${ph.x0}" y="${-ph.z1}" width="${W}" height="${H}" preserveAspectRatio="none"/>
+    ${p.bands.slice(1).map(b => `<line x1="${L}" x2="${R}" y1="${-b[0]}" y2="${-b[0]}" stroke="#00E5FF" stroke-width="${sw}" opacity=".8"/>`).join("")}
+    ${FX.ops.map((o, i) => `<rect data-i="${i}" x="${o.x0}" y="${-o.z1}" width="${o.x1 - o.x0}" height="${o.z1 - o.z0}" fill="${FX_COL[o.kind] || "#2C5D8F"}" fill-opacity="${i === FX.sel ? .35 : .12}" stroke="${i === FX.sel ? "#E5FF00" : FX_COL[o.kind] || "#2C5D8F"}" stroke-width="${(i === FX.sel ? 3 : 1.6) * sw}" ${o.seen ? "" : `stroke-dasharray="${4 * sw} ${3 * sw}"`} class="fxop"/>`).join("")}
+    ${[L, R].map((x, j) => `<g data-edge="${j}" class="fxedge"><line x1="${x}" x2="${x}" y1="${-ph.z1}" y2="0" stroke="#E5007E" stroke-width="${3 * sw}"/><rect x="${x - 6 * sw}" y="${-ph.z1}" width="${12 * sw}" height="${H}" fill="transparent"/></g>`).join("")}
+    ${FX.drag && FX.drag.box ? `<rect x="${Math.min(FX.drag.box[0], FX.drag.box[2])}" y="${-Math.max(FX.drag.box[1], FX.drag.box[3])}" width="${Math.abs(FX.drag.box[2] - FX.drag.box[0])}" height="${Math.abs(FX.drag.box[3] - FX.drag.box[1])}" fill="none" stroke="#E5FF00" stroke-width="${2 * sw}"/>` : ""}`;
+  if (!svg.dataset.on) { svg.dataset.on = 1; svg.addEventListener("pointerdown", fxDown); svg.addEventListener("pointermove", fxMove); svg.addEventListener("pointerup", fxUp); svg.addEventListener("pointercancel", fxUp); }
+}
+function fxPt(e) { const s = document.getElementById("fxsvg"), pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(s.getScreenCTM().inverse()); return [q.x, -q.y]; }
+function fxDown(e) {
+  const [x, z] = fxPt(e), svg = document.getElementById("fxsvg"), sw = (FX.p.photo.x1 - FX.p.photo.x0) / 600;
+  const edge = e.target.closest("[data-edge]");
+  if (edge && FX.tool === "move") { FX.drag = { edge: +edge.dataset.edge }; svg.setPointerCapture(e.pointerId); return; }
+  if (FX.tool === "draw") { FX.drag = { box: [x, z, x, z] }; svg.setPointerCapture(e.pointerId); return; }
+  const r = e.target.closest("[data-i]");
+  if (!r) { FX.sel = -1; fxDraw(); return; }
+  const i = +r.dataset.i, o = FX.ops[i], side = Math.abs(x - o.x0) < 8 * sw ? "l" : Math.abs(x - o.x1) < 8 * sw ? "r" : "m";
+  FX.sel = i; FX.drag = { i, side, x, z, o: { ...o } }; $("#fxkind").value = o.kind; svg.setPointerCapture(e.pointerId); fxDraw();
+}
+function fxMove(e) {
+  if (!FX.drag) return;
+  const [x, z] = fxPt(e), d = FX.drag;
+  if (d.edge != null) { FX.edges[d.edge] = Math.round(x * 100) / 100; FX.dirty = true; }
+  else if (d.box) { d.box[2] = x; d.box[3] = z; }
+  else {
+    const o = FX.ops[d.i], dx = x - d.x;
+    if (d.side === "l") o.x0 = Math.min(d.o.x0 + dx, o.x1 - 0.3);
+    else if (d.side === "r") o.x1 = Math.max(d.o.x1 + dx, o.x0 + 0.3);
+    else { o.x0 = d.o.x0 + dx; o.x1 = d.o.x1 + dx; const f = fxFloor((d.o.z0 + d.o.z1) / 2 + (z - d.z)); if (f !== o.floor) { o.floor = f; [o.z0, o.z1] = fxZ(o.kind, f); } }
+    o.x0 = Math.round(o.x0 * 100) / 100; o.x1 = Math.round(o.x1 * 100) / 100; o.seen = true; FX.dirty = true;
+  }
+  fxDraw(); fxDirty();
+}
+function fxUp() {
+  const d = FX.drag; FX.drag = null;
+  if (d && d.box) {
+    const [a, b, c, e2] = d.box, x0 = Math.min(a, c), x1 = Math.max(a, c);
+    if (x1 - x0 >= 0.3) { const f = fxFloor((b + e2) / 2), k = $("#fxkind").value, [z0, z1] = fxZ(k, f); FX.ops.push({ kind: k, floor: f, x0: Math.round(x0 * 100) / 100, x1: Math.round(x1 * 100) / 100, z0, z1, seen: true }); FX.sel = FX.ops.length - 1; FX.dirty = true; }
+  }
+  fxDraw(); fxDirty();
+}
+function fxDirty() { const s = document.querySelector('[data-fx="save"]'); if (s) s.disabled = !FX.dirty; }
+function fxDel() { if (FX.sel < 0) return; FX.ops.splice(FX.sel, 1); FX.sel = -1; FX.dirty = true; fxDraw(); fxDirty(); }
+function fxChange(e) {
+  if (e.target.id !== "fxkind") return;
+  FX.kind = e.target.value;
+  if (FX.sel >= 0) { const o = FX.ops[FX.sel]; o.kind = FX.kind; [o.z0, o.z1] = fxZ(o.kind, o.floor); o.seen = true; FX.dirty = true; fxDraw(); fxDirty(); }
+}
+async function fxPost(body) {
+  const r = await fetch("/api/facade_review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: FX.ref, ...body }) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j;
+}
+async function fxAct(e) {
+  const b = e.target.closest("[data-fx]"); if (!b) return;
+  const a = b.dataset.fx;
+  if (a === "close") { if (FX.dirty && !confirm("Close without saving your changes?")) return; fxDlg().close(); return; }
+  if (a === "tool") { FX.tool = b.dataset.t; document.querySelectorAll('[data-fx="tool"]').forEach(x => x.setAttribute("aria-pressed", x === b)); document.getElementById("fxsvg").style.cursor = FX.tool === "draw" ? "crosshair" : ""; return; }
+  if (a === "del") return fxDel();
+  if (a === "undo") return fxShow(FX.p);
+  if (a === "again") { if (!confirm("Draw this facade again from the photos? Your changes are kept in its history.")) return; return fxGenerate(FX.ref, true); }
+  try {
+    if (a === "save") { b.disabled = true; b.textContent = "Checking…"; const p = await fxPost({ action: "edit", edges: FX.edges, ops: FX.ops.map(({ kind, floor, x0, x1, seen }) => ({ kind, floor, x0, x1, seen })) }); await loadFACA(); cityFacades(); fxShow(p); facadeClickNomad(FX.ref); return; }
+    if (a === "accept") { b.disabled = true; const p = await fxPost({ action: "accept" }); FACOP = fetch("data/facade_openings.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})); fxShow(p); facadeClickNomad(FX.ref); if (sel && (sel.ref || "").slice(0, 14) === FX.ref && !sel.other) pickRealShop(sel); return; }
+    if (a === "note") { const t = $("#fxtext").value.trim(); if (!t) return; fxShow(await fxPost({ action: "note", text: t })); return; }
+    if (a === "plans") { const shop = P.find(x => (x.ref || "").slice(0, 14) === FX.ref); fxDlg().close(); if (shop) { $("#q").value = shop.street + " " + shop.num; show(shop); await pickRealShop(shop); openStep("design"); } return; }
+  } catch (err) { alert("NOMAD could not do that: " + err.message); fxShow(FX.p); }
+}
+function fxModel() {
+  const p = FX.p, d = p.draft, svg = document.getElementById("fxmod"); if (!svg) return;
+  const G = 4.5, U = 3, prof = d.profile && d.profile.length ? d.profile : [[0, d.W, d.floors]];
+  const H = Math.max(...prof.map(q => G + U * (q[2] - 1)), d.H || 0), pad = 0.8;
+  svg.setAttribute("viewBox", `${-pad} ${-H - pad} ${d.W + 2 * pad} ${H + 2 * pad}`);
+  const pts = [[0, 0], ...prof.flatMap(q => [[q[0], -(G + U * (q[2] - 1))], [q[1], -(G + U * (q[2] - 1))]]), [d.W, 0]];
+  const lines = []; for (let f = 1; f < Math.max(...prof.map(q => q[2])); f++) lines.push(G + U * (f - 1));
+  svg.innerHTML = `<polygon points="${pts.map(q => q.join(",")).join(" ")}" fill="#F2F1EE" stroke="#111" stroke-width=".08"/>
+    ${lines.map(z => `<line x1="0" x2="${d.W}" y1="${-z}" y2="${-z}" stroke="#BBB" stroke-width=".04"/>`).join("")}
+    ${d.ops.map(o => `<rect x="${o.x0}" y="${-o.z1}" width="${o.x1 - o.x0}" height="${o.z1 - o.z0}" fill="${o.kind === "gallery" ? FX_COL.gallery : "none"}" fill-opacity=".25" stroke="${FX_COL[o.kind] || "#2C5D8F"}" stroke-width=".08" ${o.inferred ? 'stroke-dasharray=".25 .18"' : ""}/>`).join("")}
+    <line x1="${-pad}" x2="${d.W + pad}" y1="0" y2="0" stroke="#111" stroke-width=".12"/>`;
+}
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function facadeSolids(f, o) {                                /* the approved facade's openings on the building's street face, in 3D */
   const [L, R] = f.lr, len = Math.hypot(R[0] - L[0], R[1] - L[1]), u = [(R[0] - L[0]) / len, (R[1] - L[1]) / len];
@@ -2546,6 +2757,7 @@ async function showBuilding(ref, prem) {
   const zAt = k => fac && k >= 0 && k < fac.lines.length ? fac.lines[k] : k * 3;
   const hAt = k => fac && k >= 0 && k < fac.lines.length ? (k + 1 < fac.lines.length ? fac.lines[k + 1] : fac.h) - fac.lines[k] - 0.1 : 2.9;
   if (fac && SHOW_FACADE) box.insertAdjacentHTML("beforeend", facadeHtml(fac));
+  box.insertAdjacentHTML("beforeend", `<div class="meta bfacstat"></div>`); facadeClickNomad(ref);
   const solids = sel => floors.flatMap(f => f.units.map(u => ({ pts: u.pts.map(q => [q[0] - x0, q[1] - y0]), z0: zAt(f.k), h: hAt(f.k),
     rgb: b.source === "units" ? unitKind(u)[2] : [226, 222, 213], shop: u === mine, alpha: f.k === sel && !(mine && f.units.includes(mine)) ? 1 : 0.28 })));   // the floor of the shop is see-through, so the shop shows
   const facSolids = fac && fac.lr && b.origin ? facadeSolids(fac, [b.origin[0] + x0, b.origin[1] + y0]) : [];
@@ -3435,7 +3647,7 @@ let unitShells = null, unitSkips = null, cutShells = null;
 let worker = null, jobs = {}, jobN = 0, programs = null, shells = null, dShop = null, dRes = null, dSel = 1, dMode = "walls", dView = null;
 function nomad(request) {
   if (!worker) {
-    worker = new Worker(BASE + "py/worker.js?v=63");
+    worker = new Worker(BASE + "py/worker.js?v=64");
     worker.onmessage = e => { const j = jobs[e.data.id]; if (!j) return; delete jobs[e.data.id]; e.data.error ? j.no(new Error(e.data.error)) : j.yes(e.data.result); };
     worker.onerror = e => Object.values(jobs).forEach(j => j.no(new Error(e.message || "the Python engine did not start")));
   }
@@ -3527,12 +3739,14 @@ async function pickRealShop(r) {
   $("#hgtlab").textContent = "Clear Height (m)";
   const grup = await grupOf(r);
   const realCore = s.existing && s.existing.length, cores = !u && !realCore ? ((await CORES)[ref] || []) : [];
+  const fop = (await FACOP)[ref] || null;                     // accepted / approved facade: the plans use its real openings
   const basis = basisRows(u ? "unit" : cut ? "assumed" : "footprint", [
     ["Shape", u ? "the premises' own unit (Catastro plan)" : cut ? `rule ${cut.rule}: ${cut.rule === "A" || cut.rule === "B" ? "cut to the land registry unit size" : EST_RULE[cut.rule] || "shape assumed"}` : "the building's whole ground floor (Catastro footprint)", !!u],
     ["Hall and stair", realCore ? "real (Catastro plan)" : cores.length ? `rule C, door to ${cores[0].way === "tower" ? "stair tower" : cores[0].way === "well" ? "light well" : "a 3,5 x 7,6 m box"} (${CORE_HIT[cores[0].way]})` : "not known", !!realCore],
     ["Light wells", s.patios && s.patios.length ? `${s.patios.length} from the Catastro building parts` : "none recorded", true],
-    ["Windows", "assumed on every street wall (no facade read into the plan yet)", false]]);
-  dShop = { outline: s.outline, facade: s.facade, street: s.street, existing: realCore ? s.existing : cores.map(c => c.pts), coreAssumed: cores.length > 0, patios: s.patios, basis, annex4: grup, height: +$("#hgt").value || 3, name: "BCN_" + ref, source: `${r.street} ${r.num}, ${r.barri} (Catastro ${ref})`,
+    fop ? ["Windows", `real: the ${fop.ops.length} ground-floor openings of the ${fop.accepted ? "facade you accepted" : "approved facade"} (${fop.ops.map(o => o.kind).join(", ")}), all glazed; the rest of that wall stays solid`, true]
+        : ["Windows", "assumed on every street wall (no facade accepted for this building yet)", false]]);
+  dShop = { openings: fop, outline: s.outline, facade: s.facade, street: s.street, existing: realCore ? s.existing : cores.map(c => c.pts), coreAssumed: cores.length > 0, patios: s.patios, basis, annex4: grup, height: +$("#hgt").value || 3, name: "BCN_" + ref, source: `${r.street} ${r.num}, ${r.barri} (Catastro ${ref})`,
             zoning: { zone: r.zone, pgm_key: r.key, housing: r.housing, why: r.why }, prem: r,
             piece: (u || cut) && foot ? { rule: u ? "unit" : cut.rule, m2: Math.round(polyArea(s.outline)), ground: Math.round(polyArea(foot.outline)) } : null };   // which shape the layouts use
   useHeight(ref, "shop", 3);
@@ -3609,7 +3823,7 @@ async function makeLayouts() {
     dRes = await nomad({ shop: { outline: shop.outline, facade: shop.facade, height: shop.height, name: shop.name, source: shop.source,
                                  ...(shop.prem && shop.prem.lit != null ? { lit_depth: shop.prem.lit } : {}),
                                  ...(document.querySelector('input[name="scheme"]:checked')?.value ? { scheme: "shared" } : {}),
-                                 ...(shop.street ? { street: shop.street } : {}), ...(shop.existing ? { existing: shop.existing } : {}), ...(shop.patios && shop.patios.length ? { patios: shop.patios } : {}), ...(shop.kind ? { kind: shop.kind, floors: shop.floors } : {}), ...(shop.zoning ? { zoning: shop.zoning } : {}), ...(shop.annex4 ? { annex4: shop.annex4 } : {}) },
+                                 ...(shop.street ? { street: shop.street } : {}), ...(shop.existing ? { existing: shop.existing } : {}), ...(shop.patios && shop.patios.length ? { patios: shop.patios } : {}), ...(shop.kind ? { kind: shop.kind, floors: shop.floors } : {}), ...(shop.zoning ? { zoning: shop.zoning } : {}), ...(shop.annex4 ? { annex4: shop.annex4 } : {}), ...(shop.openings ? { openings: shop.openings } : {}) },
                          mix, sizes: used, programs, weights, own: ownPlans.map(p => p.entry) });
     if (!dRes.iterations.length) {
       const low = (shop.kind && shop.kind !== "warehouse" ? shop.height - 0.3 : shop.height) < 2.4;
@@ -4238,8 +4452,8 @@ function initCity() {
     $("#cityhud").innerHTML = `<b>Catastro ${esc(ref)}</b><div class="meta">${esc((TYPO[typ] || TYPO[10])[0])} · ${esc(String(use).replace(/^[\d_]+/, "").replace(/_/g, " "))} · ${floors} floors${dwell ? " · " + dwell + " dwellings" : ""}</div>
       ${shops.length ? shops.slice(0, 3).map(p => `<div>${esc(p.street)} ${esc(p.num)}: empty, zone ${zoneLabel(p)}</div>`).join("") : `<div class="hint2">No empty shop in the 2024 census.</div>`}
       ${st ? `<div>NOMAD: <span class="pill ${/ZONE/.test(st) ? "" : st === "RISK" ? "PARTLY" : st}">${(ANSKEY.find(([k]) => k === st) || [, st])[1]}</span></div>` : ""}
-      <div id="hudwh"></div>`;
-    facNote(false);
+      <div id="hudwh"></div><div id="hudfac"></div>`;
+    facNote(false); facadeClickNomad(ref);
     const tok = ++cityPick, jump = () => setTimeout(() => { if (tok === cityPick) openStep("check", { stage: false }); }, 300);   // see the yellow first; the answer is in Find your shop
     const far = p => Math.hypot(p.x - wx, p.y - wy), shop = shops.slice().sort((a, c) => far(a) - far(c))[0];
     if (shop) { $("#q").value = shop.street + " " + shop.num; stayOn(() => show(shop)); jump(); return; }

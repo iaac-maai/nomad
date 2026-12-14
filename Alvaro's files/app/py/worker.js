@@ -19,6 +19,8 @@ async function boot() {
   const top = new URL("../../", self.location.href).href;          // the nomad folder
   const get = async (rel) => (await fetch(top + rel, { cache: "no-cache" })).text();
   for (const [m, dir] of Object.entries(MODULES)) py.FS.writeFile("/nomad/" + m + ".py", await get(dir + "/" + m + ".py"));
+  { const r = await fetch(top + "7_floor_plans/code/real_openings.py", { cache: "no-cache" }).catch(() => null);   // optional: an accepted facade's real openings (NOMAD computer only)
+    if (r && r.ok) py.FS.writeFile("/nomad/real_openings.py", await r.text()); }
   py.FS.writeFile("/nomad/library_street.json", await get("7_floor_plans/output/library/library_street.json"));   // the real flats (plan3)
   py.FS.writeFile("/nomad/fit_table.json", await get("7_floor_plans/output/library/fit_table.json"));   // which plans can pass at each size
   py.runPython("import sys; sys.path.insert(0, '/nomad'); import nomad_web");
