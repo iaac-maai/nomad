@@ -1,7 +1,7 @@
 """NOMAD - SUSTAINABILITY v1.2: daylight (VSC v2) + energy with the ground-floor ratio (ENERGY v1.2) + CO2, per shop.
 
-Light and funnel fields come from sustainability.json (v1); energy from 9_energy/output/energy_ground.json, HE0 scope
-and match level from energy.json, CO2 from co2.json. Writes output/sustainability.json (v1 is not changed).
+Light fields come from sustainability.json (v1); the funnel answer, HE0 scope and match level
+from energy.json (the site's funnel); energy from 9_energy/output/energy_ground.json, CO2 from co2.json. Writes output/sustainability.json (v1 is not changed).
 Run from the repo root:  python "Bars's files/10_sustainability/code/build_sustainability_v12.py"
 """
 import json
@@ -53,7 +53,9 @@ def main():
     shops, seen = {}, set()
     tot = {"all": defaultdict(Counter), "candidates": defaultdict(Counter)}
     for k, r in v1["shops"].items():
-        light = r[:9]                                     # key, district, barri, funnel, vsc, class, bearing, sun, facades
+        light = list(r[:9])                               # key, district, barri, funnel, vsc, class, bearing, sun, facades
+        fu = en["shops"][k][ie["funnel"]]
+        light[3] = "not modelled" if fu.startswith("likely candidate") else fu   # the estimate is not a funnel answer
         g = eg["shops"].get(k)                            # gf_factor, p25, p50, p75, cut x3, band
         e = en["shops"][k]
         c = co["shops"].get(k)
