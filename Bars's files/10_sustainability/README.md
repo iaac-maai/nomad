@@ -1,5 +1,8 @@
 # 10 · Sustainability
 
+**Funnel since 14 Dec 2026:** NOMAD no longer uses the retail rule "keep it a shop", because it did not work well. The
+output now has 1,258 candidates and follows the live site. The v1 tables below (1,157 candidates) are the run of 2 Dec 2026.
+
 SUSTAINABILITY v1 (Dec 2026): daylight, energy and (later) glass for each of the 6,149 empty shops, in one file, with
 one plain-English sentence per shop and city and district totals.
 
@@ -23,7 +26,7 @@ if a key or the row count differs, the script stops. Two runs on 2 Dec 2026 gave
 | --- | --- | --- |
 | `key` | cadastral reference (14) \| x \| y (ETRS89 UTM 31N, m) | VSC v2 |
 | `district`, `barri` | Ajuntament names | census 2024 via VSC v2 |
-| `funnel` | Bhavini's funnel answer: candidate, not modelled, not liveable, keep it a shop, not allowed | `premises.json` |
+| `funnel` | the live site's funnel answer: candidate, not modelled, not liveable (shown on the site as "Keep as a shop"), not allowed | `energy.json` |
 | `vsc` | Vertical Sky Component at the best street facade, % (BRE method, CIE overcast sky) | VSC v2 |
 | `light` | **good** ≥ 27 % · **borderline** 15–27 % · **daylight risk** < 15 % · **not checked** (no street facade found). BRE guidance, not law | VSC v2 |
 | `bearing` | the best facade's outward direction, degrees from north | VSC v2 |
@@ -105,8 +108,8 @@ So 37 candidates have good daylight and need at most a 60 % energy cut: a short 
 ground-floor ratio (9_energy ENERGY v1.2, `energy_ground.json`) and CO2 (`co2.json`, × the same ratio). Run it after
 `build_sustainability.py`. New columns: gf_factor, co2_p25/p50/p75; the summary sentence includes CO2.
 
-Candidates, light × energy cut: good daylight and cut ≤ 60 %: 12 (v1: 37). Most candidates need a cut over 60 %
-(954 of 1,157), whatever their daylight.
+Candidates, light × energy cut: good daylight and cut ≤ 60 %: 15 (v1: 37). Most candidates need a cut over 60 %
+(1,033 of 1,258), whatever their daylight.
 
 ## SUSTAINABILITY v1.3 (Dec 2026)
 

@@ -14,9 +14,10 @@ cards themselves (CTE DB-HE HE0/HE1 for a change of use, funding) stay in `4_law
   `co2.json`, `ground_floor.json`, `energy_ground.json`, `energy_bill.json`, `validation_real.json`, `converted.json`,
   `energy_poverty.json`, `cost.json`, `savings.json`, `fuel_and_renovation.json` (sections below).
 - **Used by:** `10_sustainability/` (SUSTAINABILITY v1.3), the HE0 card's context.
-- **Funnel:** the live site's answers (`Alvaro's files/app/data/premises.json`, column `ans`), synced on 3 Dec 2026:
-  **1,187 candidates** (modelled) and **2,198 likely candidates** (estimated shape: `not modelled` with estimated homes,
-  `hest > 0`). Earlier versions of this README used an older funnel (1,157).
+- **Funnel:** the live site's answers (`Alvaro's files/app/data/premises.json`, column `ans`), synced on 14 Dec 2026:
+  **1,258 candidates** (modelled) and **2,431 likely candidates** (estimated shape: `not modelled` with estimated homes,
+  `hest > 0`). On 14 Dec 2026 NOMAD stopped using the retail rule "keep it a shop", because it did not work well; before
+  that the funnel had 1,187 and 2,198. Values per shop did not change, only the candidate totals.
 
 ## ICAEN energy certificates (Dec 2026)
 
@@ -122,21 +123,21 @@ area and comparables; exact duplicate premises counted once (6,072).
 | | premises | deep retrofit | improvement | likely meets | no HE0 limit | no comparables | with area | built m² | MWh/year |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **All empty shops** | 6,072 | 5,192 | 186 | 6 | 621 | 67 | 5,303 | 862,100 | 92,770–170,720 |
-| **Funnel candidates** | 1,187 | 1,039 | 31 | 2 | 114 | 1 | 1,030 | 146,900 | 15,580–28,010 |
-| **Likely candidates (estimated shape)** | 2,198 | | | | | | | | 29,410–54,100 |
+| **Funnel candidates** | 1,258 | 1,099 | 33 | 2 | 122 | 2 | 1,096 | 156,800 | 16,690–29,960 |
+| **Likely candidates (estimated shape)** | 2,431 | | | | | | | | 39,580–73,290 |
 
 **Reduction needed (band from the median):**
 
 | | < 30 % | 30–60 % | > 60 % | no HE0 limit or no comparables |
 | --- | ---: | ---: | ---: | ---: |
 | **All empty shops** (6,072) | 16 | 1,309 | 4,059 | 688 |
-| **Funnel candidates** (1,187) | 4 | 225 | 843 | 115 |
+| **Funnel candidates** (1,258) | 4 | 234 | 896 | 124 |
 
 Median of `cut_p50` across shops: 63 % (0–83 %).
 
-HE0 scope, all: applies 2,392 · uncertain 2,292 · outside 621 · unknown 767 (candidates: 635 · 281 · 114 · 157).
+HE0 scope, all: applies 2,392 · uncertain 2,292 · outside 621 · unknown 767 (candidates: 671 · 303 · 122 · 162).
 **Levels used** (6,072 premises): building **2,642** (v1: 378) · barri 3,321 · district 40 · city 1 · none 68; for
-the candidates: building 405 · barri 779 · district 1 · city 1 · none 1. By `shop_idx` (6,149 rows, duplicates
+the candidates: building 435 · barri 815 · district 5 · city 1 · none 2. By `shop_idx` (6,149 rows, duplicates
 included) 2,642 shops match their own building. Building year known for 6,046 of 6,149. Medians across shops:
 178 kWh/m²·year (27–382; v1: 54–259, the same-building level reaches more extreme buildings).
 
@@ -180,8 +181,8 @@ CO2/energy ratio of ICAEN homes of the same age band (latest certificate per dwe
 | | MWh/yr today | t CO2/yr today |
 |---|---|---|
 | All empty shops (5,303 with an area) | 92,770–170,720 | 19,384–35,671 |
-| Funnel candidates (1,187) | 15,580–28,010 | 3,255–5,853 |
-| Likely candidates (2,198, estimated shape) | 29,410–54,100 | 6,145–11,304 |
+| Funnel candidates (1,258) | 16,690–29,960 | 3,487–6,260 |
+| Likely candidates (2,431, estimated shape) | 39,580–73,290 | 8,270–15,314 |
 
 Median shop: 37 kg CO2/m²·yr. An estimate from neighbouring homes, not a certificate of the shop.
 
@@ -196,10 +197,10 @@ recomputed. `energy.json` (v1.1) is unchanged.
 | Cut needed | v1.1 all | v1.2 all | v1.1 candidates | v1.2 candidates |
 |---|---|---|---|---|
 | < 30 % | 16 | 14 | 4 | 4 |
-| 30–60 % | 1,309 | 557 | 225 | 90 |
-| > 60 % | 4,059 | 4,813 | 843 | 978 |
+| 30–60 % | 1,309 | 557 | 234 | 97 |
+| > 60 % | 4,059 | 4,813 | 896 | 1,033 |
 
-Energy today with the ground-floor ratio: all shops 100,284–184,548 MWh/yr, candidates 16,842–30,279 MWh/yr.
+Energy today with the ground-floor ratio: all shops 100,284–184,548 MWh/yr, candidates 18,042–32,387 MWh/yr.
 
 ## Energy bill (Dec 2026)
 
@@ -231,7 +232,7 @@ certificates are "standard use" and real use is likely about half.
 
 Metered-use ranges (`validate_real.py apply`): bills, CO2 and MWh × 0.46 are added next to the standard-use values in
 `energy_bill.json`, `co2.json` and `energy_ground.json`. A 50 m² home: 600–1,911 EUR/yr standard, 276–879 metered.
-Candidates: 3,255–5,853 t CO2/yr standard, 1,497–2,692 metered.
+Candidates: 3,487–6,260 t CO2/yr standard, 1,604–2,880 metered.
 
 ## Likely real conversions (Dec 2026)
 
@@ -259,10 +260,10 @@ CC BY 4.0; all 6,046 shops with a bill fall in a section). Until 3 Dec 2026 the 
 8 % of the shops at risk (candidates 214 -> 228, all shops 1,001 -> 1,082). Scenario: a one-person household.
 Indicator: bill over 10 % of income (the "10 % rule", Boardman).
 
-| | Median share of income | Candidates over 10 % (of 1,186) | All shops over 10 % (of 6,004) |
+| | Median share of income | Candidates over 10 % (of 1,256) | All shops over 10 % (of 6,004) |
 |---|---|---|---|
 | Metered use (gas – electric) | 1.1 % – 3.5 % | 0 | 1 |
-| Standard use, all electric | – | 228 | 1,082 |
+| Standard use, all electric | – | 239 | 1,082 |
 
 Highest shares among candidates (metered, all electric, by barri): la Trinitat Vella, el Bon Pastor, les Roquetes, Verdun, el Carmel,
 la Prosperitat, el Raval (5–7 %). Limits: a section mean still hides the poorest households; part of the gap between
@@ -281,7 +282,7 @@ metered and standard use is homes heated below comfort (hidden energy poverty), 
 | | Built m² | Works, official | Works, market |
 |---|---|---|---|
 | All empty shops (5,303 with an area) | 862,100 | 462–578 M€ | 517–690 M€ |
-| Funnel candidates (1,030 with an area) | 146,900 | 79–98 M€ | 88–118 M€ |
+| Funnel candidates (1,096 with an area) | 156,800 | 84–105 M€ | 94–125 M€ |
 
 Likely candidates (estimated shape) and districts: `totals` in `output/cost.json`. The two independent sources overlap,
 which supports the range. A 50 m² home: works 26,800–40,000 € + change-of-use fee (1,200–1,500 €) + architect
@@ -297,10 +298,10 @@ conversion adds use; this is the energy a rule-compliant conversion avoids compa
 After conversion: 65 kWh/m²·yr (HE0 limit) or 77 (median of 69 ground-floor homes rebuilt to CTE 2019, `converted.json`).
 CO2 with the ICAEN city ratio (0.209 kg/kWh).
 
-| Funnel candidates (1,187) | Avoided MWh/yr | Avoided t CO2/yr | Avoided MWh/yr vs metered use |
+| Funnel candidates (1,258) | Avoided MWh/yr | Avoided t CO2/yr | Avoided MWh/yr vs metered use |
 |---|---|---|---|
-| To the legal limit (65) | 9,681–21,685 | 2,022–4,530 | 586–5,334 |
-| As real conversions (77) | 8,359–20,099 | 1,746–4,199 | −736–3,748 |
+| To the legal limit (65) | 10,398–23,214 | 2,172–4,849 | 655–5,725 |
+| As real conversions (77) | 8,987–21,521 | 1,877–4,496 | −756–4,032 |
 
 All empty shops (legal limit): 58,257–134,115 MWh/yr, 12,170–28,017 t CO2/yr. Against metered use the gap is much
 smaller: today's homes use about half of their certificate energy (prebound effect, many are heated below comfort),

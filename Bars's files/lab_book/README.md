@@ -32,7 +32,8 @@ name, `Bhavini_NOMAD Files/`, so the paths below are given as they are there. On
 - **E18** Fine-tuning the plan reader on real scans: kept the published weights.
 - **E19** The rulebook as one book of the official PDFs (on the website).
 - **E20** The daylight model on the real empty shops (dropped with Exp 4).
-- **E21** "Avoid" as an answer: the 10 % street-life cut (on the website as "keep it a shop").
+- **E21** "Avoid" as an answer: the 10 % street-life cut (on the website as "keep it a shop";
+  NOMAD no longer uses it since 14 Dec 2026, because it did not work well).
 - **E22** NOMAD.gh split into small components.
 - **E23** Iterations as circulation strategies (Finch-style).
 - **E24** What makes a flat habitable: 13,444 real plans measured.

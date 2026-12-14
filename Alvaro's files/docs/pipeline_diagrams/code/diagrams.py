@@ -119,8 +119,8 @@ def nomad():
              body="Each door → the zone it stands in. PGM art. 225.7 gate: YES · CHECK · NO.",
              path="nomad/02_Code/src/zoning/zoning.py", does="Gives each empty premises its zone and the zoning answer."),
         dict(id="F2", band="build", cols="A", kind="func", title="avoid.py", folder="02_Code/src/check/",
-             body="One answer per premises. Street life = everyday retail within 100 m.",
-             path="nomad/02_Code/src/check/avoid.py", does="Not allowed / keep it a shop / candidate, first reason that applies."),
+             body="One answer per premises: the first reason that applies.",
+             path="nomad/02_Code/src/check/avoid.py", does="Not allowed / keep as a shop (no home passes the checks) / candidate, first reason that applies."),
         # lane B
         dict(id="F3", band="build", cols="B", kind="func", title="catastro_buildings.py", folder="02_Code/src/building/",
              body="Reads the INSPIRE zip → buildings.json.gz.",
@@ -1706,7 +1706,7 @@ def miro_nomad():
     u.n("u_q1", "q", S, 540, "q", "F1 zone allows homes?", "PGM art. 225.7")
     u.n("u_chk", "io", L, 720, "A", "Risky", "the local plan decides")
     u.n("u_no", "io", R, 720, "A", "Homes not allowed", "and the reason")
-    u.n("u_yes", "step", S, 720, "A", "F2 candidate", "or keep it a shop: few shops near")
+    u.n("u_yes", "step", S, 720, "A", "F2 candidate", "or keep as a shop: no home fits")
     u.n("u_bld", "step", S, 890, "B", "Show the building", "2D, 3D and Annex 4 group (W2)")
     u.n("u_q2", "q", S, 1070, "q", "W6 simulated in Radiance?", "5 shops")
     u.n("u_lit", "step", R, 1250, "F", "Show the lit depth")
@@ -1764,7 +1764,7 @@ repeat:
     zone = F1 PGM art. 225.7 (shop)
     if zone == CHECK:   say "Risky: the local plan decides"
     elif zone == NO:    say "Homes not allowed" + reason
-    else:               say F2 candidate, or keep it a shop
+    else:               say F2 candidate, or keep as a shop (no home fits)
     show W2 building in 2D / 3D and its Annex 4 group
     if shop in W6 (5 simulated shops):  show lit depth
     else:                               say "Daylight: coming"

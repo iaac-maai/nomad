@@ -136,12 +136,18 @@ The weather file `data/ESP_CT_Barcelona.081800_TMYx/` is not in git; only derive
 
 ## VSC v2 in Bhavini's funnel (Dec 2026)
 
+**Since 14 Dec 2026 NOMAD no longer uses the retail rule "keep it a shop"** (few shops within 100 m), because it did not
+work well. `code/apply_vsc_to_funnel.py` does not apply it any more: all 212 "dark" shops become candidates. Alvaro's
+`app/build_site.py sync` gives the other "keep it a shop" premises their next answer, so the site has 1,258 modelled
+candidates. The numbers below are the run of 2 Dec 2026, with the rule, kept as a record.
+
 Agreed with Bhavini: daylight is Bars's part of her funnel (`Bhavini's files/1_find_the_shops/code/avoid.py`).
 `code/apply_vsc_to_funnel.py` (tests in `code/test_apply_vsc_to_funnel.py`) joins her `app/data/premises.json` to
 `output/daylight_vsc_v2.csv` by ref + x,y (all 6,072 distinct keys match) and rewrites her `premises.json` and
 `daylight.json` in the same format. Only the daylight step changes:
-- the XGBoost "dark" rule (mean daylight factor < 1 %, 212 shops) is no longer used. Those shops go on through her
-  next steps in her order: **198 → candidate**, **14 → keep it a shop** (≤ 4 shops within 100 m, her 10 % cut);
+- the XGBoost "dark" rule (mean daylight factor < 1 %, 212 shops) is no longer used. Those shops went on through
+  her next steps in her order: **198 → candidate**, **14 → keep it a shop** (≤ 4 shops within 100 m, her 10 % cut; the
+  rule is not used any more, see above);
 - every shop gets a VSC label: good (≥ 27 %), borderline (15–27 %), "daylight risk (VSC < 15 %), check with
   Radiance", or "daylight not checked" (no facade data). **Poor is a label, never a removal**;
 - every other answer and text is unchanged; in a candidate's text only "daylight x.x %" (XGBoost) becomes the VSC

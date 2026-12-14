@@ -147,7 +147,7 @@ targets   = read(<span class="id" style="background:var(--lF);box-shadow:0 0 0 1
     shop.zone     = zone_under(shop.door)                 <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">F1</span>  zoning.py
     shop.answer   = PGM_225_7(shop.zone)                  <span class="com"># YES · CHECK · NO</span>
     shop.category = first_reason(shop)                    <span class="id" style="background:var(--lA);box-shadow:0 0 0 1px var(--lA)">F2</span>  avoid.py
-                    <span class="com"># not allowed · keep it a shop · candidate</span>
+                    <span class="com"># not allowed · keep as a shop (no home fits) · candidate</span>
 <span class="com"># B · buildings</span>
 blds       = read_inspire(<span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">D2</span>)                             <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">F3</span>  catastro_buildings.py
 shells     = outline_and_facade(blds)                     <span class="id" style="background:var(--lB);box-shadow:0 0 0 1px var(--lB)">F4</span>  real_shops.py

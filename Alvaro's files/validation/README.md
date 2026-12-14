@@ -93,7 +93,7 @@ overlays and any figure drawn on a photo stay on this PC; only the numbers may b
 | Wall model fine-tune (Bhavini's `finetune_log.csv`) | before vs after on the unseen test plans | IoU per class | loss curves; before / after bars |
 | Daylight (if it comes back) | more runs where the real shops are (deep, narrow, high obstruction) | MAE in DF %, R² mean ± std | as in `validation/daylight` |
 | Law search | more golden questions (16 is small) | hit@k, MRR | hit@k for k = 1…10 |
-| "Keep it a shop" (10 % fewest shops in 100 m) | does the 10 % line fall at a natural break? | – | histogram with the cut |
+| "Keep it a shop" (10 % fewest shops in 100 m): rule not used since 14 Dec 2026, it did not work well | does the 10 % line fall at a natural break? | – | histogram with the cut |
 
 ---
 
@@ -141,5 +141,6 @@ Our assumptions, not law; agree them **before** measuring.
 - Measured: facade score and heights, plan reader, law search, daylight, green access. Section 2 lists what is still to measure.
 - Small truth sets (1 facade answer, 16 questions, 80 daylight runs, 5 real shops): give a range or mean ± std, not one number.
 - Truth marked by one person can be wrong; a second person on a few buildings shows how much people agree.
-- Shop category, Annex 4 and "keep it a shop" have no labelled truth yet.
+- Shop category and Annex 4 have no labelled truth yet. The retail rule "keep it a shop" had none either; NOMAD no longer uses it since 14 Dec 2026, because it did not work well.
+  "Keep as a shop" (key `not liveable`) means something else: NOMAD could not fit a home that passes its checks there.
 - Next: step 1, then the detector check in `validation/facade`.

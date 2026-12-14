@@ -21,7 +21,7 @@ for shop in D1.shops:
     shop.zone     = zone_under(shop.door)                 F1  zoning.py
     shop.answer   = PGM_225_7(shop.zone)                  # YES · CHECK · NO
     shop.category = first_reason(shop)                    F2  avoid.py
-                    # not allowed · keep it a shop · candidate
+                    # not allowed · keep as a shop (no home fits) · candidate
 # B · buildings
 blds       = read_inspire(D2)                             F3  catastro_buildings.py
 shells     = outline_and_facade(blds)                     F4  real_shops.py

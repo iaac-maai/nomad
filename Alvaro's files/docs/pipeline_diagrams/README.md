@@ -53,4 +53,6 @@ To change a diagram, edit the NODES / EDGES lists inside its function in `diagra
 
 - The NOMAD diagram describes the repository as of 30 Nov 2026: update it when the folders change (for example this
   reorganisation of Alvaro's files).
+- 14 Dec 2026: the retail rule "keep it a shop" is out of the HTML and Miro files (NOMAD no longer uses it, because it did
+  not work well). The two NOMAD pictures (`.png`) are older and still show it.
 - Nothing here is published; the pages stay on this computer until the team decides.
