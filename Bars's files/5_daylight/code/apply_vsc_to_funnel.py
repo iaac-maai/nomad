@@ -2,8 +2,10 @@
 
 Agreed with Bhavini: daylight is Bars's part of her funnel, so only the daylight step changes:
   - the XGBoost "dark" rule is no longer used. A shop that was "not liveable" only because of it ("dark: ...") goes
-    on through her next steps, in her order (1_find_the_shops/code/avoid.py): "keep it a shop" if few shops are
-    left around it (lowest 10 % of retail within 100 m), else "candidate" if at least one home fits, else unchanged;
+    on: "candidate" if at least one home fits, else unchanged;
+  - NO RETAIL RULE since 14 Dec 2026: this step used to apply her "keep it a shop" rule (few shops within 100 m, lowest
+    10 % of the city) to those shops (14 of them, 2 Dec). NOMAD no longer uses it, because it did not work well. Answers
+    that her avoid.py already gave are left as they are here; Alvaro's build_site.py `sync` releases them for the site;
   - every shop gets a daylight label from VSC v2 (5_daylight/output/daylight_vsc_v2.csv, per shop):
       good (VSC >= 27 %) · borderline (VSC 15-27 %) · daylight risk (VSC < 15 %), check with Radiance ·
       daylight not checked (no facade data).  Poor is a label, never a removal;
@@ -53,23 +55,13 @@ def join(cols, rows, vsc):
     return [by[key(r[i["ref"]], r[i["x"]], r[i["y"]])] for r in rows]
 
 
-def cut_of(shops, q=0.10):
-    """Her cut (avoid.py: numpy quantile, linear): retail within 100 m, lowest 10 % of the city."""
-    s = sorted(shops)
-    p = (len(s) - 1) * q
-    i = int(p)
-    return s[i] + (s[min(i + 1, len(s) - 1)] - s[i]) * (p - i)
-
-
-def relabel(r, status, cut):
+def relabel(r, status):
     """(answer, why, daylight label) for one premises row (dict with her columns)."""
     day = LABEL[status]
     ans, why, h = r["ans"], r["awhy"] or "", r["homes"]
     if r["housing"] == "NO":
         return ans, why, day
     if ans == "not liveable" and why.startswith("dark:"):               # the XGBoost rule, no longer used
-        if r["shops"] is not None and r["shops"] <= cut:
-            return "keep it a shop", "only %d shops within 100 m (lowest 10 %% of the city)" % r["shops"], day
         if h is not None and h > 0:
             return "candidate", "%d home%s fit; daylight: %s" % (h, "" if h == 1 else "s", day), day
         return ans, why, day
@@ -84,16 +76,15 @@ def apply(prem, vsc):
         raise SystemExit("premises.json already has VSC labels: restore her version from git before running again")
     got = join(cols, rows, vsc)
     ix = {c: i for i, c in enumerate(cols)}
-    cut = cut_of([r[ix["shops"]] or 0 for r in rows])
     out = []
     for r, v in zip(rows, got):
         d = dict(zip(cols, r))
-        ans, why, day = relabel(d, v["status"], cut)
+        ans, why, day = relabel(d, v["status"])
         n = list(r)
         n[ix["ans"]], n[ix["awhy"]], n[ix["df"]], n[ix["lit"]] = ans, why, None, None
         vs = v.get("vsc_best")
         out.append(n + [day, round(float(vs), 1) if vs not in (None, "") else None])
-    return {"cols": cols + ["daylight", "vsc"], "rows": out, "cut": cut}
+    return {"cols": cols + ["daylight", "vsc"], "rows": out}
 
 
 def daylight_json(cols, rows, vsc, meta, legacy=None):
@@ -167,12 +158,12 @@ def main():
                                     capture_output=True, check=True).stdout.decode("utf-8"))["shops"]
     json.dump(daylight_json(cols, rows, got, meta, legacy=old), open(APP / "daylight.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     s = {"about": "Bhavini's funnel before and after VSC v2 replaced the XGBoost daylight step. Built by apply_vsc_to_funnel.py.",
-         "keep_shop_cut": new["cut"], "before": before, "after": after,
+         "before": before, "after": after,
          "moved": {f"{a} -> {b}": n for (a, b), n in moved.items()},
          "candidates_by_daylight": dict(Counter(r[ix["daylight"]] for r in rows if r[ix["ans"]] == "candidate")),
          "candidates_by_district_and_daylight": {d: dict(c) for d, c in sorted(cand.items())}}
     json.dump(s, open(SUMMARY, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(json.dumps({k: s[k] for k in ("keep_shop_cut", "moved", "candidates_by_daylight")}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: s[k] for k in ("moved", "candidates_by_daylight")}, ensure_ascii=False, indent=1))
     print("before", before["answers"], "\nafter ", after["answers"])
 
 

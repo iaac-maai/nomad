@@ -135,7 +135,7 @@ addresses), `census/2024_CensComercial_BCN.csv`, `zoning/` (MUC "Qualificació")
 | `zoning.py` (`gate`, `fetch`, `load_zones`, `empty_premises`, `zone_of`) | joins each census door to its MUC zone (a door in a street polygon takes the building's zone within 8 m) and applies the gate: **YES** 12/13a/13b/14b/15, **CHECK** 18/20/22@/14, **NO** industry and systems | `zoning/lookup.json`, `empty_premises_zoning.csv` |
 | `warehouses.py` | Catastro industrial/retail/office buildings with no homes, census hint | `app/data/warehouses.json` |
 | `amb.py`, `amb_base.py` | the 36 AMB towns, MUC base map | `app/data/amb.json`, `amb_base.json` |
-| `avoid.py` | NOMAD's answer: not allowed / not liveable / keep it a shop (lowest 10 % retail within 100 m) / candidate / not modelled | `avoid.csv`, `summary.json` |
+| `avoid.py` | NOMAD's answer: not allowed / not liveable / keep it a shop (lowest 10 % retail within 100 m; NOMAD no longer uses it since 14 Dec 2026, because it did not work well) / candidate / not modelled | `avoid.csv`, `summary.json` |
 
 #### Step 2 — the building (Bhavini; one script by Bars)
 | Script | What it does | Writes |
@@ -265,7 +265,7 @@ Counts as read from the files on `main`. *Site* = `Bhavini's files/app/data/` un
 | site `heights.json` | `{7646 'ref|kind': m}` | LiDAR-estimated clear/floor heights |
 | site `unit_shells.json`, `unit_skips.json` | `{}` | empty in git (Visor data, private) |
 | `nomad/06_Results/zoning/` | `lookup.json` (6,149), `empty_premises_zoning.csv`, `summary.json` | zoning per premises: **YES 5,026 · CHECK 817 · NO 306**; keys 13a 2,334, 12 1,383, 13b 1,259 |
-| `nomad/06_Results/avoid/` | `avoid.csv`, `summary.json` | answers: not modelled 3,332 · not liveable 1,007 · candidate 959 · keep it a shop 545 · not allowed 306 |
+| `nomad/06_Results/avoid/` | `avoid.csv`, `summary.json` | answers: not modelled 3,332 · not liveable 1,007 · candidate 959 · keep it a shop 545 (retail rule, not used since 14 Dec 2026) · not allowed 306 |
 
 #### The city and the region
 | File | Content |

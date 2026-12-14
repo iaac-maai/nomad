@@ -17,7 +17,7 @@ When this file and the code disagree, the code and git history win; update this 
 | GitHub (private) | https://github.com/iaac-maai/nomad (`gh` CLI is logged in) |
 | **The official website** | https://claude.ai/artifact/95JaRFmm5ABYW9CTxmkJQs (owned by Alvaro). Publish only from `main`, after a merged PR (AGENTS.md). The old link MBLnc4q9R1XusSQQyjkvYX is no longer updated |
 | The website's source | `Alvaro's files/app/` only: `index.html` (Alvaro's UI) + `build_site.py`. The app reads **only** `Alvaro's files/` |
-| Take in teammates' data | `python "Alvaro's files/app/build_site.py" sync`: copies Bhavini's app data, py, img, models and engine modules into Alvaro's folder and applies Alvaro's compile rules (one 'keep a shop' per 50 m group, the most central). Copies are never edited by hand; commit them |
+| Take in teammates' data | `python "Alvaro's files/app/build_site.py" sync`: copies Bhavini's app data, py, img, models and engine modules into Alvaro's folder and removes Bhavini's retail rule 'keep it a shop' (not used since 14 Dec 2026: it did not work well; each of those shops gets its next answer). On the site the answer `not liveable` is shown as "Keep as a shop": NOMAD could not fit a home that passes its checks there. Copies are never edited by hand; commit them |
 | Build to publish | `python "Alvaro's files/app/build_site.py" site` → `Alvaro's files/app/site/` (every file in `site/files.json`; max 512 files) |
 | Open it locally | `python serve.py` → http://localhost:8000/Alvaro's%20files/app/ (`--site bhavini`, `--site bars` for the others) |
 | Map of Alvaro's folder | `Alvaro's files/0_START_HERE.md` |

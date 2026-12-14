@@ -173,7 +173,7 @@ footer code { font-family: var(--mono); }
 <text x="1208.0" y="27.5" class="lane-t" text-anchor="start">F · Daylight</text>
 <rect x="1396" y="10" width="180" height="26" rx="13" class="lanehead" style="stroke:var(--ink)"/>
 <text x="1486.0" y="27.5" class="lane-t" text-anchor="middle">Checks &amp; guards</text>
-<rect x="94" y="505.5" width="212" height="233.0" rx="10" class="lanebox" style="stroke:var(--lA)"/>
+<rect x="94" y="505.5" width="212" height="218.5" rx="10" class="lanebox" style="stroke:var(--lA)"/>
 <rect x="310" y="505.5" width="212" height="608.0" rx="10" class="lanebox" style="stroke:var(--lB)"/>
 <rect x="526" y="505.5" width="212" height="204.0" rx="10" class="lanebox" style="stroke:var(--lC)"/>
 <rect x="742" y="505.5" width="212" height="435.0" rx="10" class="lanebox" style="stroke:var(--lD)"/>
@@ -197,7 +197,7 @@ footer code { font-family: var(--mono); }
 <path d="M848.0,471.5 C848.0,492.5 848.0,492.5 848.0,513.5" class="edge" style="stroke:var(--lD)" marker-end="url(#arD)"/>
 <path d="M1064.0,457.0 C1064.0,485.2 1064.0,485.2 1064.0,513.5" class="edge" style="stroke:var(--lE)" marker-end="url(#arE)"/>
 <path d="M1280.0,442.5 C1280.0,478.0 1280.0,478.0 1280.0,513.5" class="edge" style="stroke:var(--lF)" marker-end="url(#arF)"/>
-<path d="M200.0,728.5 C200.0,940.0 200.0,940.0 200.0,1151.5" class="edge" style="stroke:var(--lA)" marker-end="url(#arA)"/>
+<path d="M200.0,714.0 C200.0,932.8 200.0,932.8 200.0,1151.5" class="edge" style="stroke:var(--lA)" marker-end="url(#arA)"/>
 <path d="M848.0,930.5 C848.0,1041.0 848.0,1041.0 848.0,1151.5" class="edge" style="stroke:var(--lD)" marker-end="url(#arD)"/>
 <path d="M1280.0,916.0 C1280.0,1033.8 1280.0,1033.8 1280.0,1151.5" class="edge" style="stroke:var(--lF)" marker-end="url(#arF)"/>
 <path d="M200.0,1263.0 C200.0,1284.0 200.0,1284.0 200.0,1305.0" class="edge" style="stroke:var(--lA)" marker-end="url(#arA)"/>
@@ -381,13 +381,12 @@ footer code { font-family: var(--mono); }
 <text x="112.0" y="598.5" class="t-body" text-anchor="start">CHECK · NO.</text>
 </g>
 <g class="node n-func" style="--lc:var(--lA)">
-<rect x="100.0" y="631.0" width="200.0" height="97.5" rx="6" class="box"/>
+<rect x="100.0" y="631.0" width="200.0" height="83.0" rx="6" class="box"/>
 <rect x="270.8" y="638.0" width="21.2" height="15" rx="7.5" class="tag" style="fill:var(--lc)"/><text x="281.4" y="649.0" class="tag-t" text-anchor="middle">F2</text>
 <text x="112.0" y="653.0" class="t-func" text-anchor="start">avoid.py</text>
 <text x="112.0" y="666.0" class="t-folder" text-anchor="start">02_Code/src/check/</text>
-<text x="112.0" y="685.0" class="t-body" text-anchor="start">One answer per premises. Street</text>
-<text x="112.0" y="699.5" class="t-body" text-anchor="start">life = everyday retail within</text>
-<text x="112.0" y="714.0" class="t-body" text-anchor="start">100 m.</text>
+<text x="112.0" y="685.0" class="t-body" text-anchor="start">One answer per premises: the</text>
+<text x="112.0" y="699.5" class="t-body" text-anchor="start">first reason that applies.</text>
 </g>
 <g class="node n-func" style="--lc:var(--lB)">
 <rect x="316.0" y="515.5" width="200.0" height="83.0" rx="6" class="box"/>
@@ -783,7 +782,7 @@ footer code { font-family: var(--mono); }
 <tr><td class="kid">D5</td><td><b>TMYx .epw</b><br><code>data/ESP_CT_Barcelona.081800_TMYx/</code></td><td>The weather file, kept off git.</td><td>store · local · Daylight</td></tr>
 <tr class="kh"><th colspan="4">Build <span>scripts</span></th></tr>
 <tr><td class="kid">F1</td><td><b>zoning.py</b><br><code>nomad/02_Code/src/zoning/zoning.py</code></td><td>Gives each empty premises its zone and the zoning answer.</td><td>script · Shops &amp; zoning</td></tr>
-<tr><td class="kid">F2</td><td><b>avoid.py</b><br><code>nomad/02_Code/src/check/avoid.py</code></td><td>Not allowed / keep it a shop / candidate, first reason that applies.</td><td>script · Shops &amp; zoning</td></tr>
+<tr><td class="kid">F2</td><td><b>avoid.py</b><br><code>nomad/02_Code/src/check/avoid.py</code></td><td>Not allowed / keep as a shop (no home passes the checks) / candidate, first reason that applies.</td><td>script · Shops &amp; zoning</td></tr>
 <tr><td class="kid">F3</td><td><b>catastro_buildings.py</b><br><code>nomad/02_Code/src/building/catastro_buildings.py</code></td><td>Turns the Catastro GML into one buildings file.</td><td>script · Buildings</td></tr>
 <tr><td class="kid">F4</td><td><b>real_shops.py</b><br><code>nomad/02_Code/src/building/real_shops.py</code></td><td>The shape and façades of each empty shop&#x27;s building.</td><td>script · Buildings</td></tr>
 <tr><td class="kid">F5</td><td><b>warehouses.py</b><br><code>nomad/02_Code/src/zoning/warehouses.py</code></td><td>Empty whole buildings that could become homes.</td><td>script · Buildings</td></tr>

@@ -154,7 +154,7 @@ stop  # the website is live</rect>
 <rect id="u_q1" data-shape="rhombus" x="415" y="493" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;F1 zone allows homes?&lt;/b&gt;&lt;br&gt;PGM art. 225.7" />
 <rect id="u_chk" data-shape="parallelogram" x="40" y="700" width="270" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;Risky&lt;/b&gt;&lt;br&gt;the local plan decides" />
 <rect id="u_no" data-shape="parallelogram" x="800" y="700" width="270" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;Homes not allowed&lt;/b&gt;&lt;br&gt;and the reason" />
-<rect id="u_yes" x="430" y="700" width="250" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;F2 candidate&lt;/b&gt;&lt;br&gt;or keep it a shop: few shops near" />
+<rect id="u_yes" x="430" y="700" width="250" height="96" fill="#B3E65F" stroke="#84AC43" stroke-width="2" data-text-color="#2F440B" data-font-size="14" data-content="&lt;b&gt;F2 candidate&lt;/b&gt;&lt;br&gt;or keep as a shop: no home fits" />
 <rect id="u_bld" x="430" y="870" width="250" height="96" fill="#A0C4FB" stroke="#6A8BBF" stroke-width="2" data-text-color="#14315E" data-font-size="14" data-content="&lt;b&gt;Show the building&lt;/b&gt;&lt;br&gt;2D, 3D and Annex 4 group (W2)" />
 <rect id="u_q2" data-shape="rhombus" x="415" y="1023" width="280" height="150" fill="#9CE6FF" stroke="#4FB1D3" stroke-width="2" data-text-color="#1C4657" data-font-size="14" data-content="&lt;b&gt;W6 simulated in Radiance?&lt;/b&gt;&lt;br&gt;5 shops" />
 <rect id="u_lit" x="810" y="1230" width="250" height="96" fill="#B8ACFB" stroke="#7D6DD4" stroke-width="2" data-text-color="#231266" data-font-size="14" data-content="&lt;b&gt;Show the lit depth&lt;/b&gt;" />
@@ -187,7 +187,7 @@ repeat:
     zone = F1 PGM art. 225.7 (shop)
     if zone == CHECK:   say "Risky: the local plan decides"
     elif zone == NO:    say "Homes not allowed" + reason
-    else:               say F2 candidate, or keep it a shop
+    else:               say F2 candidate, or keep as a shop (no home fits)
     show W2 building in 2D / 3D and its Annex 4 group
     if shop in W6 (5 simulated shops):  show lit depth
     else:                               say "Daylight: coming"

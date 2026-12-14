@@ -44,29 +44,26 @@ def test_labels():
     assert f.LABEL["no facade data"] == "daylight not checked"
 
 
-def test_cut_is_the_10_percent_quantile():
-    assert f.cut_of(list(range(11))) == 1.0
-
-
 def test_poor_is_a_label_never_a_removal():
-    ans, why, day = f.relabel(row(), "poor", cut=4)
+    ans, why, day = f.relabel(row(), "poor")
     assert ans == "candidate" and why == "2 homes fit; daylight: daylight risk (VSC < 15 %), check with Radiance"
     assert day == f.LABEL["poor"]
 
 
 def test_xgboost_dark_goes_back_to_candidate_when_homes_fit():
     r = row(ans="not liveable", awhy="dark: predicted daylight factor 0.8 %", homes=1)
-    assert f.relabel(r, "borderline", cut=4)[:2] == ("candidate", "1 home fit; daylight: borderline (VSC 15–27 %)")
+    assert f.relabel(r, "borderline")[:2] == ("candidate", "1 home fit; daylight: borderline (VSC 15–27 %)")
 
 
-def test_xgboost_dark_with_few_shops_around_takes_her_next_step_keep_it_a_shop():
-    r = row(ans="not liveable", awhy="dark: predicted daylight factor 0.8 %", shops=3)
-    assert f.relabel(r, "good", cut=4)[:2] == ("keep it a shop", "only 3 shops within 100 m (lowest 10 % of the city)")
+@pytest.mark.parametrize("shops", [0, 3, None])
+def test_no_retail_rule_few_shops_around_never_changes_the_answer(shops):
+    r = row(ans="not liveable", awhy="dark: predicted daylight factor 0.8 %", shops=shops)
+    assert f.relabel(r, "good")[:2] == ("candidate", "2 homes fit; daylight: good (VSC ≥ 27 %)")
 
 
 def test_xgboost_dark_without_homes_stays_as_before():
     r = row(ans="not liveable", awhy="dark: predicted daylight factor 0.8 %", homes=None)
-    assert f.relabel(r, "good", cut=4)[:2] == ("not liveable", "dark: predicted daylight factor 0.8 %")
+    assert f.relabel(r, "good")[:2] == ("not liveable", "dark: predicted daylight factor 0.8 %")
 
 
 @pytest.mark.parametrize("ans,why", [("not allowed", "zone 7b does not admit ground-floor housing"),
@@ -75,14 +72,14 @@ def test_xgboost_dark_without_homes_stays_as_before():
                                      ("not modelled", "zone and street allow it; no clean outline yet")])
 def test_other_steps_and_labels_unchanged(ans, why):
     r = row(ans=ans, awhy=why, housing="NO" if ans == "not allowed" else "YES")
-    assert f.relabel(r, "poor", cut=4)[:2] == (ans, why)
+    assert f.relabel(r, "poor")[:2] == (ans, why)
 
 
 def test_candidate_text_keeps_her_part_and_replaces_only_the_xgboost_number():
     r = row(awhy="1 home fit in its Catastro unit (Comercial, 52 m²); daylight 1.1 %", homes=1)
-    assert f.relabel(r, "good", cut=4)[1] == "1 home fit in its Catastro unit (Comercial, 52 m²); daylight: good (VSC ≥ 27 %)"
+    assert f.relabel(r, "good")[1] == "1 home fit in its Catastro unit (Comercial, 52 m²); daylight: good (VSC ≥ 27 %)"
     r = row(awhy="3 homes fit", homes=3)
-    assert f.relabel(r, "no facade data", cut=4)[1] == "3 homes fit; daylight: daylight not checked"
+    assert f.relabel(r, "no facade data")[1] == "3 homes fit; daylight: daylight not checked"
 
 
 def test_apply_writes_new_columns_and_clears_the_xgboost_numbers():

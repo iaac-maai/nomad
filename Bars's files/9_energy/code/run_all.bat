@@ -12,6 +12,7 @@ python "%C%\validate_real.py" apply || goto :err
 python "%C%\energy_poverty.py" || goto :err
 python "%C%\cost.py" || goto :err
 python "%C%\savings.py" || goto :err
+python "Bars's files\12_housing\code\housing.py" || goto :err
 python "Bars's files\11_noise\code\noise.py" report || goto :err
 python "Bars's files\10_sustainability\code\build_sustainability_v12.py" || goto :err
 python "Bars's files\10_sustainability\code\build_sustainability_v13.py" || goto :err
