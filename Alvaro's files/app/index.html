@@ -1414,9 +1414,6 @@ body:has(.app[data-stage="homes"]) .lp .back-map { display: inline-flex }
 /* ===== the counts box: one line per label, the same height for every colour choice ===== */
 .sv-map2d .lgbox .lgt { height: 56px; align-content: center; max-width: none }
 .sv-map2d .lgbox .lgt span { white-space: nowrap }
-/* 14 Dec: what "Keep as a shop" means, under the counts; it takes the counts' width, never widens the box */
-.sv-map2d .lgbox .lgkeep { width: 0; min-width: 100%; box-sizing: border-box; margin: 0; padding: 7px 14px 9px; border-top: 1px solid var(--line); font: 400 11px/1.4 var(--body); letter-spacing: 0; text-transform: none; color: var(--slate) }
-.lgkeep b { font-weight: 600 }
 
 /* ===== video 1 Dec 22:26: right panel order follows the left panel; 'Your homes' = 3D, options, other plans, checks, compare,
    with 'Selected' alone in the right panel; dark text on every yellow background ===== */
@@ -2732,9 +2729,9 @@ function drawLegend() {                                         // the box at th
   }
   const nEst = P.filter(isEst).length, nNo = P.filter(isEstNo).length, LG = typeof LANG !== "undefined" && ["en", "ca", "es"].includes(LANG) ? LANG : "en";
   const sub = { en: "of which", ca: "de les quals", es: "de las cuales" }[LG], estW = { en: "estimated", ca: "estimades", es: "estimadas" }[LG];
-  lg.innerHTML = `<div class="lgts">${ANS.map(([k, c, l]) => tile(`data-k="${k}"`, ansLayers[k], `var(${c})`, fmt(P.filter(r => ansKey(r) === k).length),
+  lg.innerHTML = `<div class="lgts">${ANS.map(([k, c, l]) => tile(`data-k="${k}"${k === "not liveable" ? ` title="${esc(T("keep_w"))}"` : ""}`, ansLayers[k], `var(${c})`, fmt(P.filter(r => ansKey(r) === k).length),
       sl(k)
-)).join("")}</div><p class="lgkeep"><b>${esc(T("keep_l"))}</b>: ${esc(T("keep_w"))}</p>`
+)).join("")}</div>`
 ;
 }
 function initMap() {
@@ -3545,7 +3542,7 @@ async function pickRealShop(r) {
     <div>${fmt(Math.round(area))} m² ground floor · ${s.floors} floors · ${zoneLabel(r)}</div>
     <div class="hint2">${u ? `Shape: this premises' own Catastro unit (${fmt(s.m2)} m²). Its boundary is from the Catastro; columns and services inside are not known.` : cut ? `<b>Shape: assumed (rule ${cut.rule}).</b> ${esc(cut.why)}. The dashed line is the building's whole ground floor. A real plan replaces this.` : `${(unitSkips || {})[`${ref}|${r.x}|${r.y}`] ? `The Catastro has a unit plan of this building (see The building), but NOMAD cannot tell which unit is this premises: ${esc(unitSkips[`${ref}|${r.x}|${r.y}`])}. ` : ""}Shape: the building's whole ground floor, from its footprint. This premises' own boundary, columns, stairs and services are not known. A real plan replaces this.`}</div>
     ${r.dl ? `<div>Daylight: ${dlHtml(r.dl)}<div class="hint2">${dlThreshold()}. ${dlClasses()}. ${dlNote()} From the street width and the building opposite.</div></div>` : ""}
-    ${r.ans ? `<div class="hint2">NOMAD's city answer: <b>${esc(ansName(r))}</b> (${esc(r.awhy)}).${r.ans === "not liveable" ? ` ${esc(T("keep_w"))}` : ""}</div>` : ""}
+    ${r.ans ? `<div class="hint2">NOMAD's city answer: <b>${esc(ansName(r))}</b> (${esc(r.awhy)}).</div>` : ""}
     ${cores.length ? `<div class="hint2"><b>Communal hall and stair: assumed location (rule C).</b> ${cores.map(c => `${esc(c.why)} (${CORE_HIT[c.way] || ""})`).join("; ")}. Drawn hatched grey; NOMAD keeps homes off it and may use it as the flats' way in. The place is usually right, the outline is rough: replace it with a survey or a real plan when available.</div>` : ""}
     <div class="hint2">Conversion rules: ${grupHtml(grup)}</div>
     <div class="hint2">Blue: street façade. Red dot: this premises' door (city census 2024); white dots: other empty premises; grey: active ones; black square: the building's entrance (Catastro address). Height is below in step 2.</div>`,
