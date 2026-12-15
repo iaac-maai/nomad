@@ -18,7 +18,12 @@ async function boot() {
   py.FS.mkdirTree("/nomad");
   const top = new URL("../../", self.location.href).href;          // the nomad folder
   const get = async (rel) => (await fetch(top + rel, { cache: "no-cache" })).text();
-  for (const [m, dir] of Object.entries(MODULES)) py.FS.writeFile("/nomad/" + m + ".py", await get(dir + "/" + m + ".py"));
+  // the published site: the whole engine in one file, py/engine.json (build_site.py site; the host takes no .py files and
+  // holds at most 512); on a NOMAD computer the step folders' .py files themselves
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(self.location.hostname);
+  const bundle = local ? null : await fetch(base + "engine.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+  for (const [m, dir] of Object.entries(MODULES))
+    py.FS.writeFile("/nomad/" + m + ".py", bundle && bundle[m] != null ? bundle[m] : await get(dir + "/" + m + ".py"));
   py.FS.writeFile("/nomad/library_street.json", await get("7_floor_plans/output/library/library_street.json"));   // the real flats (plan3)
   py.FS.writeFile("/nomad/fit_table.json", await get("7_floor_plans/output/library/fit_table.json"));   // which plans can pass at each size
   py.runPython("import sys; sys.path.insert(0, '/nomad'); import nomad_web");
