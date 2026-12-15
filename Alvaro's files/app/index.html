@@ -2466,7 +2466,10 @@ let bView = null;
 const FAC = fetch("data/facades.json?v=3").then(r => r.ok ? r.json() : {}).catch(() => ({}));   /* facades read by NOMAD (src/facade) */
 const SHOW_FACADE = true;                                    // only facades the user approved are in data/facades.json (facade.py approve)
 const FACS = {};
-FAC.then(f => Object.assign(FACS, f));
+const FX_MINE = "nomad.facades";                                /* facades a visitor drew or corrected and approved: this browser only */
+const myFacades = () => { try { return JSON.parse(localStorage.getItem(FX_MINE) || "{}"); } catch (e) { return {}; } };
+const FAC_LIB = {};                                             // the library's own drawing, kept when a visitor corrects it
+FAC.then(f => { const my = myFacades(); Object.keys(my).forEach(r => { if (f[r] && !f[r].mine) FAC_LIB[r] = f[r]; f[r] = my[r]; }); Object.assign(FACS, f); });
 const FAC_COL = { window: "#2C5D8F", "balcony door": "#6E9BC6", door: "#C98A2B", shopfront: "#3F8F5A", balcony: "#C4473A", gallery: "#8A3FA0" };
 let FACA = {};                                                 /* automatic facade drafts (Bhavini's files/3_facade): pale on the 3D city */
 const loadFACA = () => fetch("data/facades_auto.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(f => { FACA = f || {}; return FACA; });
@@ -2484,8 +2487,9 @@ async function facadeClickNomad(ref) {                               /* clicked 
   if (gen) { try { st = await (await fetch("/api/facade_generate?ref=" + ref)).json(); } catch (e) { st = null; } }
   if (gen && (FACA[ref] || (st && st.state === "done"))) { try { const r = await fetch("/api/facade_review?ref=" + ref); if (r.ok) acc = (await r.json()).accepted; } catch (e) { /* none */ } }
   const has = FACA[ref] || (st && st.state === "done");
-  const state = FACS[ref] ? `<b>approved</b> (facade library)` : acc ? `<b>accepted by you</b>, used by the floor plans` : has ? `<b>draft</b>${st && st.review ? `, ${esc(st.review)}` : ""}` : st && /queued|running/.test(st.state) ? `drafting · ${esc(st.step || "")}` : st && st.state === "error" ? `could not be drafted: ${esc(st.msg || "")}` : "none yet";
-  const btn = !gen ? `<span class="hint2">Facades are made on the NOMAD computer only (Street View stays private).</span>`
+  let state = FACS[ref] ? `<b>approved</b> (facade library)` : acc ? `<b>accepted by you</b>, used by the floor plans` : has ? `<b>draft</b>${st && st.review ? `, ${esc(st.review)}` : ""}` : st && /queued|running/.test(st.state) ? `drafting · ${esc(st.step || "")}` : st && st.state === "error" ? `could not be drafted: ${esc(st.msg || "")}` : "none yet";
+  if (!gen && FACS[ref] && FACS[ref].mine) state = `<b>approved by you</b> (this browser), used by the floor plans`;
+  const btn = !gen ? `<button type="button" class="btn fxgo" data-ref="${ref}">${FACS[ref] ? "Check and edit facade" : "Draw the facade"}</button>`
     : `<button type="button" class="btn fxgo" data-ref="${ref}">${has || FACS[ref] ? "Review facade" : "Generate facade"}</button>`;
   const h = `<div class="fxrow"><span>Facade: ${state}</span>${btn}</div>`;
   const hud = document.getElementById("hudfac"); if (hud) hud.innerHTML = h;
@@ -2506,6 +2510,7 @@ function fxDlg() {
 async function facadeOpen(ref) {
   const d = fxDlg(); FX.ref = ref; FX.p = null; FX.sel = -1; FX.dirty = false;
   if (!d.open) d.showModal();
+  if (!(await FACGEN)) return fxOpenLocal(ref);
   $("#fxaddr").textContent = "Facade"; $("#fxmeta").textContent = "Catastro " + ref; $("#fxbadge").textContent = "";
   const r = await fetch("/api/facade_review?ref=" + ref).catch(() => null);
   const j = r && r.ok ? await r.json() : null;
@@ -2532,6 +2537,7 @@ async function fxGenerate(ref, again) {
   tick();
 }
 function fxShow(p) {
+  if (p.local) return fxShowLocal(p);
   FX.p = p; FX.ops = p.ops.map(o => ({ ...o })); FX.edges = p.edges.slice(); FX.sel = -1; FX.dirty = false;
   $("#fxaddr").textContent = p.address || "Facade";
   $("#fxmeta").textContent = `Catastro ${p.ref} · photo ${p.photo.date ? p.photo.date.join("-") : p.photo.tag}${p.photo.season ? " (" + p.photo.season + ")" : ""} · drawn by ${p.by}`;
@@ -2574,10 +2580,12 @@ function fxDraw() {
   const W = ph.x1 - ph.x0, H = ph.z1 - ph.z0;
   svg.setAttribute("viewBox", `${ph.x0} ${-ph.z1} ${W} ${H}`);
   const [L, R] = FX.edges, sw = W / 600;
-  svg.innerHTML = `<image href="${ph.url}" x="${ph.x0}" y="${-ph.z1}" width="${W}" height="${H}" preserveAspectRatio="none"/>
+  svg.innerHTML = `${ph.url ? `<image href="${ph.url}" x="${ph.x0}" y="${-ph.z1}" width="${W}" height="${H}" preserveAspectRatio="none"/>`
+      : `<rect x="0" y="${-p.H}" width="${p.W}" height="${p.H}" fill="#F2F1EE" stroke="#111" stroke-width="${2 * sw}"/><line x1="${ph.x0}" x2="${ph.x1}" y1="0" y2="0" stroke="#111" stroke-width="${3 * sw}"/>`}
     ${p.bands.slice(1).map(b => `<line x1="${L}" x2="${R}" y1="${-b[0]}" y2="${-b[0]}" stroke="#00E5FF" stroke-width="${sw}" opacity=".8"/>`).join("")}
     ${FX.ops.map((o, i) => `<rect data-i="${i}" x="${o.x0}" y="${-o.z1}" width="${o.x1 - o.x0}" height="${o.z1 - o.z0}" fill="${FX_COL[o.kind] || "#2C5D8F"}" fill-opacity="${i === FX.sel ? .35 : .12}" stroke="${i === FX.sel ? "#E5FF00" : FX_COL[o.kind] || "#2C5D8F"}" stroke-width="${(i === FX.sel ? 3 : 1.6) * sw}" ${o.seen ? "" : `stroke-dasharray="${4 * sw} ${3 * sw}"`} class="fxop"/>`).join("")}
-    ${[L, R].map((x, j) => `<g data-edge="${j}" class="fxedge"><line x1="${x}" x2="${x}" y1="${-ph.z1}" y2="0" stroke="#E5007E" stroke-width="${3 * sw}"/><rect x="${x - 6 * sw}" y="${-ph.z1}" width="${12 * sw}" height="${H}" fill="transparent"/></g>`).join("")}
+    ${p.local ? "" : [L, R].map((x, j) => `<g data-edge="${j}" class="fxedge"><line x1="${x}" x2="${x}" y1="${-ph.z1}" y2="0" stroke="#E5007E" stroke-width="${3 * sw}"/><rect x="${x - 6 * sw}" y="${-ph.z1}" width="${12 * sw}" height="${H}" fill="transparent"/></g>`).join("")}
+    ${p.local ? p.bands.map((b, i) => `<text x="${-0.15}" y="${-(b[0] + b[1]) / 2}" font-size="${11 * sw}" text-anchor="end" fill="#555" font-family="JetBrains Mono, monospace">${i ? i : "G"}</text>`).join("") : ""}
     ${FX.drag && FX.drag.box ? `<rect x="${Math.min(FX.drag.box[0], FX.drag.box[2])}" y="${-Math.max(FX.drag.box[1], FX.drag.box[3])}" width="${Math.abs(FX.drag.box[2] - FX.drag.box[0])}" height="${Math.abs(FX.drag.box[3] - FX.drag.box[1])}" fill="none" stroke="#E5FF00" stroke-width="${2 * sw}"/>` : ""}`;
   if (!svg.dataset.on) { svg.dataset.on = 1; svg.addEventListener("pointerdown", fxDown); svg.addEventListener("pointermove", fxMove); svg.addEventListener("pointerup", fxUp); svg.addEventListener("pointercancel", fxUp); }
 }
@@ -2614,12 +2622,12 @@ function fxUp() {
   }
   fxDraw(); fxDirty();
 }
-function fxDirty() { const s = document.querySelector('[data-fx="save"]'); if (s) s.disabled = !FX.dirty; }
+function fxDirty() { const s = document.querySelector('[data-fx="save"]'); if (s) s.disabled = !FX.dirty; if (FX.p && FX.p.local) fxCheckShow(); }
 function fxDel() { if (FX.sel < 0) return; FX.ops.splice(FX.sel, 1); FX.sel = -1; FX.dirty = true; fxDraw(); fxDirty(); }
 function fxChange(e) {
   if (e.target.id !== "fxkind") return;
   FX.kind = e.target.value;
-  if (FX.sel >= 0) { const o = FX.ops[FX.sel]; o.kind = FX.kind; [o.z0, o.z1] = fxZ(o.kind, o.floor); o.seen = true; FX.dirty = true; fxDraw(); fxDirty(); }
+  if (FX.sel >= 0 && FX.tool === "move") { const o = FX.ops[FX.sel]; o.kind = FX.kind; [o.z0, o.z1] = fxZ(o.kind, o.floor); o.seen = true; FX.dirty = true; fxDraw(); fxDirty(); }
 }
 async function fxPost(body) {
   const r = await fetch("/api/facade_review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: FX.ref, ...body }) });
@@ -2632,6 +2640,9 @@ async function fxAct(e) {
   if (a === "tool") { FX.tool = b.dataset.t; document.querySelectorAll('[data-fx="tool"]').forEach(x => x.setAttribute("aria-pressed", x === b)); document.getElementById("fxsvg").style.cursor = FX.tool === "draw" ? "crosshair" : ""; return; }
   if (a === "del") return fxDel();
   if (a === "undo") return fxShow(FX.p);
+  if (a === "approve") return fxApproveLocal();
+  if (a === "pickshop") { const shop = P.find(x => (x.ref || "").slice(0, 14) === FX.ref); fxDlg().close(); if (shop) { $("#q").value = shop.street + " " + shop.num; show(shop); await pickRealShop(shop); openStep("check"); } return; }
+  if (a === "revert") return fxRevertLocal();
   if (a === "again") { if (!confirm("Draw this facade again from the photos? Your changes are kept in its history.")) return; return fxGenerate(FX.ref, true); }
   try {
     if (a === "save") { b.disabled = true; b.textContent = "Checking…"; const p = await fxPost({ action: "edit", edges: FX.edges, ops: FX.ops.map(({ kind, floor, x0, x1, seen }) => ({ kind, floor, x0, x1, seen })) }); await loadFACA(); cityFacades(); fxShow(p); facadeClickNomad(FX.ref); return; }
@@ -2651,6 +2662,140 @@ function fxModel() {
     ${lines.map(z => `<line x1="0" x2="${d.W}" y1="${-z}" y2="${-z}" stroke="#BBB" stroke-width=".04"/>`).join("")}
     ${d.ops.map(o => `<rect x="${o.x0}" y="${-o.z1}" width="${o.x1 - o.x0}" height="${o.z1 - o.z0}" fill="${o.kind === "gallery" ? FX_COL.gallery : "none"}" fill-opacity=".25" stroke="${FX_COL[o.kind] || "#2C5D8F"}" stroke-width=".08" ${o.inferred ? 'stroke-dasharray=".25 .18"' : ""}/>`).join("")}
     <line x1="${-pad}" x2="${d.W + pad}" y1="0" y2="0" stroke="#111" stroke-width=".12"/>`;
+}
+/* ---------- the facade window in the browser (15 Dec 2026, user: "the users ... draw on the screen ... rectangles ... the facade
+   is corrected by the users themselves. Once they approve, then you go forward"; for the approved facades and every future one).
+   No server: the facade is drawn on the City in 3D box (Catastro front width, 4,5 m ground floor + 3 m per floor). NOMAD checks
+   it while you draw; when you approve it, it is saved in this browser and the floor plans use its ground-floor openings. The
+   library's approved drawings are never changed. ---------- */
+const FX_KINDS = ["window", "balcony door", "balcony", "door", "shopfront", "garage", "full-height window"];
+function fxShopLine(ref) {                                      /* this shop's street wall as the facade line, left to right seen from the street */
+  if (!dShop || dShop.name !== "BCN_" + ref || !(dShop.facade || []).length) return null;
+  const [a, b] = dShop.facade.reduce((m, e) => Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]) > Math.hypot(m[1][0] - m[0][0], m[1][1] - m[0][1]) ? e : m);
+  const c = dShop.outline.reduce((s, q) => [s[0] + q[0] / dShop.outline.length, s[1] + q[1] / dShop.outline.length], [0, 0]);
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [u[1], -u[0]];   // n: towards the street
+  return (c[0] - a[0]) * n[0] + (c[1] - a[1]) * n[1] > 0 ? [b, a] : [a, b];
+}
+async function fxOpenLocal(ref) {
+  await FAC;
+  const f = FACS[ref], d = (await DOORS)[ref], shop = P.find(x => (x.ref || "").slice(0, 14) === ref);
+  let lr = f && f.lr, W = f && f.w, lines = f && f.lines;
+  if (!f) {
+    const ln = fxShopLine(ref);
+    if (!ln || !d || !d.o) {
+      $("#fxaddr").textContent = shop ? `${shop.street} ${shop.num}` : "Facade";
+      $("#fxbody").innerHTML = `<div class="fxprog"><p><b>Pick this building's shop first.</b></p><p>NOMAD draws a facade on the shop's street wall. Open <b>Your shop</b>, type the address and press Enter, then come back here.</p>
+        ${shop ? `<button type="button" class="btn" data-fx="pickshop">Open ${esc(shop.street)} ${esc(shop.num)}</button>` : ""}</div>`;
+      return;
+    }
+    lr = ln.map(q => [Math.round((q[0] + d.o[0]) * 100) / 100, Math.round((q[1] + d.o[1]) * 100) / 100]);
+    W = Math.round(Math.hypot(ln[1][0] - ln[0][0], ln[1][1] - ln[0][1]) * 100) / 100;
+    const fl = Math.max(1, (shells && shells[ref] && shells[ref].floors) || 1);
+    lines = [0, ...Array.from({ length: fl - 1 }, (_, i) => 4.5 + 3 * i)];
+  }
+  const H = f && f.h ? f.h : lines[lines.length - 1] + (lines.length > 1 ? 3 : 4.5);
+  const bands = lines.map((z, i) => [z, i + 1 < lines.length ? lines[i + 1] : H]);
+  const p = { local: true, ref, lr, W, H, lines, bands, address: (f && f.address) || (shop ? `${shop.street} ${shop.num}` : ref),
+    by: !f ? "new: draw it" : f.mine ? "corrected and approved by you" : "NOMAD, approved facade library", mine: !!(f && f.mine), lib: !!FAC_LIB[ref] || !!(f && !f.mine),
+    ops: (f ? f.ops : []).map(([fl, k, a, b, z0, z1, inf]) => ({ floor: fl, kind: k, x0: a, x1: b, z0, z1, seen: !inf })),
+    photo: { x0: -0.9, x1: W + 0.4, z0: -0.4, z1: H + 0.4, url: null } };
+  fxShowLocal(p);
+}
+function fxShowLocal(p) {
+  FX.p = p; FX.ops = p.ops.map(o => ({ ...o })); FX.edges = [0, p.W]; FX.sel = -1; FX.dirty = false;
+  FX.tool = p.ops.length ? "move" : "draw";
+  $("#fxaddr").textContent = p.address;
+  $("#fxmeta").textContent = `Catastro ${p.ref} · ${p.W.toFixed(2)} m front · ${p.bands.length} floors (ground 4,5 m + 3 m) · ${p.by}`;
+  const shop = P.find(x => (x.ref || "").slice(0, 14) === p.ref);
+  $("#fxbody").innerHTML = `
+    <div class="fxtools" role="toolbar" aria-label="Edit tools">
+      <span class="seg"><button type="button" class="chip" data-fx="tool" data-t="move" aria-pressed="${FX.tool === "move"}">Move / resize</button><button type="button" class="chip" data-fx="tool" data-t="draw" aria-pressed="${FX.tool === "draw"}">Edit: draw a rectangle</button></span>
+      <label>Kind <select id="fxkind">${FX_KINDS.map(k => `<option>${k}</option>`).join("")}</select></label>
+      <button type="button" class="chip" data-fx="del">Delete selected</button>
+      <span class="fxsp"></span>
+      <button type="button" class="chip" data-fx="undo">Undo my changes</button>
+    </div>
+    <div class="fxgrid">
+      <div><div class="fxlab">The facade on the 3D building. G = ground floor, 1, 2 … = floors above. Dashed = guessed (hidden in the photo).</div><div class="fxph"><svg id="fxsvg" role="img" aria-label="The facade drawing you can edit"></svg></div>
+        <p class="hint2">Choose <b>Edit: draw a rectangle</b> and drag on the wall to add an opening of the kind chosen. With <b>Move / resize</b>, click a box to select it, drag it to move it (up or down changes its floor), drag its left or right side to change its width; Delete removes it. Heights follow the floor rules (one ground-floor head height, standard window and door heights).</p></div>
+      <div><div class="fxlab">NOMAD's check (updates while you draw)</div><div id="fxbadge2"></div><ul class="fxck" id="fxck"></ul>
+        <p class="hint2">When you approve it, NOMAD saves the facade in this browser and the floor plans use its ground-floor openings: windows and shop fronts light the rooms, and each flat's front door is put in an existing door or shop front where the plan allows. ${p.lib ? "The facade library's own drawing is not changed." : ""}</p></div>
+    </div>
+    <div class="fxfoot">
+      <button type="button" class="btn" data-fx="approve">${p.mine && !FX.dirty ? "Approved ✓ (approve again)" : "I'm satisfied: approve this facade"}</button>
+      ${p.mine ? `<button type="button" class="chip" data-fx="revert">${FAC_LIB[p.ref] ? "Back to the library's drawing" : "Remove my facade"}</button>` : ""}
+      ${p.mine && shop ? `<button type="button" class="btn" data-fx="plans">Make the floor plans with this facade</button>` : ""}
+    </div>`;
+  $("#fxkind").value = FX.kind;
+  fxDraw(); fxCheckShow();
+  document.getElementById("fxsvg").style.cursor = FX.tool === "draw" ? "crosshair" : "";
+}
+function fxCheck(ops, W, bands) {                               /* NOMAD's drawing checks, in plain words (not law unless cited) */
+  const H = bands[bands.length - 1][1], it = [], add = (ok, warn, plain, bad) => it.push({ result: ok ? "PASS" : warn ? "WARN" : "FAIL", plain, msg: bad || "" });
+  const off = ops.filter(o => o.x0 < -0.05 || o.x1 > W + 0.05 || o.z1 > H + 0.05);
+  add(!off.length, false, "Every opening is on the wall", off.length ? `${off.length} outside the building` : "");
+  const ov = []; ops.forEach((a, i) => ops.forEach((b, j) => { if (j <= i || a.floor !== b.floor || a.kind === "balcony" || b.kind === "balcony") return;
+    if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.05 && Math.min(a.z1, b.z1) - Math.max(a.z0, b.z0) > 0.05) ov.push(`${a.kind} and ${b.kind} on ${a.floor ? "floor " + a.floor : "the ground floor"}`); }));
+  add(!ov.length, false, "Openings do not overlap", ov.slice(0, 3).join("; "));
+  const way = ops.some(o => o.floor === 0 && /door|shopfront|garage/.test(o.kind) && o.kind !== "balcony door");
+  add(way, false, "The ground floor has a way in (door, shop front or garage)", way ? "" : "draw the street door");
+  const nd = ops.filter(o => o.floor === 0 && (o.kind === "door" || o.kind === "shopfront") && o.x1 - o.x0 < 0.8);
+  add(!nd.length, true, "Street doors at least 0,80 m wide (Decret 141/2012 Annex 1 3.4)", nd.length ? `${nd.length} narrower` : "");
+  const thin = ops.filter(o => o.x1 - o.x0 < 0.4);
+  add(!thin.length, true, "Openings at least 0,40 m wide", thin.length ? `${thin.length} narrower` : "");
+  const pier = []; bands.forEach((_, f) => { const r = ops.filter(o => o.floor === f && o.kind !== "balcony").sort((a, b) => a.x0 - b.x0);
+    r.slice(1).forEach((o, i) => { const g = o.x0 - r[i].x1; if (g > -0.05 && g < 0.3) pier.push(f ? "floor " + f : "ground floor"); }); });
+  add(!pier.length, true, "At least 0,30 m of solid wall between openings", pier.length ? [...new Set(pier)].join(", ") : "");
+  const empty = bands.map((_, f) => f).filter(f => f > 0 && !ops.some(o => o.floor === f));
+  add(!empty.length, true, "Every upper floor has windows or balconies", empty.length ? "none on floor " + empty.join(", ") : "");
+  const cols = []; for (let f = 2; f < bands.length; f++) { const lo = ops.filter(o => o.floor === f - 1 && o.kind !== "balcony").map(o => (o.x0 + o.x1) / 2);
+    if (!lo.length) continue; ops.filter(o => o.floor === f && o.kind !== "balcony").forEach(o => { if (!lo.some(c => Math.abs(c - (o.x0 + o.x1) / 2) < 0.35)) cols.push(f); }); }
+  add(!cols.length, true, "Upper floors line up in columns", cols.length ? "off the column below on floor " + [...new Set(cols)].join(", ") : "");
+  const fails = it.filter(c => c.result === "FAIL").length, warns = it.filter(c => c.result === "WARN").length;
+  return { items: it, fails, warns, needs_review: fails > 0 };
+}
+function fxCheckShow() {
+  const p = FX.p, c = fxCheck(FX.ops, p.W, p.bands), ul = document.getElementById("fxck"); if (!ul) return;
+  ul.innerHTML = c.items.map(x => `<li class="${x.result.toLowerCase()}"><i>${x.result === "PASS" ? "✓" : x.result === "WARN" ? "!" : "✕"}</i>${esc(x.plain)}${x.msg ? `<span class="meta"> · ${esc(x.msg)}</span>` : ""}</li>`).join("");
+  const b = $("#fxbadge"); b.className = "fxbadge " + (p.mine && !FX.dirty ? "acc" : c.fails ? "fail" : "ok");
+  b.textContent = p.mine && !FX.dirty ? "Approved by you" : c.fails ? `Needs a fix: ${c.items.filter(x => x.result === "FAIL").map(x => x.plain.toLowerCase()).join("; ")}` : c.warns ? `Rules passed · ${c.warns} to look at` : "All rules passed";
+  const a = document.querySelector('[data-fx="approve"]'); if (a && FX.dirty) a.textContent = "I'm satisfied: approve this facade";
+  FX.check = c;
+}
+async function fxApproveLocal() {
+  const p = FX.p, c = fxCheck(FX.ops, p.W, p.bands);
+  if (c.fails && !confirm(`NOMAD's check found: ${c.items.filter(x => x.result === "FAIL").map(x => x.plain.toLowerCase()).join("; ")}. Approve it anyway?`)) return;
+  const f = { lr: p.lr, address: p.address, w: p.W, h: p.H, lines: p.lines, rule: { ground_m: 4.5, upper_m: 3 }, mine: true, accepted: true,
+    ops: FX.ops.map(o => [o.floor, o.kind, Math.round(o.x0 * 100) / 100, Math.round(o.x1 * 100) / 100, Math.round(o.z0 * 100) / 100, Math.round(o.z1 * 100) / 100, o.seen === false ? 1 : 0]),
+    source: `Facade ${p.lib ? "corrected" : "drawn"} and approved by you on ${new Date().toISOString().slice(0, 10)}, in this browser, on the City in 3D model (4.5 m ground floor + 3 m per upper floor).` };
+  const my = myFacades(); my[p.ref] = f; localStorage.setItem(FX_MINE, JSON.stringify(my));
+  const lib = await FAC; if (lib[p.ref] && !lib[p.ref].mine) FAC_LIB[p.ref] = lib[p.ref];
+  lib[p.ref] = FACS[p.ref] = f;
+  await fxAfterChange(p.ref);
+  fxOpenLocal(p.ref);
+}
+async function fxRevertLocal() {
+  const p = FX.p; if (!confirm(FAC_LIB[p.ref] ? "Go back to the facade library's drawing? Your version is removed." : "Remove the facade you drew?")) return;
+  const my = myFacades(); delete my[p.ref]; localStorage.setItem(FX_MINE, JSON.stringify(my));
+  const lib = await FAC;
+  if (FAC_LIB[p.ref]) { lib[p.ref] = FACS[p.ref] = FAC_LIB[p.ref]; delete FAC_LIB[p.ref]; } else { delete lib[p.ref]; delete FACS[p.ref]; }
+  await fxAfterChange(p.ref);
+  if (FACS[p.ref]) fxOpenLocal(p.ref); else fxDlg().close();
+}
+async function fxAfterChange(ref) {                             /* the 3D city, the building panel and the shop's plans follow the facade */
+  if (typeof cityFacades === "function") cityFacades();
+  facadeClickNomad(ref);
+  if (sel && (sel.ref || "").slice(0, 14) === ref && !sel.other) await pickRealShop(sel);
+}
+async function facopFor(ref) {                                  /* ground-floor openings in the shop's frame: yours > accepted file > approved library */
+  await FAC;
+  const f = FACS[ref], base = (await FACOP)[ref];
+  if (base && !(f && f.mine)) return base;
+  const d = (await DOORS)[ref];
+  if (!f || !f.lr || !d || !d.o) return base || null;
+  const a = [f.lr[0][0] - d.o[0], f.lr[0][1] - d.o[1]], b = [f.lr[1][0] - d.o[0], f.lr[1][1] - d.o[1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = L / Math.max(f.w, 0.01);
+  return { line: [a, b], w: Math.round(L * 100) / 100, address: f.address, accepted: !!f.mine,
+    ops: f.ops.filter(o => o[0] === 0 && o[1] !== "balcony").map(([fl, kd, x0, x1, z0, z1, inf]) => ({ kind: kd, x0: x0 * k, x1: x1 * k, z0, z1, inferred: !!inf })) };
 }
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function facadeSolids(f, o) {                                /* the approved facade's openings on the building's street face, in 3D */
@@ -3764,7 +3909,7 @@ async function pickRealShop(r) {
   $("#hgtlab").textContent = "Clear Height (m)";
   const grup = await grupOf(r);
   const realCore = s.existing && s.existing.length, cores = !u && !realCore ? ((await CORES)[ref] || []) : [];
-  const fop = (await FACOP)[ref] || null;                     // accepted / approved facade: the plans use its real openings
+  const fop = await facopFor(ref);                             // approved / accepted / corrected by you: the plans use its real openings
   const fedge = fop && facadeEdge(s.outline, fop.line);        // its wall is the street wall (an assumed shape may have picked another side)
   const same = e => fedge && e.some(([a, b]) => Math.hypot(a[0] - fedge[0][0], a[1] - fedge[0][1]) + Math.hypot(b[0] - fedge[1][0], b[1] - fedge[1][1]) < 0.5
                                          || Math.hypot(a[0] - fedge[1][0], a[1] - fedge[1][1]) + Math.hypot(b[0] - fedge[0][0], b[1] - fedge[0][1]) < 0.5);
