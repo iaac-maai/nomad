@@ -15,6 +15,7 @@ D deep:
 Plain Python (Grasshopper IronPython 2.7 and the browser): no f-strings, no shapely.
 """
 import math
+_hypot = math.hypot
 
 CITE = {
     "door_entry": "Decret 141/2012 Annex 1 3.4.1.c (entrance door and doors of practicable spaces >= 0,80 m)",
@@ -30,6 +31,8 @@ CITE = {
     "wet": "v5.0 brief, not law: kitchens and bathrooms against a 60 x 60 cm duct chase on a party wall or hall; doors 15 cm clear of corners",
     "sightline": "NOMAD comfort rule, not law: from the entrance door or the living room you do not look straight at a bedroom or bathroom door",
     "facade_room": "Decret 141/2012 Annex 1 3.6.1 and 3.9 (living room and bedrooms lit from the façade)",
+    "thoroughfare": "NOMAD hard rule, not law (user, 16 Nov 2026): nobody crosses a bedroom to reach another room (its own bathroom or closet "
+                    "aside), and the front door never opens into a bedroom. No real flat in the library breaks the first",
 }
 # smallest clear width a room may be stretched or squeezed to (the law; kitchen: 0,60 m worktop + 1,00 m free)
 MIN_CLEAR = {"living": 2.80, "bed_main": 2.00, "bed": 2.00, "kitchen": 1.60, "bath": 1.20, "hall": 1.00, "storage": 0.30}
@@ -44,6 +47,44 @@ SHOW = 75.0
 GEN_STRETCH = (0.65, 1.60)          # a generated plan: a real plan's room graph re-proportioned further, only when no real plan fits
 GAP_KS = (0.7, 0.8, 0.9, 1.1, 1.25, 1.4)   # widths tried in the gaps real plans leave (plan3._row), as shares of the real widths
 SHOW_GEN = 55.0
+# 15 Nov 2026 (user: "rebuild from real plans"): LAW_ONLY[0] True = only the law keeps a plan out; NOMAD's own rules (CITE says
+# "not law" for each) are advice that lowers the score. False = the old behaviour (every rule must pass).
+LAW_ONLY = [False]
+NOMAD_RULES = ("graph", "circulation", "openings", "neighbours", "wet", "sightline", "grocery")
+
+
+def thoroughfare(f):
+    """(ok, text): no bedroom is crossed to reach another room (an en-suite bathroom or closet behind it is fine), and the front door
+    does not open into a bedroom."""
+    rooms = f["rooms"]
+    adj = _adj(f)
+    e = (f.get("entrance") or {}).get("room")
+    if e is None or e >= len(rooms):
+        return True, "no entrance to check"
+    if rooms[e]["kind"] in ("bed", "bed_main"):
+        return False, "the front door opens into a bedroom"
+    def reach(skip):
+        seen, q = {e}, [e]
+        while q:
+            i = q.pop()
+            for j in adj[i]:
+                if j != skip and j not in seen:
+                    seen.add(j); q.append(j)
+        return seen
+    full = reach(None)
+    for b, r in enumerate(rooms):
+        if r["kind"] in ("bed", "bed_main"):
+            behind = full - reach(b) - {b}
+            if any(rooms[j]["kind"] not in ("bath", "storage") for j in behind):
+                return False, "you cross the %s to reach the %s" % (r["kind"].replace("_", " "), ", ".join(sorted(set(rooms[j]["kind"] for j in behind))))
+    return True, "no bedroom is a way through"
+
+
+def law_ok(cs):
+    """Every check that keeps a plan out passes (all of them, or only the law's when LAW_ONLY is on)."""
+    return all(c["ok"] or (LAW_ONLY[0] and c["rule"] in NOMAD_RULES) for c in cs)
+
+
 MIN_COVER = 0.82                    # rooms cover at least 82 % of the flat's rectangle (the rest is walls; no dead corners)
 
 
@@ -121,7 +162,7 @@ def stretch_axis(lines, spans, total):
                 x[i] = max(0.05, x[i] + gap * w[i] * L[i] / ws)
         bad = False
         for i0, i1, k, m in spans:                 # 2. no room under its minimum
-            s = sum(x[i] for i in range(i0, i1))
+            s = sum(x[i0:i1])
             if s < m - 1e-4:
                 bad = True
                 own = [i for i in range(i0, i1) if w[i] > 0]
@@ -132,7 +173,7 @@ def stretch_axis(lines, spans, total):
                     x[i] += d
         if not bad and abs(total - sum(x)) <= 1e-3:
             break
-    if abs(total - sum(x)) > 0.02 or any(sum(x[i] for i in range(i0, i1)) < m - 0.02 for i0, i1, _, m in spans):
+    if abs(total - sum(x)) > 0.02 or any(sum(x[i0:i1]) < m - 0.02 for i0, i1, _, m in spans):
         return None
     out = [0.0]
     for v in x:
@@ -279,9 +320,15 @@ def graph_checks(f):
 
 
 def _seg_dist(p, a, b):
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy or 1.0)))
-    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+    ax, ay = a[0], a[1]
+    dx, dy = b[0] - ax, b[1] - ay
+    px, py = p[0] - ax, p[1] - ay
+    t = (px * dx + py * dy) / (dx * dx + dy * dy or 1.0)
+    if t < 0.0:                                    # the same as max(0, min(1, t)), without the two calls (speed only)
+        t = 0.0
+    elif t > 1.0:
+        t = 1.0
+    return _hypot(px - t * dx, py - t * dy)
 
 
 def _nearest_edge(p, pts):
@@ -383,6 +430,9 @@ def checks(f, zones=True):
         out += clear_zones(f, swings(f), g.get("practicable", ()))
     D = max(p[1] for r in f["rooms"] for p in r["pts"])
     lit_y = lambda r: min(p[1] for p in r["pts"]) <= 0.3 or ("back" in f.get("lit", ()) and max(p[1] for p in r["pts"]) >= D - 0.3)
+    if LAW_ONLY[0]:                                          # review copy: a hard rule next to the law's (user, 16 Nov 2026)
+        ok, txt = thoroughfare(f)
+        out.append(("thoroughfare", ok, txt, "thoroughfare"))
     has_living = any(r["kind"] == "living" and lit_y(r) for r in f["rooms"])
     out.append(("facade_room", has_living, "a living room on the façade" if has_living else "no living room on the façade", "facade_room"))
     for i, r in enumerate(f["rooms"]):
@@ -438,6 +488,17 @@ def score(f, target_m2=None):
     return round(max(0.0, min(100.0, s)), 1)
 
 
+def street_bedrooms(f):
+    """Share of the bedrooms whose only daylight is the street façade (on a ground floor they look onto the sidewalk), 0-1."""
+    D = f["D"]
+    beds = [r for r in f["rooms"] if r["kind"] in ("bed", "bed_main")]
+    if not beds:
+        return 0.0
+    back = "back" in f.get("lit", ())
+    street = [r for r in beds if min(p[1] for p in r["pts"]) <= 0.3 and not (back and max(p[1] for p in r["pts"]) >= D - 0.3)]
+    return len(street) / float(len(beds))
+
+
 # ---------- matching ----------
 _CAND = {}
 TABLE = [None]                       # 7_floor_plans/code/fit_table.py: which plans can pass at each size, worked out once; None: try them all
@@ -483,7 +544,10 @@ def iter_fits(lib, bedrooms, W, D, lit=("front",), entry_sides=("back",), target
         if sc >= (SHOW_GEN if generate else SHOW) and coverage(f) >= MIN_COVER:
             f["score"] = sc
             res.append(f)
-    res.sort(key=lambda f: (-f["score"], not str(f["id"]).startswith("own:")))   # your own plan first on a tie
+    if LAW_ONLY[0]:                                # review copy: among plans that fit, bedrooms off the sidewalk first (ground-floor privacy)
+        res.sort(key=lambda f: (-(f["score"] - 5.0 * street_bedrooms(f)), not str(f["id"]).startswith("own:")))
+    else:
+        res.sort(key=lambda f: (-f["score"], not str(f["id"]).startswith("own:")))   # your own plan first on a tie
     seen = set()
     for f in res:
         same = (f.get("W0"), f.get("D0"), tuple(sorted((r["kind"], round(r["area"])) for r in f["rooms"])))
@@ -491,7 +555,7 @@ def iter_fits(lib, bedrooms, W, D, lit=("front",), entry_sides=("back",), target
             continue
         f = widen_doors(f)
         cs = checks(f)
-        if all(c["ok"] for c in cs):
+        if law_ok(cs):
             seen.add(f["id"])
             seen.add(same)
             f["checks_lib"], f["swings"] = cs, swings(f)
@@ -636,7 +700,13 @@ def _step(f, a, b, at):
         k = max(int(ln / 0.25), 1)
         for i in range(k):
             x = (p[0] + (q[0] - p[0]) * (i + 0.5) / k, p[1] + (q[1] - p[1]) * (i + 0.5) / k)
-            g = min(_seg_dist(x, c, d) for c, d in qs)
+            g = None
+            for c, d in qs:
+                e = _seg_dist(x, c, d)
+                if g is None or e < g:
+                    g = e
+                    if g <= 0.3:
+                        break                      # max(g, 0.3) is 0.3 from here on: same answer, fewer sums
             v = (max(g, 0.3), math.hypot(x[0] - at[0], x[1] - at[1]))
             if best is None or v < best[0]:
                 best = (v, x)
@@ -652,10 +722,27 @@ def _adj(f):
     return adj
 
 
+_ROUTE = {}
+
+
 def route(f, adj=None, goal=("kitchen",)):
-    """The shortest walk from the flat's door to the threshold of the kitchen: [points], door to door. None: not reached."""
-    import heapq
+    """The shortest walk from the flat's door to the threshold of the kitchen: [points], door to door. None: not reached.
+    Remembered by the plan's rooms, doors, entrance and links (the same flat is asked several times: speed only)."""
     adj = adj or _adj(f)
+    e = f.get("entrance") or {}
+    key = (tuple((r["kind"], tuple(tuple(p) for p in r["pts"])) for r in f["rooms"]),
+           tuple(tuple(d["at"]) for d in f.get("doors", [])), e.get("room"), tuple(e["at"]) if e.get("at") else None,
+           tuple(sorted((k, tuple(sorted(v))) for k, v in (adj.items() if isinstance(adj, dict) else enumerate(adj)))), tuple(goal))
+    if key not in _ROUTE:
+        if len(_ROUTE) > 5000:
+            _ROUTE.clear()
+        _ROUTE[key] = _route(f, adj, goal)
+    p = _ROUTE[key]
+    return None if p is None else list(p)
+
+
+def _route(f, adj, goal):
+    import heapq
     e = f.get("entrance") or {}
     start = e.get("room")
     if start is None or not e.get("at"):

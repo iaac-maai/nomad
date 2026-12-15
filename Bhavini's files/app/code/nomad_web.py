@@ -56,7 +56,7 @@ def _plan(plan):
             "patios": [p["pts"] for p in plan.get("patios", [])], "corridors": [c["pts"] for c in plan.get("corridors", [])],
             "existing": plan.get("existing", []), "light_wells": plan.get("light_wells", []), "interventions": plan.get("interventions", []),
             "levels": plan.get("levels", 1), "storey_h": plan.get("storey_h"), "cores": [c["pts"] for c in plan.get("cores", [])],
-            "shared_spaces": plan.get("shared_spaces", []), "floor": plan.get("floor"), "comfort": plan.get("comfort"), "score": plan.get("score"), "fire_walls": plan.get("fire_walls", []), "risers": plan.get("risers", []), "dead_m2": plan.get("dead_m2", 0), "lobby_uses": plan.get("lobby_uses", []), "cascade": plan.get("cascade"), "solar": plan.get("solar"), "way": plan.get("way"), "ducts": [d for u in plan.get("units", []) for d in u.get("ducts", [])]}
+            "shared_spaces": plan.get("shared_spaces", []), "floor": plan.get("floor"), "comfort": plan.get("comfort"), "score": plan.get("score"), "fire_walls": plan.get("fire_walls", []), "risers": plan.get("risers", []), "dead_m2": plan.get("dead_m2", 0), "lobby_uses": plan.get("lobby_uses", []), "cascade": plan.get("cascade"), "street_doors": plan.get("street_doors", []), "real_openings": bool(plan.get("openings")), "solar": plan.get("solar"), "way": plan.get("way"), "ducts": [d for u in plan.get("units", []) for d in u.get("ducts", [])]}
 
 
 def add_plans(q):

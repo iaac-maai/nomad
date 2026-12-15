@@ -475,7 +475,7 @@ HARD = ("wardrobe", "bed_square", "kitchen_equip", "bath_equip", "fixtures_circl
 def passes(cs, strict_living=False):
     """Every legal furniture check and the bed in every bedroom (habitability) pass; the sofa and table are advice."""
     for c in cs:
-        if c["rule"] in HARD and not c["ok"]:
+        if c["rule"] in HARD and not c["ok"] and not (F is not None and F.LAW_ONLY[0] and c["rule"] in F.NOMAD_RULES):
             return False
         if c["rule"] == "furniture" and not c["ok"] and (strict_living or not c["text"].startswith("living")):
             return False

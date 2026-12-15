@@ -23,6 +23,7 @@ import layout
 import furnish as U
 import library_fit as F
 import plan2
+import real_openings as RO
 from layout import area, clip
 
 LOBBY = 1.50                     # CTE DB-SUA Anejo A: 1,50 m turning circle in the entrance vestibule
@@ -52,6 +53,12 @@ USEFUL_MIN = [40.0]              # MPGM 2004 DA1 2.a; shared-space housing (shar
 LIT = [None]                     # lit depth (m) from a window: the daylight prediction for this place, else flags.LIT_DEPTH
 LIT_CITE = ["NOMAD liveability, not law: the daylight model (DF >= 2 % reaches this depth)"]
 LIT_SHARE = 0.5                  # a living room or bedroom has at least half its floor in the lit depth (design choice)
+WRAP_WELLS = [False]             # True: a flat may wrap around a light well cutting into its back (review copy, 14 Nov 2026)
+WELL_FRONT = 3.0                 # the well must start at least this far from the street, so the lit front rooms stay whole
+LIT_KINDS = ("living", "bed", "bed_main")
+OPENINGS = [None]                # real ground-floor openings of an approved facade (7_floor_plans/code/real_openings.py), or None:
+                                 # rooms on that facade are lit by the real openings, not by the assumed 60 % x 1,5 m glass (14 Dec 2026)
+DAYLIGHT_GATE = [True]           # False: daylight is information only (a filter to show), flats fill the whole floor (13 Nov 2026)
 
 
 def _lit_share(pts, D, through=False):
@@ -114,17 +121,139 @@ def _free(front, u0, u1, d):
     for q in _EXISTING + _PATIOS:                      # the full overlap only for what is near: most of the existing floor is not
         if max(c[0] for c in q) > x0 and min(c[0] for c in q) < x1 and max(c[1] for c in q) > y0 and min(c[1] for c in q) < y1:
             if plan2._overlap(front.frame, (u0, 0.0, u1, d), q):
+                if WRAP_WELLS[0] and q in _PATIOS and _well_box(front.frame, u0, u1, d, q) is not None:
+                    continue                           # a light well at the back: the flat wraps around it (_wrap)
                 return False
     return not _taken(box)
 
 
+def _well_box(fr, u0, u1, d, q):
+    """The light well's box in the flat's own coordinates (x along the street from u0, y into the shop), if the flat can wrap
+    around it: it starts at least WELL_FRONT from the street and reaches the back or a side wall of the flat. Else None."""
+    pts = clip([fr.to_local(p) for p in q], (u0, 0.0, u1, d))
+    if len(pts) < 3 or area(pts) <= 0.05:
+        return None
+    bx0, bx1 = min(p[0] for p in pts) - u0, max(p[0] for p in pts) - u0
+    by0, by1 = min(p[1] for p in pts), max(p[1] for p in pts)
+    W = u1 - u0
+    if by0 < WELL_FRONT or not (by1 >= d - 0.3 or bx0 <= 0.3 or bx1 >= W - 0.3):
+        return None
+    return (max(bx0, 0.0), by0, min(bx1, W), by1)
+
+
+def _dodge(ducts, rooms, fr, u0, W, D):
+    """Service ducts (drawn at a corner of the kitchen or bath) never stand in a light well: one that would moves to the
+    room's other corner along the same wall."""
+    boxes = [b for b in (_well_box(fr, u0, u0 + W, D, q) for q in _PATIOS) if b] if (WRAP_WELLS[0] and _PATIOS) else []
+    out = []
+    for d in ducts:
+        r = tuple(d["rect"])
+        if any(_hit(r, b) for b in boxes):
+            w = r[2] - r[0]
+            host = [x for x in rooms if any(abs(p[1] - r[3]) < 0.05 or abs(p[1] - r[1]) < 0.05 for p in x["pts"])
+                    and min(p[0] for p in x["pts"]) - 0.05 <= r[0] <= max(p[0] for p in x["pts"]) + 0.05]
+            moved = None
+            for x in host:
+                hi = max(p[0] for p in x["pts"])
+                c = (hi - w, r[1], hi, r[3])
+                if not any(_hit(c, b) for b in boxes):
+                    moved = c
+                    break
+            if moved:
+                out.append(moved)
+            continue
+        out.append(r)
+    return out
+
+
+def _notch(W, D, b):
+    """The flat's floor: its rectangle less the light well's box b, which touches the back or a side (_well_box)."""
+    bx0, by0, bx1, by1 = b
+    if by1 >= D - 0.3:                                    # a notch in the back wall
+        by1 = D
+        pts = [(0, 0), (W, 0), (W, D), (bx1, D), (bx1, by0), (bx0, by0), (bx0, D), (0, D)]
+    elif bx1 >= W - 0.3:                                  # in the right side wall
+        pts = [(0, 0), (W, 0), (W, by0), (bx0, by0), (bx0, by1), (W, by1), (W, D), (0, D)]
+    else:                                                 # in the left side wall
+        pts = [(0, 0), (W, 0), (W, D), (0, D), (0, by1), (bx1, by1), (bx1, by0), (0, by0)]
+    out = []
+    for p in pts:                                         # a box flush with a corner leaves repeated points
+        if not out or abs(p[0] - out[-1][0]) > 1e-6 or abs(p[1] - out[-1][1]) > 1e-6:
+            out.append(p)
+    if len(out) > 1 and abs(out[0][0] - out[-1][0]) < 1e-6 and abs(out[0][1] - out[-1][1]) < 1e-6:
+        out.pop()
+    clean = []                                            # and straight runs: drop points in line with both neighbours
+    for i, p in enumerate(out):
+        a, c = out[i - 1], out[(i + 1) % len(out)]
+        if abs((p[0] - a[0]) * (c[1] - a[1]) - (p[1] - a[1]) * (c[0] - a[0])) > 1e-6:
+            clean.append(p)
+    return clean
+
+
+def _hit(r, b, tol=0.05):
+    """Does rectangle r = (x0, y0, x1, y1) cover more than a sliver of box b?"""
+    return min(r[2], b[2]) - max(r[0], b[0]) > tol and min(r[3], b[3]) - max(r[1], b[1]) > tol
+
+
+def _wrap(fr, u0, f):
+    """A flat wraps around the light wells cutting into its back: the rooms behind (kitchen, bath, hall, storage) step
+    back to the well's wall; the lit rooms, the furniture and the doors must be clear of it. Returns (rooms in flat
+    coordinates, outline, notes), or None when the well cannot be wrapped (then the flat is not placed, as before)."""
+    W, D = f["W"], f["D"]
+    boxes = [b for b in (_well_box(fr, u0, u0 + W, D, q) for q in _PATIOS) if b]
+    if not boxes:
+        return f["rooms"], [(0, 0), (W, 0), (W, D), (0, D)], []
+    if len(boxes) > 1:
+        return None
+    b = boxes[0]
+    for x in f.get("furniture", []):
+        if _hit(tuple(x["rect"]), b):
+            return None
+    for d in f.get("doors", []) + ([f["entrance"]] if f.get("entrance") else []):
+        if b[0] + 0.05 < d["at"][0] < b[2] - 0.05 and b[1] + 0.05 < d["at"][1] < b[3] - 0.05:
+            return None                                    # a door would open into the well
+    rooms, notes = [], []
+    for r in f["rooms"]:
+        xs, ys = [p[0] for p in r["pts"]], [p[1] for p in r["pts"]]
+        rr = (min(xs), min(ys), max(xs), max(ys))
+        inn = clip([tuple(c) for c in r["pts"]], b) if _hit(rr, b) else []
+        if len(inn) < 3 or area(inn) <= 0.05:              # the room's real shape (an L cut round the well) stays clear of it
+            rooms.append(r)
+            continue
+        if r["kind"] in LIT_KINDS or len(r["pts"]) != 4:
+            return None
+        cuts = [(rr[0], rr[1], rr[2], b[1]), (rr[0], rr[1], b[0], rr[3]), (b[2], rr[1], rr[2], rr[3])]
+        cuts = [c for c in cuts if c[2] - c[0] > 0.5 and c[3] - c[1] > 0.5 and not _hit(c, b)]
+        if not cuts:
+            return None
+        c = max(cuts, key=lambda c: (c[2] - c[0]) * (c[3] - c[1]))
+        side = min(c[2] - c[0], c[3] - c[1])
+        r = dict(r, pts=[(c[0], c[1]), (c[2], c[1]), (c[2], c[3]), (c[0], c[3])], area=(c[2] - c[0]) * (c[3] - c[1]),
+                 clear=min(r["clear"], side))
+        if r["area"] < 0.5:
+            return None
+        rooms.append(r)
+        notes.append(NAMES.get(r["kind"], r["kind"]))
+    return rooms, _notch(W, D, b), notes
+
+
+REAL_LIB = [False]                                 # True (review copy, 15 Nov 2026): library_street_real.json, real flats that pass the law
+
+
 def library(path=None):
     """The street-flat library: real flats lit from one side that pass every check (built by 7_floor_plans/code/build_library.py,
-    kept small by 7_floor_plans/code/street_library.py)."""
+    kept small by 7_floor_plans/code/street_library.py), or with REAL_LIB the real flats that pass the law (real_street_library.py)."""
+    name = "library_street_real.json" if REAL_LIB[0] else "library_street.json"
+    if _LIB.get("name") != name:                       # the switch changed: load the other library, forget the old fits
+        for k in ("lib", "all"):
+            _LIB.pop(k, None)
+        _LIB["name"] = name
+        F._CAND.clear()
+        _FIT.clear()
     if "lib" not in _LIB:
         here = os.path.dirname(os.path.abspath(__file__))
-        for p in [path] if path else [os.path.join(here, "library_street.json"),
-                                       os.path.join(here, "..", "output", "library", "library_street.json")]:
+        for p in [path] if path else [os.path.join(here, name),
+                                       os.path.join(here, "..", "output", "library", name)]:
             if p and os.path.exists(p):
                 with io.open(p, encoding="utf-8") as f:
                     _LIB["lib"] = json.load(f)
@@ -134,11 +263,16 @@ def library(path=None):
     return _LIB["all"]
 
 
+_TABLES = {}
+
+
 def use_table(path):
-    """The browser's shortcut: 7_floor_plans/code/fit_table.py lists the plans that can pass at each size, so the rest are never tried."""
-    if F.TABLE[0] is None and os.path.exists(path):
+    """The browser's shortcut: 7_floor_plans/code/fit_table.py lists the plans that can pass at each size, so the rest are never tried.
+    Each library has its own table (fit_table.json, fit_table_real.json); the one asked for is used."""
+    if path not in _TABLES and os.path.exists(path):
         with io.open(path, encoding="utf-8") as f:
-            F.TABLE[0] = json.load(f)
+            _TABLES[path] = json.load(f)
+    F.TABLE[0] = _TABLES.get(path)
 
 
 def set_own(entries):
@@ -187,7 +321,7 @@ def _flat_ok(g, through):
         if r["kind"] not in ("living", "bed_main", "bed"):
             continue
         ls = _lit_share(r["pts"], D, through)
-        if ls is not None and ls < LIT_SHARE - 1e-6:
+        if DAYLIGHT_GATE[0] and ls is not None and ls < LIT_SHARE - 1e-6:
             return False
         front = 0.0
         for a, b in zip(r["pts"], r["pts"][1:] + r["pts"][:1]):
@@ -251,14 +385,22 @@ def _unit(fr, u0, f, t, height, kind, back, alts=None):
     W, D = f["W"], f["D"]
     tw = lambda p: fr.to_world((u0 + p[0], p[1]))
     rooms, nb = [], 1
-    for r in f["rooms"]:
+    wrap = _wrap(fr, u0, f) if (WRAP_WELLS[0] and _PATIOS) else None
+    froom, fout, wnotes = wrap if wrap else (f["rooms"], [(0, 0), (W, 0), (W, D), (0, D)], [])
+    for r in froom:
         xs, ys = [p[0] for p in r["pts"]], [p[1] for p in r["pts"]]
         on_f, on_b = min(ys) <= 0.3, kind == "through" and max(ys) >= D - 0.3
         on = on_f or on_b
         front_len = 0.0
+        g_m2, g_real, g_n, g_inf = 0.0, 0, 0, 0
         for a, b in zip(r["pts"], r["pts"][1:] + r["pts"][:1]):
             if (on_f and a[1] <= 0.3 and b[1] <= 0.3) or (on_b and a[1] >= D - 0.3 and b[1] >= D - 0.3):
                 front_len += abs(b[0] - a[0])
+                got = RO.glass(OPENINGS[0], tw(a), tw(b)) if OPENINGS[0] else None
+                if got is None:                            # not on the approved facade: the assumed glass
+                    g_m2 += layout.WINDOW_SHARE * abs(b[0] - a[0]) * layout.WINDOW_H
+                else:
+                    g_m2, g_real, g_n, g_inf = g_m2 + got[0], g_real + 1, g_n + got[1], g_inf + got[2]
         name = NAMES.get(r["kind"], r["kind"])
         if r["kind"] == "bed":
             nb += 1
@@ -267,7 +409,9 @@ def _unit(fr, u0, f, t, height, kind, back, alts=None):
                       "w": round(front_len if on else max(xs) - min(xs), 2), "d": round(max(ys) - min(ys), 2),
                       "clear": r["clear"], "on_facade": on, "via_patio": False,
                       "lit_share": _lit_share(r["pts"], D, kind == "through")})
-    u = {"type": t, "outline": [tw(p) for p in ((0, 0), (W, 0), (W, D), (0, D))], "facade_w": round(W, 2), "depth": round(D, 2),
+        if OPENINGS[0] and on:
+            rooms[-1].update(glass_m2=round(g_m2, 2), glass_real=g_real > 0, glass_n=g_n, glass_inferred=g_inf)
+    u = {"type": t, "outline": [tw(p) for p in fout], "wraps_well": bool(wnotes), "facade_w": round(W, 2), "depth": round(D, 2),
          "area_m2": round(sum(r["area"] for r in rooms), 1), "rooms": rooms, "kind": kind,
          "entry": {"through": "passage", "door": "own street door"}.get(kind, "shared hall"),
          "on_patio": back, "doors": [{"at": tw(d["at"]), "w": d["w"]} for d in f.get("doors", [])],
@@ -280,8 +424,20 @@ def _unit(fr, u0, f, t, height, kind, back, alts=None):
                  "mirrored": bool(f.get("mirrored")), "own_size": [f.get("W0"), f.get("D0")], "generated": bool(f.get("generated")),
                  "source": ("generated from " if f.get("generated") else "") + f.get("source", "Swiss Dwellings")},
          "room_scores": F.room_scores(f), "comfort": F.comfort(f), "matrix": F.matrix_items(f),
-         "ducts": [[tw(q) for q in ((d["rect"][0], d["rect"][1]), (d["rect"][2], d["rect"][1]), (d["rect"][2], d["rect"][3]), (d["rect"][0], d["rect"][3]))] for d in F.ducts(f)]}
+         "ducts": [[tw(q) for q in ((d[0], d[1]), (d[2], d[1]), (d[2], d[3]), (d[0], d[3]))] for d in _dodge(F.ducts(f), froom, fr, u0, W, D)]}
+    if REAL_LIB[0]:                                        # review copy (16 Nov 2026): how close the flat is to real flats, and where it departs
+        import realness
+        u["realness"], u["realness_notes"] = realness.score(f)
+        import ground_comfort                              # privacy on the sidewalk, sun from the real façade, cross-ventilation
+        u["ground"] = ground_comfort.assess(fr, u0, f, kind, _PATIOS, bool(wnotes))
     _check(u, height, f)
+    if WRAP_WELLS[0] and _PATIOS and wrap is None:
+        u["checks"].append({"rule": "light_well", "ok": False, "cite": "Catastro building parts (light well open to the sky)",
+                            "text": "a light well cuts into a lit room, a door or a fixture: this flat cannot wrap around it"})
+        u["ok"], u["fails"] = False, sorted(set(u["fails"]) | {"light_well"})
+    if wnotes:
+        u["checks"].append({"rule": "light_well", "ok": True, "cite": "Catastro building parts (light well open to the sky); NOMAD geometry",
+                            "text": "wraps around the light well: %s steps back to its wall, lit rooms on the street" % ", ".join(sorted(set(wnotes)))})
     if alts is not None:
         _FLOOR.append([tuple(p) for p in u["outline"]])                                  # the gallery, built for the kept layouts only (_options)
         u["_alts"] = (fr, u0, list(alts), t, height, kind, back)
@@ -321,11 +477,15 @@ def _check(u, height, f):
             r["ok"], r["why"] = ok, "" if ok else "narrower than the 2,80 m circle"
             out.append(("living", ok, "living %.2f m circle" % r["clear"]))
         if r["kind"] in ("living", "bed", "bed_main"):
-            ratio = (layout.WINDOW_SHARE * r["w"] * layout.WINDOW_H) / max(r["area"], 0.1)
+            real = r.get("glass_real")
+            glass = r["glass_m2"] if "glass_m2" in r else layout.WINDOW_SHARE * r["w"] * layout.WINDOW_H
+            ratio = glass / max(r["area"], 0.1)
             ok = r["on_facade"] and ratio >= 1.0 / 8.0
             if not ok:
-                r["ok"], r["why"] = False, "window only %.2f of the floor (needs 1/8)" % ratio
-            out.append(("windows", ok, "%s window ratio %.2f" % (r["name"], ratio)))
+                r["ok"], r["why"] = False, ("real openings only %.2f of the floor (needs 1/8)" if real else "window only %.2f of the floor (needs 1/8)") % ratio
+            out.append(("windows", ok, ("%s real openings %.1f m2 (%d), ratio %.2f%s" % (r["name"], glass, r.get("glass_n", 0), ratio,
+                                        ", %d hidden by trees, drawn from the floors above" % r["glass_inferred"] if r.get("glass_inferred") else ""))
+                                       if real else "%s window ratio %.2f" % (r["name"], ratio)))
         if r["kind"] == "living":
             out.append(("living_facade", r["on_facade"] and r["w"] >= 2.2, "living on the façade over %.2f m" % (r["w"] if r["on_facade"] else 0)))
         if r["kind"] == "hall":
@@ -342,11 +502,12 @@ def _check(u, height, f):
     if LIT[0]:                                            # NOMAD liveability (not law): rooms mostly within the lit depth
         for r in u["rooms"]:
             if r["kind"] in ("living", "bed_main", "bed") and r.get("lit_share") is not None:
-                ok = r["lit_share"] >= LIT_SHARE - 1e-6
+                ok = r["lit_share"] >= LIT_SHARE - 1e-6 or not DAYLIGHT_GATE[0]   # information only when the gate is off
                 if not ok:
                     r["ok"], r["why"] = False, "only %d %% of it within %.1f m of the window (daylight)" % (100 * r["lit_share"], LIT[0])
                 u.setdefault("_lit", []).append({"rule": "daylight", "ok": ok, "cite": LIT_CITE[0],
-                    "text": "%s: %d %% of the floor within %.1f m of a window" % (r["name"], 100 * r["lit_share"], LIT[0])})
+                    "text": "%s: %d %% of the floor within %.1f m of a window%s" % (r["name"], 100 * r["lit_share"], LIT[0],
+                                                                                    "" if DAYLIGHT_GATE[0] else " (information, not a test)")})
     for r in u["rooms"]:
         r.setdefault("ok", r["area"] > 0.5)
         r.setdefault("why", "")
@@ -357,8 +518,9 @@ def _check(u, height, f):
         out_pts = [q for r in u["rooms"] for q in r["pts"] if not _in_shop(q)]
         u["checks"].append({"rule": "inside", "ok": not out_pts, "cite": "NOMAD geometry check (not a law)",
                             "text": "every room inside the shop" if not out_pts else "a room crosses the shop outline"})
-    u["ok"] = all(c["ok"] for c in u["checks"])
-    u["fails"] = sorted(set(c["rule"] for c in u["checks"] if not c["ok"]))
+    u["ok"] = F.law_ok(u["checks"])
+    u["fails"] = sorted(set(c["rule"] for c in u["checks"] if not c["ok"] and not (F.LAW_ONLY[0] and c["rule"] in F.NOMAD_RULES)))
+    u["advice"] = sorted(set(c["rule"] for c in u["checks"] if not c["ok"] and F.LAW_ONLY[0] and c["rule"] in F.NOMAD_RULES))
 
 
 def _in_shop(q, tol=0.15):
@@ -505,9 +667,9 @@ def build(outline, facade, street, height, mix, D=7.0, lobby_at=0.5, cw=1.2, fil
                 if sf is main and i == 0 and portal:
                     u_l, w_l, lab = ul, LW, "the building's portal"
                 elif sf is main and i == 0:
-                    u_l, w_l, lab = sa + lobby_at * max(0.0, sb - sa - LOBBY), LOBBY, "lobby"
+                    u_l, w_l, lab = _snap_door(sf, sa + lobby_at * max(0.0, sb - sa - LOBBY), LOBBY, sa, sb), LOBBY, "lobby"
                 else:
-                    u_l, w_l, lab = sa + 0.5 * max(0.0, sb - sa - LOBBY), LOBBY, "lobby %d" % (len([c for c in corridors if c["name"].startswith("lobby")]) + 1)
+                    u_l, w_l, lab = _snap_door(sf, sa + 0.5 * max(0.0, sb - sa - LOBBY), LOBBY, sa, sb), LOBBY, "lobby %d" % (len([c for c in corridors if c["name"].startswith("lobby")]) + 1)
                     if not _free(sf, u_l, u_l + w_l, D + cw):
                         continue
                 us, cs, left = _street_block(sf, sa, sb, u_l, w_l, lab, D, cw, left, fill, sizes, height, want,
@@ -734,6 +896,43 @@ def _split(q):
     return False
 
 
+def _clip_to_cell(f, cell):
+    """A flat (W x D, the street at y = 0) cut by the walls of its piece of floor: its rooms clipped to the cell, then every check and the
+    furniture again. None when a room would be cut in two, lose too much (CUT_KEEP), or the plan stops passing."""
+    g = dict(f); rooms = []
+    for r in f["rooms"]:
+        xs, ys = [q[0] for q in r["pts"]], [q[1] for q in r["pts"]]
+        q = clip([tuple(p) for p in cell], (min(xs), min(ys), max(xs), max(ys)))     # the room, cut by the walls of this cell
+        if len(r["pts"]) > 4:                  # an L or T hall keeps its own shape: it must stand whole inside the cell
+            if abs(area(q) - (max(xs) - min(xs)) * (max(ys) - min(ys))) > 0.01:
+                return None
+            rooms.append(dict(r)); continue
+        if len(q) < 3 or _split(q):
+            return None
+        a0, a1 = F.poly_area(r["pts"]), F.poly_area(q)
+        if a1 < CUT_KEEP[0] * a0 or a1 < 1.0:
+            return None
+        pts = [[round(x, 3), round(y, 3)] for x, y in q]
+        rooms.append(dict(r, pts=pts, area=round(a1, 2), clear=round(F.clear_width(pts), 2)))
+    g["rooms"] = rooms
+    if str(f.get("source", "")).startswith("NOMAD"):     # the placer lists doors in the order of its door edges
+        if any(not _near_room(d["at"], rooms[e[0]]) or not _near_room(d["at"], rooms[e[1]]) for d, e in zip(g["doors"], [x for x in g["edges"] if x[2] > 0])):
+            return None
+    elif any(sum(_near_room(d["at"], r) for r in rooms) < 2 for d in g["doors"]):
+        return None                                      # a real plan: every door still stands in a wall between two rooms
+    g["useful"] = round(sum(r["area"] for r in rooms), 1)
+    if not _flat_ok(g, False):
+        return None
+    cs = F.checks(g)
+    if not F.law_ok(cs):
+        return None
+    items, fc = U.furnish(g)
+    if not U.passes(fc):
+        return None
+    g["furniture"], g["checks_furn"], g["checks_lib"], g["swings"] = items, fc, cs, F.swings(g)
+    return g
+
+
 def _cut_flat(t, cell, W, D, ident, flip=False, pair=None, ys=None):
     """The best legal flat for this piece of floor (cell: its real shape, flat coordinates): the room placer's rooms, cut by the cell's own walls."""
     key = (t, tuple(tuple(round(c * 4) for c in p) for p in cell), round(W * 4), round(D * 4), flip, pair, ys)
@@ -745,6 +944,19 @@ def _cut_flat(t, cell, W, D, ident, flip=False, pair=None, ys=None):
         for g in fits(t, W, D, None, "door", False) or []:
             _FIT[key] = dict(g, score=g.get("score", 60))
             return _FIT[key]
+    if REAL_LIB[0] and not rectangular and pair is None:  # review copy (16 Nov 2026): a real plan morphed to the bay, then cut by the
+        tried = 0                                          # building's own walls like the room placer's rooms; real plans before NOMAD's template
+        for f in F.iter_fits(library(), BEDS[t], W, D, lit=("front",), entry_sides=("front",)):
+            for h in ((F.mirror(f), f) if flip else (f, F.mirror(f))):
+                g = _clip_to_cell(h, cell)
+                if g is not None:
+                    g["score"], g["source"] = h.get("score", 60), h.get("source", "real plan")
+                    g["cut_by_walls"] = True
+                    _FIT[key] = g
+                    return g
+            tried += 1
+            if tried >= 6:
+                break
     for Yb in (ys,) if ys else (2.8, 3.0, 3.2, 3.4, 3.6, 3.8, 4.0, 4.2, 4.4, 4.6, 4.8):
         for dd in (D, D - 0.5, D - 1.0):
             if dd < 5.5:
@@ -753,38 +965,15 @@ def _cut_flat(t, cell, W, D, ident, flip=False, pair=None, ys=None):
             if not f0:
                 continue
             for f in (((F.mirror(f0),) if flip else (f0,)) if pair is not None else ((F.mirror(f0), f0) if flip else (f0, F.mirror(f0)))):      # neighbours are mirrored across their party wall
-                g = dict(f); rooms = []; ok = True
-                for r in f["rooms"]:
-                    xs, ys = [q[0] for q in r["pts"]], [q[1] for q in r["pts"]]
-                    q = clip([tuple(p) for p in cell], (min(xs), min(ys), max(xs), max(ys)))     # the room, cut by the walls of this cell
-                    if len(r["pts"]) > 4:                  # an L or T hall keeps its own shape: it must stand whole inside the cell
-                        if abs(area(q) - (max(xs) - min(xs)) * (max(ys) - min(ys))) > 0.01:
-                            ok = False; break
-                        rooms.append(dict(r)); continue
-                    if len(q) < 3 or _split(q):
-                        ok = False; break
-                    a0, a1 = F.poly_area(r["pts"]), F.poly_area(q)
-                    if a1 < 0.6 * a0 or a1 < 1.0:
-                        ok = False; break
-                    pts = [[round(x, 3), round(y, 3)] for x, y in q]
-                    rooms.append(dict(r, pts=pts, area=round(a1, 2), clear=round(F.clear_width(pts), 2)))
-                if not ok:
+                g = _clip_to_cell(f, cell)
+                if g is None:
                     continue
-                g["rooms"] = rooms
-                if any(not _near_room(d["at"], rooms[e[0]]) or not _near_room(d["at"], rooms[e[1]]) for d, e in zip(g["doors"], [x for x in g["edges"] if x[2] > 0])):
-                    continue
-                g["useful"] = round(sum(r["area"] for r in rooms), 1)
-                if not _flat_ok(g, False):
-                    continue
-                cs = F.checks(g)
-                if not all(c["ok"] for c in cs):
-                    continue
-                items, fc = U.furnish(g)
-                if not U.passes(fc):
-                    continue
-                g["furniture"], g["checks_furn"], g["checks_lib"], g["swings"] = items, fc, cs, F.swings(g)
                 g["score"] = round(60 + 40 * F.graph_score(g), 1); g["adaptivity"] = 0.0; g["source"] = "NOMAD cut to the building"
-                rank = (f is not f0 if flip else f is f0, -round(F.share_gap(g), 1), g["useful"], g["score"])   # step 3: rooms as near the brief's shares as the law allows
+                if REAL_LIB[0]:                                # review copy: the template variant that behaves most like real flats wins
+                    import realness
+                    rank = ((realness.score(g)[0] or 0), g["useful"], g["score"])
+                else:
+                    rank = (f is not f0 if flip else f is f0, -round(F.share_gap(g), 1), g["useful"], g["score"])   # step 3: rooms as near the brief's shares as the law allows
                 if best is None or rank > best[0]:
                     best = (rank, g)
     _FIT[key] = best[1] if best else None
@@ -795,6 +984,28 @@ def _cell(front, u0, u1):
     """The floor of a street front between u0 and u1, up to 9 m deep, as the walls really run."""
     q = clip(front.local, (u0, 0.0, u1, REACH))
     return q if len(q) >= 3 else None
+
+
+def _well_cut(front, u0, u1, D, q):
+    """WRAP_WELLS: a light well at the back or side of this cell is taken out of its floor before the rooms are placed,
+    so the room placer plans around it (Finch-style: the well is a fixed obstacle). Only for a rectangular cell; else as before."""
+    if not (WRAP_WELLS[0] and _PATIOS):
+        return q
+    boxes = [b for b in (_well_box(front.frame, u0, u1, D, w) for w in _PATIOS) if b]
+    if len(boxes) != 1:
+        return q
+    notch = [(x + u0, y) for x, y in _notch(u1 - u0, D, boxes[0])]
+    if area(q) >= 0.985 * (u1 - u0) * D:
+        return notch
+    if _convex(q):                                         # a cell with a slanted wall: the notch cut by the cell's own walls
+        out = _overlap_of(notch, q)
+        return out if len(out) >= 3 else q
+    return q
+
+
+def _convex(q):
+    s = [(b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) for a, b, c in zip(q, q[1:] + q[:1], q[2:] + q[:2])]
+    return all(x >= -1e-6 for x in s) or all(x <= 1e-6 for x in s)
 
 
 def _bisect(q, a, b, shares):
@@ -859,6 +1070,7 @@ def _cut_span(front, a, b, want, fill, height, sizes, kept):
         for i, (u0, u1, q) in enumerate(_bisect(_cell(front, a, b) or [], a, b, _fit_shares(seq, b - a))):
             w = u1 - u0
             D = min(REACH, max(p[1] for p in q))
+            q = _well_cut(front, u0, u1, D, q)
             if D < 5.5 or _taken([tuple(front.frame.to_world(c)) for c in ((u0, 0.0), (u1, 0.0), (u1, D), (u0, D))]):
                 continue
             pool = [seq[i]] + [t for t in plan2.ORDER if t in left and w >= MIN_W[t]] + ([t for t in ("1bed", "studio") if w >= MIN_W[t]] if fill else [])
@@ -897,6 +1109,28 @@ def _hull(q):
 LOBBY_MAX = 4.0                  # a lobby this wide already has room for every shared use (design choice)
 LOBBY_USES = ("parcel lockers", "quiet work alcove", "coat and shoe bank")   # a lobby wider than 1,20 m is a place, not just a way through (v3.5 brief)
 ROOM_MAX = 40.0                  # a shared room is cut in two above this (design choice): a very deep shop gets rooms, not one hall
+DEEP_ZONES = [False]             # True (review copy, 13 Nov 2026): the floor beyond the homes and their service corridor becomes a few
+DEEP_MAX = 200.0                 # large zones with real uses (after Finch and Barcelona conversions), not a grid of small cells
+DEEP_USES = ("workshop or shop to let (no facade, so not homes)", "storage or parking to let",
+             "bike and pram room for the residents", "workshop or shop to let (no facade, so not homes)", "storage or parking to let")
+
+
+CUT_KEEP = [0.6]                 # a room cut by the shop's own walls keeps at least this share of its area (review copy: 0.4, so
+                                 # long narrow shops get homes; every legal check on the cut room still applies)
+
+
+def _deep_zones(region):
+    """Cut the deep floor (front coordinates, the street along y = 0) into a few strips across the street, each at most DEEP_MAX m2,
+    the largest first: [(polygon, use)]."""
+    a = area(region)
+    if a < 12.0:
+        return []
+    n = max(1, int(math.ceil(a / DEEP_MAX)))
+    xs = [c[0] for c in region]
+    x0, x1 = min(xs), max(xs)
+    parts = [clip(region, (x0 + (x1 - x0) * k / n, -1e6, x0 + (x1 - x0) * (k + 1) / n, 1e6)) for k in range(n)]
+    parts = sorted([q for q in parts if len(q) >= 3 and area(q) >= 4.0], key=lambda q: -area(q))
+    return [(q, DEEP_USES[min(i, len(DEEP_USES) - 1)]) for i, q in enumerate(parts)]
 
 
 def _bsp(q, solids, depth=0):
@@ -949,7 +1183,16 @@ def _middle(p, outline, facade, street):
                 pieces.append({"pts": [list(fr.frame.to_world(c)) for c in q], "area": round(area(q), 1), "name": "service corridor"})
                 x0, x1 = min(c[0] for c in q), max(c[0] for c in q)
                 solids = solids + [[(x0, y0), (x1, y0), (x1, y0 + SERVICE_W), (x0, y0 + SERVICE_W)]]
-        leaves = sorted(_bsp([tuple(c) for c in fr.local], solids), key=lambda x: -area(x))
+        band = [tuple(c) for c in fr.local]
+        if DEEP_ZONES[0] and pieces and pieces[-1].get("name") == "service corridor":
+            yc = y0 + SERVICE_W                             # the deep floor: one region, cut into a few large zones with real uses
+            lx = [c[0] for c in fr.local]
+            deep = clip(fr.local, (min(lx) - 1, yc, max(lx) + 1, 1e6))
+            if len(deep) >= 3 and area(deep) >= 12.0:
+                for q, use in _deep_zones(deep):
+                    pieces.append({"pts": [list(fr.frame.to_world(c)) for c in q], "area": round(area(q), 1), "name": use, "fixed": True})
+                band = clip(fr.local, (min(lx) - 1, -1e6, max(lx) + 1, yc))
+        leaves = sorted(_bsp(band, solids), key=lambda x: -area(x)) if len(band) >= 3 else []
         pieces += [{"pts": [list(fr.frame.to_world(c)) for c in q], "area": round(area(q), 1)} for q in leaves]
     _rooms_for(p, pieces, street or facade)
     p["shared_spaces"] = pieces
@@ -1013,6 +1256,8 @@ def _rooms_for(p, pieces, street):
     left = list(SERVICE[:3])
     for i, x in sorted(enumerate(pieces), key=lambda t: -t[1]["area"]):
         if x.get("name") == "service corridor":
+            x["access"] = "shared" if i in seen else None
+        elif x.get("fixed"):                              # a deep zone keeps its use; reached through the service corridor
             x["access"] = "shared" if i in seen else None
         elif i in seen:
             x["access"] = "shared"
@@ -1125,7 +1370,7 @@ def _score(p, outline, facade, street):
           "3.1": every("grocery"), "3.2": every("quiet"), "3.3": deep_pct >= 99.9 and not p.get("dead_m2"), "3.4": every("affinity")}
     pts = {k: POINTS[k] if ok[k] else 0 for k in ok}
     pts["1.5"] = round(max(0.0, 5.0 - max(0.0, egress - 25.0)), 1)
-    gate = ok["1.1"] and ok["1.2"] and ok["1.3"] and ok["1.4"] and all(fire)
+    gate = ok["1.1"] and ok["1.2"] and (ok["1.3"] or F.LAW_ONLY[0]) and ok["1.4"] and all(fire)   # 1.3 (door-window gap) is a NOMAD rule
     total = sum(pts.values()) if gate else 0.0
     p["score"] = {"total": round(total, 1), "gate": gate, "tier": "Rejected" if total < PASSED else "Bronze" if total < 75 else "Silver" if total < 90 else "Gold", "points": pts, "deep_pct": round(deep_pct, 1), "egress_m": round(egress, 1)}
     p["solar"] = _solar(p, outline, facade, street)
@@ -1248,6 +1493,119 @@ def _trim(u):
     u["area_m2"] = round(sum(r["area"] for r in u["rooms"]), 1)
 
 
+def _snap_door(sf, u, w, sa, sb, door=0.9):
+    """With an approved facade: move a street lobby (u .. u + w along front sf) to the nearest existing opening that
+    reaches the ground, so its door uses it (no new hole in the facade); unchanged when none fits within sa .. sb."""
+    R = OPENINGS[0]
+    if not R:
+        return u
+    best = None
+    for op in R["ops"]:
+        if op["z0"] > 0.15 or op["x1"] - op["x0"] < door - 0.05:
+            continue
+        (ax, ay), (bx, by) = R["line"]
+        L = math.hypot(bx - ax, by - ay) or 1.0
+        pts = [(ax + (bx - ax) * x / L, ay + (by - ay) * x / L) for x in (op["x0"], op["x1"])]
+        loc = [sf.frame.to_local(q) for q in pts]
+        if max(abs(q[1]) for q in loc) > RO.ON_LINE:      # the opening is not on this front
+            continue
+        o0, o1 = sorted(q[0] for q in loc)
+        lo, hi = max(sa, o0 + door - w), min(sb - w, o1 - door)   # the lobby overlaps the opening by at least a door width
+        if lo > hi + 1e-6:
+            continue
+        c = min(max(u, lo), hi)
+        if best is None or abs(c - u) < abs(best - u):
+            best = c
+    return u if best is None else best
+
+
+def _inside(p, poly):
+    c = False
+    for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+        if (ay > p[1]) != (by > p[1]) and p[0] < ax + (bx - ax) * (p[1] - ay) / ((by - ay) or 1e-9):
+            c = not c
+    return c
+
+
+def _door_to_opening(R, u, door=0.9):
+    """With an approved facade: move a flat's own street door (and its swing) along the facade into an existing opening
+    that reaches the ground, when the room the door opens into also has that opening; kept where it is when the swing
+    would hit furniture or no opening of that room is wide enough (16 Dec 2026: doors and windows in the real places)."""
+    e = tuple(u["entrance"])
+    te, off = RO._along(R["line"], e)
+    (ax, ay), (bx, by) = R["line"]
+    L = math.hypot(bx - ax, by - ay) or 1.0
+    ux, uy = (bx - ax) / L, (by - ay) / L
+
+    def seg_d(p, a, b):
+        vx, vy = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / ((vx * vx + vy * vy) or 1e-9)))
+        return math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy)
+    room = next((r for r in u["rooms"] if any(seg_d(e, a, b) < 0.2 for a, b in zip(r["pts"], r["pts"][1:] + r["pts"][:1]))), None)
+    if room is None:
+        return
+    spans = []                                            # the room's wall on the facade line, as distances along it
+    for a, b in zip(room["pts"], room["pts"][1:] + room["pts"][:1]):
+        (ta, oa), (tb, ob) = RO._along(R["line"], a), RO._along(R["line"], b)
+        if oa <= RO.ON_LINE and ob <= RO.ON_LINE and abs(tb - ta) > door:
+            spans.append((min(ta, tb), max(ta, tb)))
+    best = None
+    for op in R["ops"]:
+        if op["z0"] > 0.15 or op["x1"] - op["x0"] < door - 0.05:
+            continue
+        for s0, s1 in spans:
+            lo, hi = max(s0, op["x0"]) + door / 2.0, min(s1, op["x1"]) - door / 2.0
+            if lo <= hi + 1e-6:
+                t = min(max(te, lo), hi)
+                if best is None or abs(t - te) < abs(best - te):
+                    best = t
+    if best is None:
+        return
+    dx, dy = (best - te) * ux, (best - te) * uy
+    near = [i for i, sw in enumerate(u["swings"]) if any(math.hypot(q[0] - e[0], q[1] - e[1]) < 1.2 for q in sw)]
+    moved = {i: [(q[0] + dx, q[1] + dy) for q in u["swings"][i]] for i in near}
+    furn = [[tuple(q) for q in f["pts"]] for f in u.get("furniture", [])]
+    if any(_inside(q, f) for sw in moved.values() for q in sw for f in furn):
+        return
+    u["entrance"] = (e[0] + dx, e[1] + dy)
+    for i, sw in moved.items():
+        u["swings"][i] = sw
+
+
+def _real_doors(plan, corridors, units, iv):
+    """With an approved facade: windows are its real openings, and each street door is checked against them
+    (information, not law: a new door in the facade needs the city's facade permission)."""
+    R = OPENINGS[0]
+    plan["assumptions"] = plan["assumptions"].replace(
+        "windows 60%% of each room's façade x 1,5 m",
+        "windows = the real ground-floor openings of the approved facade of %s (all glazed, the solid wall kept; counted "
+        "0-2,5 m, Decret 141/2012 Annex 1 3.9.1); 60%% x 1,5 m only where a room is not on that facade" % R["address"])
+    plan["openings"] = {"line": R["line"], "ops": R["ops"], "address": R["address"]}
+    for u in units:                                       # a flat's own street door on solid wall: into an existing opening of the same room
+        if u.get("kind") == "door" and u.get("entrance") and RO.door_at(R, u["entrance"]) is False:
+            _door_to_opening(R, u)
+    doors = []
+    for c in corridors:                                   # a lobby or passage: its edge on the facade line is the street door
+        if not str(c.get("name", "")).startswith("lobby") and "passage" not in str(c.get("name", "")):
+            continue
+        q = [tuple(p) for p in c["pts"]]
+        for a, b in zip(q, q[1:] + q[:1]):
+            m = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
+            if RO.glass(R, a, b) is not None:
+                doors.append((c.get("name", "lobby"), m, RO.door_at(R, m)))
+                break
+    for u in units:                                       # flats with their own street door
+        if u.get("kind") == "door" and u.get("entrance"):
+            k = RO.door_at(R, u["entrance"])
+            if k is not None:
+                doors.append(("flat door", u["entrance"], k))
+    plan["street_doors"] = [{"what": w, "at": [round(m[0], 2), round(m[1], 2)], "existing": k or ""} for w, m, k in doors]
+    if doors:
+        new = [d for d in doors if not d[2]]
+        iv.append("%d of %d street doors use an existing opening of the facade%s (NOMAD check, not law)" % (
+            len(doors) - len(new), len(doors), "; %d need a new opening cut in the wall (facade permission)" % len(new) if new else ""))
+
+
 def _plan(outline, units, corridors, left, want, params, notes):
     for u in units:
         _trim(u)
@@ -1269,6 +1627,8 @@ def _plan(outline, units, corridors, left, want, params, notes):
     plan["assumptions"] = ("every flat is a real plan (Swiss Dwellings, CC BY 4.0) stretched to its space; entered from a shared "
                            "hall behind a street lobby; windows 60%% of each room's façade x 1,5 m")
     iv = []
+    if OPENINGS[0]:
+        _real_doors(plan, corridors, units, iv)
     lob = [c for c in corridors if c.get("name", "").startswith("lobby")]
     if len(lob) > 1:
         iv.append("%d street doors with a lobby each, so every flat door is within 25 m of one - %s" % (len(lob), plan2.CITE["evac"]))
@@ -1356,7 +1716,7 @@ def _keep(best, most, name, sc, p, m):
 
 
 def iterations(outline, facade, height, mix, programs=None, street=None, sizes=None, existing=None, weights=None,
-               lit_depth=5.5, lit_source=None, patios=None):
+               lit_depth=5.5, lit_source=None, patios=None, openings=None):
     """'As it is' (the flats asked, lobby at the end of the façade, 7 m deep) and one iteration per strategy that
     changes the plan (0 to 3), each the best of its variants. weights: {match, passing, eff, per_home, fails, plan}
     (plan = the real-plan fit scores). existing: the building's portal / stair. Returns (before, [(name, plan, metrics)], tried)."""
@@ -1369,6 +1729,7 @@ def iterations(outline, facade, height, mix, programs=None, street=None, sizes=N
                    if lit_source == "bars" else "NOMAD liveability, not law: lit depth %.1f m assumed (no daylight prediction here)" % lit_depth)
     _EXISTING[:] = [[tuple(p) for p in q] for q in (existing or [])]
     _PATIOS[:] = [[tuple(p) for p in q] for q in (patios or [])]
+    OPENINGS[0] = openings                              # the approved facade's ground-floor openings in this shop's frame, or None
     W = dict(plan2.WEIGHTS, plan=0.02)                 # Finch-style weight sliders (the website can change them)
     W.update(dict((k, float(v)) for k, v in (weights or {}).items() if k in W))
     score = lambda p, m: sum(W[k] * m[k] for k in plan2.WEIGHTS) + W["plan"] * sum(u["lib"]["score"] for u in p["units"])
@@ -1420,7 +1781,8 @@ def iterations(outline, facade, height, mix, programs=None, street=None, sizes=N
                         _keep(best, most, name, sc, p, m)
             continue
         deep = max([layout.depth_at(f.local, x0, x1) for f in plan2._fronts(outline, facade, st) for x0, x1 in f.spans] or [0.0])
-        for D in (DEPTHS if deep >= 6.5 else SHALLOW + DEPTHS):   # a shallow shop also tries 5 m deep flats (real ones from 4,2 m)
+        for D in (DEPTHS if deep >= 6.5 and not _PATIOS else SHALLOW + DEPTHS):   # a shallow shop, or one with a light well cutting
+                                                           # into its floor, also tries 5 m deep flats (real ones from 4,2 m)
             for la in (0.0, 0.5, 1.0):
                 for cw in plan2.CORR_W:
                     for fill in v["fill"]:
@@ -1454,7 +1816,7 @@ def iterations(outline, facade, height, mix, programs=None, street=None, sizes=N
         _middle(p, outline, facade, st)
         _score(p, outline, facade, st)
         return (name, p, m)                                # the matrix decides before any 3D or export
-    passes = lambda r: not r[1].get("score") or r[1]["score"]["tier"] != "Rejected"
+    passes = lambda r: not r[1].get("score") or (r[1]["score"]["gate"] if F.LAW_ONLY[0] else r[1]["score"]["tier"] != "Rejected")   # law only: the matrix ranks, the law decides
     def good(p):
         return [u for u in p.get("units", []) if u.get("ok")]
     def mean(v):
