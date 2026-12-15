@@ -2472,7 +2472,49 @@ const FACS = {};
 const FX_MINE = "nomad.facades";                                /* facades a visitor drew or corrected and approved: this browser only */
 const myFacades = () => { try { return JSON.parse(localStorage.getItem(FX_MINE) || "{}"); } catch (e) { return {}; } };
 const FAC_LIB = {};                                             // the library's own drawing, kept when a visitor corrects it
-FAC.then(f => { const my = myFacades(); Object.keys(my).forEach(r => { if (f[r] && !f[r].mine) FAC_LIB[r] = f[r]; f[r] = my[r]; }); Object.assign(FACS, f); });
+FAC.then(f => { const my = myFacades(); Object.keys(my).forEach(r => { if (f[r] && !f[r].mine) FAC_LIB[r] = f[r]; f[r] = my[r]; }); Object.assign(FACS, f); fxShareInit(); });
+/* SHARED EDITS: NOMAD's approved facade is final unless a visitor edits it. An edited + approved facade is shared with every
+   visitor (db "facades/<visitor id>", each person writes only their own); the newest edit of a building wins. Without sign-in: this browser only. */
+let fxDb = null, fxUid = null, FX_MYSHARED = {}, FX_SHARED = {};
+function fxClean(f) {                                           // shared data is untrusted: keep numbers and known kinds only
+  const n = v => (typeof v === "number" && isFinite(v) ? v : null);
+  if (!f || !Array.isArray(f.ops) || !Array.isArray(f.lr) || f.lr.length !== 2 || n(f.w) === null) return null;
+  const ops = f.ops.slice(0, 400).filter(o => Array.isArray(o) && FX_KINDS.includes(o[1]) && [0, 2, 3, 4, 5].every(i => n(o[i]) !== null))
+    .map(o => [Math.round(o[0]), o[1], o[2], o[3], o[4], o[5], o[6] ? 1 : 0]);
+  const lr = f.lr.map(q => [n(q && q[0]), n(q && q[1])]); if (lr.flat().some(v => v === null)) return null;
+  const lines = (Array.isArray(f.lines) ? f.lines : []).map(n).filter(v => v !== null).slice(0, 60);
+  return { lr, w: f.w, h: n(f.h) || undefined, lines, rule: { ground_m: 4.5, upper_m: 3 }, ops, at: String(f.at || "").slice(0, 30), accepted: true };
+}
+async function fxShareInit() {
+  try {
+    const [db, user] = await Promise.all([window.claude?.use?.("db"), window.claude?.use?.("user")]);
+    if (!db || !user) return; const id = await user.id(); if (!id) return; fxDb = db; fxUid = id;
+    db.collection("facades").onSnapshot(q => {
+      const best = {};
+      q.docs.forEach(d => { const e = (d.data() || {}).edits || {}; if (d.id === fxUid) FX_MYSHARED = { ...e };
+        Object.keys(e).forEach(r => { if (!/^[0-9A-Z]{14}$/.test(r)) return; const f = fxClean(e[r]); if (f && (!best[r] || f.at > best[r].at)) best[r] = { ...f, byMe: d.id === fxUid }; }); });
+      fxApplyShared(best);
+    }, () => {});
+  } catch (e) { /* no shared store: this browser only */ }
+}
+async function fxApplyShared(best) {
+  const lib = await FAC, mine = myFacades(), changed = new Set([...Object.keys(best), ...Object.keys(FX_SHARED)]);
+  changed.forEach(r => {
+    if (mine[r] && !(best[r] && best[r].byMe && best[r].at > (mine[r].at || ""))) return;     // this browser's own newer copy stays
+    const b = best[r];
+    if (b) { if (lib[r] && !lib[r].mine && !lib[r].shared) FAC_LIB[r] = lib[r];
+      const addr = (FAC_LIB[r] && FAC_LIB[r].address) || (lib[r] && lib[r].address) || "";
+      lib[r] = FACS[r] = { ...b, address: addr, shared: true, mine: !!b.byMe,
+        source: `Facade edited and approved by ${b.byMe ? "you" : "a NOMAD visitor"} on ${b.at.slice(0, 10)}, shared with everyone, on the City in 3D model (4.5 m ground floor + 3 m per upper floor).` }; }
+    else if (FX_SHARED[r]) { if (FAC_LIB[r]) { lib[r] = FACS[r] = FAC_LIB[r]; delete FAC_LIB[r]; } else { delete lib[r]; delete FACS[r]; } }
+  });
+  FX_SHARED = best;
+  if (changed.size) { if (typeof cityFacades === "function") cityFacades(); if (sel && changed.has((sel.ref || "").slice(0, 14))) facadeClickNomad(sel.ref.slice(0, 14)); }
+}
+async function fxShareWrite() {                                 // one write of my own document, only after I approve or remove an edit
+  if (!fxDb || !fxUid) return false;
+  try { await fxDb.doc("facades/" + fxUid).set({ edits: FX_MYSHARED }); return true; } catch (e) { return false; }
+}
 const FAC_COL = { window: "#2C5D8F", "balcony door": "#6E9BC6", door: "#C98A2B", shopfront: "#3F8F5A", balcony: "#C4473A", gallery: "#8A3FA0" };
 let FACA = {};                                                 /* automatic facade drafts (Bhavini's files/3_facade): pale on the 3D city */
 const loadFACA = () => fetch("data/facades_auto.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(f => { FACA = f || {}; return FACA; });
@@ -2491,7 +2533,9 @@ async function facadeClickNomad(ref) {                               /* clicked 
   if (gen && (FACA[ref] || (st && st.state === "done"))) { try { const r = await fetch("/api/facade_review?ref=" + ref); if (r.ok) acc = (await r.json()).accepted; } catch (e) { /* none */ } }
   const has = FACA[ref] || (st && st.state === "done");
   let state = FACS[ref] ? `<b>approved</b> (facade library)` : acc ? `<b>accepted by you</b>, used by the floor plans` : has ? `<b>draft</b>${st && st.review ? `, ${esc(st.review)}` : ""}` : st && /queued|running/.test(st.state) ? `drafting · ${esc(st.step || "")}` : st && st.state === "error" ? `could not be drafted: ${esc(st.msg || "")}` : "none yet";
-  if (!gen && FACS[ref] && FACS[ref].mine) state = `<b>approved by you</b> (this browser), used by the floor plans`;
+  if (!gen && FACS[ref] && FACS[ref].mine) state = FACS[ref].shared ? `<b>edited by you</b>, shared with everyone, used by the floor plans` : `<b>edited by you</b> (this browser), used by the floor plans`;
+  else if (!gen && FACS[ref] && FACS[ref].shared) state = `<b>edited by a visitor</b>, shared, used by the floor plans`;
+  else if (!gen && FACS[ref]) state = `<b>approved</b> by NOMAD's check (facade library), final unless you edit it`;
   const btn = !gen ? `<button type="button" class="btn fxgo" data-ref="${ref}">${FACS[ref] ? "Check and edit facade" : "Draw the facade"}</button>`
     : `<button type="button" class="btn fxgo" data-ref="${ref}">${has || FACS[ref] ? "Review facade" : "Generate facade"}</button>`;
   const h = `<div class="fxrow"><span>Facade: ${state}</span>${btn}</div>`;
@@ -2699,7 +2743,7 @@ async function fxOpenLocal(ref) {
   const H = f && f.h ? f.h : lines[lines.length - 1] + (lines.length > 1 ? 3 : 4.5);
   const bands = lines.map((z, i) => [z, i + 1 < lines.length ? lines[i + 1] : H]);
   const p = { local: true, ref, lr, W, H, lines, bands, address: (f && f.address) || (shop ? `${shop.street} ${shop.num}` : ref),
-    by: !f ? "new: draw it" : f.mine ? "corrected and approved by you" : "NOMAD, approved facade library", mine: !!(f && f.mine), lib: !!FAC_LIB[ref] || !!(f && !f.mine),
+    by: !f ? "new: draw it" : f.mine ? "edited and approved by you" : f.shared ? "edited and approved by a visitor (shared)" : "NOMAD's check, approved facade library", mine: !!(f && f.mine), shared: !!(f && f.shared), lib: !!FAC_LIB[ref] || !!(f && !f.mine && !f.shared),
     ops: (f ? f.ops : []).map(([fl, k, a, b, z0, z1, inf]) => ({ floor: fl, kind: k, x0: a, x1: b, z0, z1, seen: !inf })),
     photo: { x0: -0.9, x1: W + 0.4, z0: -0.4, z1: H + 0.4, url: null } };
   fxShowLocal(p);
@@ -2722,10 +2766,10 @@ function fxShowLocal(p) {
       <div><div class="fxlab">The facade on the 3D building. G = ground floor, 1, 2 … = floors above. Dashed = guessed (hidden in the photo).</div><div class="fxph"><svg id="fxsvg" role="img" aria-label="The facade drawing you can edit"></svg></div>
         <p class="hint2">Choose <b>Edit: draw a rectangle</b> and drag on the wall to add an opening of the kind chosen. With <b>Move / resize</b>, click a box to select it, drag it to move it (up or down changes its floor), drag its left or right side to change its width; Delete removes it. Heights follow the floor rules (one ground-floor head height, standard window and door heights).</p></div>
       <div><div class="fxlab">NOMAD's check (updates while you draw)</div><div id="fxbadge2"></div><ul class="fxck" id="fxck"></ul>
-        <p class="hint2">When you approve it, NOMAD saves the facade in this browser and the floor plans use its ground-floor openings: windows and shop fronts light the rooms, and each flat's front door is put in an existing door or shop front where the plan allows. ${p.lib ? "The facade library's own drawing is not changed." : ""}</p></div>
+        <p class="hint2">${p.lib && !p.mine ? "NOMAD's check is final: if the facade looks right, nothing needs saving. " : ""}Only an edit is shared: when you change the facade and approve it, everyone who opens this building sees your version (signed in to Claude; otherwise it stays in this browser), and the floor plans use its ground-floor openings: windows and shop fronts light the rooms, and each flat's front door is put in an existing door or shop front where the plan allows. ${p.lib ? "The facade library's own drawing is never changed." : ""}</p></div>
     </div>
     <div class="fxfoot">
-      <button type="button" class="btn" data-fx="approve">${p.mine && !FX.dirty ? "Approved ✓ (approve again)" : "I'm satisfied: approve this facade"}</button>
+      <button type="button" class="btn" data-fx="approve">${p.mine && !FX.dirty ? "Approved ✓ (approve again)" : p.ops.length && !p.mine ? "Looks right: keep this facade" : "I'm satisfied: approve this facade"}</button>
       ${p.mine ? `<button type="button" class="chip" data-fx="revert">${FAC_LIB[p.ref] ? "Back to the library's drawing" : "Remove my facade"}</button>` : ""}
       ${p.mine && shop ? `<button type="button" class="btn" data-fx="plans">Make the floor plans with this facade</button>` : ""}
     </div>`;
@@ -2762,15 +2806,20 @@ function fxCheckShow() {
   ul.innerHTML = c.items.map(x => `<li class="${x.result.toLowerCase()}"><i>${x.result === "PASS" ? "✓" : x.result === "WARN" ? "!" : "✕"}</i>${esc(x.plain)}${x.msg ? `<span class="meta"> · ${esc(x.msg)}</span>` : ""}</li>`).join("");
   const b = $("#fxbadge"); b.className = "fxbadge " + (p.mine && !FX.dirty ? "acc" : c.fails ? "fail" : "ok");
   b.textContent = p.mine && !FX.dirty ? "Approved by you" : c.fails ? `Needs a fix: ${c.items.filter(x => x.result === "FAIL").map(x => x.plain.toLowerCase()).join("; ")}` : c.warns ? `Rules passed · ${c.warns} to look at` : "All rules passed";
-  const a = document.querySelector('[data-fx="approve"]'); if (a && FX.dirty) a.textContent = "I'm satisfied: approve this facade";
+  const a = document.querySelector('[data-fx="approve"]'); if (a && FX.dirty) a.textContent = "I'm satisfied: approve and share my edit";
   FX.check = c;
 }
 async function fxApproveLocal() {
   const p = FX.p, c = fxCheck(FX.ops, p.W, p.bands);
+  if (!FX.dirty && p.ops.length && !p.mine) {                   // nothing edited: NOMAD's check (or the shared edit) stands, nothing is saved or shared
+    const b = document.querySelector('[data-fx="approve"]'); if (b) b.textContent = "Kept ✓ (nothing to share)"; fxDlg().close(); return; }
   if (c.fails && !confirm(`NOMAD's check found: ${c.items.filter(x => x.result === "FAIL").map(x => x.plain.toLowerCase()).join("; ")}. Approve it anyway?`)) return;
   const f = { lr: p.lr, address: p.address, w: p.W, h: p.H, lines: p.lines, rule: { ground_m: 4.5, upper_m: 3 }, mine: true, accepted: true,
     ops: FX.ops.map(o => [o.floor, o.kind, Math.round(o.x0 * 100) / 100, Math.round(o.x1 * 100) / 100, Math.round(o.z0 * 100) / 100, Math.round(o.z1 * 100) / 100, o.seen === false ? 1 : 0]),
-    source: `Facade ${p.lib ? "corrected" : "drawn"} and approved by you on ${new Date().toISOString().slice(0, 10)}, in this browser, on the City in 3D model (4.5 m ground floor + 3 m per upper floor).` };
+    at: new Date().toISOString(),
+    source: `Facade ${p.lib ? "edited" : "drawn"} and approved by you on ${new Date().toISOString().slice(0, 10)}, on the City in 3D model (4.5 m ground floor + 3 m per upper floor).` };
+  FX_MYSHARED[p.ref] = { lr: f.lr, w: f.w, h: f.h, lines: f.lines, ops: f.ops, at: f.at };
+  f.shared = await fxShareWrite();
   const my = myFacades(); my[p.ref] = f; localStorage.setItem(FX_MINE, JSON.stringify(my));
   const lib = await FAC; if (lib[p.ref] && !lib[p.ref].mine) FAC_LIB[p.ref] = lib[p.ref];
   lib[p.ref] = FACS[p.ref] = f;
@@ -2778,8 +2827,9 @@ async function fxApproveLocal() {
   fxOpenLocal(p.ref);
 }
 async function fxRevertLocal() {
-  const p = FX.p; if (!confirm(FAC_LIB[p.ref] ? "Go back to the facade library's drawing? Your version is removed." : "Remove the facade you drew?")) return;
+  const p = FX.p; if (!confirm(FAC_LIB[p.ref] ? "Go back to the facade library's drawing? Your version is removed for everyone." : "Remove the facade you drew?")) return;
   const my = myFacades(); delete my[p.ref]; localStorage.setItem(FX_MINE, JSON.stringify(my));
+  if (FX_MYSHARED[p.ref]) { delete FX_MYSHARED[p.ref]; await fxShareWrite(); }
   const lib = await FAC;
   if (FAC_LIB[p.ref]) { lib[p.ref] = FACS[p.ref] = FAC_LIB[p.ref]; delete FAC_LIB[p.ref]; } else { delete lib[p.ref]; delete FACS[p.ref]; }
   await fxAfterChange(p.ref);
@@ -2793,11 +2843,11 @@ async function fxAfterChange(ref) {                             /* the 3D city, 
 async function facopFor(ref) {                                  /* ground-floor openings in the shop's frame: yours > accepted file > approved library */
   await FAC;
   const f = FACS[ref], base = (await FACOP)[ref];
-  if (base && !(f && f.mine)) return base;
+  if (base && !(f && (f.mine || f.shared))) return base;
   const d = (await DOORS)[ref];
   if (!f || !f.lr || !d || !d.o) return base || null;
   const a = [f.lr[0][0] - d.o[0], f.lr[0][1] - d.o[1]], b = [f.lr[1][0] - d.o[0], f.lr[1][1] - d.o[1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = L / Math.max(f.w, 0.01);
-  return { line: [a, b], w: Math.round(L * 100) / 100, address: f.address, accepted: !!f.mine,
+  return { line: [a, b], w: Math.round(L * 100) / 100, address: f.address, accepted: !!(f.mine || f.shared),
     ops: f.ops.filter(o => o[0] === 0 && o[1] !== "balcony").map(([fl, kd, x0, x1, z0, z1, inf]) => ({ kind: kd, x0: x0 * k, x1: x1 * k, z0, z1, inferred: !!inf })) };
 }
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -5580,7 +5630,8 @@ async function initSaved() {
   try {
     const [db, user] = await Promise.all([window.claude?.use?.("db"), window.claude?.use?.("user")]);
     if (db && user) { uid = await user.id(); if (uid) { store = db.collection("data/users/" + uid + "/shops");
-      store.onSnapshot(q => { savedRows = q.docs.map(d => ({ id: d.id, ...d.data })); drawSaved(); }, () => {}); return; } }
+      const local = () => { try { return JSON.parse(localStorage.getItem("nomad-saved") || "[]"); } catch (e) { return []; } };   // shops saved in this browser before stay listed
+      store.onSnapshot(q => { savedRows = q.docs.map(d => ({ id: d.id, ...d.data() })).concat(local()); drawSaved(); }, () => {}); return; } }
   } catch (e) {}
   try { savedRows = JSON.parse(localStorage.getItem("nomad-saved") || "[]"); } catch (e) { savedRows = []; }
   drawSaved();
@@ -5598,7 +5649,7 @@ async function saveShop() {
 }
 async function removeSaved(id) {
   try { if (store && !id.startsWith("l")) { await store.doc(id).delete(); return; } } catch (e) {}
-  savedRows = savedRows.filter(r => r.id !== id); try { localStorage.setItem("nomad-saved", JSON.stringify(savedRows)); } catch (e) {} drawSaved();
+  savedRows = savedRows.filter(r => r.id !== id); try { localStorage.setItem("nomad-saved", JSON.stringify(savedRows.filter(r => String(r.id).startsWith("l")))); } catch (e) {} drawSaved();
 }
 function drawSaved() {
   const L = $("#savedlist"); if (!L) return;
