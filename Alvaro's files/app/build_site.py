@@ -70,6 +70,8 @@ def bhavini_files():
     rels = []
     for f in tracked(BH / "app"):
         rel = f.relative_to(BH).as_posix()
+        if re.match(r"app/(img|models)/D\d_", rel):          # the old demo shops' pictures and 3D models: the page never shows them
+            continue
         if re.match(r"app/(data|py|img|models)/", rel) and "/rulebook/parts/" not in rel:
             rels.append(rel)
     worker = (BH / "app" / "py" / "worker.js").read_text(encoding="utf-8")

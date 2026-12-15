@@ -3737,6 +3737,15 @@ function pickDemoShop(i) {
     shopCard(dShop, `<b>${esc(d.title)}</b><div class="meta">${esc(src)}</div><div>${fmt(Math.round(d.shop_m2))} m² · test shop (Swiss Dwellings)</div>`);
   });
 }
+/* the outline edge an approved / accepted facade stands on (its line within 1,5 m at both ends), or null */
+function facadeEdge(outline, line) {
+  const d = (p, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L));
+    return Math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy); };
+  let best = null, bd = 1.5;
+  outline.forEach((a, i) => { const b = outline[(i + 1) % outline.length], m = Math.max(d(line[0], a, b), d(line[1], a, b));
+    if (m < bd) { bd = m; best = [a, b]; } });
+  return best;
+}
 async function pickRealShop(r) {
   if (!shells) { $("#dshop").innerHTML = `<p class="hint2">Loading the Catastro outlines…</p>`; shells = await (await fetch("data/shells.json?v=wells1")).json(); }
   if (!unitShells) unitShells = await fetch("data/unit_shells.json").then(x => x.ok ? x.json() : {}).catch(() => ({}));
@@ -3749,13 +3758,17 @@ async function pickRealShop(r) {
   const grup = await grupOf(r);
   const realCore = s.existing && s.existing.length, cores = !u && !realCore ? ((await CORES)[ref] || []) : [];
   const fop = (await FACOP)[ref] || null;                     // accepted / approved facade: the plans use its real openings
+  const fedge = fop && facadeEdge(s.outline, fop.line);        // its wall is the street wall (an assumed shape may have picked another side)
+  const same = e => fedge && e.some(([a, b]) => Math.hypot(a[0] - fedge[0][0], a[1] - fedge[0][1]) + Math.hypot(b[0] - fedge[1][0], b[1] - fedge[1][1]) < 0.5
+                                         || Math.hypot(a[0] - fedge[1][0], a[1] - fedge[1][1]) + Math.hypot(b[0] - fedge[0][0], b[1] - fedge[0][1]) < 0.5);
+  const fronts = !fedge || same(s.facade || []) ? null : cut ? [fedge] : [fedge, ...(s.facade || [])];
   const basis = basisRows(u ? "unit" : cut ? "assumed" : "footprint", [
     ["Shape", u ? "the premises' own unit (Catastro plan)" : cut ? `rule ${cut.rule}: ${cut.rule === "A" || cut.rule === "B" ? "cut to the land registry unit size" : EST_RULE[cut.rule] || "shape assumed"}` : "the building's whole ground floor (Catastro footprint)", !!u],
     ["Hall and stair", realCore ? "real (Catastro plan)" : cores.length ? `rule C, door to ${cores[0].way === "tower" ? "stair tower" : cores[0].way === "well" ? "light well" : "a 3,5 x 7,6 m box"} (${CORE_HIT[cores[0].way]})` : "not known", !!realCore],
     ["Light wells", s.patios && s.patios.length ? `${s.patios.length} from the Catastro building parts` : "none recorded", true],
-    fop ? ["Windows", `real: the ${fop.ops.length} ground-floor openings of the ${fop.accepted ? "facade you accepted" : "approved facade"} (${fop.ops.map(o => o.kind).join(", ")}), all glazed; the rest of that wall stays solid`, true]
+    fop ? ["Windows", `real: the ${fop.ops.length} ground-floor openings of the ${fop.accepted ? "facade you accepted" : "approved facade"} (${fop.ops.map(o => o.kind).join(", ")}), all glazed; the rest of that wall stays solid${fronts ? "; the street wall is the facade's wall" : ""}`, true]
         : ["Windows", "assumed on every street wall (no facade accepted for this building yet)", false]]);
-  dShop = { openings: fop, outline: s.outline, facade: s.facade, street: s.street, existing: realCore ? s.existing : cores.map(c => c.pts), coreAssumed: cores.length > 0, patios: s.patios, basis, annex4: grup, height: +$("#hgt").value || 3, name: "BCN_" + ref, source: `${r.street} ${r.num}, ${r.barri} (Catastro ${ref})`,
+  dShop = { openings: fop, outline: s.outline, facade: fronts || s.facade, street: fronts || s.street, existing: realCore ? s.existing : cores.map(c => c.pts), coreAssumed: cores.length > 0, patios: s.patios, basis, annex4: grup, height: +$("#hgt").value || 3, name: "BCN_" + ref, source: `${r.street} ${r.num}, ${r.barri} (Catastro ${ref})`,
             zoning: { zone: r.zone, pgm_key: r.key, housing: r.housing, why: r.why }, prem: r,
             piece: (u || cut) && foot ? { rule: u ? "unit" : cut.rule, m2: Math.round(polyArea(s.outline)), ground: Math.round(polyArea(foot.outline)) } : null };   // which shape the layouts use
   useHeight(ref, "shop", 3);

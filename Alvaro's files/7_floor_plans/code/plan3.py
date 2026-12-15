@@ -1519,6 +1519,59 @@ def _snap_door(sf, u, w, sa, sb, door=0.9):
     return u if best is None else best
 
 
+def _inside(p, poly):
+    c = False
+    for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+        if (ay > p[1]) != (by > p[1]) and p[0] < ax + (bx - ax) * (p[1] - ay) / ((by - ay) or 1e-9):
+            c = not c
+    return c
+
+
+def _door_to_opening(R, u, door=0.9):
+    """With an approved facade: move a flat's own street door (and its swing) along the facade into an existing opening
+    that reaches the ground, when the room the door opens into also has that opening; kept where it is when the swing
+    would hit furniture or no opening of that room is wide enough (16 Dec 2026: doors and windows in the real places)."""
+    e = tuple(u["entrance"])
+    te, off = RO._along(R["line"], e)
+    (ax, ay), (bx, by) = R["line"]
+    L = math.hypot(bx - ax, by - ay) or 1.0
+    ux, uy = (bx - ax) / L, (by - ay) / L
+
+    def seg_d(p, a, b):
+        vx, vy = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / ((vx * vx + vy * vy) or 1e-9)))
+        return math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy)
+    room = next((r for r in u["rooms"] if any(seg_d(e, a, b) < 0.2 for a, b in zip(r["pts"], r["pts"][1:] + r["pts"][:1]))), None)
+    if room is None:
+        return
+    spans = []                                            # the room's wall on the facade line, as distances along it
+    for a, b in zip(room["pts"], room["pts"][1:] + room["pts"][:1]):
+        (ta, oa), (tb, ob) = RO._along(R["line"], a), RO._along(R["line"], b)
+        if oa <= RO.ON_LINE and ob <= RO.ON_LINE and abs(tb - ta) > door:
+            spans.append((min(ta, tb), max(ta, tb)))
+    best = None
+    for op in R["ops"]:
+        if op["z0"] > 0.15 or op["x1"] - op["x0"] < door - 0.05:
+            continue
+        for s0, s1 in spans:
+            lo, hi = max(s0, op["x0"]) + door / 2.0, min(s1, op["x1"]) - door / 2.0
+            if lo <= hi + 1e-6:
+                t = min(max(te, lo), hi)
+                if best is None or abs(t - te) < abs(best - te):
+                    best = t
+    if best is None:
+        return
+    dx, dy = (best - te) * ux, (best - te) * uy
+    near = [i for i, sw in enumerate(u["swings"]) if any(math.hypot(q[0] - e[0], q[1] - e[1]) < 1.2 for q in sw)]
+    moved = {i: [(q[0] + dx, q[1] + dy) for q in u["swings"][i]] for i in near}
+    furn = [[tuple(q) for q in f["pts"]] for f in u.get("furniture", [])]
+    if any(_inside(q, f) for sw in moved.values() for q in sw for f in furn):
+        return
+    u["entrance"] = (e[0] + dx, e[1] + dy)
+    for i, sw in moved.items():
+        u["swings"][i] = sw
+
+
 def _real_doors(plan, corridors, units, iv):
     """With an approved facade: windows are its real openings, and each street door is checked against them
     (information, not law: a new door in the facade needs the city's facade permission)."""
@@ -1528,6 +1581,9 @@ def _real_doors(plan, corridors, units, iv):
         "windows = the real ground-floor openings of the approved facade of %s (all glazed, the solid wall kept; counted "
         "0-2,5 m, Decret 141/2012 Annex 1 3.9.1); 60%% x 1,5 m only where a room is not on that facade" % R["address"])
     plan["openings"] = {"line": R["line"], "ops": R["ops"], "address": R["address"]}
+    for u in units:                                       # a flat's own street door on solid wall: into an existing opening of the same room
+        if u.get("kind") == "door" and u.get("entrance") and RO.door_at(R, u["entrance"]) is False:
+            _door_to_opening(R, u)
     doors = []
     for c in corridors:                                   # a lobby or passage: its edge on the facade line is the street door
         if not str(c.get("name", "")).startswith("lobby") and "passage" not in str(c.get("name", "")):
