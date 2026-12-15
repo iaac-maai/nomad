@@ -3336,6 +3336,7 @@ function drawMap() {
   const groups = mapMode === "noise" ? [...NKEYS].reverse().map(k => [k, SUCOL[k]]) : mapMode === "energy" ? [["n", "#3a3b39"], ["b", "--m-no"], ["w", "--m-check"], ["g", "--m-yes"]] : mapMode === "green" ? [["?", "#3a3b39"], ["D", "#5a5955"], ["C", "#256abf"], ["B", "#5598e7"], ["A", "#9ec5f4"]] : mapMode === "typo" ? TYPO.map(([, c], i) => [String(i), c]) : mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
   for (const [k, col] of groups) {
     if (mapMode === "plan") break;                                  /* The city: thumbnails, drawn below (polBadges) */
+    if (mapMode === "noise" && NOISEMAP.img) break;                 /* noise: the street noise map itself, no shop dots over it (user, 15 Dec) */
     if (mapMode !== "wh" && LAY()[k] === false) continue;
     g.fillStyle = col.startsWith("--") ? css(col) : col;
     g.beginPath();
@@ -6337,7 +6338,7 @@ const NLAB = { g: "meets the street's target", w: "0–5 dB over", o: "5–10 dB
 const energyLayers = {}, noiseLayers = {};
 const NOISEMAP = { img: null, box: null, cols: ["#b8e186", "#7fbc41", "#fee08b", "#fdae61", "#f46d43", "#d73027", "#8e0152"], p: null };
 const loadNoiseMap = () => NOISEMAP.p || (NOISEMAP.p = fetch("data/noise_map.json").then(r => r.json()).then(j => new Promise((ok, no) => {
-  NOISEMAP.box = j.box; NOISEMAP.cols = j.colours; const im = new Image(); im.onload = () => { NOISEMAP.img = im; ok(); }; im.onerror = no; im.src = "data/noise_map.png"; }))
+  NOISEMAP.box = j.box; NOISEMAP.cols = j.colours; const im = new Image(); im.onload = () => { NOISEMAP.img = im; ok(); }; im.onerror = no; im.src = BASE + "data/noise_map.png"; }))
   .catch(e => { NOISEMAP.p = null; console.error("noise map", e); }));
 
 /* the check chips (Bars's idea, 9 Dec): one pill per check at the top of Your shop; a click opens its circle on the right */
