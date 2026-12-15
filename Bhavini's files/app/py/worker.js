@@ -5,7 +5,7 @@ importScripts("pyodide.js");
 // NOMAD's own code, read straight from the step folders (no copies): module -> folder
 const MODULES = {layout: "7_floor_plans/code", better: "7_floor_plans/code", plan2: "7_floor_plans/code", library_fit: "7_floor_plans/code",
   furnish: "7_floor_plans/code", own_plans: "7_floor_plans/code", plan3: "7_floor_plans/code", building: "7_floor_plans/code",
-  shared: "7_floor_plans/code", prisms: "7_floor_plans/code", flags: "6_check_the_shop/code", nomad_core: "rhino_grasshopper/code",
+  shared: "7_floor_plans/code", prisms: "7_floor_plans/code", real_openings: "7_floor_plans/code", flags: "6_check_the_shop/code", nomad_core: "rhino_grasshopper/code",
   nomad_model: "rhino_grasshopper/code", nomad_web: "app/code"};
 let ready = null;
 

@@ -5,7 +5,7 @@ importScripts("pyodide.js");
 // NOMAD's own code, read straight from the step folders (no copies): module -> folder
 const MODULES = {layout: "7_floor_plans/code", better: "7_floor_plans/code", plan2: "7_floor_plans/code", library_fit: "7_floor_plans/code",
   furnish: "7_floor_plans/code", own_plans: "7_floor_plans/code", plan3: "7_floor_plans/code", building: "7_floor_plans/code",
-  shared: "7_floor_plans/code", prisms: "7_floor_plans/code", flags: "6_check_the_shop/code", nomad_core: "rhino_grasshopper/code",
+  shared: "7_floor_plans/code", prisms: "7_floor_plans/code", real_openings: "7_floor_plans/code", flags: "6_check_the_shop/code", nomad_core: "rhino_grasshopper/code",
   nomad_model: "rhino_grasshopper/code", nomad_web: "app/code"};
 let ready = null;
 
@@ -19,8 +19,6 @@ async function boot() {
   const top = new URL("../../", self.location.href).href;          // the nomad folder
   const get = async (rel) => (await fetch(top + rel, { cache: "no-cache" })).text();
   for (const [m, dir] of Object.entries(MODULES)) py.FS.writeFile("/nomad/" + m + ".py", await get(dir + "/" + m + ".py"));
-  { const r = await fetch(top + "7_floor_plans/code/real_openings.py", { cache: "no-cache" }).catch(() => null);   // optional: an accepted facade's real openings (NOMAD computer only)
-    if (r && r.ok) py.FS.writeFile("/nomad/real_openings.py", await r.text()); }
   py.FS.writeFile("/nomad/library_street.json", await get("7_floor_plans/output/library/library_street.json"));   // the real flats (plan3)
   py.FS.writeFile("/nomad/fit_table.json", await get("7_floor_plans/output/library/fit_table.json"));   // which plans can pass at each size
   py.runPython("import sys; sys.path.insert(0, '/nomad'); import nomad_web");

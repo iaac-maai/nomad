@@ -2464,7 +2464,7 @@ const FAC_COL = { window: "#2C5D8F", "balcony door": "#6E9BC6", door: "#C98A2B",
 let FACA = {};                                                 /* automatic facade drafts (Bhavini's files/3_facade): pale on the 3D city */
 const loadFACA = () => fetch("data/facades_auto.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(f => { FACA = f || {}; return FACA; });
 const FACGEN = fetch("data/facades.json?v=fg", { method: "HEAD" }).then(r => r.headers.has("X-Nomad-Facades")).catch(() => false);   /* only the NOMAD computer makes facades (Street View is private) */
-let FACOP = FACGEN.then(g => g ? fetch("data/facade_openings.json?v=1").then(r => r.ok ? r.json() : {}) : {}).catch(() => ({}));   /* accepted / approved facades' ground-floor openings, NOMAD computer only */
+let FACOP = fetch("data/facade_openings.json?v=2").then(r => r.ok ? r.json() : {}).catch(() => ({}));   /* approved / accepted facades' ground-floor openings: the plans use them */
 /* ---------- FACADE: generate, review, redraw, accept (user, 14 Dec 2026: "a button which says Generate Facade ... the user
    has an option to review the facade ... recommend changes, or redraw on the image ... through the final facade, the floor
    plan is made"). Local NOMAD computer only (Street View stays private): 3_facade/code/library_server.py + facade_review.py ---------- */

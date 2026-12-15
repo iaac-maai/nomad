@@ -178,7 +178,8 @@ def iterate(shop, mix, programs):
     if g is plan3:
         return plan3.iterations(shop["outline"], shop["facade"], shop["height"], mix, programs, street=shop.get("street"),
                                 existing=shop.get("existing"), weights=shop.get("weights"), patios=shop.get("patios"),
-                                lit_depth=shop.get("lit_depth") or flags.LIT_DEPTH, lit_source="bars" if shop.get("lit_depth") else None)
+                                lit_depth=shop.get("lit_depth") or flags.LIT_DEPTH, lit_source="bars" if shop.get("lit_depth") else None,
+                                openings=shop.get("openings"))   # real facade openings (7_floor_plans/code/real_openings.py), item 8
     return g.iterations(shop["outline"], shop["facade"], shop["height"], mix, programs, street=shop.get("street"))
 
 

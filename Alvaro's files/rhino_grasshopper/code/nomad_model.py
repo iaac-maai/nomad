@@ -9,6 +9,7 @@ light-blue patio floors open to the sky and a grey shared corridor. Each model g
 "06 NOMAD experiments::<name>::3d iteration k", right under its 2D plan, so the Rhino file shows plan + model.
    build(doc, shop, plan, move, layer) -> [ids]      capture(doc, ids, png)
 """
+import math
 import os
 import Rhino
 import Rhino.Geometry as rg
@@ -145,6 +146,29 @@ def _shared(e, f, tol=GAP):
     return ((a[0] + ux * m + uy * g * sgn, a[1] + uy * m - ux * g * sgn), hi - lo)
 
 
+def _real_windows(shop, e):
+    """The real openings of an approved facade (shop["openings"], 7_floor_plans/code/real_openings.py) along wall edge e,
+    as glazed windows (centre, width, z0, z1, "window"); None when there is no approved facade on this edge."""
+    R = shop.get("openings")
+    if not R:
+        return None
+    (ax, ay), (bx, by) = R["line"]
+    L = math.hypot(bx - ax, by - ay) or 1.0
+    ux, uy = (bx - ax) / L, (by - ay) / L
+    t = [(p[0] - ax) * ux + (p[1] - ay) * uy for p in e]
+    off = [abs((p[0] - ax) * uy - (p[1] - ay) * ux) for p in e]
+    if max(off) > 0.6:
+        return None
+    lo, hi, out = min(t), max(t), []
+    top = max(float(shop.get("height") or 3.0) - 0.1, 0.5)
+    for op in R["ops"]:
+        a, b = max(lo, op["x0"]), min(hi, op["x1"])
+        if b - a > 0.3:
+            c = (a + b) / 2.0
+            out.append(((ax + ux * c, ay + uy * c), b - a, max(op["z0"], 0.0), min(op["z1"], top), "window"))
+    return out
+
+
 def _openings(shop, plan):
     """Every door and window as (centre point, width, z0, z1, kind). Each flat is entered from the street
     (layout.py): an entry door in the hall's façade wall, or at one end of the living room's. Windows: each
@@ -162,7 +186,10 @@ def _openings(shop, plan):
             for d in u.get("doors", []):
                 ops.append((tuple(d["at"]), max(d["w"], 0.7), 0.0, DOOR_H, "door"))
             for r, e in fronts:
-                if r["kind"] not in ("hall", "storage"):
+                real = _real_windows(shop, e)                  # approved facade: its real openings, glazed (checklist item 8)
+                if real is not None:
+                    ops += real
+                elif r["kind"] not in ("hall", "storage"):
                     L = _seg_len(*e)
                     ops.append((mid(e, 0.5), min(WIN_FRAC * L, L - 0.4), SILL, HEAD, "window"))
             continue
