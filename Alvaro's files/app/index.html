@@ -1761,7 +1761,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <button type="button" class="rb" data-tab="rpgreen" aria-expanded="false" aria-controls="rpgreen"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 16c-4 0-6-3-6-6a6 6 0 0 1 12 0c0 3-2 6-6 6z"/></svg></span><span class="rn">Green spaces</span></button>
       <button type="button" class="rb" data-tab="rpprices" aria-expanded="false" aria-controls="rpprices"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8.5 8.5-9 9z"/><circle cx="8" cy="8" r="1.4"/></svg></span><span class="rn">Housing prices</span></button>
       <button type="button" class="rb" data-tab="rpsust" aria-expanded="false" aria-controls="rpsust"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-3 2-7 8-9M6 16C3 9 9 4 20 4c0 11-5 16-12 13"/></svg></span><span class="rn">Sustainability</span></button>
-      <button type="button" class="rb" data-tab="rpnoise" aria-expanded="false" aria-controls="rpnoise"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg></span><span class="rn">Noise</span></button>
+      <button type="button" class="rb" data-tab="rpnoise" aria-expanded="false" aria-controls="rpnoise"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg></span><span class="rn">Noise</span></button>
     </nav>
   </div>
   <aside class="lp" id="lp" tabindex="-1" aria-label="Steps">
@@ -3665,7 +3665,7 @@ let unitShells = null, unitSkips = null, cutShells = null;
 let worker = null, jobs = {}, jobN = 0, programs = null, shells = null, dShop = null, dRes = null, dSel = 1, dMode = "walls", dView = null;
 function nomad(request) {
   if (!worker) {
-    worker = new Worker(BASE + "py/worker.js?v=64");
+    worker = new Worker(BASE + "py/worker.js?v=65");
     worker.onmessage = e => { const j = jobs[e.data.id]; if (!j) return; delete jobs[e.data.id]; e.data.error ? j.no(new Error(e.data.error)) : j.yes(e.data.result); };
     worker.onerror = e => Object.values(jobs).forEach(j => j.no(new Error(e.message || "the Python engine did not start")));
   }

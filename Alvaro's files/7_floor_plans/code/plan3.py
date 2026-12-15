@@ -1572,7 +1572,156 @@ def _door_to_opening(R, u, door=0.9):
         u["swings"][i] = sw
 
 
-def _real_doors(plan, corridors, units, iv):
+def _hall_to_opening(R, u, outline, others, door=0.9, V=1.5, jamb=0.05, most=1.2):
+    """With an approved facade, when the flat's hall sits beside an existing ground opening: widen the hall at the front
+    (an entry recess V deep) so the opening lands in the hall, taking the strip from the living room next to it or from
+    free floor of the shop. Kept only if the living keeps >= 2,80 m of facade (Decret 141/2012 Annex 1 3.7.2) and real
+    glass, no furniture or door swing is in the way (furniture may slide along), and the strip is inside the shop and
+    nobody else's. NOMAD design step, not law (16 Dec 2026: doors in the real openings)."""
+    import copy
+    (ax, ay), (bx, by) = R["line"]
+    L = math.hypot(bx - ax, by - ay) or 1.0
+    ux, uy = (bx - ax) / L, (by - ay) / L
+    e = tuple(u["entrance"])
+
+    def seg_d(p, a, b):
+        vx, vy = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / ((vx * vx + vy * vy) or 1e-9)))
+        return math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy)
+    hall = next((r for r in u["rooms"] if any(seg_d(e, a, b) < 0.2 for a, b in zip(r["pts"], r["pts"][1:] + r["pts"][:1]))), None)
+    if hall is None or hall.get("name") != "hall":
+        return False
+    cx = sum(q[0] for q in hall["pts"]) / len(hall["pts"]); cy = sum(q[1] for q in hall["pts"]) / len(hall["pts"])
+    sg = 1.0 if (cx - ax) * -uy + (cy - ay) * ux >= 0 else -1.0
+    nx, ny = -uy * sg, ux * sg                            # into the shop
+
+    def F(p):
+        return ((p[0] - ax) * ux + (p[1] - ay) * uy, (p[0] - ax) * nx + (p[1] - ay) * ny)
+
+    def W(t, o):
+        return (ax + t * ux + o * nx, ay + t * uy + o * ny)
+
+    def front(pts):
+        ts = [F(q)[0] for q in pts if abs(F(q)[1]) <= RO.ON_LINE]
+        return (min(ts), max(ts)) if len(ts) >= 2 else None
+
+    def recess(pts, tc, tn):                              # the corner (tc, 0) becomes (tc, V) - (tn, V) - (tn, 0)
+        f = [F(q) for q in pts]
+        i = min(range(len(f)), key=lambda k: math.hypot(f[k][0] - tc, f[k][1]))
+        if math.hypot(f[i][0] - tc, f[i][1]) > 0.25:
+            return None
+        prv, nxt = f[i - 1], f[(i + 1) % len(f)]
+        side = [(tc, V), (tn, V), (tn, 0.0)]
+        if abs(prv[1]) < abs(nxt[1]):                     # the facade neighbour comes before: walk facade -> side
+            side = side[::-1]
+        if max(abs(prv[1]), abs(nxt[1])) < V + 0.3:        # the room is not deep enough on that side
+            return None
+        return [tuple(q) for q in pts[:i]] + [W(*q) for q in side] + [tuple(q) for q in pts[i + 1:]]
+
+    hf = front(hall["pts"])
+    if hf is None:
+        return False
+    h0, h1 = hf
+    best = None
+    for op in R["ops"]:
+        if op["z0"] > 0.15 or op["x1"] - op["x0"] < door - 0.05:
+            continue
+        a = max(op["x0"], h0 + jamb)                      # widen to the right: door in [a, a + door]
+        if a + door <= op["x1"] + 1e-6 and a + door + jamb > h1 + 0.01:
+            E = a + door + jamb
+            if E - h1 <= most and (best is None or E - h1 < best[0]):
+                best = (E - h1, "r", E)
+        b = min(op["x1"], h1 - jamb)                      # widen to the left: door in [b - door, b]
+        if b - door >= op["x0"] - 1e-6 and b - door - jamb < h0 - 0.01:
+            E = b - door - jamb
+            if h0 - E <= most and (best is None or h0 - E < best[0]):
+                best = (h0 - E, "l", E)
+    if best is None:
+        return False
+    ext, way, E = best
+    keep = copy.deepcopy((u["rooms"], u["furniture"], u["outline"], u.get("area_m2")))
+    hc = h1 if way == "r" else h0
+    nb = None
+    for r in u["rooms"]:
+        if r is hall:
+            continue
+        f = front(r["pts"])
+        if f and ((way == "r" and 0 <= f[0] - h1 <= 0.3) or (way == "l" and 0 <= h0 - f[1] <= 0.3)):
+            nb = (r, f)
+    lo, hi = (hc, E) if way == "r" else (E, hc)
+    if nb:                                                # take the strip from the room next door: the living only
+        r, (n0, n1) = nb
+        if r.get("name") != "living":
+            return False
+        gap = (n0 - h1) if way == "r" else (h0 - n1)
+        nc, nn = (n0, E + gap) if way == "r" else (n1, E - gap)
+        left = (n1 - nn) if way == "r" else (nn - n0)
+        if left < 2.80 or not any(min(n1, o["x1"]) - max(n0, o["x0"]) > 0.5 and min(nn if way == "r" else n1, o["x1"]) -
+                                  max(n0 if way == "r" else n0, o["x0"]) > -1 for o in R["ops"]):
+            return False
+        glass = [o for o in R["ops"] if min(n1 if way == "r" else nn, o["x1"]) - max(nn if way == "r" else n0, o["x0"]) > 0.5]
+        if not glass:
+            return False
+        q = recess(r["pts"], nc, nn)
+        if q is None:
+            return False
+        r["pts"] = q
+        r["area"] = round(area(q), 2)
+        blo, bhi, dt = (min(nc, nn), max(nc, nn), (nn - nc))
+    else:                                                 # free floor of the shop: inside it and nobody else's
+        pts = [W(t, o) for t in (lo + 0.05, (lo + hi) / 2, hi - 0.05) for o in (0.15, V / 2, V - 0.05)]
+        if not all(_inside(p, outline) for p in pts):
+            return False
+        for o in others:
+            if any(_inside(p, o) for p in pts):
+                return False
+        blo, bhi, dt = lo, hi, 0.0
+    for sw in u["swings"]:                                # a door opening into the strip (not the front door) stops it
+        if all(math.hypot(qq[0] - e[0], qq[1] - e[1]) > 1.2 for qq in sw) and \
+                any(blo + 0.02 < F(qq)[0] < bhi - 0.02 and 0 < F(qq)[1] < V for qq in sw):
+            u["rooms"], u["furniture"], u["outline"], u["area_m2"] = keep
+            return False
+    furn = u["furniture"]
+    for k, f in enumerate(furn):                          # furniture in the strip slides along, out of it
+        fq = [F(qq) for qq in f["pts"]]
+        if min(t for t, o in fq) < bhi - 0.02 and max(t for t, o in fq) > blo + 0.02 and min(o for t, o in fq) < V:
+            if nb is None or not dt:
+                continue
+            moved = [W(t + dt, o) for t, o in fq]
+            if not all(_inside(qq, nb[0]["pts"]) or min(seg_d(qq, a2, b2) for a2, b2 in zip(nb[0]["pts"], nb[0]["pts"][1:] + nb[0]["pts"][:1])) < 0.03
+                       for qq in moved) or any(_inside(qq, [tuple(x) for x in g["pts"]]) for j, g in enumerate(furn) if j != k for qq in moved):
+                u["rooms"], u["furniture"], u["outline"], u["area_m2"] = keep
+                return False
+            f["pts"] = moved
+    hq = recess(hall["pts"], hc, E)
+    if hq is None:
+        u["rooms"], u["furniture"], u["outline"], u["area_m2"] = keep
+        return False
+    hall["pts"] = hq
+    hall["area"] = round(area(hq), 2)
+    c = (E - jamb - door / 2.0) if way == "r" else (E + jamb + door / 2.0)   # where the front door will stand
+    te = F(e)[0]
+    for k, f in enumerate(furn):                          # hall furniture in front of it moves to where the old door was
+        fq = [F(qq) for qq in f["pts"]]
+        if f.get("law") or not all(_inside(qq, hq) or min(seg_d(qq, a2, b2) for a2, b2 in zip(hq, hq[1:] + hq[:1])) < 0.03
+                                   for qq in f["pts"]):
+            continue
+        if min(t for t, o in fq) < c + door and max(t for t, o in fq) > c - door and min(o for t, o in fq) < 1.2:
+            d2 = te - c
+            moved = [W(t + d2, o) for t, o in fq]
+            if all(_inside(qq, hq) or min(seg_d(qq, a2, b2) for a2, b2 in zip(hq, hq[1:] + hq[:1])) < 0.03 for qq in moved):
+                f["pts"] = moved
+    if not nb:                                            # the flat grows by the strip
+        oq = recess(u["outline"], hc, E)
+        if oq:
+            u["outline"] = oq
+        if u.get("area_m2") is not None:
+            u["area_m2"] = round(u["area_m2"] + ext * V, 1)
+    u["recess"] = round(ext, 2)
+    return True
+
+
+def _real_doors(plan, corridors, units, iv, outline=None):
     """With an approved facade: windows are its real openings, and each street door is checked against them
     (information, not law: a new door in the facade needs the city's facade permission)."""
     R = OPENINGS[0]
@@ -1584,6 +1733,15 @@ def _real_doors(plan, corridors, units, iv):
     for u in units:                                       # a flat's own street door on solid wall: into an existing opening of the same room
         if u.get("kind") == "door" and u.get("entrance") and RO.door_at(R, u["entrance"]) is False:
             _door_to_opening(R, u)
+            if RO.door_at(R, u["entrance"]) is False and outline:
+                import copy
+                keep = copy.deepcopy(u)
+                others = [[tuple(p) for p in c["pts"]] for c in corridors] + \
+                    [[tuple(p) for p in w["outline"]] for w in units if w is not u]
+                if _hall_to_opening(R, u, [tuple(p) for p in outline], others):
+                    _door_to_opening(R, u)
+                if not RO.door_at(R, u["entrance"]):       # no gain: back as it was
+                    u.clear(); u.update(keep)
     doors = []
     for c in corridors:                                   # a lobby or passage: its edge on the facade line is the street door
         if not str(c.get("name", "")).startswith("lobby") and "passage" not in str(c.get("name", "")):
@@ -1628,7 +1786,7 @@ def _plan(outline, units, corridors, left, want, params, notes):
                            "hall behind a street lobby; windows 60%% of each room's façade x 1,5 m")
     iv = []
     if OPENINGS[0]:
-        _real_doors(plan, corridors, units, iv)
+        _real_doors(plan, corridors, units, iv, outline)
     lob = [c for c in corridors if c.get("name", "").startswith("lobby")]
     if len(lob) > 1:
         iv.append("%d street doors with a lobby each, so every flat door is within 25 m of one - %s" % (len(lob), plan2.CITE["evac"]))
