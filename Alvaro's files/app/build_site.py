@@ -229,12 +229,6 @@ def site():
     page = page.replace(old, 'const BASE = "app/";').replace('src="img/', 'src="app/img/')   # pictures written in the page
     (OUT / "index.html").write_text(page, encoding="utf-8", newline="")
     files["index.html"] = OUT / "index.html"
-    worker = (APP / "py" / "worker.js").read_text(encoding="utf-8")              # the engine as one file (the host takes no .py files):
-    mods = dict(re.findall(r"(\w+):\s*\"([\w/]+)\"", worker.split("const MODULES", 1)[1].split("};", 1)[0]))   # py/engine.json, read by
-    eng = {m: (AL / d / f"{m}.py").read_text(encoding="utf-8").replace("\r\n", "\n") for m, d in mods.items()}     # the worker online
-    (OUT / "app" / "py").mkdir(parents=True, exist_ok=True)
-    (OUT / "app" / "py" / "engine.json").write_text(json.dumps(eng, ensure_ascii=False), encoding="utf-8")
-    files["app/py/engine.json"] = OUT / "app" / "py" / "engine.json"
     rels = bhavini_files() + [f"{BOOK}/index.json", f"{BOOK}/anchors.json"]
     own = sorted(f.relative_to(AL).as_posix() for f in tracked(APP / "data"))   # Alvaro's own data (green, prices, green_city/...)
     rels = rels + [r for r in own if r not in set(rels)]
@@ -254,6 +248,25 @@ def site():
         files[f"{BOOK}/{q['file']}"] = OUT / BOOK / q["file"]
     (OUT / BOOK / "index.json").write_text(json.dumps(packed, ensure_ascii=False, indent=1), encoding="utf-8")
     files[f"{BOOK}/index.json"] = OUT / BOOK / "index.json"                                       # the site's copy names the .json parts
+    # the host takes no .py files and holds at most 512: the plan engine goes inside the worker (self.ENGINE, read by
+    # app/py/worker.js) and the accepted / approved facades' openings inside the page (FACOP), so neither adds a file
+    worker = (APP / "py" / "worker.js").read_text(encoding="utf-8")
+    mods = dict(re.findall(r"(\w+):\s*\"([\w/]+)\"", worker.split("const MODULES", 1)[1].split("};", 1)[0]))
+    eng = {m: (AL / d / f"{m}.py").read_text(encoding="utf-8").replace("\r\n", "\n") for m, d in mods.items()}
+    (OUT / "app" / "py").mkdir(parents=True, exist_ok=True)
+    (OUT / "app" / "py" / "worker.js").write_text("self.ENGINE = " + json.dumps(eng, ensure_ascii=False) + ";\n" + worker, encoding="utf-8")
+    files["app/py/worker.js"] = OUT / "app" / "py" / "worker.js"
+    for m, d in mods.items():
+        files.pop(f"{d}/{m}.py", None)
+    fop = APP / "data" / "facade_openings.json"
+    if fop.exists():
+        line = 'let FACOP = fetch("data/facade_openings.json?v=2").then(r => r.ok ? r.json() : {}).catch(() => ({}));'
+        page = (OUT / "index.html").read_text(encoding="utf-8")
+        if line not in page:
+            sys.exit("index.html: the FACOP line changed; update build_site.py")
+        page = page.replace(line, "let FACOP = Promise.resolve(" + json.dumps(json.load(open(fop, encoding="utf-8")), separators=(",", ":")) + ");")
+        (OUT / "index.html").write_text(page, encoding="utf-8", newline="")
+        files.pop("app/data/facade_openings.json", None)
     photos = sorted((AL / "app" / "facade_photos").glob("img*.json"))   # the facade pop-up's Street View + Catastro pictures:
     if len(photos) == 16:                                                 # local packs, never in git, published with the site
         for f in photos:
