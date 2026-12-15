@@ -1683,6 +1683,10 @@ section.sheet.wx { padding: 0; height: 640vh }
 @media (max-width:900px){.fxgrid{grid-template-columns:1fr}}
 .fxlab{font:600 11px/1.4 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted);margin:8px 0}
 .fxph{background:#000;border-radius:6px;overflow:hidden}
+.fxpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}.fxpbar .hint2{flex:1 1 320px;margin:0}
+.fxthumbs{display:inline-flex;gap:6px;flex-wrap:wrap}.fxthumbs button{padding:0;border:2px solid transparent;border-radius:6px;background:none;cursor:pointer;line-height:0}
+.fxthumbs button[aria-pressed="true"]{border-color:var(--neon)}.fxthumbs img{height:52px;width:auto;border-radius:4px;display:block}
+.fxcorner{margin:8px 0}.fxcorner canvas{display:block;max-width:100%;cursor:crosshair;border-radius:6px;touch-action:none}
 #fxsvg{display:block;width:100%;height:auto;max-height:62vh;touch-action:none;user-select:none}
 #fxsvg .fxop{cursor:move}#fxsvg .fxedge{cursor:ew-resize}
 #fxmod{display:block;width:100%;max-height:40vh;background:#fff;border-radius:6px}
@@ -2628,7 +2632,7 @@ function fxDraw() {
   svg.setAttribute("viewBox", `${ph.x0} ${-ph.z1} ${W} ${H}`);
   const [L, R] = FX.edges, sw = W / 600;
   svg.innerHTML = `${ph.url ? `<image href="${ph.url}" x="${ph.x0}" y="${-ph.z1}" width="${W}" height="${H}" preserveAspectRatio="none"/>`
-      : `<rect x="0" y="${-p.H}" width="${p.W}" height="${p.H}" fill="#F2F1EE" stroke="#111" stroke-width="${2 * sw}"/><line x1="${ph.x0}" x2="${ph.x1}" y1="0" y2="0" stroke="#111" stroke-width="${3 * sw}"/>`}
+      : `${p.pic ? `<image href="${p.pic}" x="0" y="${-p.H}" width="${p.W}" height="${p.H}" preserveAspectRatio="none"/>` : ""}<rect x="0" y="${-p.H}" width="${p.W}" height="${p.H}" fill="${p.pic ? "none" : "#F2F1EE"}" stroke="#111" stroke-width="${2 * sw}"/><line x1="${ph.x0}" x2="${ph.x1}" y1="0" y2="0" stroke="#111" stroke-width="${3 * sw}"/>`}
     ${p.bands.slice(1).map(b => `<line x1="${L}" x2="${R}" y1="${-b[0]}" y2="${-b[0]}" stroke="#00E5FF" stroke-width="${sw}" opacity=".8"/>`).join("")}
     ${FX.ops.map((o, i) => `<rect data-i="${i}" x="${o.x0}" y="${-o.z1}" width="${o.x1 - o.x0}" height="${o.z1 - o.z0}" fill="${FX_COL[o.kind] || "#2C5D8F"}" fill-opacity="${i === FX.sel ? .35 : .12}" stroke="${i === FX.sel ? "#E5FF00" : FX_COL[o.kind] || "#2C5D8F"}" stroke-width="${(i === FX.sel ? 3 : 1.6) * sw}" ${o.seen ? "" : `stroke-dasharray="${4 * sw} ${3 * sw}"`} class="fxop"/>`).join("")}
     ${p.local ? "" : [L, R].map((x, j) => `<g data-edge="${j}" class="fxedge"><line x1="${x}" x2="${x}" y1="${-ph.z1}" y2="0" stroke="#E5007E" stroke-width="${3 * sw}"/><rect x="${x - 6 * sw}" y="${-ph.z1}" width="${12 * sw}" height="${H}" fill="transparent"/></g>`).join("")}
@@ -2748,6 +2752,54 @@ async function fxOpenLocal(ref) {
     photo: { x0: -0.9, x1: W + 0.4, z0: -0.4, z1: H + 0.4, url: null } };
   fxShowLocal(p);
 }
+const FX_PICS = {};                                             // per building: the visitor's photos (blob URLs) and the straightened one; never shared
+function fxSvLink(p) {                                          // Street View from the street in front of the wall, looking at it
+  const [a, b] = p.lr, ux = b[0] - a[0], uy = b[1] - a[1], L = Math.hypot(ux, uy) || 1, dx = -uy / L, dy = ux / L;   // facing direction = left-to-right turned 90 degrees
+  const mx = (a[0] + b[0]) / 2 - dx * 12, my = (a[1] + b[1]) / 2 - dy * 12, [lat, lng] = utmToLatLng(mx, my);
+  const head = ((Math.atan2(dx, dy) * 180 / Math.PI) + 360) % 360, fov = Math.min(110, Math.max(60, 2 * Math.atan(L / 2 / 12) * 180 / Math.PI + 10));
+  return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lng.toFixed(6)}&heading=${head.toFixed(0)}&pitch=15&fov=${fov.toFixed(0)}`;
+}
+function fxPhotoBind(p) {
+  const st = FX_PICS[p.ref] || (FX_PICS[p.ref] = { list: [], pick: -1, pic: null });
+  p.pic = st.pic;
+  const sv = $("#fxsv"); if (p.lr) sv.href = fxSvLink(p); else sv.hidden = true;
+  const thumbs = () => { const t = $("#fxthumbs"); t.innerHTML = st.list.map((u, i) => `<button type="button" data-k="${i}" aria-pressed="${i === st.pick}" aria-label="Photo ${i + 1}"><img src="${u}" alt=""></button>`).join("");
+    t.querySelectorAll("button").forEach(b => b.onclick = () => { st.pick = +b.dataset.k; thumbs(); fxCorners(p, st); }); };
+  $("#fxfiles").onchange = e => { [...e.target.files].filter(f => /^image\//.test(f.type)).slice(0, 8).forEach(f => st.list.push(URL.createObjectURL(f)));
+    e.target.value = ""; if (st.list.length) { st.pick = st.list.length - 1; thumbs(); fxCorners(p, st); } };
+  $("#fxcclose").onclick = () => { $("#fxcorner").hidden = true; };
+  thumbs();
+}
+function fxCorners(p, st) {                                     // click the wall's 4 corners, then the photo is straightened onto the facade box
+  const box = $("#fxcorner"), cv = $("#fxccv"), g = cv.getContext("2d"), img = new Image(), pts = [];
+  const NAMES = ["top left (roof line)", "top right (roof line)", "bottom right (pavement)", "bottom left (pavement)"];
+  const say = () => { $("#fxcmsg").textContent = pts.length < 4 ? `Click the wall's corner ${pts.length + 1} of 4: ${NAMES[pts.length]}. The roof line is the top of the building's front; the pavement is where the wall meets the street.` : "Straightening…"; };
+  const draw = () => { g.drawImage(img, 0, 0, cv.width, cv.height); g.lineWidth = Math.max(2, cv.width / 400); g.strokeStyle = "#E5FF00"; g.fillStyle = "#E5FF00";
+    if (pts.length > 1) { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); if (pts.length === 4) g.closePath(); g.stroke(); }
+    pts.forEach((q, i) => { g.beginPath(); g.arc(q[0], q[1], g.lineWidth * 3, 0, 7); g.fill(); g.fillText(String(i + 1), q[0] + g.lineWidth * 4, q[1] - g.lineWidth * 4); }); };
+  img.onload = () => { const k = Math.min(1, 2400 / Math.max(img.width, img.height)); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); g.font = `${Math.max(14, cv.width / 60)}px Inter, sans-serif`;
+    box.hidden = false; say(); draw(); box.scrollIntoView({ block: "nearest" }); };
+  cv.onpointerdown = e => { if (pts.length >= 4) return; const r = cv.getBoundingClientRect(); pts.push([(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]); draw(); say();
+    if (pts.length === 4) setTimeout(() => { st.pic = fxWarp(cv, pts, p.W, p.H); p.pic = st.pic; box.hidden = true; $("#fxpmsg").textContent = "Photo straightened onto the facade. Draw the openings on top of it; pick another photo or add more to compare."; fxDraw(); }, 30); };
+  $("#fxcredo").onclick = () => { pts.length = 0; draw(); say(); };
+  img.src = st.list[st.pick];
+}
+function fxWarp(cv, c, W, H) {                                  // the 4 clicked corners -> a straight W x H picture (perspective, nearest pixel)
+  const Dw = Math.round(Math.min(1400, Math.max(300, W * 60))), Dh = Math.max(1, Math.round(Dw * H / W));
+  const D = [[0, 0], [Dw, 0], [Dw, Dh], [0, Dh]], A = [], B = [];
+  D.forEach(([X, Y], i) => { const [x, y] = c[i]; A.push([X, Y, 1, 0, 0, 0, -X * x, -Y * x]); B.push(x); A.push([0, 0, 0, X, Y, 1, -X * y, -Y * y]); B.push(y); });
+  for (let i = 0; i < 8; i++) { let m = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r;   // solve the 8 equations
+    [A[i], A[m]] = [A[m], A[i]]; [B[i], B[m]] = [B[m], B[i]];
+    for (let r = 0; r < 8; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let k = i; k < 8; k++) A[r][k] -= f * A[i][k]; B[r] -= f * B[i]; } }
+  const h = B.map((v, i) => v / A[i][i]);
+  const src = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height), out = new ImageData(Dw, Dh), sd = src.data, od = out.data;
+  for (let Y = 0; Y < Dh; Y++) for (let X = 0; X < Dw; X++) {
+    const w = h[6] * X + h[7] * Y + 1, x = Math.round((h[0] * X + h[1] * Y + h[2]) / w), y = Math.round((h[3] * X + h[4] * Y + h[5]) / w), o = (Y * Dw + X) * 4;
+    if (x < 0 || y < 0 || x >= cv.width || y >= cv.height) { od[o + 3] = 0; continue; }
+    const s2 = (y * cv.width + x) * 4; od[o] = sd[s2]; od[o + 1] = sd[s2 + 1]; od[o + 2] = sd[s2 + 2]; od[o + 3] = 255; }
+  const oc = document.createElement("canvas"); oc.width = Dw; oc.height = Dh; oc.getContext("2d").putImageData(out, 0, 0);
+  return oc.toDataURL("image/jpeg", 0.88);
+}
 function fxShowLocal(p) {
   FX.p = p; FX.ops = p.ops.map(o => ({ ...o })); FX.edges = [0, p.W]; FX.sel = -1; FX.dirty = false;
   FX.tool = p.ops.length ? "move" : "draw";
@@ -2762,6 +2814,14 @@ function fxShowLocal(p) {
       <span class="fxsp"></span>
       <button type="button" class="chip" data-fx="undo">Undo my changes</button>
     </div>
+    <div class="fxpbar" id="fxpbar">
+      <a class="chip" id="fxsv" target="_blank" rel="noopener">1 · Open Street View ↗</a>
+      <label class="chip">2 · Add photos<input type="file" id="fxfiles" accept="image/*" multiple hidden></label>
+      <span id="fxthumbs" class="fxthumbs"></span>
+      <span class="hint2" id="fxpmsg">Can't see your facade? Open Street View at the building, take screenshots of the clearest views (or use your own photos), add them here, pick one and click the wall's 4 corners: NOMAD straightens it onto the facade so you can draw on top. Photos stay in this browser.</span>
+    </div>
+    <div id="fxcorner" class="fxcorner" hidden><div class="fxlab" id="fxcmsg"></div><canvas id="fxccv"></canvas>
+      <div class="fxtools"><button type="button" class="chip" id="fxcredo">Start the corners again</button><button type="button" class="chip" id="fxcclose">Cancel</button></div></div>
     <div class="fxgrid">
       <div><div class="fxlab">The facade on the 3D building. G = ground floor, 1, 2 … = floors above. Dashed = guessed (hidden in the photo).</div><div class="fxph"><svg id="fxsvg" role="img" aria-label="The facade drawing you can edit"></svg></div>
         <p class="hint2">Choose <b>Edit: draw a rectangle</b> and drag on the wall to add an opening of the kind chosen. With <b>Move / resize</b>, click a box to select it, drag it to move it (up or down changes its floor), drag its left or right side to change its width; Delete removes it. Heights follow the floor rules (one ground-floor head height, standard window and door heights).</p></div>
@@ -2774,6 +2834,7 @@ function fxShowLocal(p) {
       ${p.mine && shop ? `<button type="button" class="btn" data-fx="plans">Make the floor plans with this facade</button>` : ""}
     </div>`;
   $("#fxkind").value = FX.kind;
+  fxPhotoBind(p);
   fxDraw(); fxCheckShow();
   document.getElementById("fxsvg").style.cursor = FX.tool === "draw" ? "crosshair" : "";
 }
