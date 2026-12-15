@@ -229,6 +229,12 @@ def site():
     page = page.replace(old, 'const BASE = "app/";').replace('src="img/', 'src="app/img/')   # pictures written in the page
     (OUT / "index.html").write_text(page, encoding="utf-8", newline="")
     files["index.html"] = OUT / "index.html"
+    worker = (APP / "py" / "worker.js").read_text(encoding="utf-8")              # the engine as one file (the host takes no .py files):
+    mods = dict(re.findall(r"(\w+):\s*\"([\w/]+)\"", worker.split("const MODULES", 1)[1].split("};", 1)[0]))   # py/engine.json, read by
+    eng = {m: (AL / d / f"{m}.py").read_text(encoding="utf-8").replace("\r\n", "\n") for m, d in mods.items()}     # the worker online
+    (OUT / "app" / "py").mkdir(parents=True, exist_ok=True)
+    (OUT / "app" / "py" / "engine.json").write_text(json.dumps(eng, ensure_ascii=False), encoding="utf-8")
+    files["app/py/engine.json"] = OUT / "app" / "py" / "engine.json"
     rels = bhavini_files() + [f"{BOOK}/index.json", f"{BOOK}/anchors.json"]
     own = sorted(f.relative_to(AL).as_posix() for f in tracked(APP / "data"))   # Alvaro's own data (green, prices, green_city/...)
     rels = rels + [r for r in own if r not in set(rels)]

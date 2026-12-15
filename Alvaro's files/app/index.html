@@ -1558,6 +1558,11 @@ body.simple .rb[data-tab="city"] { display: none }
 .app.lp-peek:not(.lp-on) .lp { box-shadow: 12px 0 32px -12px rgba(0,0,0,.6) } .app.rp-peek:not(.rp-on) .rp { box-shadow: -12px 0 32px -12px rgba(0,0,0,.6) }
 .lp > * { flex: none }
 .lp .acc:not(.open):not(.peeking):not(#drawings), .rp .rp-sec.tab:not(.open):not(.peeking) { display: none }
+/* one panel at a time on each side (15 Dec 2026): opening one folds the others; '← Back to ...' returns to the one before */
+.navback { display: flex; align-items: center; gap: 6px; width: 100%; margin: 0 0 10px; padding: 8px 12px; font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  background: transparent; color: var(--neon); border: 1px solid var(--neon); border-radius: 6px; cursor: pointer; text-align: left }
+.navback:hover, .navback:focus-visible { background: var(--neon); color: #111 }
+.navback[hidden] { display: none }
 .app.lp-peek .lp > :not(.peeking), .app.rp-peek .rp .rp-sec:not(.peeking) { display: none !important }
 .app .lp .acc { margin: 0 0 10px } .acc.open, .acc.peeking { border-color: var(--c, var(--neon)) }
 .acc-h, .app .acc-link .acc-h { grid-template-columns: minmax(0, 1fr) 26px; padding: 12px 12px 12px 14px }
@@ -1761,6 +1766,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
   </div>
   <aside class="lp" id="lp" tabindex="-1" aria-label="Steps">
     <button type="button" class="go back-map" id="backmap" onclick="setStage('map2d')">← Back to the map</button>
+    <button type="button" class="navback" id="lpback" hidden></button>
 
     <section class="acc" id="policy" data-view="app" data-go="map2d">
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="policy-body"><span class="at"><b>The city</b></span><span class="pm" aria-hidden="true"></span></button>
@@ -1907,6 +1913,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
   <div class="rsz rsz-r" role="separator" aria-orientation="vertical" aria-label="Drag to resize the results panel" tabindex="0"></div>
   <aside class="rp" id="rp" aria-label="Results" hidden>
     <div class="rp-h"><div class="rpwhere" id="rpwhere" aria-live="polite"><span class="fig"><b>RESULTS</b>&nbsp; your building</span></div><button type="button" class="chip rp-x" id="rpclose" aria-label="Close the building panel">×</button></div>
+    <button type="button" class="navback" id="rpback" hidden></button>
     <div class="rp-b"><section class="rp-sec rp-sel" id="rpsel"><h3 class="rp-t">Selected layout <small>room mix and key figures</small></h3><aside class="ws-left" id="dkey" aria-label="The selected layout: room mix and key figures"></aside></section>
       <section class="rp-sec rp-sel" id="rpopts"><h3 class="rp-t">Layout options <small>pick one to see it</small></h3><div class="hv-opts" id="dopts" role="group" aria-label="Pick a layout"></div><h4 class="rp-sub">Other plans <small>pick one to see it in 3D</small></h4><div id="dgal" class="gal"></div></section>
       <section class="rp-sec rp-sel" id="rpcmp"><h3 class="rp-t">Compare the options <small>side by side</small></h3><div id="dcmp"></div></section>
@@ -5881,6 +5888,19 @@ function minHomes() {
   const d = $("#design"); if (!d) return; d.classList.add("mini"); $("#design-b").hidden = true; d.querySelector(".acc-h").setAttribute("aria-expanded", false);
   const w = $("#drawings"); if (w && !w.classList.contains("open")) setAcc(w, true);
 }
+const NAV = { l: [], r: [] };                                     // panels you came from, newest last
+const navName = id => { const b = document.querySelector(`.rb[data-tab="${id}"] .rn`); if (b) return b.textContent.trim();
+  const h = document.getElementById(id)?.querySelector(".acc-h b, .rp-t"); return h ? h.textContent.trim() : id; };
+function navPush(side, id) { if (!id) return; const st = NAV[side]; const i = st.indexOf(id); if (i >= 0) st.splice(i, 1); st.push(id); if (st.length > 8) st.shift(); }
+function navShow() {
+  ["l", "r"].forEach(side => { const b = document.getElementById(side === "l" ? "lpback" : "rpback"); if (!b) return;
+    const st = NAV[side]; while (st.length && document.getElementById(st[st.length - 1])?.classList.contains("open")) st.pop();
+    const id = st[st.length - 1]; b.hidden = !id || (side === "l" && stageNow() === "homes"); if (id) b.textContent = "← Back to " + navName(id); });
+}
+function navBack(side) {
+  const id = NAV[side].pop(); if (!id) return;
+  if (side === "l") openStep(id, { back: true }); else { tabSet(id, true, { back: true }); tabGo(id); }
+}
 function setAcc(a, open) {
   a.classList.remove("mini");
   a.classList.toggle("open", open);
@@ -5920,11 +5940,16 @@ function tabSync() {                                             // the panels a
   const sig = app.className.replace(/\S*peek/g, "").trim();
   if (sig !== TAB.sig) { TAB.sig = sig; requestAnimationFrame(() => dispatchEvent(new Event("resize"))); }   // the map and the 3D take the new width
 }
-function tabSet(id, on) {                                        // a right-hand tab
+function tabSet(id, on, opt = {}) {                              // a right-hand tab
   const e = document.getElementById(id), app = $("#app"); if (!e) return;
+  if (on && !e.classList.contains("open")) {                     // one right-hand panel at a time: the others fold away, Back returns
+    const others = [...document.querySelectorAll("#rp .rp-sec.tab.open")].filter(x => x !== e);
+    if (others.length && !opt.back) navPush("r", (others.find(x => x.id === TAB.last.r) || others[others.length - 1]).id);
+    others.forEach(x => x.classList.remove("open"));
+  }
   e.classList.toggle("open", on); if (on) { app.classList.add("rp-on"); $("#rp").hidden = false; TAB.last.r = id; if (isPhone()) closeLeft(); }
   if (id === "rpbldg") bldgPlace();
-  tabSync(); if (on) requestAnimationFrame(() => dispatchEvent(new Event("resize")));
+  tabSync(); navShow(); if (on) requestAnimationFrame(() => dispatchEvent(new Event("resize")));
 }
 function closeLeft() { document.querySelectorAll(".lp .acc.open").forEach(a => { a.classList.remove("open"); const h = a.querySelector(".acc-h"); h.setAttribute("aria-expanded", false); $("#" + h.getAttribute("aria-controls")).hidden = true; }); }
 function tabGo(id) {
@@ -5961,6 +5986,7 @@ function peekEnd() {
   tabBox(side).scrollTop = TAB.top;
 }
 function initTabs() {
+  $("#lpback").addEventListener("click", () => navBack("l")); $("#rpback").addEventListener("click", () => navBack("r"));
   document.querySelectorAll(".rb").forEach(b => {
     b.addEventListener("click", () => tabClick(b.dataset.tab));
     b.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse" || e.buttons) return; clearTimeout(TAB.t); TAB.t = setTimeout(() => peekStart(b.dataset.tab), TAB.peek ? 40 : 140); });
@@ -5980,7 +6006,13 @@ function openStep(id, opt = {}) {
   if (document.body.dataset.view !== "app") setView("app");
   landing(false);
   peekEnd();
+  const others = [...document.querySelectorAll(".lp .acc.open")].filter(a => a.id !== "drawings" && a !== acc && !a.contains(acc) && !acc.contains(a));
+  if (others.length && !opt.back) {                              // one left-hand panel at a time: the others fold away, Back returns
+    const top = others.filter(a => !others.some(b => b !== a && b.contains(a)));
+    navPush("l", (top.find(a => a.id === TAB.last.l) || top[top.length - 1]).id);
+  }
   if (isPhone()) { closeLeft(); $("#app").classList.remove("rp-on"); }   // one sheet at a time on a phone
+  others.forEach(a => setAcc(a, false));
   setAcc(acc, true);
   if (opt.stage !== false) {
     const s = STEP_STAGE[id];
@@ -5989,6 +6021,7 @@ function openStep(id, opt = {}) {
   if (WHO_OF[id]) setWho(WHO_OF[id]);
   if (opt.scroll !== false && id !== "drawings") tabGo(id); else TAB.last.l = id;
   history.replaceState(null, "", "#" + id);
+  navShow();
   return true;
 }
 function rpOpen(on = true) {
