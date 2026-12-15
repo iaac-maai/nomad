@@ -1933,7 +1933,8 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <section class="rp-sec rp-city tab" id="rpgreen"><h3 class="rp-t">Green spaces</h3><div id="rpgreen-b" class="cs-box"></div></section>
       <section class="rp-sec rp-city tab" id="rpprices"><h3 class="rp-t">Housing prices</h3><label class="cs-k" for="parea">Area</label><select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select><div id="rpprices-b" class="cs-box"></div><div id="rpinvest-b" class="cs-box su-inv"></div></section>
       <section class="rp-sec rp-city tab" id="rpsust"><h3 class="rp-t">Sustainability</h3><div id="rpsust-b" class="cs-box"></div></section>
-      <section class="rp-sec rp-city tab" id="rpnoise"><h3 class="rp-t">Noise</h3><div id="rpnoise-b" class="cs-box"></div></section></div>
+      <section class="rp-sec rp-city tab" id="rpnoise"><h3 class="rp-t">Noise</h3><div id="rpnoise-b" class="cs-box"></div></section>
+</div>
   </aside>
 </div>
 
@@ -2543,6 +2544,7 @@ async function facadeClickNomad(ref) {                               /* clicked 
   const btn = !gen ? `<button type="button" class="btn fxgo" data-ref="${ref}">${FACS[ref] ? "Check and edit facade" : "Draw the facade"}</button>`
     : `<button type="button" class="btn fxgo" data-ref="${ref}">${has || FACS[ref] ? "Review facade" : "Generate facade"}</button>`;
   const h = `<div class="fxrow"><span>Facade: ${state}</span>${btn}</div>`;
+  if (FX.gen === ref) return;                                        /* a facade is being generated: the panel keeps its progress */
   const hud = document.getElementById("hudfac"); if (hud) hud.innerHTML = h;
   const p = document.querySelector("#bldg .bfacstat"); if (p) p.innerHTML = h;
 }
@@ -2560,28 +2562,37 @@ function fxDlg() {
 }
 async function facadeOpen(ref) {
   const d = fxDlg(); FX.ref = ref; FX.p = null; FX.sel = -1; FX.dirty = false;
-  if (!d.open) d.showModal();
-  if (!(await FACGEN)) return fxOpenLocal(ref);
+  if (!(await FACGEN)) { if (!d.open) d.showModal(); return fxOpenLocal(ref); }
   $("#fxaddr").textContent = "Facade"; $("#fxmeta").textContent = "Catastro " + ref; $("#fxbadge").textContent = "";
   const r = await fetch("/api/facade_review?ref=" + ref).catch(() => null);
   const j = r && r.ok ? await r.json() : null;
-  if (j && !j.none) return fxShow(j);
-  fxGenerate(ref, false);
+  if (j && !j.none) { if (!d.open) d.showModal(); return fxShow(j); }
+  fxGenerate(ref, false);                                            /* user, 15 Dec: the window opens only when the facade is done */
+}
+function fxRows(html) {                                             /* progress in the building panel while the window stays closed */
+  for (const el of [document.getElementById("hudfac"), document.querySelector("#bldg .bfacstat")]) if (el) el.innerHTML = `<div class="fxrow fxinline">${html}</div>`;
 }
 async function fxGenerate(ref, again) {
-  $("#fxbody").innerHTML = `<div class="fxprog"><p><b>Generating the facade…</b></p><ol id="fxsteps"></ol><p class="hint2">Finds the shop's street wall on the City in 3D model, picks the clearest recent Street View photo, straightens it onto the wall, finds the windows, doors and balconies, places them on the 3D building and checks every rule. Usually 10-40 s.</p></div>`;
+  const inline = !fxDlg().open;
+  if (inline) FX.gen = ref;
+  if (inline) fxRows(`<span><b>Generating the facade…</b> <span class="meta" id="fxistep">asking NOMAD</span></span>`);
+  else $("#fxbody").innerHTML = `<div class="fxprog"><p><b>Generating the facade…</b></p><ol id="fxsteps"></ol><p class="hint2">Finds the shop's street wall on the City in 3D model, picks the clearest recent Street View photo, straightens it onto the wall, finds the windows, doors and balconies, places them on the 3D building and checks every rule. Usually 10-40 s.</p></div>`;
   const t0 = Date.now(), seen = [], tok = FX.tok = (FX.tok || 0) + 1;
   let st;
   try {
     const r = await fetch(again ? "/api/facade_review" : "/api/facade_generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(again ? { ref, action: "regenerate" } : { ref }) });
     st = await r.json();
-  } catch (e) { $("#fxbody").innerHTML = `<p class="hint2">The NOMAD facade server did not answer.</p>`; return; }
+  } catch (e) { if (inline) fxRows(`<span>The NOMAD facade server did not answer.</span>`); else $("#fxbody").innerHTML = `<p class="hint2">The NOMAD facade server did not answer.</p>`; return; }
   const tick = async () => {
-    if (FX.ref !== ref || FX.tok !== tok || !fxDlg().open) return;
+    if (FX.ref !== ref || FX.tok !== tok || (!inline && !fxDlg().open)) return;
     if (st.step && seen[seen.length - 1] !== st.step) seen.push(st.step);
+    const isn = document.getElementById("fxistep");
+    if (isn) isn.textContent = `${st.state === "done" ? "done" : st.step || "working"} · ${Math.round((Date.now() - t0) / 1000)} s`;
     const ol = document.getElementById("fxsteps");
     if (ol) ol.innerHTML = seen.map((s, i) => `<li${i === seen.length - 1 && st.state !== "done" ? ' class="now"' : ""}>${esc(s)}</li>`).join("") + `<li class="meta">${Math.round((Date.now() - t0) / 1000)} s</li>`;
-    if (st.state === "done") { await loadFACA(); cityFacades(); facadeClickNomad(ref); const r = await fetch("/api/facade_review?ref=" + ref); const j = r.ok ? await r.json() : null; if (j && !j.none) return fxShow(j); }
+    if (st.state === "done" || st.state === "error") FX.gen = null;
+    if (st.state === "done") { await loadFACA(); cityFacades(); facadeClickNomad(ref); const r = await fetch("/api/facade_review?ref=" + ref); const j = r.ok ? await r.json() : null; if (j && !j.none) { const d = fxDlg(); if (!d.open) d.showModal(); return fxShow(j); } }
+    if (st.state === "error" && inline) { await facadeClickNomad(ref); fxRows(`<span><b>The facade could not be drafted.</b> ${esc(st.msg || "")}</span>`); return; }
     if (st.state === "error") { facadeClickNomad(ref); $("#fxbody").innerHTML = `<div class="fxprog"><p><b>The facade could not be drafted.</b></p><p>${esc(st.msg || "")}</p><p class="hint2">NOMAD needs a Street View photo taken from the street in front of this wall. Some buildings have none (a tunnel, trees, a courtyard front).</p></div>`; return; }
     setTimeout(async () => { try { st = await (await fetch("/api/facade_generate?ref=" + ref)).json(); } catch (e) { /* keep */ } tick(); }, 900);
   };
@@ -2682,7 +2693,13 @@ function fxChange(e) {
 }
 async function fxPost(body) {
   const r = await fetch("/api/facade_review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: FX.ref, ...body }) });
-  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j;
+  let j = await r.json(); if (!r.ok) throw new Error(j.error || r.status);
+  for (let i = 0; j.pending && i < 120; i++) {                      /* live site: the change waits for NOMAD's artist (PC or cloud) */
+    await new Promise(ok => setTimeout(ok, 2000));
+    const r2 = await fetch("/api/facade_review?job=" + encodeURIComponent(j.job)); j = await r2.json(); if (!r2.ok) throw new Error(j.error || r2.status);
+  }
+  if (j.pending) throw new Error("NOMAD's artist did not answer in time");
+  return j;
 }
 async function fxAct(e) {
   const b = e.target.closest("[data-fx]"); if (!b) return;
@@ -4243,7 +4260,8 @@ function drawWorkspace() {
     ["share of shop used", g => Math.round(100 * g.used / (g.shop || 1)), 1, " %"]];
   $("#dcmp").innerHTML = `<table class="cmp"><thead><tr><th></th>${opts.map((o, k) => `<th>${k === 0 ? "as is" : k}</th>`).join("")}</tr></thead><tbody>${rows.map(([l, fn, dir, u]) => {
     const v = F.map(fn), best = Math.max(...v); return `<tr><td>${l}</td>${v.map(x => `<td class="${x === best && x > 0 ? "best" : ""}">${fmt(x)}${u || ""}</td>`).join("")}</tr>`; }).join("")}
-    <tr><td>verdict</td>${F.map(g => `<td class="vd ${g.verdict}">${g.verdict}</td>`).join("")}</tr></tbody></table>`;
+    <tr><td>verdict</td>${F.map(g => `<td class="vd ${g.verdict}">${g.verdict}</td>`).join("")}</tr></tbody></table>
+`;
   drawGallery();
   // laws drawer: the same bookmarks as the rulebook, opening its page
   const m = $("#bkmarks");
