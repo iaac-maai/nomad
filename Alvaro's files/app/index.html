@@ -821,6 +821,7 @@ body:not(.landing-on) .landing { display: none }
 .ld-orb canvas { display: block; width: 100%; height: 100%; pointer-events: none }
 .ld-go { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 8px; width: min(420px, 100%) } .ld-go input { flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: #0b0c0b; color: var(--ink); font: 16px var(--body) }
 .ld-go input:focus { outline: none; border-color: var(--neon) }
+@media (max-width: 480px) { .ld-go { grid-template-columns: 1fr } }   /* phones: the address box full width, the button under it */
 .ld-go .go { height: 46px; min-height: 0; padding: 0 12px; white-space: nowrap; border: 1.5px solid var(--neon) !important; border-radius: 10px; color: var(--ink); box-shadow: none !important;
   background: linear-gradient(var(--neon), var(--neon)) 0 0 / 0% 100% no-repeat color-mix(in srgb, var(--neon) 14%, #111211); transition: background-size 240ms var(--out), color 140ms ease }   /* the app's main button: yellow line, fills yellow on hover */
 @media (hover: hover) and (pointer: fine) { .ld-go .go:hover { background-size: 100% 100%; color: #111211 } }
