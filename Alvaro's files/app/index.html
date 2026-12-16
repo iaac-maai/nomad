@@ -207,6 +207,17 @@ h3 { font-size: 18px; line-height: 1.2 }
 #lp::-webkit-scrollbar, .rp-b::-webkit-scrollbar, .rail::-webkit-scrollbar, #lp *::-webkit-scrollbar, .rp-b *::-webkit-scrollbar { display: none; width: 0; height: 0 }
 .meta.linkrow { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap }   /* the two links on one row, one left, one right */
 .app .rp .rp-sec.tab.open { border-color: var(--neon) }   /* the open box on the right is framed in neon like the one on the left */
+/* App / Research / Future in the same box as Owners / City and the language (user, 16 Dec) */
+header.bar .views { display: inline-flex !important; gap: 2px !important; padding: 3px !important; box-sizing: border-box; border: 1px solid rgba(255,255,255,.16) !important; border-radius: 8px !important; background: rgba(255,255,255,.04) !important; width: auto !important }
+header.bar .views .vt { all: unset; box-sizing: border-box; display: grid; place-items: center; height: 26px; min-width: 40px; padding: 0 12px; border-radius: 5px; font: 600 11px var(--mono) !important; letter-spacing: .06em !important; text-transform: uppercase !important; color: rgba(255,255,255,.5) !important; background: transparent !important; cursor: pointer; transition: background-color 140ms ease, color 140ms ease }
+header.bar .views .vt[aria-selected="true"] { color: #fff !important; background: rgba(255,255,255,.14) !important }
+header.bar .views .vt:hover { color: #fff !important } header.bar .views .vt:focus-visible { outline: 2px solid var(--neon); outline-offset: 1px }
+.prefs .langhold { position: relative; width: 48px; height: 34px; flex: none }
+.prefs .langhold #langsw { position: absolute; z-index: 40; top: 0; right: 0; width: 48px; flex-direction: column }
+.prefs #langsw:not(.open) .msw[aria-pressed="false"] { display: none }
+.prefs #langsw .msw { min-width: 0; padding: 0; width: 100% }
+.prefs #langsw.open { background: rgba(18,19,18,.97) !important; box-shadow: 0 8px 24px rgba(0,0,0,.5) }
+.prefs #langsw.open .msw[aria-pressed="true"] { order: -1 }
 .msw-line { height: 1px; margin: 2px 4px; background: rgba(255,255,255,.16) }
 body.simple .mapsw [data-st="map3d"], body.simple .mapsw .msw-cv, body.simple .mapsw .msw-line { display: none }
 .stg-ctl { display: none !important }   /* 2D / 3D and the views are on the map now; Your homes opens from Your layouts */
@@ -1774,7 +1785,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
   '<pre style="background:#1d1e1b;padding:12px;border-radius:8px">python serve.py --site alvaro</pre><p>It opens http://localhost:8000/Alvaro%27s%20files/app/ in your browser. Keep that window open while you use the app.</p></div></div>'));
 </script>
 <header class="bar"><div class="wrap">
-  <a class="logo" href="#start">NOMAD<small>BARCELONA · IAAC MaAI</small></a>
+  <a class="logo" href="#start">NOMAD<small>BARCELONA</small></a>
   <div class="views" role="tablist" aria-label="Part of NOMAD"><button type="button" role="tab" class="vt" data-v="app" aria-selected="true">App</button><button type="button" role="tab" class="vt" data-v="research" aria-selected="false">Research</button><button type="button" role="tab" class="vt" data-v="future" aria-selected="false">Future</button></div>
   <nav class="main" id="mainnav" aria-label="Sections">
     <div class="stg-ctl" data-view="app">
@@ -1795,7 +1806,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <a class="ptab" data-view="research" href="#sources">Sources</a>
   </nav>
   <div class="prefs"><div class="lp-who" data-view="app" role="group" aria-label="Who is this for"><button type="button" class="seg" data-who="owner" aria-pressed="true" aria-label="For owners" title="For owners">Owners</button><button type="button" class="seg" data-who="city" aria-pressed="false" aria-label="For the city" title="For the city">City</button></div><select id="lang" aria-label="Language" hidden><option value="en">English</option><option value="ca">Català</option><option value="es">Español</option></select>
-    <div class="hsw" id="langsw" role="group" aria-label="Language"><button type="button" class="msw" data-lang="en" title="English">EN</button><button type="button" class="msw" data-lang="ca" title="Català">CA</button><button type="button" class="msw" data-lang="es" title="Español">ES</button></div></div>
+    <div class="langhold"><div class="hsw" id="langsw" role="group" aria-label="Language"><button type="button" class="msw" data-lang="en" title="English">EN</button><button type="button" class="msw" data-lang="ca" title="Català">CA</button><button type="button" class="msw" data-lang="es" title="Español">ES</button></div></div></div>
 </div></header>
 
 <!-- the first screen: two starts into the same app -->
@@ -5301,7 +5312,13 @@ function initExtras() {
   $("#lang").addEventListener("change", e => { LANG = e.target.value; try { localStorage.setItem("nomad-lang", LANG); } catch (x) {} applyLang(); });
   document.body.classList.remove("simple"); try { localStorage.removeItem("nomad-simple"); } catch (e) {}   // Simple view removed (user, 16 Dec)
   const langMark = () => document.querySelectorAll("#langsw [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === LANG)); langMark();
-  document.querySelectorAll("#langsw [data-lang]").forEach(b => b.addEventListener("click", () => { const l = $("#lang"); l.value = b.dataset.lang; l.dispatchEvent(new Event("change")); langMark(); }));
+  const lsw = $("#langsw"), lOpen = on => { lsw.classList.toggle("open", on); lsw.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-expanded", on)); };
+  lsw.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", e => { e.stopPropagation();   // a dropdown: only the chosen language shows; a click opens the others
+    if (!lsw.classList.contains("open")) return lOpen(true);
+    if (b.dataset.lang !== LANG) { const l = $("#lang"); l.value = b.dataset.lang; l.dispatchEvent(new Event("change")); langMark(); }
+    lOpen(false); }));
+  document.addEventListener("click", () => lOpen(false));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && lsw.classList.contains("open")) lOpen(false); });
   initUpload(); initSaved();
   $("#dsave").addEventListener("click", saveShop); $("#dpdf").addEventListener("click", makeReport);
   const z = D.experiments.zoning;
