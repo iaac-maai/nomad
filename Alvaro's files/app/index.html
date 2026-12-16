@@ -162,6 +162,7 @@ h3 { font-size: 18px; line-height: 1.2 }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 22px }
 .tabs button { font: 500 13px var(--mono); padding: 8px 12px; border: 1px solid var(--line); background: var(--sheet); color: var(--slate); cursor: pointer; text-align: left }
 .tabs button[aria-selected="true"] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 -3px 0 var(--terra) }
+.lv-tabs { margin: 0 0 14px } .lv-tabs button { flex: 1 1 auto; text-align: center } .lv-sec > .lv-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 .shophead { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: baseline; margin: 22px 0 14px }
 .shophead p { margin: 4px 0 0; color: var(--slate); font-size: 14px; max-width: 70ch }
 .plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
@@ -1542,7 +1543,7 @@ body:has(.app[data-stage="homes"]) #rpcmp { display: block }
 .rail-l { left: 0; border-right: 1px solid var(--line) } .rail-r { right: 0; border-left: 1px solid var(--line) }
 .rb { all: unset; box-sizing: border-box; --c: var(--ink); flex: none; display: grid; justify-items: center; gap: 5px; padding: 2px; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent }
 .rb[data-tab="city"], .rb[data-tab="policy"], .rb[data-tab="lawbox"], #city, #policy, #lawbox { --c: var(--neon) }
-.rb[data-tab="check"], #check { --c: var(--tq1) } .rb[data-tab="design"], #design, #drawings { --c: var(--tq2) } .rb[data-tab="saved"], #saved { --c: var(--tq3) }
+.rb[data-tab="check"], #check, .rb[data-tab="design"], #design, #drawings, .rb[data-tab="livab"], #livab, .rb[data-tab="saved"], #saved { --c: var(--neon) }   /* one colour for the whole left column (user, 16 Dec) */
 .rc { display: grid; place-items: center; width: 56px; height: 56px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--c); background: var(--sheet); color: var(--ink); transition: transform 140ms var(--out), background-color 140ms ease, color 140ms ease }
 .rc svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
 .rn { font: 500 13px/1.2 "Outfit", var(--body); letter-spacing: .01em; color: var(--ink); text-align: center; white-space: nowrap }
@@ -1759,16 +1760,13 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <nav class="rail rail-l" aria-label="Tools">
       <button type="button" class="rb" data-tab="policy" aria-expanded="false" aria-controls="policy"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V9h5v11M10 20V4h5v16M15 20v-8h4v8M12.5 8v0M12.5 12v0M7.5 13v0"/></svg></span><span class="rn">The city</span></button>
       <button type="button" class="rb" data-tab="check" aria-expanded="false" aria-controls="check"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/></svg></span><span class="rn">Your shop</span></button>
-      <button type="button" class="rb" data-tab="saved" aria-expanded="false" aria-controls="saved"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg></span><span class="rn">Saved</span></button>
       <button type="button" class="rb" data-tab="lawbox" aria-expanded="false" aria-controls="lawbox"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6a2.7 2.7 0 0 0 5 0zM19 7l-2.5 6a2.7 2.7 0 0 0 5 0z"/></svg></span><span class="rn">Laws</span></button>
+      <button type="button" class="rb" data-tab="livab" aria-expanded="false" aria-controls="livab"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-3 2-7 8-9M6 16C3 9 9 4 20 4c0 11-5 16-12 13"/></svg></span><span class="rn">Livability</span></button>
+      <button type="button" class="rb" data-tab="saved" aria-expanded="false" aria-controls="saved"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg></span><span class="rn">Saved</span></button>
     </nav>
     <nav class="rail rail-r" aria-label="About this place">
       <button type="button" class="rb" data-tab="rpbldg" aria-expanded="false" aria-controls="rpbldg"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V6l7-3 7 3v14M3 20h18M9.5 20v-4h5v4M9 9h1M14 9h1M9 12.5h1M14 12.5h1"/></svg></span><span class="rn">Building</span></button>
       <button type="button" class="rb" data-tab="rplay" aria-expanded="false" aria-controls="rplay"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 11h9M13 4v16M13 15h7"/></svg></span><span class="rn">Your layouts</span></button>
-      <button type="button" class="rb" data-tab="rpgreen" aria-expanded="false" aria-controls="rpgreen"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 16c-4 0-6-3-6-6a6 6 0 0 1 12 0c0 3-2 6-6 6z"/></svg></span><span class="rn">Green spaces</span></button>
-      <button type="button" class="rb" data-tab="rpprices" aria-expanded="false" aria-controls="rpprices"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8.5 8.5-9 9z"/><circle cx="8" cy="8" r="1.4"/></svg></span><span class="rn">Housing prices</span></button>
-      <button type="button" class="rb" data-tab="rpsust" aria-expanded="false" aria-controls="rpsust"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-3 2-7 8-9M6 16C3 9 9 4 20 4c0 11-5 16-12 13"/></svg></span><span class="rn">Sustainability</span></button>
-      <button type="button" class="rb" data-tab="rpnoise" aria-expanded="false" aria-controls="rpnoise"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg></span><span class="rn">Noise</span></button>
     </nav>
   </div>
   <aside class="lp" id="lp" tabindex="-1" aria-label="Steps">
@@ -1866,6 +1864,25 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       </div>
     </section>
 
+    <section class="acc" id="lawbox" data-view="app">
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="lawbox-b"><span class="at"><b>Laws</b></span><span class="pm" aria-hidden="true"></span></button>
+      <div class="acc-b" id="lawbox-b" hidden>
+        <p class="lede">Every law NOMAD uses, in one book, with the exact sentence behind each rule.</p>
+        <a class="go lawbtn" href="#rules">Open the law book</a>
+      </div>
+    </section>
+
+    <section class="acc" id="livab" data-view="app" data-go="map">
+      <button type="button" class="acc-h" aria-expanded="false" aria-controls="livab-b"><span class="at"><b>Livability</b></span><span class="pm" aria-hidden="true"></span></button>
+      <div class="acc-b" id="livab-b" hidden>
+        <div class="tabs lv-tabs" role="tablist" aria-label="Livability"><button type="button" role="tab" data-lv="rpnoise" aria-selected="false">Noise</button><button type="button" role="tab" data-lv="rpsust" aria-selected="false">Sustainability</button><button type="button" role="tab" data-lv="rpprices" aria-selected="false">Housing</button><button type="button" role="tab" data-lv="rpgreen" aria-selected="false">Green spaces</button></div>
+        <section class="lv-sec" id="rpnoise" role="tabpanel" hidden><h3 class="rp-t lv-t">Noise</h3><div id="rpnoise-b" class="cs-box"></div></section>
+        <section class="lv-sec" id="rpsust" role="tabpanel" hidden><h3 class="rp-t lv-t">Sustainability</h3><div id="rpsust-b" class="cs-box"></div></section>
+        <section class="lv-sec" id="rpprices" role="tabpanel" hidden><h3 class="rp-t lv-t">Housing prices</h3><label class="cs-k" for="parea">Area</label><select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select><div id="rpprices-b" class="cs-box"></div><div id="rpinvest-b" class="cs-box su-inv"></div></section>
+        <section class="lv-sec" id="rpgreen" role="tabpanel" hidden><h3 class="rp-t lv-t">Green spaces</h3><div id="rpgreen-b" class="cs-box"></div></section>
+      </div>
+    </section>
+
     <section class="acc" id="saved" data-view="app" data-go="map">
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="saved-body"><span class="at"><b>Saved</b></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="saved-body" hidden>
@@ -1875,13 +1892,6 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       </div>
     </section>
 
-    <section class="acc" id="lawbox" data-view="app">
-      <button type="button" class="acc-h" aria-expanded="false" aria-controls="lawbox-b"><span class="at"><b>Laws</b></span><span class="pm" aria-hidden="true"></span></button>
-      <div class="acc-b" id="lawbox-b" hidden>
-        <p class="lede">Every law NOMAD uses, in one book, with the exact sentence behind each rule.</p>
-        <a class="go lawbtn" href="#rules">Open the law book</a>
-      </div>
-    </section>
   </aside>
 
   <div class="stg" id="stage">
@@ -1931,10 +1941,6 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <div id="dres"><p class="hint2" data-t="res_hint">The shop as it is and its layouts appear here.</p></div>
       <div class="reqrow" id="dacts" hidden><button type="button" class="chip" id="dsave" data-t="save">Save this shop</button><button type="button" class="chip" id="dpdf" data-t="report">Download the report (PDF)</button><button type="button" class="chip" data-st-go="homes">See it in full ↗</button><span id="dactmsg" class="hint2" aria-live="polite"></span></div>
       <div id="dvalue" class="value"></div></section>
-      <section class="rp-sec rp-city tab" id="rpgreen"><h3 class="rp-t">Green spaces</h3><div id="rpgreen-b" class="cs-box"></div></section>
-      <section class="rp-sec rp-city tab" id="rpprices"><h3 class="rp-t">Housing prices</h3><label class="cs-k" for="parea">Area</label><select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select><div id="rpprices-b" class="cs-box"></div><div id="rpinvest-b" class="cs-box su-inv"></div></section>
-      <section class="rp-sec rp-city tab" id="rpsust"><h3 class="rp-t">Sustainability</h3><div id="rpsust-b" class="cs-box"></div></section>
-      <section class="rp-sec rp-city tab" id="rpnoise"><h3 class="rp-t">Noise</h3><div id="rpnoise-b" class="cs-box"></div></section>
 </div>
   </aside>
 </div>
@@ -6155,7 +6161,7 @@ async function makeReport() {
 /* ---------- the map-first app (30 Nov 2026): a first screen with two starts, the steps on the left (one open at a time),
    the stage in the middle (2D map, 3D city, your homes, the law book), the building on the right ---------- */
 const SHELL = { ready: false, who: "owner" };
-const STEP_STAGE = { lawbox: "map", drawings: "homes", check: "map", saved: "map", design: "map", policy: "map", city: "map" };
+const STEP_STAGE = { livab: "map", lawbox: "map", drawings: "homes", check: "map", saved: "map", design: "map", policy: "map", city: "map" };
 const WHO_OF = { check: "owner", design: "owner", saved: "owner", policy: "city", green: "city", prices: "city" };
 const stageNow = () => ($("#app") || { dataset: {} }).dataset.stage;
 function setStage(st) {
@@ -6225,7 +6231,7 @@ function tabOn(id) {
 }
 function tabSync() {                                             // the panels and the circles follow the open tabs
   const app = $("#app"); if (!app) return;
-  const L = ["check", "design", "saved", "policy", "lawbox"].some(tabOn);
+  const L = ["check", "design", "saved", "policy", "lawbox", "livab"].some(tabOn);
   app.classList.toggle("lp-on", L);
   if (app.classList.contains("rp-on") && SHELL.ready) {
     const homes = stageNow() === "homes", vis = [...document.querySelectorAll("#rp .rp-sec")].some(x => x.classList.contains("tab") ? x.classList.contains("open") && !(homes && ONMAP.includes(x.id))
@@ -6238,16 +6244,15 @@ function tabSync() {                                             // the panels a
   if (sig !== TAB.sig) { TAB.sig = sig; requestAnimationFrame(() => dispatchEvent(new Event("resize"))); }   // the map and the 3D take the new width
   panelMap();
 }
-/* The map follows the open panel (user, 16 Dec): Housing prices, Noise, Green spaces and Sustainability each colour the
-   map while their panel is on screen; when it closes (or another opens) the map goes back to what it showed before. */
+/* The map follows the open panel (user, 16 Dec): Livability's sub-tabs Housing, Noise, Green spaces and Sustainability each
+   colour the map while on screen; when it closes (or another opens) the map goes back to what it showed before. */
 const PANELMAP = { rpprices: "prices", rpnoise: "noise", rpgreen: "green", rpsust: "energy" };
 const PMAP = { on: null, base: null, stage: null, busy: false };
 function pickColour(v) { const i = $(`#cby input[name="cmode"][value="${v}"]`); if (i) i.checked = true; return setColourBy(v); }
 function panelMap() {
   if (PMAP.busy || !$("#cby")) return;
   const st = stageNow(); if (st !== "map2d" && st !== "map3d") return;           // Your homes, the book: no map to colour
-  const rpOn = $("#rp") && !$("#rp").hidden;
-  const open = rpOn ? Object.keys(PANELMAP).find(id => { const e = document.getElementById(id); return e && e.classList.contains("open"); }) : null;
+  const lv = $("#livab"), open = lv && lv.classList.contains("open") ? LV.cur : null;
   const want = open ? PANELMAP[open] : null;
   if (want === PMAP.on || (!want && PMAP.on === null)) return;
   PMAP.busy = true;
@@ -6262,7 +6267,23 @@ function panelMap() {
     }
   } finally { PMAP.busy = false; }
 }
+/* Livability (user, 16 Dec): Noise, Sustainability, Housing prices and Green spaces are sub-tabs of one left-hand step;
+   the right column keeps only Building and Your layouts. Old calls to those boxes (shop chips, data-tab-go) land here. */
+const LIV = ["rpnoise", "rpsust", "rpprices", "rpgreen"], LV = { cur: "rpnoise" };
+function livShow(id) {
+  if (!LIV.includes(id)) id = LV.cur; LV.cur = id;
+  document.querySelectorAll(".lv-tabs [data-lv]").forEach(b => b.setAttribute("aria-selected", b.dataset.lv === id));
+  LIV.forEach(k => { const e = document.getElementById(k); if (e) e.hidden = k !== id; });
+  tabSync();
+}
+function livGo(id) {
+  if (LIV.includes(id)) LV.cur = id;
+  if (!$("#livab").classList.contains("open") || stageNow() === "homes") openStep("livab"); else tabGo("livab");
+  livShow(LV.cur);
+}
+document.addEventListener("click", e => { const b = e.target.closest(".lv-tabs [data-lv]"); if (b) livShow(b.dataset.lv); });
 function tabSet(id, on, opt = {}) {                              // a right-hand tab
+  if (LIV.includes(id)) { if (on) livGo(id); else if ($("#livab").classList.contains("open")) setAcc($("#livab"), false); return; }
   const e = document.getElementById(id), app = $("#app"); if (!e) return;
   if (on && !e.classList.contains("open")) {                     // one right-hand panel at a time: the others fold away, Back returns
     const others = [...document.querySelectorAll("#rp .rp-sec.tab.open")].filter(x => x !== e);
@@ -6336,6 +6357,7 @@ function openStep(id, opt = {}) {
   if (isPhone()) { closeLeft(); $("#app").classList.remove("rp-on"); }   // one sheet at a time on a phone
   others.forEach(a => setAcc(a, false));
   setAcc(acc, true);
+  if (id === "livab") livShow(LV.cur);                           // Livability opens on its last sub-tab
   if (opt.stage !== false) {
     const s = STEP_STAGE[id];
     if (s === "map" && ["homes", "book"].includes(stageNow()) && !(id === "design" && stageNow() === "homes")) setStage("map2d");   // 'Your homes' opens in place while you are in it
@@ -6547,7 +6569,7 @@ function checkChips(r) {
     + `</div>`;
 }
 window.SU_chips = () => { const c = $("#chk"); if (c && sel && P.indexOf(sel) >= 0) c.outerHTML = checkChips(sel); };
-document.addEventListener("click", e => { const b = e.target.closest("[data-tab-go]"); if (!b) return; const id = b.dataset.tabGo; rpOpen(true); tabSet(id, true); tabGo(id); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-tab-go]"); if (!b) return; const id = b.dataset.tabGo; if (LIV.includes(id)) return livGo(id); rpOpen(true); tabSet(id, true); tabGo(id); });
 
 /* the three cards in the right circles */
 (() => {
