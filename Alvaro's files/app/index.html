@@ -1748,7 +1748,10 @@ section.sheet.wx { padding: 0; height: 640vh }
 #fxdlg::backdrop{background:rgba(0,0,0,.55)}
 .fxwrap{padding:16px 24px 24px}
 .fxhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}
-.fxhead>div{flex:1}
+.fxhead>div{flex:1} .fxact{display:flex;gap:8px;align-items:center} .fxact .btn{margin:0}
+.fxpics{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px} .fxpics figure{margin:0;flex:0 0 auto;width:220px;cursor:zoom-in;border:1px solid var(--line,#444);border-radius:6px;overflow:hidden}
+.fxpics.fxsteps2 figure{width:300px} .fxpics figure.on{border:2px solid var(--neon)} .fxpics img{display:block;width:100%;height:150px;object-fit:cover;background:#fff}
+.fxpics figure.big{width:min(900px,90%);cursor:zoom-out} .fxpics figure.big img{height:auto;object-fit:contain} .fxpics figcaption{font:11px/1.3 var(--mono,monospace);padding:6px 8px}
 .fxbadge{font:600 11px/1.3 "JetBrains Mono",monospace;text-transform:uppercase;padding:6px 10px;border-radius:6px;max-width:100%}
 #fxdlg{overflow-x:hidden}#fxdlg .fxgrid>div{min-width:0}
 @media (max-width:600px){.fxwrap{padding:12px 12px 16px}.fxhead>div{flex-basis:100%}}
@@ -2632,8 +2635,7 @@ async function facadeClickNomad(ref) {                               /* clicked 
   if (!gen && FACS[ref] && FACS[ref].mine) state = FACS[ref].shared ? `<b>edited by you</b>, shared with everyone, used by the floor plans` : `<b>edited by you</b> (this browser), used by the floor plans`;
   else if (!gen && FACS[ref] && FACS[ref].shared) state = `<b>edited by a visitor</b>, shared, used by the floor plans`;
   else if (!gen && FACS[ref]) state = `<b>approved</b> by NOMAD's check (facade library), final unless you edit it`;
-  const btn = !gen ? `<button type="button" class="btn fxgo" data-ref="${ref}">${FACS[ref] ? "Check and edit facade" : "Draw the facade"}</button>`
-    : `<button type="button" class="btn fxgo" data-ref="${ref}">${has || FACS[ref] ? "Review facade" : "Generate facade"}</button>`;
+  const btn = `<button type="button" class="btn fxgo" data-ref="${ref}">${has || FACS[ref] ? "See the facade" : "Generate facade"}</button>`;   /* user, 16 Dec: the button generates; the window opens only on a finished facade */
   const h = `<div class="fxrow"><span>Facade: ${state}</span>${btn}</div>`;
   if (FX.gen === ref) return;                                        /* a facade is being generated: the panel keeps its progress */
   const hud = document.getElementById("hudfac"); if (hud) hud.innerHTML = h;
@@ -2647,12 +2649,12 @@ async function fxToShop(ref) {                                       // facade a
   if (shop) { $("#q").value = shop.street + " " + shop.num; show(shop); }
   openStep("check");
 }
-document.addEventListener("click", e => { const b = e.target.closest(".fxgo"); if (b) { e.preventDefault(); facadeOpen(b.dataset.ref); } });
+document.addEventListener("click", e => { const fg = e.target.closest(".fxpics figure"); if (fg) fg.classList.toggle("big"); const b = e.target.closest(".fxgo"); if (b) { e.preventDefault(); facadeOpen(b.dataset.ref); } });
 function fxDlg() {
   let d = document.getElementById("fxdlg");
   if (d) return d;
   document.body.insertAdjacentHTML("beforeend", `<dialog id="fxdlg" aria-label="Facade"><div class="fxwrap">
-    <div class="fxhead"><div><b id="fxaddr">Facade</b> <span class="meta" id="fxmeta"></span></div><span id="fxbadge" class="fxbadge"></span><button type="button" class="chip" data-fx="close" aria-label="Close">Close ✕</button></div>
+    <div class="fxhead"><div><b id="fxaddr">Facade</b> <span class="meta" id="fxmeta"></span></div><span id="fxbadge" class="fxbadge"></span><span id="fxact" class="fxact"></span><button type="button" class="chip" data-fx="close" aria-label="Close">Close ✕</button></div>
     <div id="fxbody"></div></div></dialog>`);
   d = document.getElementById("fxdlg");
   d.addEventListener("click", fxAct); d.addEventListener("change", fxChange);
@@ -2660,8 +2662,10 @@ function fxDlg() {
   return d;
 }
 async function facadeOpen(ref) {
-  const d = fxDlg(); FX.ref = ref; FX.p = null; FX.sel = -1; FX.dirty = false;
-  if (!(await FACGEN)) { if (!d.open) d.showModal(); return fxOpenLocal(ref); }
+  const d = fxDlg(); FX.ref = ref; FX.p = null; FX.sel = -1; FX.dirty = false; FX.mode = "view";
+  if (!(await FACGEN)) {
+    if (!FACS[ref]) { fxRows(`<span>NOMAD generates facades on its live site, where its artist runs: <a href="https://nomad-barcelona.pages.dev" target="_blank" rel="noopener">nomad-barcelona.pages.dev ↗</a></span>`); return; }
+    if (!d.open) d.showModal(); return fxOpenLocal(ref); }
   $("#fxaddr").textContent = "Facade"; $("#fxmeta").textContent = "Catastro " + ref; $("#fxbadge").textContent = "";
   const r = await fetch("/api/facade_review?ref=" + ref).catch(() => null);
   const j = r && r.ok ? await r.json() : null;
@@ -2674,7 +2678,7 @@ function fxRows(html) {                                             /* progress 
 async function fxGenerate(ref, again) {
   const inline = !fxDlg().open;
   if (inline) FX.gen = ref;
-  if (inline) fxRows(`<span><b>Generating the facade…</b> <span class="meta" id="fxistep">asking NOMAD</span></span>`);
+  if (inline) { fxRows(`<span><b>Generating the facade…</b> <span class="meta" id="fxistep">asking NOMAD</span></span>`); const fb = document.querySelector("#bldg .bfacbtn"); if (fb) fb.innerHTML = `<button type="button" class="btn" disabled>Generating…</button>`; }
   else $("#fxbody").innerHTML = `<div class="fxprog"><p><b>Generating the facade…</b></p><ol id="fxsteps"></ol><p class="hint2">Finds the shop's street wall on the City in 3D model, picks the clearest recent Street View photo, straightens it onto the wall, finds the windows, doors and balconies, places them on the 3D building and checks every rule. Usually 10-40 s.</p></div>`;
   const t0 = Date.now(), seen = [], tok = FX.tok = (FX.tok || 0) + 1;
   let st;
@@ -2697,6 +2701,13 @@ async function fxGenerate(ref, again) {
   };
   tick();
 }
+function fxActs(local) {                                         // Approve + Edit at the top of the window (user, 16 Dec)
+  const a = document.getElementById("fxact"); if (!a) return;
+  a.innerHTML = `<button type="button" class="btn" data-fx="${local ? "approve" : "accept"}">Approve this facade</button>`
+    + (FX.mode === "edit" ? `<button type="button" class="chip" data-fx="view">Back to the result</button>` : `<button type="button" class="chip" data-fx="edit">Edit facade drawing</button>`);
+}
+const fxCkList = items => `<ul class="fxck">${items.map(c => `<li class="${c.result.toLowerCase()}" title="${esc(c.msg)}"><i>${c.result === "PASS" ? "✓" : c.result === "WARN" ? "!" : "✕"}</i>${esc(c.plain)}${c.result !== "PASS" ? `<span class="meta"> · ${esc(c.msg)}</span>` : ""}</li>`).join("")}</ul>`;
+const fxViewNote = `<p class="hint2">Looks right? <b>Approve this facade</b> and NOMAD goes on to Your shop to make the layouts with its windows and doors. Something wrong? <b>Edit facade drawing</b>: see the photos it was read from, how it was made, and draw on top. NOMAD checks every change against the rules.</p>`;
 function fxShow(p) {
   if (p.local) return fxShowLocal(p);
   FX.p = p; FX.ops = p.ops.map(o => ({ ...o })); FX.edges = p.edges.slice(); FX.sel = -1; FX.dirty = false;
@@ -2705,6 +2716,13 @@ function fxShow(p) {
   const b = $("#fxbadge"); b.className = "fxbadge " + (p.accepted ? "acc" : p.check.needs_review ? "fail" : "ok");
   b.textContent = p.accepted ? "Accepted by you" : p.check.needs_review ? `Needs review: ${p.check.why.join("; ")}` : p.check.warns ? `Rules passed · ${p.check.warns} to look at` : "All rules passed";
   const shop = P.find(x => (x.ref || "").slice(0, 14) === p.ref);
+  fxActs(false);
+  if (FX.mode !== "edit") {                                       // the result: the finished facade + its check, nothing to edit
+    $("#fxbody").innerHTML = `<div class="fxgrid fxview"><div><div class="fxlab">The facade NOMAD drew, on the 3D building (${p.draft.W} m wide, ${p.draft.floors} floors: ground 4,5 m + 3 m)</div><svg id="fxmod" role="img" aria-label="The facade on the 3D building"></svg></div>
+      <div><div class="fxlab">NOMAD's check</div>${fxCkList(p.check.items)}${fxViewNote}</div></div>`;
+    return fxModel();
+  }
+  const pic = (v, cap) => `<figure class="${v.chosen ? "on" : ""}"><img src="${v.url}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`;
   $("#fxbody").innerHTML = `
     <div class="fxtools" role="toolbar" aria-label="Redraw tools">
       <span class="seg"><button type="button" class="chip" data-fx="tool" data-t="move" aria-pressed="true">Move / resize</button><button type="button" class="chip" data-fx="tool" data-t="draw" aria-pressed="false">Draw a new opening</button></span>
@@ -2718,14 +2736,14 @@ function fxShow(p) {
       <div><div class="fxlab">The photo, straightened onto the wall. Pink lines = the building's edges (drag them). Boxes = what NOMAD read (dashed = guessed, not seen).</div><div class="fxph"><svg id="fxsvg" role="img" aria-label="Straightened photo with the openings"></svg></div>
         <p class="hint2">Click a box to select it, drag it to move it (up or down changes its floor), drag its left or right side to change its width. Choose <b>Draw a new opening</b> and drag on the photo to add one. Heights follow the floor rules (one ground-floor head height, standard window and door heights).</p></div>
       <div><div class="fxlab">On the 3D building (${p.draft.W} m wide, ${p.draft.floors} floors: ground 4,5 m + 3 m)</div><svg id="fxmod" role="img" aria-label="The facade on the 3D building"></svg>
-        <div class="fxlab">Rule check</div><ul class="fxck">${p.check.items.map(c => `<li class="${c.result.toLowerCase()}" title="${esc(c.msg)}"><i>${c.result === "PASS" ? "✓" : c.result === "WARN" ? "!" : "✕"}</i>${esc(c.plain)}${c.result !== "PASS" ? `<span class="meta"> · ${esc(c.msg)}</span>` : ""}</li>`).join("")}</ul></div>
+        <div class="fxlab">Rule check</div>${fxCkList(p.check.items)}</div>
     </div>
+    ${(p.views || []).length ? `<div class="fxlab">The photos NOMAD looked at (the one it read is framed). Click one to see it large.</div><div class="fxpics">${p.views.map(v => pic(v, `${v.tag}${v.date ? " · " + [].concat(v.date).join("-") : ""}${v.season ? " · " + v.season : ""}${v.chosen ? " · read" : ""}`)).join("")}</div>` : ""}
+    ${(p.steps || []).length ? `<div class="fxlab">How it was made</div><div class="fxpics fxsteps2">${p.steps.map(v => pic(v, v.name)).join("")}</div>` : ""}
     <div class="fxfoot">
-      <button type="button" class="btn" data-fx="accept"${p.check.fails ? ' title="Some rules failed: you can still accept it if the drawing is right"' : ""}>${p.accepted ? "Accepted ✓ (accept again)" : "I'm satisfied: accept this facade"}</button>
       <details class="fxnote"><summary class="chip">Suggest changes in words</summary><textarea id="fxtext" rows="3" placeholder="e.g. the second floor has balconies on every window; the shop on the left is a garage"></textarea><button type="button" class="chip" data-fx="note">Send</button>
         <div class="hint2">Claude applies these at the next check.${p.requests.length ? " Sent: " + p.requests.map(r => `“${esc(r.text)}”${r.done ? " (done)" : ""}`).join(" · ") : ""}</div></details>
       <button type="button" class="chip" data-fx="again">Generate again from the photos</button>
-      ${p.accepted && shop ? `<button type="button" class="btn" data-fx="plans">Make the floor plans with this facade</button>` : ""}
     </div>`;
   $("#fxkind").value = FX.kind;
   fxDraw(); fxModel();
@@ -2752,6 +2770,7 @@ function fxDraw() {
 }
 function fxPt(e) { const s = document.getElementById("fxsvg"), pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(s.getScreenCTM().inverse()); return [q.x, -q.y]; }
 function fxDown(e) {
+  if (FX.mode !== "edit") return;
   const [x, z] = fxPt(e), svg = document.getElementById("fxsvg"), sw = (FX.p.photo.x1 - FX.p.photo.x0) / 600;
   const edge = e.target.closest("[data-edge]");
   if (edge && FX.tool === "move") { FX.drag = { edge: +edge.dataset.edge }; svg.setPointerCapture(e.pointerId); return; }
@@ -2805,6 +2824,8 @@ async function fxAct(e) {
   const a = b.dataset.fx;
   if (a === "close") { if (FX.dirty && !confirm("Close without saving your changes?")) return; fxDlg().close(); return; }
   if (a === "tool") { FX.tool = b.dataset.t; document.querySelectorAll('[data-fx="tool"]').forEach(x => x.setAttribute("aria-pressed", x === b)); document.getElementById("fxsvg").style.cursor = FX.tool === "draw" ? "crosshair" : ""; return; }
+  if (a === "edit" || a === "view") { if (a === "view" && FX.dirty && !confirm("Leave the drawing without your changes?")) return; FX.mode = a; return FX.p.local ? fxShowLocal(FX.p) : fxShow(FX.p); }
+  if (a === "big") return;
   if (a === "del") return fxDel();
   if (a === "undo") return fxShow(FX.p);
   if (a === "approve") return fxApproveLocal();
@@ -2844,7 +2865,7 @@ function fxShopLine(ref) {                                      /* this shop's s
   return (c[0] - a[0]) * n[0] + (c[1] - a[1]) * n[1] > 0 ? [b, a] : [a, b];
 }
 async function fxOpenLocal(ref) {
-  await FAC;
+  await FAC; FX.mode = FX.mode || "view";
   const f = FACS[ref], d = (await DOORS)[ref], shop = P.find(x => (x.ref || "").slice(0, 14) === ref);
   let lr = f && f.lr, W = f && f.w, lines = f && f.lines;
   if (!f) {
@@ -2922,6 +2943,12 @@ function fxShowLocal(p) {
   $("#fxaddr").textContent = p.address;
   $("#fxmeta").textContent = `Catastro ${p.ref} · ${p.W.toFixed(2)} m front · ${p.bands.length} floors (ground 4,5 m + 3 m) · ${p.by}`;
   const shop = P.find(x => (x.ref || "").slice(0, 14) === p.ref);
+  fxActs(true);
+  if (FX.mode !== "edit") {
+    $("#fxbody").innerHTML = `<div class="fxgrid fxview"><div><div class="fxlab">The facade, on the 3D building (G = ground floor, 1, 2 … = floors above; dashed = guessed)</div><div class="fxph"><svg id="fxsvg" role="img" aria-label="The facade drawing"></svg></div></div>
+      <div><div class="fxlab">NOMAD's check</div><div id="fxbadge2"></div><ul class="fxck" id="fxck"></ul>${fxViewNote}</div></div>`;
+    fxDraw(); fxCheckShow(); return;
+  }
   $("#fxbody").innerHTML = `
     <div class="fxtools" role="toolbar" aria-label="Edit tools">
       <span class="seg"><button type="button" class="chip" data-fx="tool" data-t="move" aria-pressed="${FX.tool === "move"}">Move / resize</button><button type="button" class="chip" data-fx="tool" data-t="draw" aria-pressed="${FX.tool === "draw"}">Edit: draw a rectangle</button></span>
@@ -2944,11 +2971,7 @@ function fxShowLocal(p) {
       <div><div class="fxlab">NOMAD's check (updates while you draw)</div><div id="fxbadge2"></div><ul class="fxck" id="fxck"></ul>
         <p class="hint2">${p.lib && !p.mine ? "NOMAD's check is final: if the facade looks right, nothing needs saving. " : ""}Only an edit is shared: when you change the facade and approve it, everyone who opens this building sees your version (signed in to Claude; otherwise it stays in this browser), and the floor plans use its ground-floor openings: windows and shop fronts light the rooms, and each flat's front door is put in an existing door or shop front where the plan allows. ${p.lib ? "The facade library's own drawing is never changed." : ""}</p></div>
     </div>
-    <div class="fxfoot">
-      <button type="button" class="btn" data-fx="approve">${p.mine && !FX.dirty ? "Approved ✓ (approve again)" : p.ops.length && !p.mine ? "Looks right: keep this facade" : "I'm satisfied: approve this facade"}</button>
-      ${p.mine ? `<button type="button" class="chip" data-fx="revert">${FAC_LIB[p.ref] ? "Back to the library's drawing" : "Remove my facade"}</button>` : ""}
-      ${p.mine && shop ? `<button type="button" class="btn" data-fx="plans">Make the floor plans with this facade</button>` : ""}
-    </div>`;
+    ${p.mine ? `<div class="fxfoot"><button type="button" class="chip" data-fx="revert">${FAC_LIB[p.ref] ? "Back to the library's drawing" : "Remove my facade"}</button></div>` : ""}`;
   $("#fxkind").value = FX.kind;
   fxPhotoBind(p);
   fxDraw(); fxCheckShow();
