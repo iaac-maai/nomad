@@ -218,6 +218,8 @@ header.bar .views .vt:hover { color: #fff !important } header.bar .views .vt:foc
 .prefs #langsw .msw { min-width: 0; padding: 0; width: 100% }
 .prefs #langsw.open { background: rgba(18,19,18,.97) !important; box-shadow: 0 8px 24px rgba(0,0,0,.5) }
 .prefs #langsw.open .msw[aria-pressed="true"] { order: -1 }
+#bldg .bfrow, .rp .bfrow { order: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+#bldg .bfrow .bfloors { margin: 0 } #bldg .bfrow .bfacbtn { order: 3; margin-left: auto } #bldg .bfacbtn:empty { display: none } #bldg .bfacbtn .btn { margin: 0; white-space: nowrap }
 .msw-line { height: 1px; margin: 2px 4px; background: rgba(255,255,255,.16) }
 body.simple .mapsw [data-st="map3d"], body.simple .mapsw .msw-cv, body.simple .mapsw .msw-line { display: none }
 .stg-ctl { display: none !important }   /* 2D / 3D and the views are on the map now; Your homes opens from Your layouts */
@@ -2635,7 +2637,15 @@ async function facadeClickNomad(ref) {                               /* clicked 
   const h = `<div class="fxrow"><span>Facade: ${state}</span>${btn}</div>`;
   if (FX.gen === ref) return;                                        /* a facade is being generated: the panel keeps its progress */
   const hud = document.getElementById("hudfac"); if (hud) hud.innerHTML = h;
-  const p = document.querySelector("#bldg .bfacstat"); if (p) p.innerHTML = h;
+  const fb = document.querySelector("#bldg .bfacbtn");               // the facade button sits on the floor row, where it is seen first (user, 16 Dec)
+  if (fb) fb.innerHTML = btn;
+  const p = document.querySelector("#bldg .bfacstat"); if (p) p.innerHTML = fb ? `<div class="fxrow"><span>Facade: ${state}</span></div>` : h;
+}
+async function fxToShop(ref) {                                       // facade approved: straight on to Your shop with this building's shop
+  try { fxDlg().close(); } catch (e) { /* no dialog */ }
+  const shop = P.find(x => (x.ref || "").slice(0, 14) === ref);
+  if (shop) { $("#q").value = shop.street + " " + shop.num; show(shop); }
+  openStep("check");
 }
 document.addEventListener("click", e => { const b = e.target.closest(".fxgo"); if (b) { e.preventDefault(); facadeOpen(b.dataset.ref); } });
 function fxDlg() {
@@ -2803,7 +2813,7 @@ async function fxAct(e) {
   if (a === "again") { if (!confirm("Draw this facade again from the photos? Your changes are kept in its history.")) return; return fxGenerate(FX.ref, true); }
   try {
     if (a === "save") { b.disabled = true; b.textContent = "Checking…"; const p = await fxPost({ action: "edit", edges: FX.edges, ops: FX.ops.map(({ kind, floor, x0, x1, seen }) => ({ kind, floor, x0, x1, seen })) }); await loadFACA(); cityFacades(); fxShow(p); facadeClickNomad(FX.ref); return; }
-    if (a === "accept") { b.disabled = true; const p = await fxPost({ action: "accept" }); FACOP = fetch("data/facade_openings.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})); fxShow(p); facadeClickNomad(FX.ref); if (sel && (sel.ref || "").slice(0, 14) === FX.ref && !sel.other) pickRealShop(sel); return; }
+    if (a === "accept") { b.disabled = true; const p = await fxPost({ action: "accept" }); FACOP = fetch("data/facade_openings.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})); fxShow(p); facadeClickNomad(FX.ref); if (sel && (sel.ref || "").slice(0, 14) === FX.ref && !sel.other) pickRealShop(sel); fxToShop(FX.ref); return; }
     if (a === "note") { const t = $("#fxtext").value.trim(); if (!t) return; fxShow(await fxPost({ action: "note", text: t })); return; }
     if (a === "plans") { const shop = P.find(x => (x.ref || "").slice(0, 14) === FX.ref); fxDlg().close(); if (shop) { $("#q").value = shop.street + " " + shop.num; show(shop); await pickRealShop(shop); openStep("design"); } return; }
   } catch (err) { alert("NOMAD could not do that: " + err.message); fxShow(FX.p); }
@@ -2979,7 +2989,7 @@ function fxCheckShow() {
 async function fxApproveLocal() {
   const p = FX.p, c = fxCheck(FX.ops, p.W, p.bands);
   if (!FX.dirty && p.ops.length && !p.mine) {                   // nothing edited: NOMAD's check (or the shared edit) stands, nothing is saved or shared
-    const b = document.querySelector('[data-fx="approve"]'); if (b) b.textContent = "Kept ✓ (nothing to share)"; fxDlg().close(); return; }
+    const b = document.querySelector('[data-fx="approve"]'); if (b) b.textContent = "Kept ✓ (nothing to share)"; fxToShop(p.ref); return; }
   if (c.fails && !confirm(`NOMAD's check found: ${c.items.filter(x => x.result === "FAIL").map(x => x.plain.toLowerCase()).join("; ")}. Approve it anyway?`)) return;
   const f = { lr: p.lr, address: p.address, w: p.W, h: p.H, lines: p.lines, rule: { ground_m: 4.5, upper_m: 3 }, mine: true, accepted: true,
     ops: FX.ops.map(o => [o.floor, o.kind, Math.round(o.x0 * 100) / 100, Math.round(o.x1 * 100) / 100, Math.round(o.z0 * 100) / 100, Math.round(o.z1 * 100) / 100, o.seen === false ? 1 : 0]),
@@ -2991,7 +3001,7 @@ async function fxApproveLocal() {
   const lib = await FAC; if (lib[p.ref] && !lib[p.ref].mine) FAC_LIB[p.ref] = lib[p.ref];
   lib[p.ref] = FACS[p.ref] = f;
   await fxAfterChange(p.ref);
-  fxOpenLocal(p.ref);
+  fxToShop(p.ref);
 }
 async function fxRevertLocal() {
   const p = FX.p; if (!confirm(FAC_LIB[p.ref] ? "Go back to the facade library's drawing? Your version is removed for everyone." : "Remove the facade you drew?")) return;
@@ -3137,7 +3147,7 @@ async function showBuilding(ref, prem) {
     + (mine && mine.piece ? `. This shop, as the layouts use it: ${piece.rule === "unit" ? "its own Catastro unit" : `its estimated shape (rule ${esc(piece.rule)})`}, ${fmt(piece.m2)} m² of the ${fmt(piece.ground)} m² ground floor, in yellow.`
       : mine ? `. This premises: the ground-floor ${esc(mine.use.toLowerCase() || "unit")} of ${mine.m2} m², outlined.` : "");
   box.innerHTML = `<p class="bhead">${head}</p>
-    <div class="bfloors" role="group" aria-label="Floor">${floors.map(f => `<button type="button" class="chip" data-k="${f.k}" aria-pressed="false" aria-label="${floorName(f.k)}">${f.k === 0 ? "Ground" : f.k}</button>`).join("")}</div>
+    <div class="bfrow"><div class="bfloors" role="group" aria-label="Floor">${floors.map(f => `<button type="button" class="chip" data-k="${f.k}" aria-pressed="false" aria-label="${floorName(f.k)}">${f.k === 0 ? "Ground" : f.k}</button>`).join("")}</div><span class="bfacbtn"></span></div>
     <div class="bgrid"><div><div class="bplan"></div><div class="bunits"></div></div>
       <div class="bstage"><canvas aria-label="3D model of the building, floor by floor. The plan beside it gives the same information."></canvas><span class="hint">drag to turn · scroll to zoom</span></div></div>
     <p class="meta">${b.source === "units" ? `Every unit as the Catastro records it (use and built area, m²); ${(FACS[ref] ? "floors at their measured heights and the street face's windows, doors and balconies from the approved facade drawing (facade + LiDAR)" : "floors drawn 3 m apart")}.` :
