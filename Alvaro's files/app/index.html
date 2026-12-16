@@ -3216,10 +3216,11 @@ function syncColourBy(st) {                                     // use and heigh
 function initColourBy() {
   const f = $("#cby"); if (!f) return;
   f.addEventListener("change", async e => {
+    if (e.target.name === "cmode" && ($("#pcheck").checked || $("#pest").checked)) { $("#pcheck").checked = false; $("#pest").checked = false; if (typeof drawPolicy === "function") drawPolicy(); }   // a colouring replaces the chosen places: their ticks go off
     if (e.target.name === "cmode") { if (PMAP.on !== null) { PMAP.on = "own"; PMAP.base = e.target.value; PMAP.stage = null; } return setColourBy(e.target.value); }   // own choice: kept when the panel closes
     if (e.target.id === "whtick") {
       if (e.target.checked) { $("#legend").innerHTML = `<span class="hint2 lgnote">Loading the Catastro buildings…</span>`; await loadWH(); mapMode = "wh"; }
-      else mapMode = lastMM;
+      else { if (!$('#cby input[name="cmode"]:checked')) return pickColour("nomad"); mapMode = lastMM; }
       drawLegend(); drawMap();
     }
   });
@@ -4443,13 +4444,16 @@ async function startAgent() {
 let CITYH = null;
 function policyShow() {                                           /* the 2D map: only the places NOMAD chose for the homes the city needs */
   mapMode = "plan"; if ($("#whtick")) $("#whtick").checked = false;
+  document.querySelectorAll('#cby input[name="cmode"]').forEach(i => { i.checked = false; });   // the chosen places are on the map now, not a colouring (user, 16 Dec)
   if (stageNow() !== "map2d") setStage("map2d"); drawLegend(); drawMap();
 }
 async function initPolicy() {
   try { CITYH = await (await fetch("data/city_homes.json")).json(); } catch (e) { $("#pout").innerHTML = `<p class="hint2">NOMAD's city results are not available.</p>`; return; }
   await loadWH();
   drawAMB();
-  const auto = () => { drawPolicy(); policyShow(); };              /* every change shows the chosen places on the map at once (Alvaro, 11 Dec) */
+  const auto = e => { drawPolicy();                                 // both ticks off again: back to NOMAD, the map is never empty (user, 16 Dec)
+    if (e && (e.target.id === "pcheck" || e.target.id === "pest") && !$("#pcheck").checked && !$("#pest").checked) return pickColour("nomad");
+    policyShow(); };              /* every change shows the chosen places on the map at once (Alvaro, 11 Dec) */
   ["#pneed", "#pcheck", "#pest"].forEach(q => $(q).addEventListener("input", auto));
   $("#pkinds").addEventListener("change", auto);
   drawPolicy();
