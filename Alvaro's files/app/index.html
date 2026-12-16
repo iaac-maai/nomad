@@ -920,20 +920,20 @@ body.landing-on .app { visibility: hidden }
 .lp .citypanel label { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 3px 0 }
 
 /* the laws: each law a row that opens with + to its meaning; the book opens in the middle */
-#rules .bk-marks h3 { font: 700 14px var(--display); margin: 0 0 4px } #rules .bk-marks > p { font-size: 12px; color: var(--muted); margin: 0 0 10px }
-#rules .bk-item { border-top: 1px solid var(--line); padding: 4px 0 }
-#rules .bk-item.on { background: linear-gradient(90deg, rgba(229,255,0,.10), transparent) }
-#rules .bk-mark { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 8px 2px; cursor: pointer; font-size: 13px; font-weight: 600 }
-#rules .bk-mark:hover { color: var(--neon) } #rules .bk-mark:focus-visible { outline: 2px solid var(--neon) }
-#rules .bk-mark small { font-weight: 400; color: var(--muted) } #rules .bk-mark .pg { font: 500 11px var(--mono); color: var(--muted) }
-#rules .bk-item .bk-mark { display: flex; align-items: center; gap: 8px; background: none; border: 0; box-shadow: none; color: var(--ink) }
-#rules .bk-item .bk-mark > span:not(.pill):not(.pg) { flex: 1; min-width: 0 } #rules .bk-item .bk-mark .pg { margin-left: 0; color: var(--muted) }
-#rules .bk-item.on .bk-mark { color: var(--neon); background: none; box-shadow: none } #rules .bk-item.on .bk-mark small, #rules .bk-item.on .bk-mark .pg { color: var(--muted) }
-#rules .bk-mark::after { flex: none }
-#rules .bk-mark::after { content: "+"; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); font: 600 13px/1 var(--mono); color: var(--ink) }
-#rules .bk-item.open .bk-mark::after { content: "−"; background: var(--neon); border-color: var(--neon); color: #111211 }
-#rules .bk-item:not(.open) .bk-mean { display: none }
-#rules .bk-mean { margin: 0 2px 8px; font-size: 12px; line-height: 1.45; color: var(--slate) }
+:is(#rules, #lawbox) .bk-marks h3 { font: 700 14px var(--display); margin: 0 0 4px } :is(#rules, #lawbox) .bk-marks > p { font-size: 12px; color: var(--muted); margin: 0 0 10px }
+:is(#rules, #lawbox) .bk-item { border-top: 1px solid var(--line); padding: 4px 0 }
+:is(#rules, #lawbox) .bk-item.on { background: linear-gradient(90deg, rgba(229,255,0,.10), transparent) }
+:is(#rules, #lawbox) .bk-mark { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 8px 2px; cursor: pointer; font-size: 13px; font-weight: 600 }
+:is(#rules, #lawbox) .bk-mark:hover { color: var(--neon) } :is(#rules, #lawbox) .bk-mark:focus-visible { outline: 2px solid var(--neon) }
+:is(#rules, #lawbox) .bk-mark small { font-weight: 400; color: var(--muted) } :is(#rules, #lawbox) .bk-mark .pg { font: 500 11px var(--mono); color: var(--muted) }
+:is(#rules, #lawbox) .bk-item .bk-mark { display: flex; align-items: center; gap: 8px; background: none; border: 0; box-shadow: none; color: var(--ink) }
+:is(#rules, #lawbox) .bk-item .bk-mark > span:not(.pill):not(.pg) { flex: 1; min-width: 0 } :is(#rules, #lawbox) .bk-item .bk-mark .pg { margin-left: 0; color: var(--muted) }
+:is(#rules, #lawbox) .bk-item.on .bk-mark { color: var(--neon); background: none; box-shadow: none } :is(#rules, #lawbox) .bk-item.on .bk-mark small, :is(#rules, #lawbox) .bk-item.on .bk-mark .pg { color: var(--muted) }
+:is(#rules, #lawbox) .bk-mark::after { flex: none }
+:is(#rules, #lawbox) .bk-mark::after { content: "+"; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); font: 600 13px/1 var(--mono); color: var(--ink) }
+:is(#rules, #lawbox) .bk-item.open .bk-mark::after { content: "−"; background: var(--neon); border-color: var(--neon); color: #111211 }
+:is(#rules, #lawbox) .bk-item:not(.open) .bk-mean { display: none }
+:is(#rules, #lawbox) .bk-mean { margin: 0 2px 8px; font-size: 12px; line-height: 1.45; color: var(--slate) }
 #rules #bkindex { display: grid; gap: 4px; margin-top: 8px } #rules #bkfind { width: 100%; margin-top: 8px }
 
 /* middle: the stage */
@@ -1594,6 +1594,7 @@ body.simple .rb[data-tab="city"] { display: none }
 #lawbox .lawbtn, #lawbox .lawbtn:hover, #lawbox .lawbtn:active, #lawbox .lawbtn:focus, #lawbox .lawbtn:visited { background: var(--neon) !important; background-image: none !important; color: #111211 !important; border: 0 !important; box-shadow: none !important; border-radius: 8px !important; font: 600 12px var(--mono) !important; letter-spacing: .06em !important; text-transform: uppercase; min-height: 34px; padding: 0 14px !important }
 #rp:has(#rplaw.open) .rp-h, #rp:has(#rplaw.open) .rp-sel { display: none !important }   /* the book takes the whole right column */
 #rplaw { padding: 12px } #rplaw .fb { min-height: 0 } #rplaw .fb .bk-spread.one { width: min(100%, calc((100vh - 170px) * .707)) }
+#lawbox .bk-item { padding: 6px 0 } #lawbox .bk-mean { padding: 2px 2px 12px; line-height: 1.5 }
 #lawbox-b .bk-side { position: static; max-height: none; overflow: visible; border: 0 !important; padding: 0; background: none; box-shadow: none }
 #lawbox .lawbtn:active { transform: scale(.97) } #lawbox .lawbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
 .rsz-l { left: calc(var(--rail) + var(--lpw) - 5px); display: none } .rsz-r { right: calc(var(--rail) + var(--rpw) - 5px) } .rsz { z-index: 11 }
