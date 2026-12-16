@@ -1797,6 +1797,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
           <label class="only3d"><input type="radio" name="cmode" value="height">Height</label>
           <label><input type="radio" name="cmode" value="typology">PGM</label>
           <label class="only2d"><input type="radio" name="cmode" value="noise">Noise</label>
+          <span></span><label class="only2d"><input type="radio" name="cmode" value="prices">Housing prices</label>
           <div class="ckey" id="ckey"></div>
           <label class="whtick"><input type="checkbox" id="whtick">Empty Warehouses And Offices (2D)</label>
         </fieldset>
@@ -3136,7 +3137,7 @@ const ansName = r => isEst(r) ? ({ ca: "candidata (forma estimada)", es: "candid
 const typoLayers = {}; let lastMM = "zone";
 const typoKey = r => { const t = TYPO_OF(r.key); return String(t < 0 ? 10 : t); };
 const greenLayers = {};
-const LAY = () => mapMode === "zone" ? layers : mapMode === "typo" ? typoLayers : mapMode === "green" ? greenLayers : mapMode === "energy" ? energyLayers : mapMode === "noise" ? noiseLayers : ansLayers;
+const LAY = () => mapMode === "prices" ? priceLayers : mapMode === "zone" ? layers : mapMode === "typo" ? typoLayers : mapMode === "green" ? greenLayers : mapMode === "energy" ? energyLayers : mapMode === "noise" ? noiseLayers : ansLayers;
 /* whole buildings (src/zoning/warehouses.py): warehouses, commercial and office buildings with no homes */
 let WH = null, whLayers = { YES: true, CHECK: true, NO: false }, whKinds = { warehouse: true, commercial: true, office: true }, whUnused = true;
 const WHKIND = { warehouse: "warehouse (nau)", commercial: "commercial building", office: "office building" };
@@ -3162,6 +3163,11 @@ function setColourBy(v) {                                       // step 5: one c
     lastMM = "green"; drawKey();
     return (window.CS_green ? window.CS_green() : Promise.resolve()).then(() => { if (!($("#whtick") && $("#whtick").checked)) mapMode = "green"; drawLegend(); drawMap(); });
   }
+  if (v === "prices") {                                         // the barris by rent: only the 2D map
+    if (stageNow() !== "map2d") setStage("map2d");
+    lastMM = "prices"; drawKey();
+    return loadRentMap().then(() => { if (!($("#whtick") && $("#whtick").checked)) mapMode = "prices"; drawKey(); drawLegend(); drawMap(); });
+  }
   if (v === "energy" || v === "noise") {                        // Bars's data (9 Dec): only the 2D map, empty shops only
     if (stageNow() !== "map2d") setStage("map2d");
     lastMM = v; drawKey();
@@ -3176,7 +3182,7 @@ function setColourBy(v) {                                       // step 5: one c
 function syncColourBy(st) {                                     // use and height colour only the 3D city: picking them opens it
   const in3d = st === "map3d";
   if ($("#cbynote")) $("#cbynote").hidden = in3d;
-  if (in3d && ["green", "energy", "noise"].includes(cityMode)) {                             // the 3D city has no green colours: back to the zone
+  if (in3d && ["green", "energy", "noise", "prices"].includes(cityMode)) {                             // the 3D city has no green colours: back to the zone
     const i = $('#cby input[name="cmode"][value="zone"]'); if (i) i.checked = true; return setColourBy("zone");
   }
   if (!in3d && (cityMode === "use" || cityMode === "height")) {      // leaving 3D on use or height: back to the last 2D choice
@@ -3215,6 +3221,11 @@ function drawLegend() {                                         // the box at th
   if (mapMode === "energy" || mapMode === "noise") {               // Bars's data: empty shops by energy cut or by noise against the street's target
     const f = mapMode === "energy" ? EBAND : NBAND, LB = mapMode === "energy" ? ELAB : NLAB, LL = LAY(), n = {}; P.forEach(r => { const k = f(r._su); n[k] = (n[k] || 0) + 1; });
     lg.innerHTML = `<div class="lgts">${(mapMode === "noise" ? NKEYS : ["g", "w", "b", "n"]).filter(k => n[k]).map(k => tile(`data-k="${k}"`, LL[k] !== false, suCss(k), fmt(n[k]), LB[k])).join("")}</div>`;
+    return;
+  }
+  if (mapMode === "prices" && RENTMAP.b) {                       // barris by average rent: one count per band, click to hide or show it
+    const n = {}; RENTMAP.b.forEach(b => { if (b.cls >= 0) n[b.cls] = (n[b.cls] || 0) + 1; });
+    lg.innerHTML = `<div class="lgts">${RENTCL.map((c, i) => n[i] ? tile(`data-k="${i}"`, priceLayers[String(i)] !== false, c[1], fmt(n[i]), `${c[2]} a month`) : "").join("")}</div>`;
     return;
   }
   if (mapMode === "plan") { const pp = mapPts(); lg.innerHTML = `<span class="hint2 lgnote lgplan"><b><i>${fmt(pp.length)} Places ·</i> <i>${fmt(pp.reduce((a, x) => a + x.homes, 0))} Homes</i></b><span>Chosen${polDist ? " In " + esc(polDist) : " In The City"}</span></span>`; return; }
@@ -3412,10 +3423,12 @@ function drawMap() {
     const near = Math.max(W, H) / view.s * NOISEMAP.m > 1.5;          // a picture pixel (4 m) bigger than 1.5 screen pixels: draw the lines
     if (!near || !noiseLines(g, W, H)) { g.save(); g.globalAlpha = 0.85; g.imageSmoothingEnabled = (rx - qx) < NOISEMAP.img.width; g.drawImage(NOISEMAP.img, qx, qy, rx - qx, ry - qy); g.restore(); }
   }
+  if (mapMode === "prices" && RENTMAP.b) drawRent(g, W, H);
   const groups = mapMode === "noise" ? [...NKEYS].reverse().map(k => [k, SUCOL[k]]) : mapMode === "energy" ? [["n", "#3a3b39"], ["b", "--m-no"], ["w", "--m-check"], ["g", "--m-yes"]] : mapMode === "green" ? [["?", "#3a3b39"], ["D", "#5a5955"], ["C", "#256abf"], ["B", "#5598e7"], ["A", "#9ec5f4"]] : mapMode === "typo" ? TYPO.map(([, c], i) => [String(i), c]) : mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
   for (const [k, col] of groups) {
     if (mapMode === "plan") break;                                  /* The city: thumbnails, drawn below (polBadges) */
-    if (mapMode === "noise" && NOISEMAP.img) break;                 /* noise: the street noise map itself, no shop dots over it (user, 15 Dec) */
+    if (mapMode === "noise" && NOISEMAP.img) break;
+    if (mapMode === "prices") break;                                /* housing prices: the barri colours, no shop dots over them */                 /* noise: the street noise map itself, no shop dots over it (user, 15 Dec) */
     if (mapMode !== "wh" && LAY()[k] === false) continue;
     g.fillStyle = col.startsWith("--") ? css(col) : col;
     g.beginPath();
@@ -4816,9 +4829,11 @@ function drawKey() {
   const items = cityMode === "zone" ? [["Allowed", Z.YES], ["Local Plan Decides", Z.CHECK], ["Not Allowed", Z.NO], ["No Empty Shop", Z[""]]]   /* short, Title Case (Alvaro, 11 Dec) */
     : cityMode === "use" ? USES.map(([, l, c]) => [l, c]) : cityMode === "nomad" ? ANSKEY.map(([k, l]) => [l, NOMADC[k]])
     : cityMode === "height" ? [["1 floor", "#DED6C4"], ["8 floors", "#8B97A3"], ["15+ floors", "#345682"]]
+    : cityMode === "prices" ? RENTCL.map(c => [c[2], c[1]])
     : cityMode === "energy" ? ["g", "w", "b", "n"].map(k => [ELAB[k], suCss(k)]) : cityMode === "noise" ? NKEYS.map(k => [NLAB[k], suCss(k)])
     : cityMode === "green" ? [["A: park within 300 m", "#9ec5f4"], ["B: under 10 min walk", "#5598e7"], ["C: 10–15 min", "#256abf"], ["D: over 15 min", "#5a5955"]] : TYPO;
   $("#ckey").innerHTML = (cityMode === "noise" ? `<div class="hint2">Shops: noise against the street's target</div>` : "")
+    + (cityMode === "prices" ? `<div class="hint2">Neighbourhoods: average monthly rent${RENTMAP.yr ? " " + RENTMAP.yr : ""} (number = neighbourhoods)</div>` : "")
     + items.map(([l, c]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join("")
     + (cityMode === "typology" ? `<div class="hint2">zones outside the census shops are estimated from the base map</div>` : "");
 }
@@ -6231,6 +6246,8 @@ function tabSet(id, on, opt = {}) {                              // a right-hand
   }
   e.classList.toggle("open", on); if (on) { app.classList.add("rp-on"); $("#rp").hidden = false; TAB.last.r = id; if (isPhone()) closeLeft(); }
   if (id === "rpbldg") bldgPlace();
+  if (on && id === "rpprices" && cityMode !== "prices") {        // Housing prices opened: the map shows the rents too (user, 16 Dec)
+    const i = $('#cby input[name="cmode"][value="prices"]'); if (i) { i.checked = true; setColourBy("prices"); } }
   tabSync(); navShow(); if (on) requestAnimationFrame(() => dispatchEvent(new Event("resize")));
 }
 function closeLeft() { document.querySelectorAll(".lp .acc.open").forEach(a => { a.classList.remove("open"); const h = a.querySelector(".acc-h"); h.setAttribute("aria-expanded", false); $("#" + h.getAttribute("aria-controls")).hidden = true; }); }
@@ -6415,7 +6432,36 @@ const r5 = v => Math.round(v / 5) * 5;
 const cutTxt = s => s.c25 == null ? "" : r5(s.c25) === r5(s.c75) ? `${r5(s.c50)} %` : `${r5(s.c25)}–${r5(s.c75)} %`;
 const ELAB = { g: "cut under 60 %", w: "cut 60–70 %", b: "cut over 70 %", n: "no limit or no data" };
 const NLAB = { g: "meets the street's target", w: "0–5 dB over", o: "5–10 dB over", b: "10–20 dB over", x: "more than 20 dB over", n: "no data" };
-const energyLayers = {}, noiseLayers = {};
+const energyLayers = {}, noiseLayers = {}, priceLayers = {};
+/* Housing prices on the 2D map (user, 16 Dec): every barri coloured by its average monthly rent (data/prices.json: areas =
+   Alvaro's housing prices, barris = Open Data BCN outlines, prices.py barris); the area picked in Housing prices is outlined */
+const RENTCL = [[800, "#fff3c4", "under €800"], [950, "#fdd38a", "€800–950"], [1100, "#f9a65a", "€950–1,100"], [1300, "#e4683a", "€1,100–1,300"], [Infinity, "#a8322a", "over €1,300"]];
+const rentCls = v => RENTCL.findIndex(c => v < c[0]);
+const RENTMAP = { p: null, b: null, yr: null, areas: null };
+const loadRentMap = () => RENTMAP.p || (RENTMAP.p = fetch("data/prices.json").then(r => r.json()).then(j => {
+  const keys = Object.keys(j.barris || {}).filter(k => j.areas[k] && j.areas[k].rent);
+  const yr = String(Math.max(...keys.map(k => Math.max(...Object.keys(j.areas[k].rent).map(Number)))));
+  RENTMAP.yr = yr; RENTMAP.areas = j.areas;
+  RENTMAP.b = keys.map(k => { const a = j.areas[k], rent = a.rent[yr], path = new Path2D(); let cx = 0, cy = 0, aa = 0;
+    j.barris[k].forEach(r => { r.forEach(([x, y], i) => i ? path.lineTo(x - ORG[0], y - ORG[1]) : path.moveTo(x - ORG[0], y - ORG[1])); path.closePath();
+      for (let i = 0; i < r.length - 1; i++) { const [x0, y0] = r[i], [x1, y1] = r[i + 1], c = x0 * y1 - x1 * y0; aa += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c; } });
+    return { k, name: a.name.replace(/ - AEI .*$/, ""), parent: a.parent, rent, cls: rent == null ? -1 : rentCls(rent), path, c: aa ? [cx / (3 * aa), cy / (3 * aa)] : j.barris[k][0][0] }; });
+}).catch(e => { RENTMAP.p = null; console.error("prices map", e); }));
+function drawRent(g, W, H) {
+  const k = Math.max(W, H) / view.s, dpr = Math.min(2, window.devicePixelRatio || 1), pa = $("#parea") ? $("#parea").value : "";
+  const on = b => b.cls >= 0 && priceLayers[String(b.cls)] !== false, picked = b => pa && (pa === b.k || pa === b.parent);
+  g.save(); g.setTransform(k, 0, 0, -k, W / 2 + (ORG[0] - view.cx) * k, H / 2 - (ORG[1] - view.cy) * k);
+  RENTMAP.b.forEach(b => { if (!on(b)) return; g.globalAlpha = 0.62; g.fillStyle = RENTCL[b.cls][1]; g.fill(b.path, "evenodd"); });
+  g.globalAlpha = 1; g.lineJoin = "round"; g.strokeStyle = "#fff"; g.lineWidth = 1.6 * dpr / k; RENTMAP.b.forEach(b => g.stroke(b.path));
+  g.strokeStyle = "#111211"; g.lineWidth = 3.2 * dpr / k; RENTMAP.b.forEach(b => { if (picked(b)) g.stroke(b.path); });
+  g.restore();
+  g.save(); g.textAlign = "center"; g.fillStyle = "#111211";
+  RENTMAP.b.forEach(b => { if (!on(b)) return; const [px, py] = proj(b.c[0], b.c[1], W, H); if (px < 0 || py < 0 || px > W || py > H) return;
+    g.font = `700 ${11 * dpr}px Inter, sans-serif`; g.fillText("€" + Math.round(b.rent).toLocaleString("en-GB"), px, py);
+    if (view.s < 7000) { g.font = `${10 * dpr}px Inter, sans-serif`; g.fillText(b.name, px, py + 13 * dpr); } });
+  g.restore();
+}
+document.addEventListener("change", e => { if (e.target.id === "parea" && mapMode === "prices") drawMap(); });
 const NOISEMAP = { img: null, box: null, m: 4, cols: ["#b8e186", "#7fbc41", "#fee08b", "#fdae61", "#f46d43", "#d73027", "#8e0152"], p: null };
 /* zoomed in, the noise map is drawn from its lines (data/noise_map.json "tiles", build_site.py noise_tiles): sharp at any zoom, the same
    colours; the street beside each facade gets a pale wash of its colour, kept off the buildings (as in the picture) */
