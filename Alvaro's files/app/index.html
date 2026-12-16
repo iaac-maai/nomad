@@ -1592,6 +1592,9 @@ body.simple .rb[data-tab="city"] { display: none }
 .lawbtn { display: inline-grid; place-items: center; min-height: 36px; padding: 0 14px; border-radius: 8px; background: var(--neon); color: #111211; text-decoration: none; font: 700 13px var(--body) }
 /* the law book button looks like the selected '2D map' pill and stays readable when hovered, pressed or focused (user, 16 Dec) */
 #lawbox .lawbtn, #lawbox .lawbtn:hover, #lawbox .lawbtn:active, #lawbox .lawbtn:focus, #lawbox .lawbtn:visited { background: var(--neon) !important; background-image: none !important; color: #111211 !important; border: 0 !important; box-shadow: none !important; border-radius: 8px !important; font: 600 12px var(--mono) !important; letter-spacing: .06em !important; text-transform: uppercase; min-height: 34px; padding: 0 14px !important }
+#rp:has(#rplaw.open) .rp-h, #rp:has(#rplaw.open) .rp-sel { display: none !important }   /* the book takes the whole right column */
+#rplaw { padding: 12px } #rplaw .fb { min-height: 0 } #rplaw .fb .bk-spread.one { width: min(100%, calc((100vh - 170px) * .707)) }
+#lawbox-b .bk-side { position: static; max-height: none; overflow: visible; border: 0 !important; padding: 0; background: none; box-shadow: none }
 #lawbox .lawbtn:active { transform: scale(.97) } #lawbox .lawbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
 .rsz-l { left: calc(var(--rail) + var(--lpw) - 5px); display: none } .rsz-r { right: calc(var(--rail) + var(--rpw) - 5px) } .rsz { z-index: 11 }
 .app.lp-on .rsz-l { display: block } .app.lp-peek .rsz-l, .app.rp-peek .rsz-r { display: none }
@@ -1884,8 +1887,6 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <section class="acc" id="lawbox" data-view="app">
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="lawbox-b"><span class="at"><b>Laws</b></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="lawbox-b" hidden>
-        <p class="lede">Every law NOMAD uses, in one book, with the exact sentence behind each rule.</p>
-        <a class="go lawbtn" href="#rules">Open the law book</a>
       </div>
     </section>
 
@@ -1952,6 +1953,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <div class="rp-b"><section class="rp-sec rp-sel" id="rpsel"><h3 class="rp-t">Selected layout <small>room mix and key figures</small></h3><aside class="ws-left" id="dkey" aria-label="The selected layout: room mix and key figures"></aside></section>
       <section class="rp-sec rp-sel" id="rpopts"><h3 class="rp-t">Layout options <small>pick one to see it</small></h3><div class="hv-opts" id="dopts" role="group" aria-label="Pick a layout"></div><h4 class="rp-sub">Other plans <small>pick one to see it in 3D</small></h4><div id="dgal" class="gal"></div></section>
       <section class="rp-sec rp-sel" id="rpcmp"><h3 class="rp-t">Compare the options <small>side by side</small></h3><div id="dcmp"></div></section>
+      <section class="rp-sec tab" id="rplaw" aria-label="The law book"></section>
       <section class="rp-sec tab" id="rpbldg"><h3 class="rp-t">The building</h3><div id="bldgcol"><p class="cs-empty">Type an address in Your shop, or click a building on the map.</p></div></section>
       <section class="rp-sec tab" id="rplay"><h3 class="rp-t"><span class="rp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 11h9M13 4v16M13 15h7"/></svg></span>Your layouts <small>click one to see it</small></h3>
       <div id="dsimple" class="simpleans" aria-live="polite"></div>
@@ -4556,7 +4558,7 @@ function drawPolicy(keep) {
       <div><b class="num">${fmt(pick.length)}</b><span>${bldOnly ? "Buildings" : "Places"}</span>${Object.entries(byK).map(([k, n]) => `<span class="pk"><i>${KS[k]}</i><em>${fmt(n)}</em></span>`).join("")}</div>
       <div><b class="num">${fmt(total)}</b><span>Possibility${estAll ? ` (≈ ${fmt(estAll)} Estimated)` : ""}</span>
         <span class="pk ${sum < need ? "short" : "ok"}"><i>Needed</i><em>${fmt(Math.min(sum, need))} / ${fmt(need)}</em></span>${sum < need ? `<span class="pk short"><i>Short</i><em>${fmt(need - sum)}</em></span>` : ""}<span class="pk"><i></i><em><button type="button" class="pmore2">See More ▾</button></em></span></div></div>
-    <h4 class="pdh"><span>Homes By District <small>Tick To Use · Click For Places</small></span>${polPin.size + polOut.size ? `<button type="button" class="preset" title="Back to NOMAD\'s own choice">Reset</button>` : ""}<button type="button" class="pdt" aria-expanded="${!polFold}" aria-label="${polFold ? "Show" : "Hide"} the districts">${polFold ? "▾" : "▴"}</button></h4>
+    <h4 class="pdh"><span>Homes By District</span>${polPin.size + polOut.size ? `<button type="button" class="preset" title="Back to NOMAD\'s own choice">Reset</button>` : ""}<button type="button" class="pdt" aria-expanded="${!polFold}" aria-label="${polFold ? "Show" : "Hide"} the districts">${polFold ? "▾" : "▴"}</button></h4>
     <ul class="pdist"${polFold ? " hidden" : ""}>${Object.entries(DN).sort((a, b) => b[1].homes - a[1].homes).map(([d, v]) => `<li class="${polOffD.has(d) ? "off" : ""}"><input type="checkbox" class="pdc" data-d="${esc(d)}" ${polOffD.has(d) ? "" : "checked"} aria-label="Use ${esc(d)}" title="Use ${esc(d)}"><button type="button" class="pd" data-d="${esc(d)}" aria-expanded="false">
       <span class="pdn">${esc(d)}</span><span class="pdv"><b>${fmt(v.homes)}</b> Homes</span><span class="pdv">${fmt(v.n)} Places</span><span class="pdv">${pickedD[d] ? `<em>${fmt(pickedD[d])} Chosen</em>` : "&nbsp;"}</span>
       <span class="pdb"><i style="width:${(100 * v.homes / maxH).toFixed(1)}%"></i><i class="pk" style="width:${(100 * (pickedD[d] || 0) / maxH).toFixed(1)}%"></i></span></button><div class="pdl" hidden></div></li>`).join("")}</ul>`;
@@ -5183,6 +5185,7 @@ function ruleTab(k) { setView("app"); }          // the rulebook lives in the ap
 /* App | Research: one page, two views. A link to a section of the other view switches to it */
 function setView(v) { facNote(false);                         // App | Research | Future (Alvaro, 10 Dec): Future is the Research page showing only 'Working on'
   document.body.dataset.view = v === "future" ? "research" : v; document.body.classList.toggle("fut", v === "future");
+  if (v !== "app" && typeof lawDock === "function") { lawDock(false); const lb = $("#lawbox"); if (lb && lb.classList.contains("open")) { lb.classList.remove("open"); const b = $("#lawbox-b"); if (b) b.hidden = true; } }   // Research shows the whole book again
   document.querySelectorAll(".vt").forEach(b => b.setAttribute("aria-selected", b.dataset.v === v));
 }
 function initViews() {
@@ -5279,7 +5282,7 @@ function lawOn(reveal) {                                        // the law open 
   const it = reveal && $("#bkmarks .bk-item.on"), side = $(".bk-side");
   if (it) side.scrollTop += it.getBoundingClientRect().top - side.getBoundingClientRect().top - 12;
 }
-function bkOne() { return window.matchMedia("(max-width: 860px)").matches; }
+function bkOne() { return true; }                               // one page at a time that flips (user, 16 Dec): no two-page spread
 /* ---------- Plan library in Research (14 Dec 2026): Bhavini's process (8 steps, each drawn from one real flat) and the library of
    real street flats that pass the law, from data/plan_library.json (nomad/tools/export_libraries.py). A card opens the plan as a pop-up. ---------- */
 (() => {
@@ -5508,7 +5511,7 @@ function bookBar() {                                            // the bar under
   foot.style.left = (off + 60) + "px"; foot.style.right = (off + tw + 68) + "px";
   foot.classList.toggle("tight", room < 260);                      // narrow screens: only the page number, no document name
   const side = $(".bk-side");                                      // the law column and the book end on the same line
-  if (side && fbx.offsetHeight) side.style.maxHeight = (getComputedStyle($(".bk")).gridTemplateColumns.split(" ").length > 1) ? fbx.offsetHeight + "px" : "";
+  if (side && fbx.offsetHeight && side.closest(".bk")) side.style.maxHeight = (getComputedStyle($(".bk")).gridTemplateColumns.split(" ").length > 1) ? fbx.offsetHeight + "px" : "";
   if (!bookBar.ro && window.ResizeObserver) (bookBar.ro = new ResizeObserver(() => bookBar())).observe(fbx);   // drawn while hidden (App -> Open the law book): measure again once it shows
 }
 function bookMag(on, e) {                                        // magnifier: a click zooms in where you clicked, a second click goes back
@@ -5563,7 +5566,11 @@ async function bookRender(n, slot) {
     if (a && a.page === n && !(a.rects && a.rects.length)) { const d = document.createElement("div"); d.className = "bk-hl"; Object.assign(d.style, { inset: "0", background: "none", outlineWidth: "5px" }); box.appendChild(d); }   // a scanned page: frame the whole page
     if (BK.at !== n && !bookSpread(BK.at).includes(n)) return;  // the reader moved on while this page was loading
     slot.innerHTML = ""; slot.appendChild(box);
-  } catch (e) { slot.innerHTML = `<span class="wait">page ${n} did not load</span>`; console.error(e); }
+  } catch (e) {                                                   // a failed download is forgotten, so "Try again" fetches it fresh
+    const part = bookPart(n); if (part) { delete BK.pdfs[part.file]; delete BK.bytes[part.file]; }
+    slot.innerHTML = `<span class="wait">page ${n} did not load · <button type="button" class="chip bk-retry">Try again</button></span>`;
+    const b = slot.querySelector(".bk-retry"); if (b) b.addEventListener("click", ev => { ev.stopPropagation(); bookRender(n, slot); });
+    console.error(e); }
 }
 async function bookShow() {
   if (!BK.idx || !window.pdfjsLib) return;
@@ -5585,6 +5592,7 @@ async function bookShow() {
 }
 function bookGo(n, scroll) {
   BK.at = Math.max(1, Math.min(BK.idx.pages, n || 1));
+  if (scroll && $("#lawbox-b .bk-side")) { BK.at = Math.max(1, Math.min(BK.idx.pages, n || 1)); BK.shown = true; bookShow(); return; }   // Laws open: the book is in the right column
   if (scroll) { const was = document.body.dataset.view; setView("research"); setTimeout(() => $("#rules").scrollIntoView({ block: "start", behavior: was === "research" ? "smooth" : "instant" }), 60); }
   BK.shown = true; bookShow();
 }
@@ -6232,7 +6240,28 @@ function navBack(side) {
   const id = NAV[side].pop(); if (!id) return;
   if (side === "l") openStep(id, { back: true });   // (unused: the left arrow goes up LEFT_ORDER) else { tabSet(id, true, { back: true }); tabGo(id); }
 }
+/* Laws (user, 16 Dec): opening Laws puts the list of laws NOMAD checks in the Laws panel and the book, one page, in the right
+   column; closing Laws puts both back in Research > The laws. The right column's earlier box comes back. */
+const LAWD = { prev: null };
+function lawDock(on) {
+  const side = $(".bk-side"), fb = $("#fb"), lb = $("#lawbox-b"), rl = $("#rplaw"), app = $("#app"), rp = $("#rp");
+  if (!side || !fb || !lb || !rl || !app || !rp) return;
+  const docked = side.parentElement === lb;
+  if (on) {
+    if (!docked) { LAWD.prev = app.classList.contains("rp-on") ? ($("#rp .rp-sec.tab.open") || {}).id || null : null; lb.appendChild(side); rl.appendChild(fb); }
+    document.querySelectorAll("#rp .rp-sec.tab.open").forEach(x => { if (x !== rl) x.classList.remove("open"); });
+    rl.classList.add("open"); app.classList.add("rp-on"); rp.hidden = false; side.style.maxHeight = "";
+    if (typeof BK !== "undefined") { BK.shown = true; requestAnimationFrame(() => bookShow()); }
+  } else if (docked) {
+    const bk = $("#rules .bk"); bk.appendChild(side); bk.appendChild(fb); side.style.maxHeight = "";
+    rl.classList.remove("open");
+    if (LAWD.prev && $("#" + LAWD.prev)) $("#" + LAWD.prev).classList.add("open");
+    LAWD.prev = null;
+    if (typeof BK !== "undefined" && BK.shown) requestAnimationFrame(() => bookShow());
+  }
+}
 function setAcc(a, open) {
+  if (a.id === "lawbox") lawDock(open);
   if (open) { const k = a.id === "design" ? "check" : a.id; if (LEFT_ORDER.includes(k)) { TAB.leftCur = k; TAB.side = "l"; } }   // the step just opened
   a.classList.remove("mini");
   a.classList.toggle("open", open);
