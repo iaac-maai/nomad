@@ -1591,7 +1591,7 @@ body.simple .rb[data-tab="city"] { display: none }
 .navback:hover, .navback:focus-visible { background: var(--neon); color: #111 }
 .navback[hidden] { display: none }
 .app.lp-peek .lp > :not(.peeking), .app.rp-peek .rp .rp-sec:not(.peeking) { display: none !important }
-.app .lp .acc { margin: 0 0 10px } .acc.open, .acc.peeking { border-color: var(--c, var(--neon)) }
+.app .lp .acc { margin: 0 0 10px } .app .lp .acc.open:last-of-type, .app .lp .acc.open { margin-bottom: 0 } .acc.open, .acc.peeking { border-color: var(--c, var(--neon)) }
 .acc-h, .app .acc-link .acc-h { grid-template-columns: minmax(0, 1fr) 26px; padding: 12px 12px 12px 14px }
 .acc-h .at b, .rp-sec > .rp-t, .rpw-a { font: 700 16px/1.25 var(--display) !important }
 .acc.open:not(#drawings) .acc-h .pm { transform: rotate(45deg) } .acc.open:not(#drawings) .acc-h .pm::after { transform: translate(-50%, -50%) rotate(90deg) }
@@ -6322,6 +6322,22 @@ function tabOn(id) {
   if (tabSide(id) === "l") return stageNow() !== "homes" || id === "design";
   return app.classList.contains("rp-on") && !(ONMAP.includes(id) && stageNow() === "homes");
 }
+/* The open left panel fits the column on any screen (user, 16 Dec: for the class presentation): its box reaches the bottom;
+   if it is a little taller than the screen it is scaled down evenly (never below 80 %, never stretched); a long list still scrolls. */
+function lpFit() {
+  const lp = $("#lp"); if (!lp) return;
+  const a = lp.querySelector(".acc.open");
+  lp.querySelectorAll(".acc").forEach(x => { if (x !== a) { x.style.zoom = ""; x.style.minHeight = ""; } });
+  if (!a || matchMedia("(max-width: 900px)").matches) { if (a) { a.style.zoom = ""; a.style.minHeight = ""; } return; }
+  a.style.zoom = ""; a.style.minHeight = "";
+  const cs = getComputedStyle(lp), avail = lp.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (avail <= 0) return;
+  const nat = a.offsetHeight, z = nat > avail && avail / nat >= 0.8 ? avail / nat : 1;
+  if (z < 1) a.style.zoom = z.toFixed(4);
+  a.style.minHeight = Math.floor(avail / z) + "px";
+}
+addEventListener("resize", () => { clearTimeout(lpFit.t); lpFit.t = setTimeout(lpFit, 120); });
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#lp")) setTimeout(lpFit, 60); });   // a part opened or closed inside the panel
 function tabSync() {                                             // the panels and the circles follow the open tabs
   const app = $("#app"); if (!app) return;
   const L = ["check", "design", "saved", "policy", "lawbox", "livab"].some(tabOn);
@@ -6335,7 +6351,7 @@ function tabSync() {                                             // the panels a
   document.querySelectorAll(".rb").forEach(b => b.setAttribute("aria-expanded", tabOn(b.dataset.tab) || (b.dataset.tab === "rplay" && homesOpts)));
   const sig = app.className.replace(/\S*peek/g, "").trim();
   if (sig !== TAB.sig) { TAB.sig = sig; requestAnimationFrame(() => dispatchEvent(new Event("resize"))); }   // the map and the 3D take the new width
-  panelMap(); navShow();                                         // the map and the back / forward arrows follow too
+  panelMap(); navShow(); requestAnimationFrame(lpFit);           // the map and the back / forward arrows follow too; the open panel fits the column
 }
 /* The map follows the open panel (user, 16 Dec): Livability's sub-tabs Housing, Noise, Green spaces and Sustainability each
    colour the map while on screen; when it closes (or another opens) the map goes back to what it showed before. */
