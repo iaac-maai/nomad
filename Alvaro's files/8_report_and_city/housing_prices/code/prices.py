@@ -5,6 +5,7 @@ Run from the repo root:
   python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" data    # -> output/v3.json (the page's data) and output/lookup.json
   python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" site    # output/site/: the page + its data, to publish
   python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" app [dir] # the NOMAD app's data: app/data/prices.json
+  python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" barris [dir] # + the 73 barri outlines in prices.json (the map's Housing prices)
   python "Alvaro's files/8_report_and_city/housing_prices/code/prices.py" v1      # version 1's data (output/prices_v1.json), kept for the record
 Inputs (input/, local only): gencat_xlsx/, sale_pdf/, data_raw/ (Generalitat, Ajuntament, INE, AEAT downloads), ohb_raw/
 (saved pages). Addresses: Alvaro's files/0_shared_input/addresses/. Premises: Bhavini's files/app/data/premises.json."""
@@ -434,11 +435,33 @@ def app(target=None):
     (dst / "districts.json").write_text(json.dumps({"source": "Ajuntament de Barcelona, Open Data BCN: unitats administratives (districts), CC BY 4.0",
                                                     "districts": dist}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("app ->", dst / "districts.json", (dst / "districts.json").stat().st_size // 1024, "KB")
+    barris(dst)
+
+
+BARRIS_URL = ("https://opendata-ajuntament.barcelona.cat/data/dataset/808daafa-d9ce-48c0-925a-fa5afdb1ed41/"
+              "resource/b21fa550-56ea-4f4c-9adc-b8009381896e/download")   # Open Data BCN, unitats administratives: barris, CC BY 4.0
+def barris(target=None):
+    """The 73 barris' outlines into prices.json ("barris": {"b<code>": rings}), for the map's Housing prices colours
+    (each barri by its rent). Vertices kept where they move the line by 4 m or more. Run after app, or alone."""
+    import urllib.request
+    from shapely import wkt
+    dst = Path(target) if target else MYAPP
+    raw = MINE / "0_shared_input" / "barris" / "BarcelonaCiutat_Barris.csv"
+    if not raw.exists():
+        raw.parent.mkdir(parents=True, exist_ok=True); urllib.request.urlretrieve(BARRIS_URL, raw)
+    csv.field_size_limit(10 ** 9); out = {}
+    for r in csv.DictReader(open(raw, encoding="utf-8-sig")):
+        g = wkt.loads(r["geometria_etrs89"]).simplify(4)
+        out["b" + str(int(r["codi_barri"]))] = [[[round(x), round(y)] for x, y in q.exterior.coords] for q in getattr(g, "geoms", [g])]
+    f = dst / "prices.json"; j = json.loads(f.read_text(encoding="utf-8"))
+    j["barris"] = out; j["barris_src"] = "Ajuntament de Barcelona, Open Data BCN: unitats administratives (barris), CC BY 4.0"
+    f.write_text(json.dumps(j, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("app ->", f, len(out), "barri outlines,", f.stat().st_size // 1024, "KB")
 
 
 if __name__ == "__main__":
     OUTD.mkdir(exist_ok=True)
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd not in ("sales", "data", "site", "v1", "app"): sys.exit(__doc__)
-    if cmd == "app": app(sys.argv[2] if len(sys.argv) > 2 else None)
+    if cmd not in ("sales", "data", "site", "v1", "app", "barris"): sys.exit(__doc__)
+    if cmd in ("app", "barris"): {"app": app, "barris": barris}[cmd](sys.argv[2] if len(sys.argv) > 2 else None)
     else: {"sales": sales, "data": data, "site": site, "v1": v1}[cmd]()
