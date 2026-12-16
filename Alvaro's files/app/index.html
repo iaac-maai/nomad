@@ -3409,7 +3409,8 @@ function drawMap() {
   const r0 = Math.max(1.4, Math.min(W, H) / 520) * Math.min(3, Math.pow((view.s0 || view.s) / view.s, 0.4));
   if (mapMode === "noise" && NOISEMAP.img) {                    // the Strategic Noise Map 2017 under the shops (Alvaro, 9 Dec): facades by night level
     const [bx0, by0, bx1, by1] = NOISEMAP.box, [qx, qy] = proj(bx0, by1, W, H), [rx, ry] = proj(bx1, by0, W, H);
-    g.save(); g.globalAlpha = 0.85; g.imageSmoothingEnabled = (rx - qx) < NOISEMAP.img.width; g.drawImage(NOISEMAP.img, qx, qy, rx - qx, ry - qy); g.restore();
+    const near = Math.max(W, H) / view.s * NOISEMAP.m > 1.5;          // a picture pixel (4 m) bigger than 1.5 screen pixels: draw the lines
+    if (!near || !noiseLines(g, W, H)) { g.save(); g.globalAlpha = 0.85; g.imageSmoothingEnabled = (rx - qx) < NOISEMAP.img.width; g.drawImage(NOISEMAP.img, qx, qy, rx - qx, ry - qy); g.restore(); }
   }
   const groups = mapMode === "noise" ? [...NKEYS].reverse().map(k => [k, SUCOL[k]]) : mapMode === "energy" ? [["n", "#3a3b39"], ["b", "--m-no"], ["w", "--m-check"], ["g", "--m-yes"]] : mapMode === "green" ? [["?", "#3a3b39"], ["D", "#5a5955"], ["C", "#256abf"], ["B", "#5598e7"], ["A", "#9ec5f4"]] : mapMode === "typo" ? TYPO.map(([, c], i) => [String(i), c]) : mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
   for (const [k, col] of groups) {
@@ -6415,9 +6416,51 @@ const cutTxt = s => s.c25 == null ? "" : r5(s.c25) === r5(s.c75) ? `${r5(s.c50)}
 const ELAB = { g: "cut under 60 %", w: "cut 60–70 %", b: "cut over 70 %", n: "no limit or no data" };
 const NLAB = { g: "meets the street's target", w: "0–5 dB over", o: "5–10 dB over", b: "10–20 dB over", x: "more than 20 dB over", n: "no data" };
 const energyLayers = {}, noiseLayers = {};
-const NOISEMAP = { img: null, box: null, cols: ["#b8e186", "#7fbc41", "#fee08b", "#fdae61", "#f46d43", "#d73027", "#8e0152"], p: null };
+const NOISEMAP = { img: null, box: null, m: 4, cols: ["#b8e186", "#7fbc41", "#fee08b", "#fdae61", "#f46d43", "#d73027", "#8e0152"], p: null };
+/* zoomed in, the noise map is drawn from its lines (data/noise/, build_site.py noise_tiles): sharp at any zoom, the same
+   colours; the street beside each facade gets a pale wash of its colour, kept off the buildings (as in the picture) */
+const NOISEV = { blk: {}, t: {}, cv: null };
+function noiseTile(k) {
+  if (NOISEV.t[k] !== undefined) return NOISEV.t[k];
+  const [tx, ty] = k.split("_").map(Number), bk = `${Math.floor(tx / 4) * 4}_${Math.floor(ty / 4) * 4}`;
+  NOISEV.t[k] = null;
+  NOISEV.blk[bk] = NOISEV.blk[bk] || fetch(`data/noise/n_${bk}.json`).then(x => x.ok ? x.json() : null).catch(() => null);
+  NOISEV.blk[bk].then(f => {
+    const t = f && f.tiles[k];
+    if (!t) { NOISEV.t[k] = false; return; }
+    const n = Uint8Array.from(atob(t.n), c => c.charCodeAt(0)), raw = Uint8Array.from(atob(t.xy), c => c.charCodeAt(0)), xy = new Int16Array(raw.buffer);
+    const bands = Array.from({ length: 7 }, () => new Path2D()), ox = t.x0 - ORG[0], oy = t.y0 - ORG[1]; let q = 0;
+    for (let i = 0; i < n.length; i++) { const p = bands[+t.b[i]];
+      for (let j = 0; j < n[i]; j++, q += 2) j ? p.lineTo(ox + xy[q] / 10, oy + xy[q + 1] / 10) : p.moveTo(ox + xy[q] / 10, oy + xy[q + 1] / 10); }
+    NOISEV.t[k] = bands; drawMap();
+  });
+  return null;
+}
+function noiseLines(g, W, H) {                                   // false while the tiles in view are still loading (the picture is drawn instead)
+  const [x0, y0, x1, y1] = viewBox2d(W, H), tiles = [];
+  let wait = false;
+  for (let tx = Math.floor(x0 / 1000) - 1; tx <= Math.floor(x1 / 1000) + 1; tx++) for (let ty = Math.floor(y0 / 1000) - 1; ty <= Math.floor(y1 / 1000) + 1; ty++) {
+    const t = noiseTile(`${tx}_${ty}`); if (t) tiles.push(t); else if (t === null) wait = true; }
+  if (wait) return false;
+  const k = Math.max(W, H) / view.s, dpr = Math.min(2, window.devicePixelRatio || 1), cols = NOISEMAP.cols;
+  const T = [k, 0, 0, -k, W / 2 + (ORG[0] - view.cx) * k, H / 2 - (ORG[1] - view.cy) * k];
+  const cv = NOISEV.cv = NOISEV.cv || document.createElement("canvas"); if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
+  const c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.setTransform(...T);
+  c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = 28;                    // the street wash: 14 m each side of the facade
+  for (let b = 0; b < 7; b++) { c.strokeStyle = cols[b]; tiles.forEach(t => c.stroke(t[b])); }
+  c.globalCompositeOperation = "destination-out"; c.fillStyle = "#000";            // never over a building or a block
+  if (view.s < BLD_S) for (let tx = Math.floor(x0 / 1000); tx <= Math.floor(x1 / 1000); tx++) for (let ty = Math.floor(y0 / 1000); ty <= Math.floor(y1 / 1000); ty++) {
+    const t = tile2d(`${tx}_${ty}`); if (t) c.fill(tileMass(t).all, "nonzero"); }
+  else if (PATHS.blocks) c.fill(PATHS.blocks, "evenodd");
+  c.globalCompositeOperation = "source-over";
+  g.save(); g.globalAlpha = 0.42; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cv, 0, 0); g.restore();
+  g.save(); g.setTransform(...T); g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = Math.max(2.5, 2.2 * dpr / k); g.globalAlpha = 0.95;
+  for (let b = 0; b < 7; b++) { g.strokeStyle = cols[b]; tiles.forEach(t => g.stroke(t[b])); }
+  g.restore();
+  return true;
+}
 const loadNoiseMap = () => NOISEMAP.p || (NOISEMAP.p = fetch("data/noise_map.json").then(r => r.json()).then(j => new Promise((ok, no) => {
-  NOISEMAP.box = j.box; NOISEMAP.cols = j.colours; const im = new Image(); im.onload = () => { NOISEMAP.img = im; ok(); }; im.onerror = no; im.src = BASE + "data/noise_map.png"; }))
+  NOISEMAP.box = j.box; NOISEMAP.cols = j.colours; NOISEMAP.m = j.m_per_px || 4; const im = new Image(); im.onload = () => { NOISEMAP.img = im; ok(); }; im.onerror = no; im.src = BASE + "data/noise_map.png"; }))
   .catch(e => { NOISEMAP.p = null; console.error("noise map", e); }));
 
 /* the check chips (Bars's idea, 9 Dec): one pill per check at the top of Your shop; a click opens its circle on the right */
