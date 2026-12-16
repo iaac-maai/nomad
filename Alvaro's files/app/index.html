@@ -170,6 +170,18 @@ h3 { font-size: 18px; line-height: 1.2 }
 #livab-b { padding-top: 0 }
 /* one step up the left column: a small arrow beside the close button (user, 16 Dec) */
 #lpback, #rpback { display: none !important }   /* the arrows at the foot of the left column do this now */
+.mapsw { position: absolute; z-index: 7; right: 14px; bottom: 44px; display: flex; flex-direction: column; gap: 2px; width: 56px; box-sizing: border-box; padding: 3px;
+  border: 1px solid rgba(255,255,255,.16); border-radius: 8px; background: rgba(18,19,18,.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px) }
+.app[data-stage="homes"] .mapsw, .app[data-stage="book"] .mapsw { display: none }
+.msw { all: unset; box-sizing: border-box; display: grid; place-items: center; border-radius: 5px; color: rgba(255,255,255,.5); cursor: pointer; transition: background-color 140ms ease, color 140ms ease }
+.msw-st { height: 26px; font: 600 11px var(--mono); letter-spacing: .06em }
+.msw-cv { gap: 2px; padding: 5px 0 4px; font: 600 9px var(--mono); letter-spacing: .04em; text-transform: uppercase }
+.msw-cv svg { width: 26px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round }
+.msw[aria-selected="true"], .msw[aria-pressed="true"] { color: #fff; background: rgba(255,255,255,.14) }
+.msw:hover { color: #fff } .msw:focus-visible { outline: 2px solid var(--neon); outline-offset: 1px }
+.msw-line { height: 1px; margin: 2px 4px; background: rgba(255,255,255,.16) }
+body.simple .mapsw [data-st="map3d"], body.simple .mapsw .msw-cv, body.simple .mapsw .msw-line { display: none }
+.stg-ctl { display: none !important }   /* 2D / 3D and the views are on the map now; Your homes opens from Your layouts */
 .railnav { align-self: center; width: 56px; box-sizing: border-box; margin: auto 0 2px; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--sheet) }   /* same box as the Livability tabs, as wide as a circle (user, 16 Dec) */
 .rnav { all: unset; box-sizing: border-box; flex: 1; display: grid; place-items: center; height: 26px; border-radius: 5px; color: var(--ink); cursor: pointer; transition: background-color 140ms ease }
 .rnav svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
@@ -1093,7 +1105,7 @@ body.simple .st-tabs [data-st="map3d"], body.simple .fl-r #to3d { display: none 
 .lp #pout .pmore2 { all: unset; cursor: pointer; font: 700 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--neon); text-decoration: underline; white-space: nowrap }
 .lp #pout .pdh .preset { margin-left: auto; margin-right: 8px }
 /* The city: map colours and sun in the same compact style as Use (Alvaro, 11 Dec): small heading, two columns, no boxes */
-#policy .cby { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; column-gap: 16px !important; row-gap: 4px !important } #policy .cby label:not(.whtick) { gap: 6px; font-size: 12.5px; white-space: nowrap }
+#policy .cby { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; column-gap: 12px !important; row-gap: 6px !important } #policy .cby label:not(.whtick) { gap: 6px; font-size: 12.5px; white-space: nowrap }
 #policy .cby, #policy .citypanel fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 22px 0 0; padding: 0; border: 0; border-radius: 0 }
 #policy .cby legend, #policy .citypanel legend { padding: 0; margin: 0 0 10px; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
 #policy .cby label { padding: 0; font-size: 13px; min-width: 0 } #policy .cby .dtag { margin-left: 2px } #policy .cby .cgap { margin-top: 0 }
@@ -1115,7 +1127,7 @@ label:has(> input[type=radio]) { text-transform: capitalize }
 #policy .pq { grid-template-columns: minmax(0, 1fr) }
 @container (max-width: 345px) {
   #policy .pq .pq-row, #policy .pq .pq-grid { grid-template-columns: max-content minmax(0, 1fr); gap: 8px 10px } #policy .pq label { gap: 6px; font-size: 12px }
-  #policy .cby { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; column-gap: 12px !important } #policy .cby label:not(.whtick) { gap: 4px; font-size: 12px } #policy .cby .cbh { font-size: 9px; letter-spacing: .02em }
+  #policy .cby { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; column-gap: 8px !important } #policy .cby label:not(.whtick) { gap: 4px; font-size: 12px } #policy .cby .cbh { font-size: 9px; letter-spacing: .02em }
 }
 #policy .psrc { display: inline-block; margin: 10px 0 0; font-size: 12px; color: var(--ink) }
 /* Your shop holds Your homes (Alvaro, 11 Dec): one tab, the homes part as a sub-block with a small heading and a fold, no box of its own */
@@ -1807,12 +1819,11 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
         </div>
         <div id="pout" aria-live="polite"><p class="hint2">Loading NOMAD's city results…</p></div>
         <fieldset class="cby" id="cby"><legend>Buildings coloured by</legend>
-          <span class="cbh">Planning</span><span class="cbh">Buildings <span class="dtag">3D</span></span>
           <label><input type="radio" name="cmode" value="nomad">NOMAD</label>
-          <label class="only3d"><input type="radio" name="cmode" value="use">Catastro</label>
           <label><input type="radio" name="cmode" value="zone" checked>Zoning</label>
-          <label class="only3d"><input type="radio" name="cmode" value="height">Height</label>
           <label><input type="radio" name="cmode" value="typology">PGM</label>
+          <label class="only3d"><input type="radio" name="cmode" value="use" title="Shown in the 3D city">Catastro</label>
+          <label class="only3d"><input type="radio" name="cmode" value="height" title="Shown in the 3D city">Height</label>
           <span class="cby-env" hidden><input type="radio" name="cmode" value="green"><input type="radio" name="cmode" value="energy"><input type="radio" name="cmode" value="noise"><input type="radio" name="cmode" value="prices"></span>   <!-- shown in Livability, which sets them (user, 16 Dec: not twice) -->
           <div class="ckey" id="ckey"></div>
           <label class="whtick"><input type="checkbox" id="whtick">Empty Warehouses And Offices (2D)</label>
@@ -1911,6 +1922,13 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
   </aside>
 
   <div class="stg" id="stage">
+    <div class="mapsw" id="mapsw" role="group" aria-label="Map view">   <!-- user, 16 Dec: views + 2D / 3D on the map, like the back / forward box -->
+      <button type="button" class="msw msw-cv" data-cv="top" aria-pressed="false" title="Top view (3D)"><svg viewBox="0 0 28 22" aria-hidden="true"><rect x="3" y="3" width="22" height="16" rx="1"/><path d="M3 11h22M12 3v16M19 11v8"/></svg><span>Top</span></button>
+      <button type="button" class="msw msw-cv" data-cv="tilt" aria-pressed="false" title="Perspective (3D)"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M4 15l10 5 10-5-10-5z"/><path d="M4 15V8l10-5 10 5v7M14 10v10M4 8l10 5 10-5"/></svg><span>Persp.</span></button>
+      <i class="msw-line" aria-hidden="true"></i>
+      <button type="button" class="msw msw-st" data-st="map2d" aria-selected="true">2D</button>
+      <button type="button" class="msw msw-st" data-st="map3d" aria-selected="false">3D</button>
+    </div>
 
     <div class="sv sv-map2d mapbox" id="mapbox">
       <canvas id="map" width="900" height="900" aria-label="Map of Barcelona with every empty ground-floor premises coloured by zoning answer. Click a dot to check it."></canvas>
@@ -4736,6 +4754,11 @@ function answerIndex() {
 }
 
 /* the sun over Barcelona (NOAA solar position): azimuth from north, elevation, for a local date and hour */
+function sunPeak(dateStr) {                                     // the sunniest moment of the day: the sun at its highest (user, 16 Dec)
+  let best = 12, el = -99; for (let h = 6; h <= 18; h += 1 / 12) { const e = sunAt(dateStr, h).el; if (e > el) { el = e; best = h; } }
+  return (Math.round(best * 12) / 12).toFixed(4);
+}
+let sunTimeUser = false;                                        // the time slider was moved by hand: keep it
 function sunAt(dateStr, hour) {
   const [Y, M, Dd] = dateStr.split("-").map(Number);
   const lastSun = m => { const d = new Date(Date.UTC(Y, m, 0)); return d.getUTCDate() - d.getUTCDay(); };
@@ -4843,7 +4866,7 @@ function buildPanel() {
   if ($("#citylayers")) { $("#citylayers").innerHTML = layHtml; $("#citylayers").addEventListener("change", e => { const l = e.target.dataset.l; if (l) { city.show[l] = e.target.checked; applyLayers(); } }); }
   $("#citypanel").innerHTML = `
     <fieldset><legend>Sun and shadows</legend>
-      <div class="sunrow"><label><span>Date</span><input type="date" id="sdate" value="${iso}"></label><label class="stl"><span>Time <b id="stime-v"></b></span><input type="range" id="stime" min="0" max="23.9167" step="0.08333" value="${(today.getHours() + today.getMinutes() / 60).toFixed(4)}"></label></div>
+      <div class="sunrow"><label><span>Date</span><input type="date" id="sdate" value="${iso}"></label><label class="stl"><span>Time <b id="stime-v"></b></span><input type="range" id="stime" min="0" max="23.9167" step="0.08333" value="${sunPeak(iso)}"></label></div>
       <div class="hint2" id="sinfo"></div></fieldset>`;
   $("#citypanel").addEventListener("change", e => {
     const l = e.target.dataset.l;
@@ -4851,11 +4874,13 @@ function buildPanel() {
     if (e.target.id === "sshadow") { city.sun.castShadow = e.target.checked; }
     if (e.target.id === "sdate") setSun();
   });
-  $("#citypanel").addEventListener("input", e => { if (e.target.id === "stime" || e.target.id === "sdate") { sunUser = true; setSun(); } });
+  $("#citypanel").addEventListener("input", e => { if (e.target.id === "stime" || e.target.id === "sdate") { sunUser = true;
+    if (e.target.id === "stime") sunTimeUser = true; else if (!sunTimeUser && e.target.value) $("#stime").value = sunPeak(e.target.value);   // a new day: its sunniest time, unless the time was set by hand
+    setSun(); } });
   setInterval(() => { if (sunUser) return; const n = new Date();   /* date and time follow the user's clock until they change one (Alvaro, 11 Dec) */
     $("#sdate").value = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
-    $("#stime").value = (n.getHours() + n.getMinutes() / 60).toFixed(4); setSun(); }, 60000);
-  $("#citypanel").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return; $("#sdate").value = new Date().getFullYear() + "-" + b.dataset.p; setSun(); });
+    $("#stime").value = sunPeak($("#sdate").value); setSun(); }, 60000);   // today's date, at the day's sunniest time
+  $("#citypanel").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return; $("#sdate").value = new Date().getFullYear() + "-" + b.dataset.p; if (!sunTimeUser) $("#stime").value = sunPeak($("#sdate").value); setSun(); });
   drawKey(); setSun();
 }
 function drawKey() {
@@ -6202,7 +6227,8 @@ function setStage(st) {
   const app = $("#app"); if (!app) return; facNote(false);
   if (st === "map3d" && document.body.classList.contains("simple")) st = "map2d";
   app.dataset.stage = st;
-  document.querySelectorAll(".st-tabs [data-st]").forEach(b => b.setAttribute("aria-selected", b.dataset.st === st));
+  document.querySelectorAll(".st-tabs [data-st], #mapsw [data-st]").forEach(b => b.setAttribute("aria-selected", b.dataset.st === st));
+  if (st !== "map3d") document.querySelectorAll("#mapsw [data-cv]").forEach(b => b.setAttribute("aria-pressed", "false"));
   if (typeof syncColourBy === "function" && $("#cby")) syncColourBy(st);
   const t3 = $('.st-tabs [data-st="map3d"]'), sub = $(".st-sub");   // the camera chips sit right under the 3D city tab
   if (st === "map3d" && t3 && sub) requestAnimationFrame(() => { const a = t3.getBoundingClientRect(), g = $("#stage").getBoundingClientRect(); sub.style.left = (a.left + a.width / 2 - g.left) + "px"; });
@@ -6510,6 +6536,12 @@ function initShell() {
   }));
   document.querySelectorAll(".lp-who .seg").forEach(b => b.addEventListener("click", () => openStep(b.dataset.who === "city" ? "policy" : "check")));
   // the stage's tabs
+  document.querySelectorAll("#mapsw [data-st]").forEach(b => b.addEventListener("click", () => setStage(b.dataset.st)));
+  document.querySelectorAll("#mapsw [data-cv]").forEach(b => b.addEventListener("click", () => {   // a view opens the 3D city with that camera
+    const k = b.dataset.cv; if (stageNow() !== "map3d") setStage("map3d");
+    document.querySelectorAll("#mapsw [data-cv]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    let n = 0; const go = () => { if (typeof city !== "undefined" && city) cityView(k); else if (n++ < 60) setTimeout(go, 150); }; go();
+  }));
   document.querySelectorAll(".st-tabs [data-st]").forEach(b => b.addEventListener("click", () => {
     const st = b.dataset.st; setStage(st);
   }));
