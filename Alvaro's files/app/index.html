@@ -170,12 +170,12 @@ h3 { font-size: 18px; line-height: 1.2 }
 #livab-b { padding-top: 0 }
 /* one step up the left column: a small arrow beside the close button (user, 16 Dec) */
 #lpback { display: none !important }
-.railnav { margin-top: auto; display: flex; justify-content: center; gap: 6px; padding: 10px 0 2px }
-.rnav { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--neon); background: var(--sheet); color: var(--ink); cursor: pointer; transition: background-color 140ms ease }
+.railnav { margin: auto 8px 2px; display: flex; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet) }   /* same box as the Livability tabs (user, 16 Dec) */
+.rnav { all: unset; box-sizing: border-box; flex: 1; display: grid; place-items: center; height: 32px; border-radius: 6px; color: var(--ink); cursor: pointer; transition: background-color 140ms ease }
 .rnav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 .rnav:hover:not(:disabled), .rnav:focus-visible { background: var(--neon); color: #111211 } .rnav:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
 .rnav:disabled { opacity: .3; cursor: default }
-@media (max-width: 900px) { .railnav { margin: 0 0 0 4px; padding: 9px 0 0; align-self: flex-start } }
+@media (max-width: 900px) { .railnav { margin: 8px 0 0 4px; align-self: flex-start; width: 84px } }
 .shophead { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: baseline; margin: 22px 0 14px }
 .shophead p { margin: 4px 0 0; color: var(--slate); font-size: 14px; max-width: 70ch }
 .plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
