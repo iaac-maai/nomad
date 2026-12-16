@@ -3215,6 +3215,12 @@ function syncColourBy(st) {                                     // use and heigh
 }
 function initColourBy() {
   const f = $("#cby"); if (!f) return;
+  f.addEventListener("pointerdown", e => { const i = e.target.closest("label") && e.target.closest("label").querySelector('input[name="cmode"]'); f.dataset.was = i && i.checked ? i.value : ""; });
+  f.addEventListener("click", e => {                            // a click on the ticked option unticks it: nothing ticked = the plain map (user, 16 Dec)
+    const i = e.target.name === "cmode" ? e.target : null; if (!i || f.dataset.was !== i.value) return;
+    f.dataset.was = ""; i.checked = false; cityMode = "off"; mapMode = "off"; if (PMAP.on !== null) { PMAP.on = "own"; PMAP.base = "off"; }
+    drawKey(); drawLegend(); drawMap();
+  });
   f.addEventListener("change", async e => {
     if (e.target.name === "cmode" && ($("#pcheck").checked || $("#pest").checked)) { $("#pcheck").checked = false; $("#pest").checked = false; if (typeof drawPolicy === "function") drawPolicy(); }   // a colouring replaces the chosen places: their ticks go off
     if (e.target.name === "cmode") { if (PMAP.on !== null) { PMAP.on = "own"; PMAP.base = e.target.value; PMAP.stage = null; } return setColourBy(e.target.value); }   // own choice: kept when the panel closes
@@ -3228,6 +3234,7 @@ function initColourBy() {
 }
 function drawLegend() {                                         // the box at the bottom of the 2D map: one count per colour, click to hide or show it
   const lg = $("#legend");
+  if (mapMode === "off") { lg.innerHTML = ""; return; }
   const tile = (attrs, on, col, n, label) => `<button type="button" class="lgt" ${attrs} aria-pressed="${on}"><b class="num" style="color:${col}">${n}</b><span><i style="background:${col}"></i>${label}</span></button>`;
   const ZC = k => `var(--m-${k === "YES" ? "yes" : k === "CHECK" ? "check" : "no"})`;
   const SL = {                                                    // short labels: one line each (Alvaro, 1 Dec 2026)
@@ -3450,7 +3457,7 @@ function drawMap() {
   if (mapMode === "prices" && RENTMAP.b) drawRent(g, W, H);
   const groups = mapMode === "noise" ? [...NKEYS].reverse().map(k => [k, SUCOL[k]]) : mapMode === "energy" ? [["n", "#3a3b39"], ["b", "--m-no"], ["w", "--m-check"], ["g", "--m-yes"]] : mapMode === "green" ? [["?", "#3a3b39"], ["D", "#5a5955"], ["C", "#256abf"], ["B", "#5598e7"], ["A", "#9ec5f4"]] : mapMode === "typo" ? TYPO.map(([, c], i) => [String(i), c]) : mapMode !== "ans" ? [["NO", "--m-no"], ["CHECK", "--m-check"], ["YES", "--m-yes"]] : [...ANS].reverse().map(([k, c]) => [k, c]);
   for (const [k, col] of groups) {
-    if (mapMode === "plan") break;                                  /* The city: thumbnails, drawn below (polBadges) */
+    if (mapMode === "plan" || mapMode === "off") break;              /* nothing ticked: the plain map (user, 16 Dec) */                                  /* The city: thumbnails, drawn below (polBadges) */
     if (mapMode === "noise" && NOISEMAP.img) break;
     if (mapMode === "prices") break;                                /* housing prices: the barri colours, no shop dots over them */                 /* noise: the street noise map itself, no shop dots over it (user, 15 Dec) */
     if (mapMode !== "wh" && LAY()[k] === false) continue;
@@ -6322,7 +6329,8 @@ function panelMap() {
       PMAP.on = want; pickColour(want);
     } else {
       const back = PMAP.base || "zone", st0 = PMAP.stage; PMAP.on = PMAP.base = PMAP.stage = null;
-      pickColour(back);
+      if (back === "off") { document.querySelectorAll('#cby input[name="cmode"]').forEach(i => { i.checked = false; }); cityMode = mapMode = "off"; drawKey(); drawLegend(); drawMap(); }   // it was blank before: blank again
+      else pickColour(back);
       if (st0 === "map3d" && stageNow() !== "map3d") setStage("map3d");
     }
   } finally { PMAP.busy = false; }
