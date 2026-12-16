@@ -170,7 +170,7 @@ h3 { font-size: 18px; line-height: 1.2 }
 #livab-b { padding-top: 0 }
 /* one step up the left column: a small arrow beside the close button (user, 16 Dec) */
 #lpback, #rpback { display: none !important }   /* the arrows at the foot of the left column do this now */
-.mapsw { position: absolute; z-index: 7; right: 14px; bottom: 44px; display: flex; flex-direction: column; gap: 2px; width: 56px; box-sizing: border-box; padding: 3px;
+.mapsw { position: absolute; z-index: 7; right: 10px; bottom: 44px; display: flex; flex-direction: column; gap: 2px; width: 48px; box-sizing: border-box; padding: 3px;
   border: 1px solid rgba(255,255,255,.16); border-radius: 8px; background: rgba(18,19,18,.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px) }
 .app[data-stage="homes"] .mapsw, .app[data-stage="book"] .mapsw { display: none }
 .msw { all: unset; box-sizing: border-box; display: grid; place-items: center; border-radius: 5px; color: rgba(255,255,255,.5); cursor: pointer; transition: background-color 140ms ease, color 140ms ease }
@@ -188,10 +188,23 @@ h3 { font-size: 18px; line-height: 1.2 }
 .prefs .hsw .msw:hover, .prefs .lp-who .seg:hover { color: #fff } .prefs .hsw .msw:focus-visible, .prefs .lp-who .seg:focus-visible { outline: 2px solid var(--neon); outline-offset: 1px }
 @media (min-width: 901px) {
   body[data-view="app"] header.bar .wrap { padding-right: calc((var(--rail) - 56px) / 2) }
-  .mapctl.fl-r { top: 24px; right: 14px }   /* North: same column as the view box, same row as The city / Building */
+  .mapctl.fl-r { top: 24px; right: 14px }
+  .mapnorth { top: 24px !important; height: 56px !important }   /* same row as The city / Building */
   .mapctl .chip.north { width: 56px !important; height: 56px !important; box-sizing: border-box; gap: 3px; padding: 0 !important; border: 1px solid rgba(255,255,255,.16) !important; border-radius: 8px !important; background: rgba(18,19,18,.42) !important; backdrop-filter: blur(8px); color: #fff !important }
   .mapctl .north svg { width: 16px; height: 16px } .mapctl .north b { font: 600 9px var(--mono); letter-spacing: .04em }
 }
+.mapctl .north { display: none !important }   /* replaced by the compass, which stays in 3D too */
+.mapnorth { position: absolute; z-index: 7; top: 10px; right: 10px; width: 48px; height: 48px; box-sizing: border-box; display: grid; place-items: center;
+  border: 1px solid rgba(255,255,255,.16); border-radius: 8px; background: rgba(18,19,18,.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); pointer-events: none }
+.app[data-stage="homes"] .mapnorth, .app[data-stage="book"] .mapnorth { display: none }
+.mapnorth svg { width: 36px; height: 36px; overflow: visible }
+.mapnorth .mn-ring { fill: none; stroke: rgba(255,255,255,.28); stroke-width: 1.2 }
+.mapnorth .mn-needle { transform-origin: 16px 16px; transition: transform 80ms linear }
+.mapnorth .mn-n { fill: var(--neon) } .mapnorth .mn-s { fill: rgba(255,255,255,.55) }
+.mapnorth text { font: 700 6px var(--mono); fill: #fff }
+/* no visible scroll bars in the side columns and rails (user, 16 Dec): they still scroll with the wheel, touch and keys */
+#lp, .rp-b, .rail, #lp *, .rp-b * { scrollbar-width: none !important; -ms-overflow-style: none }
+#lp::-webkit-scrollbar, .rp-b::-webkit-scrollbar, .rail::-webkit-scrollbar, #lp *::-webkit-scrollbar, .rp-b *::-webkit-scrollbar { display: none; width: 0; height: 0 }
 .msw-line { height: 1px; margin: 2px 4px; background: rgba(255,255,255,.16) }
 body.simple .mapsw [data-st="map3d"], body.simple .mapsw .msw-cv, body.simple .mapsw .msw-line { display: none }
 .stg-ctl { display: none !important }   /* 2D / 3D and the views are on the map now; Your homes opens from Your layouts */
@@ -831,7 +844,7 @@ header.bar .wrap { grid-template-columns: auto auto minmax(0, 1fr) auto }
 /* ===== map-first app (30 Nov 2026, after the team's review of MiraTuZona): a first screen with two starts, then one app:
    the steps on the left (one open at a time, + and −), the map in the middle (2D map, 3D city, your homes, the law book),
    the building on the right. Dark paper, one neon accent, mono labels, Inter Tight titles: the NOMAD look. ===== */
-:root { --hh: 60px; --lpw: clamp(340px, 24vw, 420px); --rpw: clamp(290px, 26vw, 440px); --ease: cubic-bezier(.2, .8, .2, 1) }
+:root { --hh: 60px; --lpw: clamp(340px, 24vw, 440px); --rpw: var(--lpw); --ease: cubic-bezier(.2, .8, .2, 1) }
 html, body { background: var(--paper) }
 body[data-view="app"] { overflow: hidden; height: 100vh; height: 100dvh }
 body[data-view="app"] footer, body[data-view="app"] main.research { display: none }
@@ -1937,6 +1950,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
   </aside>
 
   <div class="stg" id="stage">
+    <div class="mapnorth" id="mapnorth" role="img" aria-label="Compass: north" title="North"><svg viewBox="0 0 32 32" aria-hidden="true"><circle class="mn-ring" cx="16" cy="16" r="13"/><g class="mn-needle" id="mnneedle"><path class="mn-n" d="M16 5l4 11h-8z"/><path class="mn-s" d="M16 27l-4-11h8z"/><text x="16" y="4.2" text-anchor="middle">N</text></g></svg></div>
     <div class="mapsw" id="mapsw" role="group" aria-label="Map view">   <!-- user, 16 Dec: views + 2D / 3D on the map, like the back / forward box -->
       <button type="button" class="msw msw-cv" id="mswfull" aria-pressed="false" title="Full screen"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M4 8V3h6M18 3h6v5M24 14v5h-6M10 19H4v-5"/></svg><span>Full</span></button>
       <button type="button" class="msw msw-cv" id="mswcity" title="Whole city"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M3 19h22M5 19v-7h4v7M10 19V6h5v13M16 19v-9h3v9M20 19v-5h3v5"/><path d="M12 9h1M12 12h1M12 15h1"/></svg><span>City</span></button>
@@ -6341,19 +6355,25 @@ function tabOn(id) {
 /* The open left panel fits the column on any screen (user, 16 Dec: for the class presentation): its box reaches the bottom;
    if it is a little taller than the screen it is scaled down evenly (never below 80 %, never stretched); a long list still scrolls. */
 function lpFit() {
-  const lp = $("#lp"); if (!lp) return;
-  const a = lp.querySelector(".acc.open");
-  lp.querySelectorAll(".acc").forEach(x => { if (x !== a) { x.style.zoom = ""; x.style.minHeight = ""; } });
+  fitBox($("#lp"), ".acc", ".acc.open");
+  fitBox($(".rp-b"), ".rp-sec.tab", ".rp-sec.tab.open:not(#rplaw)");   // the right column too (user, 16 Dec: "do it for all of it")
+}
+function fitBox(lp, all, openSel) {
+  if (!lp) return;
+  const a = lp.querySelector(openSel);
+  lp.querySelectorAll(all).forEach(x => { if (x !== a) { x.style.zoom = ""; x.style.minHeight = ""; } });
   if (!a || matchMedia("(max-width: 900px)").matches) { if (a) { a.style.zoom = ""; a.style.minHeight = ""; } return; }
   a.style.zoom = ""; a.style.minHeight = "";
-  const cs = getComputedStyle(lp), avail = lp.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const cs = getComputedStyle(lp), ca = getComputedStyle(a);
+  const avail = lp.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(ca.marginTop) - parseFloat(ca.marginBottom)
+    - [...lp.children].filter(x => x !== a && x.offsetParent && !x.contains(a)).reduce((t, x) => t + x.offsetHeight, 0);   // what else sits in the column
   if (avail <= 0) return;
   const nat = a.offsetHeight, z = nat > avail && avail / nat >= 0.8 ? avail / nat : 1;
   if (z < 1) a.style.zoom = z.toFixed(4);
   a.style.minHeight = Math.floor(avail / z) + "px";
 }
 addEventListener("resize", () => { clearTimeout(lpFit.t); lpFit.t = setTimeout(lpFit, 120); });
-document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#lp")) setTimeout(lpFit, 60); });   // a part opened or closed inside the panel
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#lp, #rp")) setTimeout(lpFit, 60); });   // a part opened or closed inside the panel
 function tabSync() {                                             // the panels and the circles follow the open tabs
   const app = $("#app"); if (!app) return;
   const L = ["check", "design", "saved", "policy", "lawbox", "livab"].some(tabOn);
@@ -6527,12 +6547,13 @@ function landing(on) {
   else requestAnimationFrame(() => { drawMap(); dispatchEvent(new Event("resize")); });
 }
 function initResize() {                                            // the steps panel and the results panel: drag their inner edge to resize
-  const app = $("#app"), K = { l: "--lpw", r: "--rpw" }, MINW = { l: 340, r: 280 }, RAIL = 98, other = k => k === "l" ? (app.classList.contains("rp-on") ? get("r") : 0) : (app.classList.contains("lp-on") ? get("l") : 0),
-    MAX = k => Math.max(MINW[k], Math.min(Math.round(innerWidth * 0.48), innerWidth - 2 * RAIL - other(k) - 280));   // the map always keeps 280 px
+  const app = $("#app"), K = { l: "--lpw", r: "--rpw" }, MINW = { l: 340, r: 340 }, MAXW = { l: 460, r: 460 }, RAIL = 84, other = k => k === "l" ? (app.classList.contains("rp-on") ? get("r") : 0) : (app.classList.contains("lp-on") ? get("l") : 0),
+    MAX = k => Math.max(MINW[k], Math.min(MAXW[k], Math.round(innerWidth * 0.32), innerWidth - 2 * RAIL - other(k) - 360));   // a column is never more than a third of the window, the map keeps 360 px
   const get = k => $(k === "l" ? "#lp" : "#rp").getBoundingClientRect().width || 400;   // the real width (the default is a clamp())
-  const set = (k, v, keep) => { v = Math.round(Math.max(MINW[k], Math.min(MAX(k), v))); app.style.setProperty(K[k], v + "px");
-    if (keep) { try { localStorage.setItem("nomad-" + k + "w", v); } catch (e) {} dispatchEvent(new Event("resize")); } };
-  ["l", "r"].forEach(k => { let v = null; try { v = +localStorage.getItem("nomad-" + k + "w"); } catch (e) {} if (v) set(k, v); });
+  const set = (k, v, keep) => { v = Math.round(Math.max(MINW[k], Math.min(MAX(k), v)));   // both columns always share one width (user, 16 Dec)
+    app.style.setProperty("--lpw", v + "px"); app.style.setProperty("--rpw", v + "px");
+    if (keep) { try { localStorage.setItem("nomad-lw", v); localStorage.removeItem("nomad-rw"); } catch (e) {} dispatchEvent(new Event("resize")); } };
+  { let v = null; try { localStorage.removeItem("nomad-rw"); v = +localStorage.getItem("nomad-lw"); } catch (e) {} if (v) set("l", v); }
   document.querySelectorAll(".rsz").forEach(h => {
     const k = h.classList.contains("rsz-l") ? "l" : "r";
     h.addEventListener("pointerdown", e => { e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add("on"); app.classList.add("resizing");
@@ -6542,7 +6563,7 @@ function initResize() {                                            // the steps 
         h.classList.remove("on"); app.classList.remove("resizing"); set(k, get(k), true); };
       h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up); });
     h.addEventListener("keydown", e => { const d = e.key === "ArrowLeft" ? -24 : e.key === "ArrowRight" ? 24 : 0; if (!d) return; e.preventDefault(); set(k, get(k) + (k === "l" ? d : -d), true); });
-    h.addEventListener("dblclick", () => { app.style.removeProperty(K[k]); try { localStorage.removeItem("nomad-" + k + "w"); } catch (e) {} dispatchEvent(new Event("resize")); });
+    h.addEventListener("dblclick", () => { app.style.removeProperty("--lpw"); app.style.removeProperty("--rpw"); try { localStorage.removeItem("nomad-lw"); localStorage.removeItem("nomad-rw"); } catch (e) {} dispatchEvent(new Event("resize")); });
   });
 }
 function initShell() {
@@ -6569,6 +6590,17 @@ function initShell() {
   document.querySelectorAll(".lp-who .seg").forEach(b => b.addEventListener("click", () => openStep(b.dataset.who === "city" ? "policy" : "check")));
   // the stage's tabs
   document.querySelectorAll("#mapsw [data-st]").forEach(b => b.addEventListener("click", () => setStage(b.dataset.st)));
+  (function compass() {                                           // the compass turns with the 3D camera; the 2D map is always north-up
+    let last = null;
+    const tick = () => { let a = 0;
+      if (stageNow() === "map3d" && typeof city !== "undefined" && city && city.cam) {
+        const t = city.ctl.target, c = city.cam.position, dx = t.x - c.x, dz = t.z - c.z;
+        if (Math.hypot(dx, dz) > 1e-3) a = Math.atan2(dx, -dz); else { const u = city.cam.up; a = Math.atan2(u.x, -u.z); } }
+      const d = Math.round(-a * 180 / Math.PI * 10) / 10;
+      if (d !== last) { last = d; const n = $("#mnneedle"); if (n) n.style.transform = `rotate(${d}deg)`; }
+      requestAnimationFrame(tick); };
+    tick();
+  })();
   $("#mswfull").addEventListener("click", () => { const st = $("#stage"); if (document.fullscreenElement) document.exitFullscreen(); else if (st.requestFullscreen) st.requestFullscreen(); });
   document.addEventListener("fullscreenchange", () => { $("#mswfull").setAttribute("aria-pressed", document.fullscreenElement === $("#stage"));
     $("#mswfull span").textContent = document.fullscreenElement ? "Exit" : "Full"; dispatchEvent(new Event("resize")); });
