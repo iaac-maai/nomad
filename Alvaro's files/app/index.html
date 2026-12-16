@@ -205,6 +205,8 @@ h3 { font-size: 18px; line-height: 1.2 }
 /* no visible scroll bars in the side columns and rails (user, 16 Dec): they still scroll with the wheel, touch and keys */
 #lp, .rp-b, .rail, #lp *, .rp-b * { scrollbar-width: none !important; -ms-overflow-style: none }
 #lp::-webkit-scrollbar, .rp-b::-webkit-scrollbar, .rail::-webkit-scrollbar, #lp *::-webkit-scrollbar, .rp-b *::-webkit-scrollbar { display: none; width: 0; height: 0 }
+.meta.linkrow { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap }   /* the two links on one row, one left, one right */
+.app .rp .rp-sec.tab.open { border-color: var(--neon) }   /* the open box on the right is framed in neon like the one on the left */
 .msw-line { height: 1px; margin: 2px 4px; background: rgba(255,255,255,.16) }
 body.simple .mapsw [data-st="map3d"], body.simple .mapsw .msw-cv, body.simple .mapsw .msw-line { display: none }
 .stg-ctl { display: none !important }   /* 2D / 3D and the views are on the map now; Your homes opens from Your layouts */
@@ -449,6 +451,7 @@ a:hover { background: var(--pink) }
 header.bar { background: var(--paper); border-bottom: 2px solid var(--ink) }
 header.bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; background: var(--halftone);
   -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); pointer-events: none }
+header.bar::after { top: auto; bottom: 0; height: 12px; background-color: transparent }   /* inside the black header, so it shows over any map (user, 16 Dec) */
 .logo { font: 800 22px/1 var(--display); letter-spacing: -.02em; text-transform: none }
 .logo small, nav a, .eyebrow, .fig, .chip, .tabs button, .legend, .answer dt, .answer .meta, .search label, .drawer > summary,
 .ws-left h4, .bk-lvl, .planc .lab, .step .exp, .kf dd, .pill, button.go, .hint2 b { font-family: var(--mono) }
@@ -3127,7 +3130,7 @@ async function showBuilding(ref, prem) {
     <div class="bgrid"><div><div class="bplan"></div><div class="bunits"></div></div>
       <div class="bstage"><canvas aria-label="3D model of the building, floor by floor. The plan beside it gives the same information."></canvas><span class="hint">drag to turn · scroll to zoom</span></div></div>
     <p class="meta">${b.source === "units" ? `Every unit as the Catastro records it (use and built area, m²); ${(FACS[ref] ? "floors at their measured heights and the street face's windows, doors and balconies from the approved facade drawing (facade + LiDAR)" : "floors drawn 3 m apart")}.` :
-      "The Catastro has no floor-by-floor plan of this building: its outline on each floor, from the building parts and their number of floors."} NOMAD's estimate from Dirección General del Catastro data, accessed ${b.source === "units" ? "11 Nov 2026" : "29 Oct 2026"}.</p><p class="meta"><a href="https://www1.sedecatastro.gob.es/Cartografia/FXCC/Visor3D.aspx?del=8&amp;mun=900&amp;refcat=${encodeURIComponent(ref.slice(0, 14))}&amp;final=" target="_blank" rel="noopener">Catastro 3D viewer</a></p><p class="meta">${svLat != null ? `<a href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${svLat},${svLng}" target="_blank" rel="noopener">Google Street View</a>` : ""}</p>`;
+      "The Catastro has no floor-by-floor plan of this building: its outline on each floor, from the building parts and their number of floors."} NOMAD's estimate from Dirección General del Catastro data, accessed ${b.source === "units" ? "11 Nov 2026" : "29 Oct 2026"}.</p><p class="meta linkrow"><a href="https://www1.sedecatastro.gob.es/Cartografia/FXCC/Visor3D.aspx?del=8&amp;mun=900&amp;refcat=${encodeURIComponent(ref.slice(0, 14))}&amp;final=" target="_blank" rel="noopener">Catastro 3D viewer</a>${svLat != null ? `<a href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${svLat},${svLng}" target="_blank" rel="noopener">Google Street View</a>` : ""}</p>`;
   const pts = floors.flatMap(f => f.units.flatMap(u => u.pts)), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
   const x0 = Math.min(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = Math.max(...xs) - x0, h = y1 - y0, pad = 0.04 * Math.max(w, h);
   const fac = (await FAC)[ref];
