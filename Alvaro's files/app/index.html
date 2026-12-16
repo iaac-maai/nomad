@@ -162,7 +162,20 @@ h3 { font-size: 18px; line-height: 1.2 }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 22px }
 .tabs button { font: 500 13px var(--mono); padding: 8px 12px; border: 1px solid var(--line); background: var(--sheet); color: var(--slate); cursor: pointer; text-align: left }
 .tabs button[aria-selected="true"] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 -3px 0 var(--terra) }
-.lv-tabs { margin: 0 0 14px } .lv-tabs button { flex: 1 1 auto; text-align: center } .lv-sec > .lv-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+/* Livability (user, 16 Dec): the four tabs in one row, held at the top while the four parts scroll under them */
+.lv-tabs { margin: 0 0 12px !important; position: sticky; top: -10px; z-index: 3; display: flex !important; flex-wrap: nowrap !important; gap: 3px !important; padding: 4px !important; background: var(--sheet) !important; box-shadow: 0 -12px 0 6px var(--sheet) }
+.lv-tabs button { flex: 1 0 auto !important; text-align: center !important; white-space: nowrap; font-size: 10px !important; letter-spacing: 0 !important; padding: 8px 4px !important }
+.lv-sec { scroll-margin-top: 64px } .lv-sec + .lv-sec { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line) }
+.lv-sec > .lv-t { margin: 0 0 10px; font: 600 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+#livab-b { padding-top: 0 }
+/* one step up the left column: a small arrow beside the close button (user, 16 Dec) */
+#lpback { display: none !important }
+.railnav { margin-top: auto; display: flex; justify-content: center; gap: 6px; padding: 10px 0 2px }
+.rnav { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--neon); background: var(--sheet); color: var(--ink); cursor: pointer; transition: background-color 140ms ease }
+.rnav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.rnav:hover:not(:disabled), .rnav:focus-visible { background: var(--neon); color: #111211 } .rnav:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+.rnav:disabled { opacity: .3; cursor: default }
+@media (max-width: 900px) { .railnav { margin: 0 0 0 4px; padding: 9px 0 0; align-self: flex-start } }
 .shophead { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: baseline; margin: 22px 0 14px }
 .shophead p { margin: 4px 0 0; color: var(--slate); font-size: 14px; max-width: 70ch }
 .plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
@@ -1763,6 +1776,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <button type="button" class="rb" data-tab="lawbox" aria-expanded="false" aria-controls="lawbox"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6a2.7 2.7 0 0 0 5 0zM19 7l-2.5 6a2.7 2.7 0 0 0 5 0z"/></svg></span><span class="rn">Laws</span></button>
       <button type="button" class="rb" data-tab="livab" aria-expanded="false" aria-controls="livab"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-3 2-7 8-9M6 16C3 9 9 4 20 4c0 11-5 16-12 13"/></svg></span><span class="rn">Livability</span></button>
       <button type="button" class="rb" data-tab="saved" aria-expanded="false" aria-controls="saved"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg></span><span class="rn">Saved</span></button>
+      <div class="railnav" role="group" aria-label="Step before or after"><button type="button" class="rnav" id="lnprev" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" class="rnav" id="lnnext" aria-label="Forward" title="Forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
     </nav>
     <nav class="rail rail-r" aria-label="About this place">
       <button type="button" class="rb" data-tab="rpbldg" aria-expanded="false" aria-controls="rpbldg"><span class="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V6l7-3 7 3v14M3 20h18M9.5 20v-4h5v4M9 9h1M14 9h1M9 12.5h1M14 12.5h1"/></svg></span><span class="rn">Building</span></button>
@@ -1876,10 +1890,10 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <button type="button" class="acc-h" aria-expanded="false" aria-controls="livab-b"><span class="at"><b>Livability</b></span><span class="pm" aria-hidden="true"></span></button>
       <div class="acc-b" id="livab-b" hidden>
         <div class="tabs lv-tabs" role="tablist" aria-label="Livability"><button type="button" role="tab" data-lv="rpnoise" aria-selected="false">Noise</button><button type="button" role="tab" data-lv="rpsust" aria-selected="false">Sustainability</button><button type="button" role="tab" data-lv="rpprices" aria-selected="false">Housing</button><button type="button" role="tab" data-lv="rpgreen" aria-selected="false">Green spaces</button></div>
-        <section class="lv-sec" id="rpnoise" role="tabpanel" hidden><h3 class="rp-t lv-t">Noise</h3><div id="rpnoise-b" class="cs-box"></div></section>
-        <section class="lv-sec" id="rpsust" role="tabpanel" hidden><h3 class="rp-t lv-t">Sustainability</h3><div id="rpsust-b" class="cs-box"></div></section>
-        <section class="lv-sec" id="rpprices" role="tabpanel" hidden><h3 class="rp-t lv-t">Housing prices</h3><label class="cs-k" for="parea">Area</label><select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select><div id="rpprices-b" class="cs-box"></div><div id="rpinvest-b" class="cs-box su-inv"></div></section>
-        <section class="lv-sec" id="rpgreen" role="tabpanel" hidden><h3 class="rp-t lv-t">Green spaces</h3><div id="rpgreen-b" class="cs-box"></div></section>
+        <section class="lv-sec" id="rpnoise" role="tabpanel"><h3 class="rp-t lv-t">Noise</h3><div id="rpnoise-b" class="cs-box"></div></section>
+        <section class="lv-sec" id="rpsust" role="tabpanel"><h3 class="rp-t lv-t">Sustainability</h3><div id="rpsust-b" class="cs-box"></div></section>
+        <section class="lv-sec" id="rpprices" role="tabpanel"><h3 class="rp-t lv-t">Housing prices</h3><label class="cs-k" for="parea">Area</label><select id="parea" class="cs-sel"><option value="0">Barcelona (whole city)</option></select><div id="rpprices-b" class="cs-box"></div><div id="rpinvest-b" class="cs-box su-inv"></div></section>
+        <section class="lv-sec" id="rpgreen" role="tabpanel"><h3 class="rp-t lv-t">Green spaces</h3><div id="rpgreen-b" class="cs-box"></div></section>
       </div>
     </section>
 
@@ -6191,18 +6205,25 @@ function minHomes() {
   const d = $("#design"); if (!d) return; d.classList.add("mini"); $("#design-b").hidden = true; d.querySelector(".acc-h").setAttribute("aria-expanded", false);
   const w = $("#drawings"); if (w && !w.classList.contains("open")) setAcc(w, true);
 }
-const NAV = { l: [], r: [] };                                     // panels you came from, newest last
+const NAV = { l: [], r: [] };
+const LEFT_ORDER = ["policy", "check", "lawbox", "livab", "saved"];                                     // panels you came from, newest last
 const navName = id => { const b = document.querySelector(`.rb[data-tab="${id}"] .rn`); if (b) return b.textContent.trim();
   const h = document.getElementById(id)?.querySelector(".acc-h b, .rp-t"); return h ? h.textContent.trim() : id; };
 function navPush(side, id) { if (!id) return; const st = NAV[side]; const i = st.indexOf(id); if (i >= 0) st.splice(i, 1); st.push(id); if (st.length > 8) st.shift(); }
 function navShow() {
-  ["l", "r"].forEach(side => { const b = document.getElementById(side === "l" ? "lpback" : "rpback"); if (!b) return;
+  const pb = $("#lnprev"), nb = $("#lnnext");                    // the arrows at the foot of the left column: one step along
+  if (pb && nb) {                                                // The city > Your shop > Laws > Livability > Saved
+    const cur = LEFT_ORDER.find(id => document.getElementById(id)?.classList.contains("open")), k = cur ? LEFT_ORDER.indexOf(cur) : -1;
+    const set = (b, to, w) => { b.disabled = !to; b.dataset.to = to || ""; b.title = b.ariaLabel = to ? `${w}: ${navName(to)}` : w; };
+    set(pb, k > 0 ? LEFT_ORDER[k - 1] : null, "Back"); set(nb, LEFT_ORDER[k + 1] || null, "Forward");
+  }
+  ["r"].forEach(side => { const b = document.getElementById(side === "l" ? "lpback" : "rpback"); if (!b) return;
     const st = NAV[side]; while (st.length && document.getElementById(st[st.length - 1])?.classList.contains("open")) st.pop();
     const id = st[st.length - 1]; b.hidden = !id || (side === "l" && stageNow() === "homes"); if (id) b.textContent = "← Back to " + navName(id); });
 }
 function navBack(side) {
   const id = NAV[side].pop(); if (!id) return;
-  if (side === "l") openStep(id, { back: true }); else { tabSet(id, true, { back: true }); tabGo(id); }
+  if (side === "l") openStep(id, { back: true });   // (unused: the left arrow goes up LEFT_ORDER) else { tabSet(id, true, { back: true }); tabGo(id); }
 }
 function setAcc(a, open) {
   a.classList.remove("mini");
@@ -6270,18 +6291,34 @@ function panelMap() {
 /* Livability (user, 16 Dec): Noise, Sustainability, Housing prices and Green spaces are sub-tabs of one left-hand step;
    the right column keeps only Building and Your layouts. Old calls to those boxes (shop chips, data-tab-go) land here. */
 const LIV = ["rpnoise", "rpsust", "rpprices", "rpgreen"], LV = { cur: "rpnoise" };
-function livShow(id) {
+function livShow(id) {                                         // the tab lit + the map, without scrolling
   if (!LIV.includes(id)) id = LV.cur; LV.cur = id;
   document.querySelectorAll(".lv-tabs [data-lv]").forEach(b => b.setAttribute("aria-selected", b.dataset.lv === id));
-  LIV.forEach(k => { const e = document.getElementById(k); if (e) e.hidden = k !== id; });
   tabSync();
+}
+function livJump(id, smooth = true) {                            // a tab click: scroll its part to just under the tabs
+  livShow(id); LV.lock = Date.now() + (smooth ? 900 : 200);
+  const box = $("#lp"), sec = document.getElementById(LV.cur), tabs = $(".lv-tabs"); if (!box || !sec) return;
+  const y = LV.cur === LIV[0] ? box.scrollTop + $("#livab").getBoundingClientRect().top - box.getBoundingClientRect().top
+    : box.scrollTop + sec.getBoundingClientRect().top - box.getBoundingClientRect().top - (tabs ? tabs.offsetHeight : 0) - 10;
+  box.scrollTo({ top: Math.max(0, y), behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+}
+function livSpy() {                                              // scrolling: the part under the tabs becomes the tab (and the map)
+  if (!$("#livab").classList.contains("open") || Date.now() < (LV.lock || 0)) return;
+  const box = $("#lp"), tabs = $(".lv-tabs"), line = (tabs ? tabs.getBoundingClientRect().bottom : box.getBoundingClientRect().top) + 40;
+  let id = LIV[0];
+  LIV.forEach(k => { const e = document.getElementById(k); if (e && e.getBoundingClientRect().top <= line) id = k; });
+  if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) id = LIV[LIV.length - 1];
+  if (id !== LV.cur) livShow(id);
 }
 function livGo(id) {
   if (LIV.includes(id)) LV.cur = id;
-  if (!$("#livab").classList.contains("open") || stageNow() === "homes") openStep("livab"); else tabGo("livab");
-  livShow(LV.cur);
+  if (!$("#livab").classList.contains("open") || stageNow() === "homes") openStep("livab", { scroll: false });
+  requestAnimationFrame(() => livJump(LV.cur, false));
 }
-document.addEventListener("click", e => { const b = e.target.closest(".lv-tabs [data-lv]"); if (b) livShow(b.dataset.lv); });
+document.addEventListener("click", e => { const b = e.target.closest(".lv-tabs [data-lv]"); if (b) livJump(b.dataset.lv); });
+const livHook = () => { const box = $("#lp"); if (box && !box.dataset.lv) { box.dataset.lv = 1; box.addEventListener("scroll", () => { if (!LV.raf) LV.raf = requestAnimationFrame(() => { LV.raf = 0; livSpy(); }); }, { passive: true }); } };
+if (document.readyState === "loading") addEventListener("DOMContentLoaded", livHook); else livHook();
 function tabSet(id, on, opt = {}) {                              // a right-hand tab
   if (LIV.includes(id)) { if (on) livGo(id); else if ($("#livab").classList.contains("open")) setAcc($("#livab"), false); return; }
   const e = document.getElementById(id), app = $("#app"); if (!e) return;
@@ -6329,7 +6366,7 @@ function peekEnd() {
   tabBox(side).scrollTop = TAB.top;
 }
 function initTabs() {
-  $("#lpback").addEventListener("click", () => navBack("l")); $("#rpback").addEventListener("click", () => navBack("r"));
+  ["#lnprev", "#lnnext"].forEach(q => $(q).addEventListener("click", e => { const to = e.currentTarget.dataset.to; if (to) { peekEnd(); openStep(to, { back: true }); } })); $("#rpback").addEventListener("click", () => navBack("r"));
   document.querySelectorAll(".rb").forEach(b => {
     b.addEventListener("click", () => tabClick(b.dataset.tab));
     b.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse" || e.buttons) return; clearTimeout(TAB.t); TAB.t = setTimeout(() => peekStart(b.dataset.tab), TAB.peek ? 40 : 140); });
@@ -6357,7 +6394,7 @@ function openStep(id, opt = {}) {
   if (isPhone()) { closeLeft(); $("#app").classList.remove("rp-on"); }   // one sheet at a time on a phone
   others.forEach(a => setAcc(a, false));
   setAcc(acc, true);
-  if (id === "livab") livShow(LV.cur);                           // Livability opens on its last sub-tab
+  if (id === "livab") requestAnimationFrame(() => livJump(LV.cur, false));   // Livability opens on its last part
   if (opt.stage !== false) {
     const s = STEP_STAGE[id];
     if (s === "map" && ["homes", "book"].includes(stageNow()) && !(id === "design" && stageNow() === "homes")) setStage("map2d");   // 'Your homes' opens in place while you are in it
