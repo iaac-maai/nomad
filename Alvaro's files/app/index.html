@@ -2641,7 +2641,8 @@ async function facadeClickNomad(ref) {                               /* clicked 
   if (!gen && FACS[ref] && FACS[ref].mine) state = FACS[ref].shared ? `<b>edited by you</b>, shared with everyone, used by the floor plans` : `<b>edited by you</b> (this browser), used by the floor plans`;
   else if (!gen && FACS[ref] && FACS[ref].shared) state = `<b>edited by a visitor</b>, shared, used by the floor plans`;
   else if (!gen && FACS[ref]) state = `<b>approved</b> by NOMAD's check (facade library), final unless you edit it`;
-  const btn = `<button type="button" class="btn fxgo" data-ref="${ref}">${has || FACS[ref] ? "See the facade" : "Generate facade"}</button>`;   /* user, 16 Dec: the button generates; the window opens only on a finished facade */
+  const btn = FACS[ref] || acc ? `<button type="button" class="btn fxshop" data-ref="${ref}">Generate Layout</button>`   /* approved: straight to the layouts (user, 16 Dec) */
+    : `<button type="button" class="btn fxgo" data-ref="${ref}">${has ? "See The Facade" : "Generate Facade"}</button>`;   /* user, 16 Dec: the button generates; the window opens only on a finished facade */
   const h = `<div class="fxrow"><span>Facade: ${state}</span>${btn}</div>`;
   if (FX.gen === ref) return;                                        /* a facade is being generated: the panel keeps its progress */
   const hud = document.getElementById("hudfac"); if (hud) hud.innerHTML = h;
@@ -2655,7 +2656,7 @@ async function fxToShop(ref) {                                       // facade a
   if (shop) { $("#q").value = shop.street + " " + shop.num; show(shop); }
   openStep("check");
 }
-document.addEventListener("click", e => { const kd = e.target.closest(".fxkd"); if (kd) { const sl = document.getElementById("fxkind"); sl.value = kd.dataset.kind; sl.dispatchEvent(new Event("change", { bubbles: true })); document.querySelectorAll(".fxkd").forEach(x => x.setAttribute("aria-pressed", x === kd)); } const fg = e.target.closest(".fxpics figure"); if (fg) fg.classList.toggle("big"); const b = e.target.closest(".fxgo"); if (b) { e.preventDefault(); facadeOpen(b.dataset.ref); } });
+document.addEventListener("click", e => { const fs = e.target.closest(".fxshop"); if (fs) { e.preventDefault(); fxToShop(fs.dataset.ref); return; } const kd = e.target.closest(".fxkd"); if (kd) { const sl = document.getElementById("fxkind"); sl.value = kd.dataset.kind; sl.dispatchEvent(new Event("change", { bubbles: true })); document.querySelectorAll(".fxkd").forEach(x => x.setAttribute("aria-pressed", x === kd)); } const fg = e.target.closest(".fxpics figure"); if (fg) fg.classList.toggle("big"); const b = e.target.closest(".fxgo"); if (b) { e.preventDefault(); facadeOpen(b.dataset.ref); } });
 function fxDlg() {
   let d = document.getElementById("fxdlg");
   if (d) return d;
