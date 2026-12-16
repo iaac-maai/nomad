@@ -530,9 +530,10 @@ def noise():
                "box": [x0, y0, x1, y1], "m_per_px": M, "lines": sum(map(len, bands))},
               open(APP / "data" / "noise_map.json", "w", encoding="utf-8"), separators=(",", ":"))
     print(f"{sum(map(len, bands))} facade lines, {W} x {H} px, {(APP / 'data' / 'noise_map.png').stat().st_size / 1e6:.1f} MB")
+    noise_tiles()                                            # the same lines for the map zoomed in, back into noise_map.json
 
 def noise_tiles():
-    """data/noise_lines.json: the same facade lines as noise_map.png, as lines, for the 2D map zoomed in (the picture
+    """data/noise_map.json "tiles" (run after noise, which rewrites that file): the same facade lines as noise_map.png, as lines, for the 2D map zoomed in (the picture
     is 4 m a pixel and turns into squares up close). One entry per 1 km tile:
     x0, y0 (tile corner), b = night band of each line (one digit, 0 = quiet .. 6 = loud), n = points per line (bytes,
     base64), xy = points in decimetres from the corner (int16, base64). Quiet lines first, so loud ones are drawn on top."""
@@ -579,8 +580,11 @@ def noise_tiles():
         blocks.setdefault((tx // 4 * 4, ty // 4 * 4), {})[f"{tx}_{ty}"] = {
             "x0": x0, "y0": y0, "b": "".join(str(b) for b, _ in lines),
             "n": base64.b64encode(n.tobytes()).decode(), "xy": base64.b64encode(xy.tobytes()).decode()}
-    f = APP / "data" / "noise_lines.json"                      # one file: every 1 km tile
-    json.dump({"tiles": {k: v for ts in blocks.values() for k, v in ts.items()}}, open(f, "w", encoding="utf-8"), separators=(",", ":"))
+    (APP / "data" / "noise_lines.json").unlink(missing_ok=True)
+    f = APP / "data" / "noise_map.json"                        # inside the picture's own file: the published site is at its 512-file limit
+    j = json.load(open(f, encoding="utf-8"))
+    j["tiles"] = {k: v for ts in blocks.values() for k, v in ts.items()}
+    json.dump(j, open(f, "w", encoding="utf-8"), separators=(",", ":"))
     print(f"{sum(map(len, tiles.values()))} lines, {len(tiles)} tiles, {f.stat().st_size / 1e6:.1f} MB")
 
 def noise_streets():

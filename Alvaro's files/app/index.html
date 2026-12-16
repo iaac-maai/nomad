@@ -6417,14 +6417,13 @@ const ELAB = { g: "cut under 60 %", w: "cut 60–70 %", b: "cut over 70 %", n: "
 const NLAB = { g: "meets the street's target", w: "0–5 dB over", o: "5–10 dB over", b: "10–20 dB over", x: "more than 20 dB over", n: "no data" };
 const energyLayers = {}, noiseLayers = {};
 const NOISEMAP = { img: null, box: null, m: 4, cols: ["#b8e186", "#7fbc41", "#fee08b", "#fdae61", "#f46d43", "#d73027", "#8e0152"], p: null };
-/* zoomed in, the noise map is drawn from its lines (data/noise_lines.json, build_site.py noise_tiles): sharp at any zoom, the same
+/* zoomed in, the noise map is drawn from its lines (data/noise_map.json "tiles", build_site.py noise_tiles): sharp at any zoom, the same
    colours; the street beside each facade gets a pale wash of its colour, kept off the buildings (as in the picture) */
 const NOISEV = { all: null, t: {}, cv: null };
 function noiseTile(k) {
   if (NOISEV.t[k] !== undefined) return NOISEV.t[k];
   NOISEV.t[k] = null;
-  NOISEV.all = NOISEV.all || fetch("data/noise_lines.json").then(x => x.ok ? x.json() : null).catch(() => null);
-  NOISEV.all.then(f => {
+  (loadNoiseMap() || Promise.resolve()).then(() => { const f = NOISEV.all;
     const t = f && f.tiles[k];
     if (!t) { NOISEV.t[k] = false; return; }
     const n = Uint8Array.from(atob(t.n), c => c.charCodeAt(0)), raw = Uint8Array.from(atob(t.xy), c => c.charCodeAt(0)), xy = new Int16Array(raw.buffer);
@@ -6459,7 +6458,7 @@ function noiseLines(g, W, H) {                                   // false while 
   return true;
 }
 const loadNoiseMap = () => NOISEMAP.p || (NOISEMAP.p = fetch("data/noise_map.json").then(r => r.json()).then(j => new Promise((ok, no) => {
-  NOISEMAP.box = j.box; NOISEMAP.cols = j.colours; NOISEMAP.m = j.m_per_px || 4; const im = new Image(); im.onload = () => { NOISEMAP.img = im; ok(); }; im.onerror = no; im.src = BASE + "data/noise_map.png"; }))
+  NOISEMAP.box = j.box; NOISEMAP.cols = j.colours; NOISEMAP.m = j.m_per_px || 4; NOISEV.all = j.tiles ? { tiles: j.tiles } : null; const im = new Image(); im.onload = () => { NOISEMAP.img = im; ok(); }; im.onerror = no; im.src = BASE + "data/noise_map.png"; }))
   .catch(e => { NOISEMAP.p = null; console.error("noise map", e); }));
 
 /* the check chips (Bars's idea, 9 Dec): one pill per check at the top of Your shop; a click opens its circle on the right */
