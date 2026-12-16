@@ -531,6 +531,60 @@ def noise():
               open(APP / "data" / "noise_map.json", "w", encoding="utf-8"), separators=(",", ":"))
     print(f"{sum(map(len, bands))} facade lines, {W} x {H} px, {(APP / 'data' / 'noise_map.png').stat().st_size / 1e6:.1f} MB")
 
+def noise_tiles():
+    """data/noise/n_<x>_<y>.json: the same facade lines as noise_map.png, as lines, for the 2D map zoomed in (the picture
+    is 4 m a pixel and turns into squares up close). One file per 4 x 4 km, inside it one entry per 1 km tile:
+    x0, y0 (tile corner), b = night band of each line (one digit, 0 = quiet .. 6 = loud), n = points per line (bytes,
+    base64), xy = points in decimetres from the corner (int16, base64). Quiet lines first, so loud ones are drawn on top."""
+    import sqlite3, base64, shutil
+    from array import array
+    from shapely import wkb, force_2d
+    from shapely.ops import linemerge
+    gp = AL / "0_shared_input" / "noise_bcn" / "2017_facanes_mapa_estrategic_soroll_bcn.gpkg"
+    if not gp.exists():
+        import urllib.request
+        gp.parent.mkdir(parents=True, exist_ok=True); urllib.request.urlretrieve(NOISE_URL, gp)
+    con = sqlite3.connect(gp)
+    t = con.execute("select table_name from gpkg_contents where data_type='features'").fetchone()[0]
+    tiles = {}
+    for blob, ln in con.execute(f'select geom, Total_Ln from "{t}"'):
+        if not blob or ln is None or ln <= 0:
+            continue
+        env = {0: 0, 1: 32, 2: 48, 3: 48, 4: 64}[(blob[3] >> 1) & 7]
+        g = force_2d(wkb.loads(bytes(blob[8 + env:])))
+        band = sum(ln >= v for v in NOISE_BANDS)
+        if g.geom_type == "MultiLineString":                     # each facade comes as many tiny pieces: one line again
+            g = linemerge(g)
+        g = g.simplify(0.3)                                      # points closer than 30 cm to the line add nothing on screen
+        for part in getattr(g, "geoms", [g]):
+            c = [(x, y) for x, y, *_ in part.coords]
+            if len(c) < 2:
+                continue
+            for i in range(0, len(c) - 1, 254):                  # n is one byte: long lines split
+                seg = c[i:i + 255]
+                mx = sum(p[0] for p in seg) / len(seg); my = sum(p[1] for p in seg) / len(seg)
+                tiles.setdefault((int(mx // 1000), int(my // 1000)), []).append((band, seg))
+    out = APP / "data" / "noise"
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    blocks = {}
+    for (tx, ty), lines in tiles.items():
+        lines.sort(key=lambda l: l[0])
+        x0, y0 = tx * 1000 - 500, ty * 1000 - 500                # corner 500 m outside: lines that stick out still fit in int16
+        n, xy = array("B"), array("h")
+        for band, seg in lines:
+            n.append(len(seg))
+            for x, y in seg:
+                xy.append(max(-32768, min(32767, round((x - x0) * 10)))); xy.append(max(-32768, min(32767, round((y - y0) * 10))))
+        blocks.setdefault((tx // 4 * 4, ty // 4 * 4), {})[f"{tx}_{ty}"] = {
+            "x0": x0, "y0": y0, "b": "".join(str(b) for b, _ in lines),
+            "n": base64.b64encode(n.tobytes()).decode(), "xy": base64.b64encode(xy.tobytes()).decode()}
+    for (bx, by), ts in blocks.items():
+        json.dump({"tiles": ts}, open(out / f"n_{bx}_{by}.json", "w", encoding="utf-8"), separators=(",", ":"))
+    size = sum(f.stat().st_size for f in out.glob("*.json"))
+    print(f"{sum(map(len, tiles.values()))} lines, {len(tiles)} tiles in {len(blocks)} files, {size / 1e6:.1f} MB")
+
 def noise_streets():
     """data/noise_streets.json for the Noise card's street map (Alvaro, 11 Dec): every street section of the Ajuntament's
     acoustic capacity map 2022 with its noise class against its own target (Decret 176/2009 annex A, the same zone table as
@@ -617,4 +671,4 @@ def noise_streets():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "site"
-    {"sync": sync, "site": site, "provinces": provinces, "footprints": footprints, "cities": cities, "noise": noise, "noise_streets": noise_streets}.get(cmd, lambda: sys.exit("commands: sync, site, provinces, footprints, cities, noise, noise_streets"))()
+    {"sync": sync, "site": site, "provinces": provinces, "footprints": footprints, "cities": cities, "noise": noise, "noise_tiles": noise_tiles, "noise_streets": noise_streets}.get(cmd, lambda: sys.exit("commands: sync, site, provinces, footprints, cities, noise, noise_tiles, noise_streets"))()
