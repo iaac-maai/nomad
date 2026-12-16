@@ -3193,7 +3193,7 @@ function syncColourBy(st) {                                     // use and heigh
 function initColourBy() {
   const f = $("#cby"); if (!f) return;
   f.addEventListener("change", async e => {
-    if (e.target.name === "cmode") return setColourBy(e.target.value);
+    if (e.target.name === "cmode") { if (PMAP.on !== null) { PMAP.on = "own"; PMAP.base = e.target.value; PMAP.stage = null; } return setColourBy(e.target.value); }   // own choice: kept when the panel closes
     if (e.target.id === "whtick") {
       if (e.target.checked) { $("#legend").innerHTML = `<span class="hint2 lgnote">Loading the Catastro buildings…</span>`; await loadWH(); mapMode = "wh"; }
       else mapMode = lastMM;
@@ -6236,6 +6236,31 @@ function tabSync() {                                             // the panels a
   document.querySelectorAll(".rb").forEach(b => b.setAttribute("aria-expanded", tabOn(b.dataset.tab) || (b.dataset.tab === "rplay" && homesOpts)));
   const sig = app.className.replace(/\S*peek/g, "").trim();
   if (sig !== TAB.sig) { TAB.sig = sig; requestAnimationFrame(() => dispatchEvent(new Event("resize"))); }   // the map and the 3D take the new width
+  panelMap();
+}
+/* The map follows the open panel (user, 16 Dec): Housing prices, Noise, Green spaces and Sustainability each colour the
+   map while their panel is on screen; when it closes (or another opens) the map goes back to what it showed before. */
+const PANELMAP = { rpprices: "prices", rpnoise: "noise", rpgreen: "green", rpsust: "energy" };
+const PMAP = { on: null, base: null, stage: null, busy: false };
+function pickColour(v) { const i = $(`#cby input[name="cmode"][value="${v}"]`); if (i) i.checked = true; return setColourBy(v); }
+function panelMap() {
+  if (PMAP.busy || !$("#cby")) return;
+  const st = stageNow(); if (st !== "map2d" && st !== "map3d") return;           // Your homes, the book: no map to colour
+  const rpOn = $("#rp") && !$("#rp").hidden;
+  const open = rpOn ? Object.keys(PANELMAP).find(id => { const e = document.getElementById(id); return e && e.classList.contains("open"); }) : null;
+  const want = open ? PANELMAP[open] : null;
+  if (want === PMAP.on || (!want && PMAP.on === null)) return;
+  PMAP.busy = true;
+  try {
+    if (want) {
+      if (PMAP.on === null) { PMAP.base = cityMode; PMAP.stage = st; }        // what the map showed before any panel
+      PMAP.on = want; pickColour(want);
+    } else {
+      const back = PMAP.base || "zone", st0 = PMAP.stage; PMAP.on = PMAP.base = PMAP.stage = null;
+      pickColour(back);
+      if (st0 === "map3d" && stageNow() !== "map3d") setStage("map3d");
+    }
+  } finally { PMAP.busy = false; }
 }
 function tabSet(id, on, opt = {}) {                              // a right-hand tab
   const e = document.getElementById(id), app = $("#app"); if (!e) return;
@@ -6246,8 +6271,6 @@ function tabSet(id, on, opt = {}) {                              // a right-hand
   }
   e.classList.toggle("open", on); if (on) { app.classList.add("rp-on"); $("#rp").hidden = false; TAB.last.r = id; if (isPhone()) closeLeft(); }
   if (id === "rpbldg") bldgPlace();
-  if (on && id === "rpprices" && cityMode !== "prices") {        // Housing prices opened: the map shows the rents too (user, 16 Dec)
-    const i = $('#cby input[name="cmode"][value="prices"]'); if (i) { i.checked = true; setColourBy("prices"); } }
   tabSync(); navShow(); if (on) requestAnimationFrame(() => dispatchEvent(new Event("resize")));
 }
 function closeLeft() { document.querySelectorAll(".lp .acc.open").forEach(a => { a.classList.remove("open"); const h = a.querySelector(".acc-h"); h.setAttribute("aria-expanded", false); $("#" + h.getAttribute("aria-controls")).hidden = true; }); }
