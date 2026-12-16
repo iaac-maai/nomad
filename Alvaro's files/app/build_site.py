@@ -532,8 +532,8 @@ def noise():
     print(f"{sum(map(len, bands))} facade lines, {W} x {H} px, {(APP / 'data' / 'noise_map.png').stat().st_size / 1e6:.1f} MB")
 
 def noise_tiles():
-    """data/noise/n_<x>_<y>.json: the same facade lines as noise_map.png, as lines, for the 2D map zoomed in (the picture
-    is 4 m a pixel and turns into squares up close). One file per 4 x 4 km, inside it one entry per 1 km tile:
+    """data/noise_lines.json: the same facade lines as noise_map.png, as lines, for the 2D map zoomed in (the picture
+    is 4 m a pixel and turns into squares up close). One entry per 1 km tile:
     x0, y0 (tile corner), b = night band of each line (one digit, 0 = quiet .. 6 = loud), n = points per line (bytes,
     base64), xy = points in decimetres from the corner (int16, base64). Quiet lines first, so loud ones are drawn on top."""
     import sqlite3, base64, shutil
@@ -564,10 +564,9 @@ def noise_tiles():
                 seg = c[i:i + 255]
                 mx = sum(p[0] for p in seg) / len(seg); my = sum(p[1] for p in seg) / len(seg)
                 tiles.setdefault((int(mx // 1000), int(my // 1000)), []).append((band, seg))
-    out = APP / "data" / "noise"
+    out = APP / "data" / "noise"                               # old layout (one file per 4 km): removed, the site holds at most 512 files
     if out.exists():
         shutil.rmtree(out)
-    out.mkdir(parents=True)
     blocks = {}
     for (tx, ty), lines in tiles.items():
         lines.sort(key=lambda l: l[0])
@@ -580,10 +579,9 @@ def noise_tiles():
         blocks.setdefault((tx // 4 * 4, ty // 4 * 4), {})[f"{tx}_{ty}"] = {
             "x0": x0, "y0": y0, "b": "".join(str(b) for b, _ in lines),
             "n": base64.b64encode(n.tobytes()).decode(), "xy": base64.b64encode(xy.tobytes()).decode()}
-    for (bx, by), ts in blocks.items():
-        json.dump({"tiles": ts}, open(out / f"n_{bx}_{by}.json", "w", encoding="utf-8"), separators=(",", ":"))
-    size = sum(f.stat().st_size for f in out.glob("*.json"))
-    print(f"{sum(map(len, tiles.values()))} lines, {len(tiles)} tiles in {len(blocks)} files, {size / 1e6:.1f} MB")
+    f = APP / "data" / "noise_lines.json"                      # one file: every 1 km tile
+    json.dump({"tiles": {k: v for ts in blocks.values() for k, v in ts.items()}}, open(f, "w", encoding="utf-8"), separators=(",", ":"))
+    print(f"{sum(map(len, tiles.values()))} lines, {len(tiles)} tiles, {f.stat().st_size / 1e6:.1f} MB")
 
 def noise_streets():
     """data/noise_streets.json for the Noise card's street map (Alvaro, 11 Dec): every street section of the Ajuntament's
