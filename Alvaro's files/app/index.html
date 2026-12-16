@@ -1196,7 +1196,9 @@ label:has(> input[type=radio]) { text-transform: capitalize }
 .rpw-a { font: 700 16px/1.2 var(--display); color: var(--ink) }
 .rpw-d { font-size: 12px; color: var(--slate) }
 .rpwhere .pill { justify-self: start; margin-top: 4px }
-.rp-h { align-items: flex-start } .rpwhere .pill { white-space: normal; max-width: 100% }
+.rp-h { align-items: center } .rpwhere .pill { white-space: normal; max-width: 100% }
+.rp-h .rpwhere#rpwhere { display: block; line-height: 1.3 } .rpwhere .rpw-a, .rpwhere .rpw-d { display: inline }
+.rp-zone { margin-left: auto; display: inline-flex; text-transform: none; letter-spacing: normal } .rp-zone:empty { display: none } .rp-zone .pill { margin: 0 }
 @media (max-width: 900px) { .st-sub { top: 50px } }
 
 /* ===== round 4 (Alvaro's fourth video): the counts are the key; click one to hide or show its dots ===== */
@@ -1986,7 +1988,7 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
       <section class="rp-sec rp-sel" id="rpopts"><h3 class="rp-t">Layout options <small>pick one to see it</small></h3><div class="hv-opts" id="dopts" role="group" aria-label="Pick a layout"></div><h4 class="rp-sub">Other plans <small>pick one to see it in 3D</small></h4><div id="dgal" class="gal"></div></section>
       <section class="rp-sec rp-sel" id="rpcmp"><h3 class="rp-t">Compare the options <small>side by side</small></h3><div id="dcmp"></div></section>
       <section class="rp-sec tab" id="rplaw" aria-label="The law book"></section>
-      <section class="rp-sec tab" id="rpbldg"><h3 class="rp-t">The building</h3><div id="bldgcol"><p class="cs-empty">Type an address in Your shop, or click a building on the map.</p></div></section>
+      <section class="rp-sec tab" id="rpbldg"><h3 class="rp-t">The building<span class="rp-zone" id="rpzone"></span></h3><div id="bldgcol"><p class="cs-empty">Type an address in Your shop, or click a building on the map.</p></div></section>
       <section class="rp-sec tab" id="rplay"><h3 class="rp-t"><span class="rp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 11h9M13 4v16M13 15h7"/></svg></span>Your layouts <small>click one to see it</small></h3>
       <div id="dsimple" class="simpleans" aria-live="polite"></div>
       <div id="dres"><p class="hint2" data-t="res_hint">The shop as it is and its layouts appear here.</p></div>
@@ -2476,7 +2478,8 @@ function rpWhere(r) {                                          // top of the res
   if (window.SU_refresh) setTimeout(window.SU_refresh, 0);       // Sustainability, Noise and Cost too (9 Dec)
   const addr = r.street ? `${r.street} ${r.num || ""}`.trim() : "Catastro " + (r.ref || "");
   const dist = r.district || (r.x != null ? nearDistrict(r.x, r.y) : "");
-  box.innerHTML = `<b class="rpw-a">${esc(addr)}</b><span class="rpw-d">${[r.barri, dist].filter(Boolean).map(esc).join(" · ") || "Barcelona"}</span>${r.housing ? `${zoneLabel(r, P.indexOf(r) >= 0)}` : ""}`;
+  box.innerHTML = `<b class="rpw-a">${esc(addr)}</b><span class="rpw-d"> · ${[r.barri, dist].filter(Boolean).map(esc).join(" · ") || "Barcelona"}</span>`;   // one line: address · barri · district (user, 16 Dec)
+  const zb = $("#rpzone"); if (zb) zb.innerHTML = r.housing ? zoneLabel(r, P.indexOf(r) >= 0) : "";   // the zoning pill sits on The building's heading row
 }
 
 function showWh(r) {                                           // a whole building: what NOMAD knows, and "design homes in it"
