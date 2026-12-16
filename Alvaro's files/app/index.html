@@ -181,6 +181,17 @@ h3 { font-size: 18px; line-height: 1.2 }
 .msw:hover { color: #fff } .msw:focus-visible { outline: 2px solid var(--neon); outline-offset: 1px }
 .mapctl #zin, .mapctl #zout, .mapctl #zall, .mapctl #to3d { display: none !important }   /* only North stays on the map; zoom by scroll, the rest is in the view box */
 .stg:fullscreen { width: 100vw; height: 100vh }
+/* header corner (user, 16 Dec): Owners / City + language as boxes like the map view box, right edge on the right rail's circles */
+.prefs .hsw, .prefs .lp-who { display: inline-flex !important; gap: 2px; padding: 3px; margin: 0; box-sizing: border-box; border: 1px solid rgba(255,255,255,.16) !important; border-radius: 8px !important; background: rgba(255,255,255,.04) }
+.prefs .hsw .msw, .prefs .lp-who .seg { all: unset; box-sizing: border-box; display: grid; place-items: center; height: 26px; min-width: 40px; padding: 0 10px; border-radius: 5px; font: 600 11px var(--mono) !important; letter-spacing: .06em !important; text-transform: uppercase !important; color: rgba(255,255,255,.5); cursor: pointer; transition: background-color 140ms ease, color 140ms ease }
+.prefs .hsw .msw[aria-pressed="true"], .prefs .lp-who .seg[aria-pressed="true"] { color: #fff !important; background: rgba(255,255,255,.14) !important }
+.prefs .hsw .msw:hover, .prefs .lp-who .seg:hover { color: #fff } .prefs .hsw .msw:focus-visible, .prefs .lp-who .seg:focus-visible { outline: 2px solid var(--neon); outline-offset: 1px }
+@media (min-width: 901px) {
+  body[data-view="app"] header.bar .wrap { padding-right: calc((var(--rail) - 56px) / 2) }
+  .mapctl.fl-r { top: 24px; right: 14px }   /* North: same column as the view box, same row as The city / Building */
+  .mapctl .chip.north { width: 56px !important; height: 56px !important; box-sizing: border-box; gap: 3px; padding: 0 !important; border: 1px solid rgba(255,255,255,.16) !important; border-radius: 8px !important; background: rgba(18,19,18,.42) !important; backdrop-filter: blur(8px); color: #fff !important }
+  .mapctl .north svg { width: 16px; height: 16px } .mapctl .north b { font: 600 9px var(--mono); letter-spacing: .04em }
+}
 .msw-line { height: 1px; margin: 2px 4px; background: rgba(255,255,255,.16) }
 body.simple .mapsw [data-st="map3d"], body.simple .mapsw .msw-cv, body.simple .mapsw .msw-line { display: none }
 .stg-ctl { display: none !important }   /* 2D / 3D and the views are on the map now; Your homes opens from Your layouts */
@@ -1765,8 +1776,8 @@ if (location.protocol === "file:") document.addEventListener("DOMContentLoaded",
     <a class="ptab" data-view="research" href="#citydata">3D city</a>
     <a class="ptab" data-view="research" href="#sources">Sources</a>
   </nav>
-  <div class="prefs"><div class="lp-who" data-view="app" role="group" aria-label="Who is this for"><button type="button" class="seg" data-who="owner" aria-pressed="true" aria-label="For owners" title="For owners">Owners</button><button type="button" class="seg" data-who="city" aria-pressed="false" aria-label="For the city" title="For the city">City</button></div><label class="vh" for="lang">Language</label><select id="lang" aria-label="Language"><option value="en">English</option><option value="ca">Català</option><option value="es">Español</option></select>
-    <button class="chip" id="mode" aria-pressed="false" title="Plain words, no 3D: for owners and slow devices">Simple view</button></div>
+  <div class="prefs"><div class="lp-who" data-view="app" role="group" aria-label="Who is this for"><button type="button" class="seg" data-who="owner" aria-pressed="true" aria-label="For owners" title="For owners">Owners</button><button type="button" class="seg" data-who="city" aria-pressed="false" aria-label="For the city" title="For the city">City</button></div><select id="lang" aria-label="Language" hidden><option value="en">English</option><option value="ca">Català</option><option value="es">Español</option></select>
+    <div class="hsw" id="langsw" role="group" aria-label="Language"><button type="button" class="msw" data-lang="en" title="English">EN</button><button type="button" class="msw" data-lang="ca" title="Català">CA</button><button type="button" class="msw" data-lang="es" title="Español">ES</button></div></div>
 </div></header>
 
 <!-- the first screen: two starts into the same app -->
@@ -5167,7 +5178,7 @@ function applyLang() {
   document.documentElement.lang = LANG;
   document.querySelectorAll("[data-t]").forEach(el => { const v = T(el.dataset.t); if (typeof v === "string") el.textContent = v; });
   ["YES", "CHECK", "NO"].forEach(k => { WORD[k] = T(k); });
-  $("#mode").textContent = document.body.classList.contains("simple") ? T("expert") : T("simple");
+  if ($("#mode")) $("#mode").textContent = document.body.classList.contains("simple") ? T("expert") : T("simple");
   if (sel) show(sel);
   try { drawLegend(); } catch (e) {}
   if (dRes) drawDesign();
@@ -5268,12 +5279,9 @@ function initExtras() {
   if (!I18N[LANG]) LANG = "en";
   $("#lang").value = LANG;
   $("#lang").addEventListener("change", e => { LANG = e.target.value; try { localStorage.setItem("nomad-lang", LANG); } catch (x) {} applyLang(); });
-  let simple = false; try { simple = localStorage.getItem("nomad-simple") === "1"; } catch (e) {}
-  document.body.classList.toggle("simple", simple); $("#mode").setAttribute("aria-pressed", simple);
-  $("#mode").addEventListener("click", () => {
-    const on = !document.body.classList.contains("simple"); document.body.classList.toggle("simple", on); $("#mode").setAttribute("aria-pressed", on);
-    try { localStorage.setItem("nomad-simple", on ? "1" : "0"); } catch (e) {} applyLang();
-  });
+  document.body.classList.remove("simple"); try { localStorage.removeItem("nomad-simple"); } catch (e) {}   // Simple view removed (user, 16 Dec)
+  const langMark = () => document.querySelectorAll("#langsw [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === LANG)); langMark();
+  document.querySelectorAll("#langsw [data-lang]").forEach(b => b.addEventListener("click", () => { const l = $("#lang"); l.value = b.dataset.lang; l.dispatchEvent(new Event("change")); langMark(); }));
   initUpload(); initSaved();
   $("#dsave").addEventListener("click", saveShop); $("#dpdf").addEventListener("click", makeReport);
   const z = D.experiments.zoning;
