@@ -288,3 +288,4 @@ engine, see PARKED.md), the metropolitan-area data (Results section), idealista1
 | 2026-12-16 | Bhavini | Claude Code (Claude Opus 5.5) | Approved facade: the building panel button reads Generate Layout and opens Your shop; others read Generate Facade / See The Facade | Browser checked |
 | 2026-12-16 | Bhavini | Claude Code (Claude Opus 5.5) | Your shop: Kind of homes / Co-living / What is co-living removed; Your Homes heading 14 px mono white like the panel titles; Generate Layout opens Your Homes | Browser checked |
 | 2026-12-16 | Bhavini | Claude Code (Claude Opus 5.5) | Public site: no facade button where no facade exists; approved facades keep Generate Layout | Syntax checked |
+| 2026-12-17 | Bhavini | Claude Code (Claude Opus 5.5) | Owners view hides The city; phone layout (one-row header, full bottom bar, half-height panels); facade editor shows the whole building | Syntax checked, phone view checked |

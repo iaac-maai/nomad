@@ -931,6 +931,7 @@ body.landing-on .app { visibility: hidden }
 
 /* left: the steps */
 .lp { overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); background: var(--paper); padding: 14px 14px 24px; scrollbar-width: thin; scrollbar-color: var(--line) transparent }
+body[data-who="owner"] .rail-l .rb[data-tab="policy"], body[data-who="owner"] #policy { display: none !important }
 .lp-who { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; border: 1.5px solid var(--line); border-radius: 12px; margin-bottom: 6px }
 .seg { all: unset; box-sizing: border-box; text-align: center; padding: 9px 8px; border-radius: 8px; cursor: pointer; font: 600 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
 .seg:hover { color: var(--ink) } .seg[aria-pressed="true"] { background: var(--neon); color: #111211 }
@@ -1786,6 +1787,19 @@ section.sheet.wx { padding: 0; height: 640vh }
 .fxprog ol{padding-left:20px}.fxprog li.now{font-weight:700}.fxprog li.now::after{content:" …"}
 .btn{font:600 12px var(--mono);background:var(--neon);color:#111;border:1px solid #111;border-radius:6px;padding:8px 12px;cursor:pointer;text-decoration:none}
 .btn[disabled]{opacity:.5;cursor:default}
+
+/* phone (user, 17 Dec): header on one row, the whole bottom bar on screen, sheets leave half the map */
+@media (max-width: 900px) {
+  header.bar .wrap { flex-wrap: nowrap !important; gap: 4px !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box; padding: 6px 8px !important }
+  header.bar .logo { font-size: 16px !important; flex: none } header.bar .logo small { display: none !important }
+  header.bar .views, .prefs { flex: none; gap: 4px !important } .prefs { display: flex; align-items: center }
+  header.bar .views .vt, .prefs .lp-who .seg { min-width: 0 !important; padding: 0 5px !important; font-size: 9.5px !important; letter-spacing: 0 !important }
+  .rails { justify-content: space-around; overflow-x: hidden !important; padding-inline: 4px !important }
+  .railnav { display: none !important }
+  .rail { gap: 0 !important } .rail-r { margin-left: 4px !important; padding-left: 4px !important }
+  .rb { min-width: 0 !important; width: 56px } .rc { width: 40px !important; height: 40px !important } .rn { font-size: 10px !important; white-space: nowrap }
+  .app .lp, .app .rp { max-height: 52% !important } .rp { height: 52vh }
+}
 </style>
 
 <a class="skip" href="#lp">Skip to content</a>
@@ -2768,11 +2782,13 @@ const fxZ = (k, f) => {                                          // opening heig
 const fxFloor = z => { const bs = FX.p.bands; for (let i = 0; i < bs.length; i++) if (z < bs[i][1]) return i; return bs.length - 1; };
 function fxDraw() {
   const p = FX.p, ph = p.photo, svg = document.getElementById("fxsvg"); if (!svg) return;
-  const W = ph.x1 - ph.x0, H = ph.z1 - ph.z0;
-  svg.setAttribute("viewBox", `${ph.x0} ${-ph.z1} ${W} ${H}`);
-  const [L, R] = FX.edges, sw = W / 600;
+  const W = ph.x1 - ph.x0, H = ph.z1 - ph.z0, [L, R] = FX.edges, top = p.bands[p.bands.length - 1][1];
+  const vx0 = Math.min(ph.x0, L - 1), vx1 = Math.max(ph.x1, R + 1), vz1 = Math.max(ph.z1, top + 1), vz0 = Math.min(ph.z0, -0.5);   // all 4 sides of the building in view (user, 16 Dec)
+  svg.setAttribute("viewBox", `${vx0} ${-vz1} ${vx1 - vx0} ${vz1 - vz0}`);
+  const sw = W / 600;
   svg.innerHTML = `${ph.url ? `<image href="${ph.url}" x="${ph.x0}" y="${-ph.z1}" width="${W}" height="${H}" preserveAspectRatio="none"/>`
       : `${p.pic ? `<image href="${p.pic}" x="0" y="${-p.H}" width="${p.W}" height="${p.H}" preserveAspectRatio="none"/>` : ""}<rect x="0" y="${-p.H}" width="${p.W}" height="${p.H}" fill="${p.pic ? "none" : "#F2F1EE"}" stroke="#111" stroke-width="${2 * sw}"/><line x1="${ph.x0}" x2="${ph.x1}" y1="0" y2="0" stroke="#111" stroke-width="${3 * sw}"/>`}
+    ${p.local ? "" : `<line x1="${L}" x2="${R}" y1="${-top}" y2="${-top}" stroke="#E5007E" stroke-width="${3 * sw}"/><line x1="${L}" x2="${R}" y1="0" y2="0" stroke="#E5007E" stroke-width="${3 * sw}"/>`}
     ${p.bands.slice(1).map(b => `<line x1="${L}" x2="${R}" y1="${-b[0]}" y2="${-b[0]}" stroke="#00E5FF" stroke-width="${sw}" opacity=".8"/>`).join("")}
     ${FX.ops.map((o, i) => `<rect data-i="${i}" x="${o.x0}" y="${-o.z1}" width="${o.x1 - o.x0}" height="${o.z1 - o.z0}" fill="${FX_COL[o.kind] || "#2C5D8F"}" fill-opacity="${i === FX.sel ? .35 : .12}" stroke="${i === FX.sel ? "#E5FF00" : FX_COL[o.kind] || "#2C5D8F"}" stroke-width="${(i === FX.sel ? 3 : 1.6) * sw}" ${o.seen ? "" : `stroke-dasharray="${4 * sw} ${3 * sw}"`} class="fxop"/>`).join("")}
     ${p.local ? "" : [L, R].map((x, j) => `<g data-edge="${j}" class="fxedge"><line x1="${x}" x2="${x}" y1="${-ph.z1}" y2="0" stroke="#E5007E" stroke-width="${3 * sw}"/><rect x="${x - 6 * sw}" y="${-ph.z1}" width="${12 * sw}" height="${H}" fill="transparent"/></g>`).join("")}
@@ -6325,7 +6341,7 @@ function setStage(st) {
   if (st === "map3d" || st === "homes") requestAnimationFrame(() => dispatchEvent(new Event("resize")));
 }
 function setWho(w) {
-  SHELL.who = w;
+  SHELL.who = w; document.body.dataset.who = w;   // owners never see The city (user, 17 Dec)
   document.querySelectorAll(".lp-who .seg").forEach(b => b.setAttribute("aria-pressed", b.dataset.who === w));
   document.querySelectorAll("nav.main .who").forEach(a => a.classList.toggle("on", a.dataset.who === w && !document.body.classList.contains("landing-on")));
 }
@@ -6345,7 +6361,7 @@ function navShow() {
     const app = $("#app"), opened = id => document.getElementById(id)?.classList.contains("open");
     const rOn = app.classList.contains("rp-on") && stageNow() !== "homes", lOn = app.classList.contains("lp-on");
     const side = TAB.side === "r" && rOn ? "r" : lOn ? "l" : rOn ? "r" : "l";   // the column used last; the other stays as it is
-    const ORDER = side === "r" ? RIGHT_ORDER : LEFT_ORDER, mine = side === "r" ? TAB.rightCur : TAB.leftCur, on = side === "r" ? rOn : lOn;
+    const ORDER = side === "r" ? RIGHT_ORDER : LEFT_ORDER.filter(k => k !== "policy" || SHELL.who !== "owner"), mine = side === "r" ? TAB.rightCur : TAB.leftCur, on = side === "r" ? rOn : lOn;
     const cur = on ? (mine && opened(mine) ? mine : ORDER.find(opened)) : null, k = cur ? ORDER.indexOf(cur) : -1;
     const set = (b, to, w) => { b.disabled = !to; b.dataset.to = to || ""; b.dataset.side = side; b.title = b.ariaLabel = to ? `${w}: ${navName(to)}` : w; };
     set(pb, k > 0 ? ORDER[k - 1] : null, "Back"); set(nb, ORDER[k + 1] || null, "Forward");
@@ -6561,6 +6577,7 @@ function initTabs() {
   tabSync();
 }
 function openStep(id, opt = {}) {
+  if (id === "policy" && SHELL.who === "owner" && !opt.city) id = "check";   // The city only through the City switch / Check my city
   const acc = document.getElementById(id); if (!acc || !acc.classList.contains("acc")) return false;
   if (id === "design" && !$("#check").classList.contains("open")) setAcc($("#check"), true);   /* Your homes lives inside Your shop (Alvaro, 11 Dec) */
   if (document.body.dataset.view !== "app") setView("app");
@@ -6628,7 +6645,7 @@ function initShell() {
       const hit = addrFind(v, P)[0]; if (hit) { show(hit); $("#sugg").hidden = true; } }   // the typed address opens its shop
     else $("#q").focus();
   });
-  const goCity = () => { closeLeft(); $("#lcnote").textContent = ""; openStep("policy"); policyShow(); };   // The city, with the map colours inside it (Alvaro, 11 Dec)
+  const goCity = () => { closeLeft(); $("#lcnote").textContent = ""; openStep("policy", { city: true }); policyShow(); };   // The city, with the map colours inside it (Alvaro, 11 Dec)
   $("#lcityf").addEventListener("submit", e => { e.preventDefault(); const v = $("#lcq").value.trim();
     if (v && !/barcel|bcn/i.test(v)) { $("#lcnote").textContent = "Only Barcelona for now: showing Barcelona"; setTimeout(goCity, 1400); } else goCity(); });
   $("#lorb-city").addEventListener("click", () => $("#lcityf").requestSubmit());
@@ -6640,7 +6657,7 @@ function initShell() {
     if (a.classList.contains("open")) { setAcc(a, false); history.replaceState(null, "", location.pathname + location.search); }
     else openStep(a.id);
   }));
-  document.querySelectorAll(".lp-who .seg").forEach(b => b.addEventListener("click", () => openStep(b.dataset.who === "city" ? "policy" : "check")));
+  document.querySelectorAll(".lp-who .seg").forEach(b => b.addEventListener("click", () => b.dataset.who === "city" ? openStep("policy", { city: true }) : openStep("check")));
   // the stage's tabs
   document.querySelectorAll("#mapsw [data-st]").forEach(b => b.addEventListener("click", () => setStage(b.dataset.st)));
   (function compass() {                                           // the compass turns with the 3D camera; the 2D map is always north-up
