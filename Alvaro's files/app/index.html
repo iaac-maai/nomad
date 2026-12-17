@@ -219,7 +219,7 @@ header.bar .views .vt:hover { color: #fff !important } header.bar .views .vt:foc
 .prefs #langsw.open { background: rgba(18,19,18,.97) !important; box-shadow: 0 8px 24px rgba(0,0,0,.5) }
 .prefs #langsw.open .msw[aria-pressed="true"] { order: -1 }
 #bldg .bfrow, .rp .bfrow { order: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
-#bldg .bfrow .bfloors { margin: 0 } #bldg .bfrow .bfacbtn { order: 3; margin-left: auto } #bldg .bfacbtn:empty { display: none } #bldg .bfacbtn .btn { margin: 0; white-space: nowrap }
+#bldg .bfrow .bfloors { margin: 0 } #bldg .bfrow .bfacbtn { order: 3; margin-left: auto } #bldg .bfacbtn:empty { display: none } #bldg .bfacbtn .btn, #bldg .bfacbtn .chip { margin: 0; white-space: nowrap } #bldg .bfacbtn { display: flex; gap: 8px }
 .msw-line { height: 1px; margin: 2px 4px; background: rgba(255,255,255,.16) }
 body.simple .mapsw [data-st="map3d"], body.simple .mapsw .msw-cv, body.simple .mapsw .msw-line { display: none }
 .stg-ctl { display: none !important }   /* 2D / 3D and the views are on the map now; Your homes opens from Your layouts */
@@ -1758,7 +1758,8 @@ section.sheet.wx { padding: 0; height: 640vh }
 .fxtb .fxkd i{display:block;width:18px;height:12px;border-radius:2px;opacity:.85} .fxtb .msw-line{height:1px;margin:3px 4px;background:rgba(255,255,255,.16)}
 .fxpics{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px} .fxpics figure{margin:0;flex:0 0 auto;width:220px;cursor:zoom-in;border:1px solid var(--line,#444);border-radius:6px;overflow:hidden}
 .fxpics.fxsteps2 figure{width:300px} .fxpics figure.on{border:2px solid var(--neon)} .fxpics img{display:block;width:100%;height:150px;object-fit:cover;background:#fff}
-.fxpics figure.big{width:min(900px,90%);cursor:zoom-out} .fxpics figure.big img{height:auto;object-fit:contain} .fxpics figcaption{font:11px/1.3 var(--mono,monospace);padding:6px 8px}
+.fxpics figure.big{width:min(900px,90%);cursor:zoom-out} .fxpics figure.big img{height:auto;object-fit:contain} #fxdside .fxck{list-style:none;margin:0;padding:0;display:grid;gap:6px} #fxdside .fxck li{display:flex;gap:8px;align-items:baseline;flex-wrap:nowrap} #fxdside .fxck i{font-style:normal;flex:none;width:14px}
+.fxpics .fxvb{padding:0 8px 8px} .fxpics .fxvb .btn{width:100%} .fxpics figcaption{font:11px/1.3 var(--mono,monospace);padding:6px 8px}
 .fxbadge{font:600 11px/1.3 "JetBrains Mono",monospace;text-transform:uppercase;padding:6px 10px;border-radius:6px;max-width:100%}
 #fxdlg{overflow-x:hidden}#fxdlg .fxgrid>div{min-width:0}
 @media (max-width:600px){.fxwrap{padding:12px 12px 16px}.fxhead>div{flex-basis:100%}}
@@ -1775,7 +1776,7 @@ section.sheet.wx { padding: 0; height: 640vh }
 .fxthumbs button[aria-pressed="true"]{border-color:var(--neon)}.fxthumbs img{height:52px;width:auto;border-radius:4px;display:block}
 .fxcorner{margin:8px 0}.fxcorner canvas{display:block;max-width:100%;cursor:crosshair;border-radius:6px;touch-action:none}
 #fxsvg{display:block;width:100%;height:auto;max-height:62vh;touch-action:none;user-select:none}
-#fxsvg .fxop{cursor:move}#fxsvg .fxedge{cursor:ew-resize}
+#fxsvg .fxop{cursor:move}#fxsvg .fxedge{cursor:ew-resize}#fxsvg .fxvedge{cursor:ns-resize}
 #fxmod{display:block;width:100%;max-height:40vh;background:#fff;border-radius:6px}
 .fxck{list-style:none;padding:0;margin:0;font-size:13px}
 .fxck li{padding:3px 0;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
@@ -2651,8 +2652,9 @@ async function facadeClickNomad(ref) {                               /* clicked 
   if (!gen && FACS[ref] && FACS[ref].mine) state = FACS[ref].shared ? `<b>edited by you</b>, shared with everyone, used by the floor plans` : `<b>edited by you</b> (this browser), used by the floor plans`;
   else if (!gen && FACS[ref] && FACS[ref].shared) state = `<b>edited by a visitor</b>, shared, used by the floor plans`;
   else if (!gen && FACS[ref]) state = `<b>approved</b> by NOMAD's check (facade library), final unless you edit it`;
-  const btn = FACS[ref] || acc ? `<button type="button" class="btn fxshop" data-ref="${ref}">Generate Layout</button>`   /* approved: straight to the layouts (user, 16 Dec) */
-    : !gen && !has ? "" : `<button type="button" class="btn fxgo" data-ref="${ref}">${has ? "See The Facade" : "Generate Facade"}</button>`;   /* user, 16 Dec: the button generates; the window opens only on a finished facade */
+  const btn = FACS[ref] || acc || has   /* user, 17 Dec: a facade already in the library is never generated again: layouts at once, the facade can still be edited */
+    ? `<button type="button" class="chip fxgo" data-ref="${ref}">Edit Facade</button><button type="button" class="btn fxshop" data-ref="${ref}"${!FACS[ref] && !acc && gen ? ' data-accept="1"' : ""}>Generate Layout</button>`
+    : !gen ? "" : `<button type="button" class="btn fxgo" data-ref="${ref}">Generate Facade</button>`;
   const h = `<div class="fxrow"><span>Facade: ${state}</span>${btn}</div>`;
   if (FX.gen === ref) return;                                        /* a facade is being generated: the panel keeps its progress */
   const hud = document.getElementById("hudfac"); if (hud) hud.innerHTML = h;
@@ -2668,7 +2670,7 @@ async function fxToShop(ref) {                                       // facade a
   const hb = document.querySelector("#design > .acc-h");             // Generate Layout opens Your Homes too (user, 16 Dec)
   if (hb && hb.getAttribute("aria-expanded") !== "true") setTimeout(() => hb.click(), 120);
 }
-document.addEventListener("click", e => { const fs = e.target.closest(".fxshop"); if (fs) { e.preventDefault(); fxToShop(fs.dataset.ref); return; } const kd = e.target.closest(".fxkd"); if (kd) { const sl = document.getElementById("fxkind"); sl.value = kd.dataset.kind; sl.dispatchEvent(new Event("change", { bubbles: true })); document.querySelectorAll(".fxkd").forEach(x => x.setAttribute("aria-pressed", x === kd)); } const fg = e.target.closest(".fxpics figure"); if (fg) fg.classList.toggle("big"); const b = e.target.closest(".fxgo"); if (b) { e.preventDefault(); facadeOpen(b.dataset.ref); } });
+document.addEventListener("click", e => { const fs = e.target.closest(".fxshop"); if (fs) { e.preventDefault(); if (fs.dataset.accept) fetch("/api/facade_review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: fs.dataset.ref, action: "accept" }) }).catch(() => {}); fxToShop(fs.dataset.ref); return; }   /* a library draft used for layouts counts as accepted */ const kd = e.target.closest(".fxkd"); if (kd) { const sl = document.getElementById("fxkind"); sl.value = kd.dataset.kind; sl.dispatchEvent(new Event("change", { bubbles: true })); document.querySelectorAll(".fxkd").forEach(x => x.setAttribute("aria-pressed", x === kd)); } const fu = e.target.closest(".fxuse"); if (fu) { fxUsePhoto(fu.dataset.tag); return; } const fr = e.target.closest(".fxrebuild"); if (fr) { FX.rtag = fr.dataset.tag; fxGenerate(FX.ref, true); return; } const fg = e.target.closest(".fxpics figure"); if (fg && !e.target.closest("button")) fg.classList.toggle("big"); const b = e.target.closest(".fxgo"); if (b) { e.preventDefault(); facadeOpen(b.dataset.ref); } });
 function fxDlg() {
   let d = document.getElementById("fxdlg");
   if (d) return d;
@@ -2709,7 +2711,7 @@ async function fxGenerate(ref, again) {
   const t0 = Date.now(), seen = [], tok = FX.tok = (FX.tok || 0) + 1;
   let st;
   try {
-    const r = await fetch(again ? "/api/facade_review" : "/api/facade_generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(again ? { ref, action: "regenerate" } : { ref }) });
+    const r = await fetch(again ? "/api/facade_review" : "/api/facade_generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(again ? (FX.rtag ? { ref, action: "rebuild", tag: FX.rtag } : { ref, action: "regenerate" }) : { ref }) }); FX.rtag = null;
     st = await r.json();
   } catch (e) { if (inline) fxRows(`<span>The NOMAD facade server did not answer.</span>`); else $("#fxbody").innerHTML = `<p class="hint2">The NOMAD facade server did not answer.</p>`; return; }
   const tick = async () => {
@@ -2720,7 +2722,7 @@ async function fxGenerate(ref, again) {
     const ol = document.getElementById("fxsteps");
     if (ol) ol.innerHTML = seen.map((s, i) => `<li${i === seen.length - 1 && st.state !== "done" ? ' class="now"' : ""}>${esc(s)}</li>`).join("") + `<li class="meta">${Math.round((Date.now() - t0) / 1000)} s</li>`;
     if (st.state === "done" || st.state === "error") FX.gen = null;
-    if (st.state === "done") { await loadFACA(); cityFacades(); facadeClickNomad(ref); const r = await fetch("/api/facade_review?ref=" + ref); const j = r.ok ? await r.json() : null; if (j && !j.none) return fxResult(ref, j); }
+    if (st.state === "done") { await loadFACA(); cityFacades(); if (window.fxLibAdd) window.fxLibAdd(ref); facadeClickNomad(ref); const r = await fetch("/api/facade_review?ref=" + ref); const j = r.ok ? await r.json() : null; if (j && !j.none) return fxResult(ref, j); }
     if (st.state === "error" && inline) { await facadeClickNomad(ref); fxRows(`<span><b>The facade could not be drafted.</b> ${esc(st.msg || "")}</span>`); return; }
     if (st.state === "error") { facadeClickNomad(ref); $("#fxbody").innerHTML = `<div class="fxprog"><p><b>The facade could not be drafted.</b></p><p>${esc(st.msg || "")}</p><p class="hint2">NOMAD needs a Street View photo taken from the street in front of this wall. Some buildings have none (a tunnel, trees, a courtyard front).</p></div>`; return; }
     setTimeout(async () => { try { st = await (await fetch("/api/facade_generate?ref=" + ref)).json(); } catch (e) { /* keep */ } tick(); }, 900);
@@ -2751,7 +2753,7 @@ function fxToolbox(kinds, local) {                              // tools + kinds
 const fxCkList = items => `<ul class="fxck">${items.map(c => `<li class="${c.result.toLowerCase()}" title="${esc(c.msg)}"><i>${c.result === "PASS" ? "✓" : c.result === "WARN" ? "!" : "✕"}</i>${esc(c.plain)}${c.result !== "PASS" ? `<span class="meta"> · ${esc(c.msg)}</span>` : ""}</li>`).join("")}</ul>`;
 function fxShow(p) {
   if (p.local) return fxShowLocal(p);
-  FX.p = p; FX.ops = p.ops.map(o => ({ ...o })); FX.edges = p.edges.slice(); FX.sel = -1; FX.dirty = false;
+  FX.p = p; FX.ptag = null; FX.v = null; FX.ops = p.ops.map(o => ({ ...o })); FX.edges = p.edges.slice(); FX.sel = -1; FX.dirty = false;
   $("#fxaddr").textContent = p.address || "Facade";
   $("#fxmeta").textContent = `Catastro ${p.ref} · photo ${p.photo.date ? p.photo.date.join("-") : p.photo.tag}${p.photo.season ? " (" + p.photo.season + ")" : ""} · drawn by ${p.by}`;
   const b = $("#fxbadge"); b.className = "fxbadge " + (p.accepted ? "acc" : p.check.needs_review ? "fail" : "ok");
@@ -2768,11 +2770,25 @@ function fxShow(p) {
       <div><div class="fxlab">The Photo On The Wall · Pink Lines = Building Edges</div><div class="fxph"><svg id="fxsvg" role="img" aria-label="Straightened photo with the openings"></svg>${fxToolbox(p.kinds, false)}</div></div>
       <div><div class="fxlab">NOMAD's Check</div>${fxCkList(p.check.items)}${fxActs(false)}</div>
     </div>
-    ${(p.views || []).length ? `<div class="fxlab">Photos Looked At</div><div class="fxpics">${p.views.map(v => pic(v, `${v.tag}${v.date ? " · " + [].concat(v.date).join("-") : ""}${v.season ? " · " + v.season : ""}${v.chosen ? " · read" : ""}`)).join("")}</div>` : ""}
+    ${(p.views || []).length ? `<div class="fxlab">Photos Looked At · Pick The Clearest</div><div class="fxpics" id="fxvpics">${fxViewsHtml()}</div>` : ""}
     ${(p.steps || []).length ? `<div class="fxlab">How It Was Made</div><div class="fxpics fxsteps2">${p.steps.map(v => pic(v, v.name)).join("")}</div>` : ""}
 `;
   $("#fxkind").value = FX.kind;
   fxDraw(); fxModel();
+}
+function fxViewsHtml() {                                         /* user, 17 Dec: switch photos while editing, rebuild the facade on the one picked */
+  const p = FX.p, cur = FX.ptag || (p.views.find(v => v.chosen) || {}).tag;
+  return p.views.map(v => { const cap = `${v.tag}${v.date ? " · " + [].concat(v.date).join("-") : ""}${v.season ? " · " + v.season : ""}${v.chosen ? " · read" : ""}`;
+    const btn = v.tag !== cur ? `<button type="button" class="btn fxuse" data-tag="${esc(v.tag)}"${v.x1 == null ? " disabled" : ""}>Use This Photo</button>`
+      : v.chosen ? "" : `<button type="button" class="btn fxrebuild" data-tag="${esc(v.tag)}">Rebuild Facade On This Photo</button>`;
+    return `<figure class="${v.tag === cur ? "on" : ""}"><img src="${v.url}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption>${btn ? `<div class="fxvb">${btn}</div>` : ""}</figure>`; }).join("");
+}
+function fxUsePhoto(tag) {
+  const v = (FX.p.views || []).find(x => x.tag === tag); if (!v || v.x1 == null) return;
+  FX.p.photo = { ...FX.p.photo, url: v.url, x0: v.x0, x1: v.x1, z0: v.z0, z1: v.z1, tag }; FX.ptag = tag;
+  if (FX.vmap) delete FX.vmap[FX.ref]; FX.v = null;
+  const box = document.getElementById("fxvpics"); if (box) box.innerHTML = fxViewsHtml();
+  fxDraw();
 }
 const fxZ = (k, f) => {                                          // opening heights on the photo follow the floor rules (as facade_review.payload)
   const B = FX.p.bands[Math.min(f, FX.p.bands.length - 1)] || [0, 3];
@@ -2781,14 +2797,16 @@ const fxZ = (k, f) => {                                          // opening heig
 };
 const fxFloor = z => { const bs = FX.p.bands; for (let i = 0; i < bs.length; i++) if (z < bs[i][1]) return i; return bs.length - 1; };
 function fxDraw() {
-  const p = FX.p, ph = p.photo, svg = document.getElementById("fxsvg"); if (!svg) return;
+  const p = FX.p, svg = document.getElementById("fxsvg"); if (!svg) return;
+  const vm = fxVm(), ph = { ...p.photo, z0: (p.photo.z0 - vm.b) * vm.s, z1: (p.photo.z1 - vm.b) * vm.s };   // photo stretched so its roof + pavement sit on the model box (user, 17 Dec)
   const W = ph.x1 - ph.x0, H = ph.z1 - ph.z0, [L, R] = FX.edges, top = p.bands[p.bands.length - 1][1];
+  if (!FX.v) FX.v = [0, top];
   const vx0 = Math.min(ph.x0, L - 1), vx1 = Math.max(ph.x1, R + 1), vz1 = Math.max(ph.z1, top + 1), vz0 = Math.min(ph.z0, -0.5);   // all 4 sides of the building in view (user, 16 Dec)
   svg.setAttribute("viewBox", `${vx0} ${-vz1} ${vx1 - vx0} ${vz1 - vz0}`);
   const sw = W / 600;
   svg.innerHTML = `${ph.url ? `<image href="${ph.url}" x="${ph.x0}" y="${-ph.z1}" width="${W}" height="${H}" preserveAspectRatio="none"/>`
       : `${p.pic ? `<image href="${p.pic}" x="0" y="${-p.H}" width="${p.W}" height="${p.H}" preserveAspectRatio="none"/>` : ""}<rect x="0" y="${-p.H}" width="${p.W}" height="${p.H}" fill="${p.pic ? "none" : "#F2F1EE"}" stroke="#111" stroke-width="${2 * sw}"/><line x1="${ph.x0}" x2="${ph.x1}" y1="0" y2="0" stroke="#111" stroke-width="${3 * sw}"/>`}
-    ${p.local ? "" : `<line x1="${L}" x2="${R}" y1="${-top}" y2="${-top}" stroke="#E5007E" stroke-width="${3 * sw}"/><line x1="${L}" x2="${R}" y1="0" y2="0" stroke="#E5007E" stroke-width="${3 * sw}"/>`}
+    ${p.local ? "" : FX.v.map((z, j) => `<g data-vedge="${j}" class="fxedge fxvedge"><line x1="${L}" x2="${R}" y1="${-z}" y2="${-z}" stroke="#E5007E" stroke-width="${3 * sw}"/><rect x="${L}" y="${-z - 6 * sw}" width="${R - L}" height="${12 * sw}" fill="transparent"/></g>`).join("")}
     ${p.bands.slice(1).map(b => `<line x1="${L}" x2="${R}" y1="${-b[0]}" y2="${-b[0]}" stroke="#00E5FF" stroke-width="${sw}" opacity=".8"/>`).join("")}
     ${FX.ops.map((o, i) => `<rect data-i="${i}" x="${o.x0}" y="${-o.z1}" width="${o.x1 - o.x0}" height="${o.z1 - o.z0}" fill="${FX_COL[o.kind] || "#2C5D8F"}" fill-opacity="${i === FX.sel ? .35 : .12}" stroke="${i === FX.sel ? "#E5FF00" : FX_COL[o.kind] || "#2C5D8F"}" stroke-width="${(i === FX.sel ? 3 : 1.6) * sw}" ${o.seen ? "" : `stroke-dasharray="${4 * sw} ${3 * sw}"`} class="fxop"/>`).join("")}
     ${p.local ? "" : [L, R].map((x, j) => `<g data-edge="${j}" class="fxedge"><line x1="${x}" x2="${x}" y1="${-ph.z1}" y2="0" stroke="#E5007E" stroke-width="${3 * sw}"/><rect x="${x - 6 * sw}" y="${-ph.z1}" width="${12 * sw}" height="${H}" fill="transparent"/></g>`).join("")}
@@ -2803,6 +2821,8 @@ function fxDown(e) {
   const [x, z] = fxPt(e), svg = document.getElementById("fxsvg"), sw = (FX.p.photo.x1 - FX.p.photo.x0) / 600;
   const edge = e.target.closest("[data-edge]");
   if (edge && FX.tool === "move") { FX.drag = { edge: +edge.dataset.edge }; svg.setPointerCapture(e.pointerId); return; }
+  const ve = e.target.closest("[data-vedge]");
+  if (ve && FX.tool === "move") { FX.drag = { vedge: +ve.dataset.vedge }; svg.setPointerCapture(e.pointerId); return; }
   if (FX.tool === "draw" || FX.tool === "pen") { FX.drag = { box: [x, z, x, z], pen: FX.tool === "pen" ? [[x, z]] : null }; svg.setPointerCapture(e.pointerId); return; }
   const r = e.target.closest("[data-i]");
   if (FX.tool === "erase") { if (r) { FX.sel = +r.dataset.i; fxDel(); } return; }
@@ -2814,6 +2834,7 @@ function fxMove(e) {
   if (!FX.drag) return;
   const [x, z] = fxPt(e), d = FX.drag;
   if (d.edge != null) { FX.edges[d.edge] = Math.round(x * 100) / 100; FX.dirty = true; }
+  else if (d.vedge != null) FX.v[d.vedge] = Math.round(z * 100) / 100;
   else if (d.pen) { d.pen.push([x, z]); const xs = d.pen.map(q => q[0]), zs = d.pen.map(q => q[1]); d.box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]; }   // pen: the opening is the stroke's extent
   else if (d.box) { d.box[2] = x; d.box[3] = z; }
   else {
@@ -2825,8 +2846,14 @@ function fxMove(e) {
   }
   fxDraw(); fxDirty();
 }
+function fxVm() { FX.vmap = FX.vmap || {}; return FX.vmap[FX.ref] || (FX.vmap[FX.ref] = { b: 0, s: 1 }); }
 function fxUp() {
   const d = FX.drag; FX.drag = null;
+  if (d && d.vedge != null) {   // roof / pavement line dropped: stretch the photo so that line lands on the model's roof / pavement
+    const top = FX.p.bands[FX.p.bands.length - 1][1], [b, t] = [Math.min(...FX.v), Math.max(...FX.v)], vm = fxVm();
+    if (t - b > 1) { vm.b += b / vm.s; vm.s *= top / (t - b); }
+    FX.v = [0, top]; fxDraw(); return;
+  }
   if (d && d.box) {
     const [a, b, c, e2] = d.box, x0 = Math.min(a, c), x1 = Math.max(a, c);
     if (x1 - x0 >= 0.3) { const f = fxFloor((b + e2) / 2), k = $("#fxkind").value, [z0, z1] = fxZ(k, f); FX.ops.push({ kind: k, floor: f, x0: Math.round(x0 * 100) / 100, x1: Math.round(x1 * 100) / 100, z0, z1, seen: true }); FX.sel = FX.ops.length - 1; FX.dirty = true; }
@@ -3193,7 +3220,8 @@ async function showBuilding(ref, prem) {
       "The Catastro has no floor-by-floor plan of this building: its outline on each floor, from the building parts and their number of floors."} NOMAD's estimate from Dirección General del Catastro data, accessed ${b.source === "units" ? "11 Nov 2026" : "29 Oct 2026"}.</p><p class="meta linkrow"><a href="https://www1.sedecatastro.gob.es/Cartografia/FXCC/Visor3D.aspx?del=8&amp;mun=900&amp;refcat=${encodeURIComponent(ref.slice(0, 14))}&amp;final=" target="_blank" rel="noopener">Catastro 3D viewer</a>${svLat != null ? `<a href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${svLat},${svLng}" target="_blank" rel="noopener">Google Street View</a>` : ""}</p>`;
   const pts = floors.flatMap(f => f.units.flatMap(u => u.pts)), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
   const x0 = Math.min(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = Math.max(...xs) - x0, h = y1 - y0, pad = 0.04 * Math.max(w, h);
-  const fac = (await FAC)[ref];
+  let fac = (await FAC)[ref];
+  if (!fac) { try { await loadFACA(); } catch (e) { /* none */ } fac = (typeof FACA !== "undefined" && FACA[ref] && (FACA[ref].ops || []).length) ? FACA[ref] : null; }   /* user, 17 Dec: a facade drawn for any user shows on the building 3D too */
   const zAt = k => fac && k >= 0 && k < fac.lines.length ? fac.lines[k] : k * 3;
   const hAt = k => fac && k >= 0 && k < fac.lines.length ? (k + 1 < fac.lines.length ? fac.lines[k + 1] : fac.h) - fac.lines[k] - 0.1 : 2.9;
   if (fac && SHOW_FACADE) box.insertAdjacentHTML("beforeend", facadeHtml(fac));
@@ -7025,7 +7053,9 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
     $("#cityhud").innerHTML = `<b>${named ? esc(f.address) : "Catastro " + esc(ref)}</b><div class="meta">${ok ? "Approved facade" : "Draft facade, not checked yet"} · ${f.w.toFixed(1)} × ${f.h.toFixed(1)} m</div><div><button type="button" class="hud-back" id="fxback">← Back To The Facade</button></div>`; $("#cityhud").classList.add("show"); facNote(true);
     $("#fxback").addEventListener("click", () => {                /* back to the library where it was, with this facade's page open */
       const b = BACK || { y: null, ref, from: ref }; BACK = null;
-      $("#cityhud").classList.remove("show"); setView("research"); history.replaceState(null, "", "#facades");
+      $("#cityhud").classList.remove("show");
+      if (b.view === "app") { if (b.own) window.fxBook(b.ref, b.own); else book(b.ref, b.from); return; }   // app users stay in the app: the pop-up comes back over it (user, 17 Dec)
+      setView("research"); history.replaceState(null, "", "#facades");
       requestAnimationFrame(() => { if (b.y == null) $("#fxbar").scrollIntoView(); else scrollTo(0, b.y); book(b.ref, b.from); });
     });
   }
@@ -7034,7 +7064,8 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
   let NOTES = null, PAGES = [], AT = 0, FROM = null, BACK = null, TAB = "drawing", FXB = null;
   const PACK = {}, pack = i => PACK[i] || (PACK[i] = fetch(`facade_photos/img${String(i).padStart(2, "0")}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
   async function pic(p, i) {                                     /* each pack value = one letter for the type (j jpeg, p png, w webp) + base64 */
-    if (!p) return ""; const b = (await pack(i))[p]; return b ? `data:image/${{ j: "jpeg", w: "webp" }[b[0]] || "png"};base64,${b.slice(1)}` : ""; }
+    if (!p) return ""; if (/^(\/|data:|https?:)/.test(p)) return p;   /* a generated facade's pictures come straight from NOMAD */
+    const b = (await pack(i))[p]; return b ? `data:image/${{ j: "jpeg", w: "webp" }[b[0]] || "png"};base64,${b.slice(1)}` : ""; }
   const TABS = [["drawing", "Drawing"], ["draft", "Draft"], ["faces", "Faces"], ["photos", "Photos"], ["methods", "Methods"], ["record", "Record"], ["street", "Street"], ["model", "Model 3D"]];
   async function show(ref, f, ok, name, v) {                     /* the left side: the drawing, or one of the booklet's pictures */
     const box = $("#fxddraw"); box.classList.toggle("pics", TAB !== "drawing");
@@ -7050,10 +7081,23 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
     if (still()) box.innerHTML = html;
   }
   const notes = () => NOTES || (NOTES = fetch("data/facade_booklet.json").then(r => r.ok ? r.json() : {}).catch(() => ({})));
+  const LIVE = {};                                               /* user, 17 Dec: a facade NOMAD draws for a visitor gets the same booklet page (photos, methods, record, its rule check) */
+  async function live(ref) {
+    if (!(ref in LIVE)) LIVE[ref] = (FX.pj && FX.pj.ref === ref ? Promise.resolve(FX.pj) : fetch("/api/facade_review?ref=" + ref).then(r => r.ok ? r.json() : null).catch(() => null)).then(j => {
+      if (!j || j.none || !j.check) return null;
+      const st = n => ((j.steps || []).find(x => x.url.includes(n)) || {}).url, v = { facts: [], photos: (j.views || []).map(x => [[].concat(x.date || []).join("-"), x.season || "", "", null, x.url, null, !!x.chosen]) };
+      if (st("draft_")) v.draft = [st("draft_"), null]; if (st("compare_")) v.methods = [st("compare_"), null]; if (st("model3d_city")) v.model = [st("model3d_city"), null];
+      v.facts.push(["Drawn by", j.by || "NOMAD"]);
+      return { status: j.accepted ? "approved by you" : j.check.needs_review ? "needs review" : "draft", views: v, checks: j.check.items };
+    });
+    return LIVE[ref];
+  }
   async function page() {
-    const [ref, f, ok] = PAGES[AT], N = await notes(), o = (N.facades || {})[ref] || {}, named = f.address && f.address !== ref;
+    const [ref, f, ok] = PAGES[AT], N = await notes(), named = f.address && f.address !== ref;
+    const o = (N.facades || {})[ref] || (!ok && await live(ref)) || {};
     const name = named ? f.address : "Catastro " + ref, seen = f.ops.filter(q => !q[6]).length, inf = f.ops.length - seen;
-    $("#fxdcount").textContent = `Facade Booklet · ${AT + 1} / ${PAGES.length}`;
+    $("#fxdcount").textContent = FXB ? "Your Facade" : `Facade Booklet · ${AT + 1} / ${PAGES.length}`;
+    $("#fxdprev").style.display = $("#fxdnext").style.display = FXB ? "none" : "";                  // only their own facade, no paging through the library
     const v = o.views || {}, tabs = TABS.filter(([k]) => k === "drawing" || (k === "photos" ? (v.photos || []).length : k === "faces" ? (v.faces || []).length : v[k]));
     if (!tabs.some(([k]) => k === TAB)) TAB = "drawing";
     $("#fxdside").innerHTML = `<div><h2 id="fxdname">${esc(name)}</h2><p class="fxd-lbl">Catastro ${esc(ref)}</p></div>
@@ -7062,15 +7106,22 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
       <dl><dt>Size</dt><dd>${f.w.toFixed(1)} m wide × ${f.h.toFixed(1)} m high</dd><dt>Floors</dt><dd>${Math.max(1, (f.lines || []).length)} on the City in 3D model</dd>
       <dt>Openings</dt><dd>${seen} seen${inf ? `, ${inf} filled in by the rules (dashed)` : ""}</dd>${f.source ? `<dt>Source</dt><dd>${esc(f.source)}</dd>` : ""}
       ${(v.facts || []).map(([t, x]) => `<dt>${esc(t)}</dt><dd>${esc(x)}</dd>`).join("")}</dl>
+      ${(o.checks || []).length ? `<div style="display:grid;gap:6px"><h3>NOMAD's Check · The Rules It Follows</h3>${fxCkList(o.checks)}</div>` : ""}
       ${o.lesson ? `<div><h3>What it taught us</h3><p>${esc(o.lesson)}</p></div>` : ""}
       ${(o.rules || []).filter(r => (N.rules || {})[r]).length ? `<div style="display:grid;gap:8px"><h3>Rules it gave</h3>${o.rules.filter(r => N.rules[r]).map(r => `<div class="fxd-rule"><i>${esc(r)}</i><b>${esc(N.rules[r][0])}</b><p>${esc(N.rules[r][1])}</p></div>`).join("")}</div>` : ""}`;
     $("#fxdside").scrollTop = 0; $("#fxdprev").disabled = AT === 0; $("#fxdnext").disabled = AT >= PAGES.length - 1;
     $("#fxdside").querySelectorAll(".fxd-tabs button").forEach(b => b.addEventListener("click", () => {
       TAB = b.dataset.t; $("#fxdside").querySelectorAll(".fxd-tabs button").forEach(x => x.setAttribute("aria-pressed", x === b)); show(ref, f, ok, name, v);
       if (matchMedia("(max-width: 760px)").matches) $("#fxddraw").scrollIntoView({ block: "start", behavior: "smooth" }); }));
-    if (FXB) $("#fxdside").insertAdjacentHTML("beforeend", FXB);
+    if (FXB) $("#fxdside").insertAdjacentHTML("beforeend", FXB + `<button type="button" class="chip" id="fxdlib">Facade Library →</button>`);
+    const lb = $("#fxdlib"); if (lb) lb.addEventListener("click", () => { which = "all"; book(ref, ref); });   // their page first; the whole booklet only on request
     show(ref, f, ok, name, v);
   }
+  window.fxLibAdd = ref => {                                     /* a facade just drawn joins the library at once (user, 17 Dec) */
+    const f = FACS[ref] || FACA[ref]; if (!f || !(f.ops || []).length) return; delete LIVE[ref];
+    const i = ALL.findIndex(x => x[0] === ref), row = [ref, f, !!FACS[ref]]; if (i < 0) ALL.push(row); else ALL[i] = row;
+    if (typeof lib === "function") lib();
+  };
   window.fxBook = async (ref, acts) => {                          // a building's finished facade, shown as its library page + Approve / Edit Facade (user, 16 Dec)
     await FAC; await loadFACA(); const f = FACS[ref] || FACA[ref]; if (!f || !(f.ops || []).length) return false;
     if ($("#fxd").parentElement !== document.body) document.body.appendChild($("#fxd"));
@@ -7095,7 +7146,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tab-
   $("#fxd").addEventListener("keydown", e => { if (e.key === "ArrowLeft") turn(-1); if (e.key === "ArrowRight") turn(1); });
   $("#fxd").addEventListener("click", e => { if (e.target === $("#fxd")) $("#fxd").close(); });          // a click on the dark around it
   $("#fxd").addEventListener("close", () => { const c = FROM && document.querySelector(`.fx-card[data-ref="${FROM}"]`); if (c) c.focus({ preventScroll: true }); });
-  $("#fxd3d").addEventListener("click", () => { const ref = PAGES[AT][0]; BACK = { y: scrollY, ref, from: FROM }; $("#fxd").close(); in3d(ref); });
+  $("#fxd3d").addEventListener("click", () => { const ref = PAGES[AT][0]; BACK = { y: scrollY, ref, from: FROM, view: document.body.dataset.view, own: FXB }; $("#fxd").close(); in3d(ref); });
   sec.addEventListener("click", e => {
     const c = e.target.closest(".fx-card"); if (c) { book(c.dataset.ref, c.dataset.ref); return; }
     const k = e.target.closest("#fxseg button"); if (k) { which = k.dataset.k; open = false; lib(); return; }
